@@ -591,6 +591,12 @@
     const note = $('#note');
     let count;
     let testers = null; // 이미 모집 중이면 지금 참여한 사람 수
+    const EXAMPLES = [
+      '첫 화면만 둘러봐도 괜찮아요. 불편한 점이 있으면 한 줄 남겨 주세요.',
+      '회원가입 없이 바로 써 볼 수 있어요. 버튼이 잘 눌리는지 봐 주세요.',
+      '알림을 켜 두고, 제때 오는지 봐 주세요.',
+      '14일 동안 지우지만 말아 주세요. 고마워요!',
+    ];
     let app = { name: D.newApp.name, package_name: D.newApp.pkg };
     let req = null; // 이미 올린 요청이 있으면 고친다
     let gate = null; // 새 요청을 멈추게 하는 갚을 품앗이
@@ -683,6 +689,12 @@
       if (testers !== null) $('#sum-testers').textContent = testers;
       const len = note.value.length;
       $('#note-count').textContent = `${len}/200`;
+      document.querySelectorAll('#examples .exrow').forEach((b) => {
+        const on = note.value.includes(EXAMPLES[Number(b.dataset.ex)]);
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', String(on));
+        b.querySelector('b').textContent = on ? '✓ 넣음' : '넣기 +';
+      });
       $('#sum-note').textContent = note.value.trim() ? '있음' : '없음';
     }
     const setCount = (n) => { count = Math.min(MAX, Math.max(MIN, n)); render(); };
@@ -702,6 +714,21 @@
       setCount(Number.isNaN(n) ? count : n);
     });
     note.addEventListener('input', () => render());
+    // 테스터에게 할 말 예시(2026-12-02 '넣고 올려'): 누르면 칸에 넣는다. 이미 쓴 말이 있으면 지우지 않고 뒤에 이어 붙인다(200자까지).
+    // 구글이 요구하지 않는 일(매일 열기 같은 것)을 시키는 예시는 넣지 않는다.
+    $('#examples').innerHTML = EXAMPLES.map((t, i) => `<button type="button" class="exrow" data-ex="${i}" aria-pressed="false"><span>“${esc(t)}”</span><b>넣기 +</b></button>`).join('');
+    $('#examples').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-ex]');
+      if (!b) return;
+      const t = EXAMPLES[Number(b.dataset.ex)];
+      const cur = note.value.trim();
+      if (cur.includes(t)) return;
+      const next = cur ? `${cur} ${t}` : t;
+      if (next.length > 200) { toast('200자를 넘어 넣지 못했어요 · 조금 지우고 다시 눌러 주세요'); return; }
+      note.value = next;
+      render();
+      note.focus();
+    });
     let busy = false;
     $('#post').addEventListener('click', async (e) => {
       e.preventDefault();
