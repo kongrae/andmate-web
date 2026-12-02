@@ -30,11 +30,14 @@
 4. Keep it installed for 14 days. AndMate counts the days and checks the install on your phone.
 5. When someone joins your app's test, you owe them one 14-day test in return.
 
+A step-by-step release guide (Korean) covers the whole path from creating a developer account to the production release: https://andmate.app/guide.html
+
 The web app is for your own app (register it, recruit testers, track progress, draft the production access answers). The Android app is for testing other people's apps. The interface is currently in Korean.
 
 ## 페이지
 
 - [소개](https://andmate.app/): 서비스 소개와 이용 순서
+- [출시 가이드](https://andmate.app/guide.html): 구글 플레이 첫 앱부터 정식 출시까지 열 정거장(개발자 계정 · 앱 콘텐츠 · 비공개 테스트 트랙 · 첫 검토 · 테스터 12명 · 14일 · 프로덕션 액세스 신청 · 심사 · 정식 출시), 정거장마다 할 일과 막히는 곳
 - [지금 테스터를 모으는 앱](https://andmate.app/browse.html): 모집 중인 앱 목록(로그인 전에도 볼 수 있음)
 - [도움말 · 자주 묻는 질문](https://andmate.app/help.html): 계정, 테스터 되기, 설치, 14일 세는 법, 갚을 품앗이, 그만두기
 - [이용 약관](https://andmate.app/terms.html)

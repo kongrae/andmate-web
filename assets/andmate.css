@@ -363,3 +363,52 @@ h1, h2, p { margin: 0; }
   .cards { grid-template-columns: minmax(0, 1fr); }
   .h44 { font-size: 32px; line-height: 40px; }
 }
+
+/* 출시 가이드 · 노선도 (2026-12-02, 캔버스 '가 노선도' 사용자 결정) */
+.g-hero { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 40px; align-items: end; }
+.g-hero h1 { margin-top: 18px; font-size: 56px; line-height: 66px; font-weight: 800; letter-spacing: -0.04em; }
+.g-lead { margin-top: 20px; max-width: 620px; font-size: 18px; line-height: 30px; color: var(--muted); }
+.g-who { padding: 22px 24px; }
+.g-who p { margin-top: 10px; font-size: 15px; line-height: 24px; color: var(--text-2); }
+.g-who p b { color: var(--text); }
+.g-who p.dim { margin-top: 8px; font-size: 14px; line-height: 22px; color: var(--dim); }
+.g-route { margin-top: 32px; padding: 26px 28px 24px; overflow-x: auto; }
+.g-zones, .g-track { display: grid; grid-template-columns: repeat(10, minmax(84px, 1fr)); min-width: 900px; }
+.g-track { list-style: none; margin: 0; padding: 0; }
+.g-zone { margin: 0 6px; padding: 0 8px 12px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; line-height: 20px; font-weight: 700; }
+.g-zone.mate { color: var(--lime); }
+.g-zone .mono { font-size: 12px; font-weight: 400; color: var(--dim); }
+.g-stop { position: relative; padding-top: 22px; text-align: center; }
+.g-stop::after { content: ''; position: absolute; top: 37px; left: 50%; width: 100%; height: 2px; background: var(--line); }
+.g-stop:last-child::after { display: none; }
+.g-stop.done::after { background: var(--lime); }
+.g-stop a { display: block; }
+.g-node { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--text-2); font-size: 13px; font-weight: 700; }
+.g-stop.done .g-node { border-color: var(--lime); background: var(--lime); color: var(--bg); }
+.g-stop.cur .g-node { border: 2px solid var(--lime); color: var(--lime); }
+.g-stop b { display: block; margin-top: 12px; font-size: 14px; line-height: 20px; }
+.g-stop.done b { color: var(--muted); }
+.g-time { display: block; margin-top: 4px; font-size: 12px; line-height: 16px; color: var(--dim); }
+.g-stop a:hover b { color: var(--lime); }
+.g-here { display: none; margin-top: 10px; height: 24px; padding: 0 8px; border: 1px solid var(--lime); color: var(--lime); font-size: 12px; font-weight: 700; align-items: center; }
+.g-stop.cur .g-here { display: inline-flex; }
+.g-me { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 15px; line-height: 22px; color: var(--text-2); }
+.g-me b { color: var(--text); }
+.g-me a { font-weight: 600; color: var(--lime); }
+.g-grid { margin-top: 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.g-st { padding: 24px 26px; scroll-margin-top: 96px; }
+.g-st .head { display: flex; align-items: center; gap: 12px; }
+.g-st h2 { font-size: 20px; line-height: 28px; font-weight: 700; letter-spacing: -0.02em; }
+.g-st .chip { margin-left: auto; color: var(--text-2); border-color: var(--line-strong); font-weight: 600; }
+.g-st .zone { margin-top: 6px; font-size: 13px; line-height: 18px; color: var(--dim); }
+.g-st ul { margin: 16px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.g-st li { display: flex; gap: 10px; font-size: 15px; line-height: 23px; color: #E3E5E8; }
+.g-st li::before { content: ''; flex-shrink: 0; margin-top: 8px; width: 7px; height: 7px; border: 1px solid var(--muted); }
+.g-st .path { margin-top: 16px; }
+.g-st .warn { margin-top: 16px; }
+.g-st .go { display: inline-flex; margin-top: 14px; font-size: 15px; font-weight: 600; color: var(--lime); }
+@media (max-width: 1080px) { .g-hero { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) {
+  .g-hero h1 { font-size: 40px; line-height: 48px; }
+  .g-grid { grid-template-columns: minmax(0, 1fr); }
+}

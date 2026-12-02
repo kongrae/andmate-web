@@ -18,7 +18,7 @@
 
   // 메뉴는 로그인 전후 하나다(2026-12-02 사용자 '메뉴 하나로'). 앱마다 하는 일(앱 등록·테스터 모으기·진행판·출시 신청)은
   // '내 앱' 표의 '다음 할 일'과 '+ 새 앱 올리기'로 들어가고, 그 화면들에서는 메뉴의 '내 앱'이 켜진다.
-  const MENU = [['start', '소개', 'index.html'], ['browse', '둘러보기', 'browse.html'], ['my-apps', '내 앱', 'my-apps.html'], ['help', '도움말', 'help.html']];
+  const MENU = [['start', '소개', 'index.html'], ['guide', '출시 가이드', 'guide.html'], ['browse', '둘러보기', 'browse.html'], ['my-apps', '내 앱', 'my-apps.html'], ['help', '도움말', 'help.html']];
   const UNDER_MY_APPS = ['progress', 'register', 'recruit', 'apply'];
   const signedIn = () => !live || !!user; // 예시 모드는 로그인한 것처럼 보인다
 
@@ -1124,6 +1124,51 @@
     if (location.hash === '#ask') $('#ask-body').focus();
   }
 
+  // ---------- 출시 가이드 ----------
+  // 열 정거장 글은 guide.html에 직접 적혀 있다(검색·AI용). 여기서는 로그인했으면 내 앱이 지금 어느 정거장인지만 표시한다.
+  // 앱이 여럿이면 아직 끝나지 않은 가장 최근 앱을 본다.
+  const STOP_SHORT = ['', '개발자 계정', '앱 만들기', '비공개 트랙', '첫 검토', 'AndMate 등록', '테스터 12명', '14일', '출시 신청', '심사 결과', '정식 출시'];
+  function stopOf(a) {
+    if (a.status === 'registered' || (a.status === 'recruiting' && !a.started_at)) return 5;
+    if (a.status === 'recruiting') return a.testers >= 12 ? 7 : 6;
+    return { retest: 7, ready: 8, review: 9, done: 10 }[a.status] || 6;
+  }
+  async function initGuide() {
+    if (!signedIn()) return; // 로그인 전: HTML에 적힌 안내 그대로
+    let app = null;
+    if (live) {
+      try {
+        const apps = await api.myApps();
+        app = apps.find((a) => a.status !== 'done') || apps[0] || null;
+      } catch (err) { console.warn('내 앱을 불러오지 못했어요', err); return; }
+    } else {
+      app = { id: null, name: '버스 언제 와', status: 'ready', started_at: '2026-11-04', testers: 13, done: 13 };
+    }
+    const line = $('#g-me');
+    if (!app) {
+      line.innerHTML = '<span>앱을 올리면 내 앱이 지금 어느 정거장인지 여기에 보여요</span><a href="register.html">앱 올리기 →</a>';
+      return;
+    }
+    const k = stopOf(app);
+    document.querySelectorAll('.g-stop').forEach((li, i) => {
+      li.classList.toggle('done', i + 1 < k);
+      li.classList.toggle('cur', i + 1 === k);
+    });
+    document.querySelectorAll('.g-st').forEach((el, i) => el.classList.toggle('now', i + 1 === k));
+    const q = app.id ? `?app=${encodeURIComponent(app.id)}` : '';
+    const detail = {
+      5: '모집을 올리면 시작돼요',
+      6: `테스터 ${app.testers}/12`,
+      7: app.status === 'retest' ? `추가 14일 · 채운 사람 ${app.done}/12` : `14일 채운 사람 ${app.done}/12`,
+      8: '지금 신청할 수 있어요',
+      9: '심사 결과를 기다리는 중',
+      10: '심사 통과 · 프로덕션 버전을 올릴 차례',
+    }[k];
+    const go = { 5: ['테스터 모으기 →', `recruit.html${q}`], 8: ['출시 신청 →', `apply.html${q}`] }[k] || ['내 앱 진행판 →', `progress.html${q}`];
+    line.innerHTML = `<span>내 앱 <b>${esc(app.name)}</b> · 지금 <b class="lime">${two(k)} ${STOP_SHORT[k]}</b> · ${esc(detail)}</span>`
+      + `<a href="${go[1]}">${go[0]}</a>`;
+  }
+
   // ---------- 시작 ----------
   async function boot() {
     if (live) {
@@ -1145,7 +1190,7 @@
     drawFoot();
     if (live && user) drawLoginNotice();
     await ({
-      start: initStart, 'my-apps': initMyApps, register: initRegister, recruit: initRecruit, apply: initApply,
+      start: initStart, guide: initGuide, 'my-apps': initMyApps, register: initRegister, recruit: initRecruit, apply: initApply,
       progress: initProgress, browse: initBrowse, help: initHelp,
     })[page]?.();
     if (page === 'start' && new URLSearchParams(location.search).get('login') === 'fail') toast('로그인하지 못했어요 · 다시 해 주세요');
