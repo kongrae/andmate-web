@@ -31,14 +31,46 @@
   // 로그인 전 머리(소개·둘러보기·이용 순서·자주 묻는 질문)를 쓰는 화면. 도움말은 로그인 전이면 이쪽이다.
   const startLike = () => page === 'start' || page === 'browse' || (page === 'help' && live && !user);
 
+  // 구글 로그인: 구글에서 ID 토큰을 바로 받아(돌아올 곳 my-apps.html) Supabase에 넘긴다. 폰 앱과 같은 방식이다.
+  // Supabase를 거쳐 가면 구글 계정 선택 창에 'xxx.supabase.co(으)로 이동'이 보여서, 우리 주소로 돌아오게 바꿨다(2026-12-02).
+  // 구글 클라우드 'AndMate 웹' 클라이언트의 승인된 리디렉션 URI에 각 주소의 my-apps.html이 있어야 한다(docs/SETUP.md).
+  // config.js에 googleClientId가 없으면 예전처럼 Supabase를 거쳐 간다.
+  const LOGIN_KEY = 'andmate-login';
+  const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const randomHex = (n) => hex(crypto.getRandomValues(new Uint8Array(n)));
   async function signIn() {
     if (!live) { location.href = 'my-apps.html'; return; }
     if (user) { location.href = 'my-apps.html'; return; }
-    const { error } = await sb.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: new URL('my-apps.html', location.href).href, queryParams: { prompt: 'select_account' } },
+    const back = new URL('my-apps.html', location.href).href;
+    if (!CFG.googleClientId) {
+      const { error } = await sb.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: back, queryParams: { prompt: 'select_account' } },
+      });
+      if (error) toast('로그인을 시작하지 못했어요');
+      return;
+    }
+    const nonce = randomHex(32);
+    const state = randomHex(16);
+    sessionStorage.setItem(LOGIN_KEY, JSON.stringify({ nonce, state }));
+    const hashed = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(nonce)));
+    const q = new URLSearchParams({
+      client_id: CFG.googleClientId, redirect_uri: back, response_type: 'id_token', scope: 'openid email profile',
+      nonce: hashed, state, prompt: 'select_account',
     });
-    if (error) toast('로그인을 시작하지 못했어요');
+    location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + q;
+  }
+  // 구글에서 돌아왔을 때(주소 # 뒤에 id_token): 우리가 보낸 state인지 보고 Supabase에 로그인한다. 결과: 'ok' | 'fail' | null(해당 없음)
+  async function finishGoogleLogin() {
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (!h.has('id_token') && !h.has('error')) return null;
+    history.replaceState(null, '', location.pathname + location.search);
+    const saved = JSON.parse(sessionStorage.getItem(LOGIN_KEY) || 'null');
+    sessionStorage.removeItem(LOGIN_KEY);
+    if (h.has('error') || !saved || h.get('state') !== saved.state) return 'fail';
+    const { error } = await sb.auth.signInWithIdToken({ provider: 'google', token: h.get('id_token'), nonce: saved.nonce });
+    if (error) { console.warn('구글 로그인을 마치지 못했어요', error); return 'fail'; }
+    return 'ok';
   }
   async function signOut() {
     if (live) await sb.auth.signOut();
@@ -1117,6 +1149,7 @@
     if (live) {
       const params = new URLSearchParams(location.search);
       if (params.has('error')) { location.replace('index.html?login=fail'); return; }
+      if (await finishGoogleLogin() === 'fail') { location.replace('index.html?login=fail'); return; }
       const { data } = await sb.auth.getSession();
       user = data.session ? data.session.user : null;
       if (params.has('code')) history.replaceState(null, '', location.pathname + location.hash);
