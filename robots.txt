@@ -1,0 +1,19 @@
+# AndMate — 검색엔진과 AI 수집기 모두 읽어도 된다. 로그인해야 쓰는 화면은 각 페이지에 noindex를 달았다.
+User-agent: *
+Allow: /
+
+# AI 검색·답변용 수집기도 명시적으로 허용
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bingbot
+Allow: /
+
+Sitemap: https://andmate.app/sitemap.xml

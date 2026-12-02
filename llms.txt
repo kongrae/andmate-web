@@ -1,0 +1,42 @@
+# AndMate (안드메이트)
+
+> AndMate는 구글 플레이 비공개 테스트(테스터 12명, 14일)를 개발자끼리 서로 해 주는 무료 품앗이 서비스예요. 다른 개발자의 앱을 테스트해 주면, 그 사람이 내 앱을 테스트해 줘요. 크레딧도 점수도 없어요.
+> AndMate is a free exchange where Android developers test each other's apps to meet Google Play's closed testing requirement for new personal developer accounts (at least 12 testers opted in for 14 days in a row). Test someone's app, and they test yours. No credits, no points.
+
+## 어떤 문제를 푸나요
+
+- 구글 플레이 개인 개발자 계정으로 앱을 처음 프로덕션에 내려면, 먼저 테스터 12명이 14일 동안 연속으로 비공개 테스트에 참여해야 해요.
+- 혼자 개발하는 사람은 테스터 12명을 14일 동안 붙잡아 두기 어려워요. AndMate는 같은 처지의 개발자끼리 서로 채워 주게 해요.
+
+## 이렇게 써요
+
+1. 구글로 로그인해요. 플레이 스토어에 쓰는 계정과 같은 계정이어야 해요.
+2. 서비스 구글 그룹에 한 번만 가입해요. 앱마다 따로 테스터 신청을 하지 않아도 모든 앱의 테스터가 될 수 있어요.
+3. 테스터가 모자란 앱을 골라 참여하고, '테스터 되기'와 설치를 마쳐요.
+4. 14일 동안 지우지 않고 써 보면 끝이에요. 며칠째인지는 AndMate가 세어 줘요.
+5. 누가 내 앱에 참여하면, 나도 그 사람 앱 하나를 14일 테스트해 줄 차례가 돼요(갚을 품앗이).
+
+## 웹과 폰 앱
+
+- 웹(https://andmate.app/): 내 앱 등록, 테스터 모으기, 참여자 진행판, 프로덕션 신청서 답 초안.
+- 안드로이드 폰 앱: 다른 앱 테스트 참여, 설치 확인과 14일 세기, 한 줄 의견, 알림.
+- 화면은 지금 한국어예요. 무료이고, 개인이 운영하며, 구글과 관련이 없어요.
+
+## How it works (English)
+
+1. Sign in with Google, using the same account as your Play Store.
+2. Join the service's Google Group once. Every listed app adds that group as its closed-test testers, so you never request access app by app.
+3. Pick an app that still needs testers, opt in as a tester, and install it.
+4. Keep it installed for 14 days. AndMate counts the days and checks the install on your phone.
+5. When someone joins your app's test, you owe them one 14-day test in return.
+
+The web app is for your own app (register it, recruit testers, track progress, draft the production access answers). The Android app is for testing other people's apps. The interface is currently in Korean.
+
+## 페이지
+
+- [소개](https://andmate.app/): 서비스 소개와 이용 순서
+- [지금 테스터를 모으는 앱](https://andmate.app/browse.html): 모집 중인 앱 목록(로그인 전에도 볼 수 있음)
+- [도움말 · 자주 묻는 질문](https://andmate.app/help.html): 계정, 테스터 되기, 설치, 14일 세는 법, 갚을 품앗이, 그만두기
+- [이용 약관](https://andmate.app/terms.html)
+- [개인정보처리방침](https://andmate.app/privacy.html)
+- [계정 삭제 안내](https://andmate.app/delete-account.html)
