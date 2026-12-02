@@ -475,7 +475,16 @@ h1, h2, p { margin: 0; }
 .bar .tick { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; background: var(--muted); }
 
 /* 앱 상세 (2026-12-02 '이대로 만들어'): 왼쪽 앱 소개, 오른쪽 판은 모집 현황과 지금 할 일 하나 */
-.detail { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 16px; align-items: start; }
+/* 앱 상세 배치 (2026-12-03 캔버스 '앱 상세 · 가운데 빈 곳 고치기', 사용자 'B로 고쳐').
+   참여 중: 왼쪽에 소개와 모집 현황, 오른쪽에 내 참여. 신청 전(.wide): 소개는 넓게 한 줄, 아래에 모집 현황과 신청 카드를 나란히 */
+.detail { display: grid; grid-template-columns: minmax(0, 1fr) 420px; grid-template-areas: 'main side' 'status side'; grid-template-rows: auto 1fr; gap: 16px; align-items: start; }
+.detail > #main { grid-area: main; }
+.detail > #status { grid-area: status; }
+.detail > #side { grid-area: side; }
+.detail.wide { grid-template-areas: 'main main' 'status side'; grid-template-rows: auto auto; align-items: stretch; }
+.detail.wide > #side { display: flex; flex-direction: column; }
+.detail.wide > #side .nx { margin-top: auto; }
+.detail.wide > #side .vline { margin-bottom: 20px; }
 .app-head { margin-top: 18px; display: flex; align-items: center; gap: 20px; }
 .app-head .tile { width: 64px; height: 64px; border-radius: 16px; font-size: 28px; }
 .app-head h1 { font-size: 40px; line-height: 50px; font-weight: 800; letter-spacing: -0.035em; overflow-wrap: anywhere; }
@@ -485,6 +494,10 @@ h1, h2, p { margin: 0; }
 .intro.empty { font-size: 16px; line-height: 26px; color: var(--dim); }
 .say { margin-top: 10px; font-size: 16px; line-height: 27px; color: var(--text-2); white-space: pre-line; overflow-wrap: anywhere; }
 .side { padding: 26px 26px 28px; }
+.side > .label + .btn, .side > .label + .btn2 { margin-top: 16px; }
+.nx { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
+.astat { padding: 26px 30px 28px; }
+.astat .kvs { margin-top: 18px; border-top: 1px solid var(--line-soft); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; }
 .dstat { margin-top: 12px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .dstat .mono { font-size: 40px; line-height: 46px; font-weight: 600; }
 .dstat .mono span { font-size: 18px; color: var(--dim); }
@@ -506,8 +519,16 @@ h1, h2, p { margin: 0; }
 .cmt { margin-top: 8px; display: flex; gap: 8px; }
 .cmt .field { margin-top: 0; flex: 1; min-width: 0; height: 44px; font-size: 15px; }
 .side .cmt .btn2 { width: auto; margin-top: 0; height: 44px; padding: 0 16px; font-size: 14px; }
-@media (max-width: 1080px) { .detail { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1080px) {
+  /* 한 줄로 쌓기: 참여 중이면 할 일을 모집 현황보다 먼저 */
+  .detail { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'main' 'side' 'status'; grid-template-rows: auto; }
+  .detail.wide { grid-template-areas: 'main' 'status' 'side'; }
+  .detail.wide > #side .nx { margin-top: 20px; }
+  .detail.wide > #side .vline { margin-bottom: 0; }
+}
 @media (max-width: 760px) {
+  .astat { padding: 26px 26px 28px; }
+  .astat .kvs { grid-template-columns: minmax(0, 1fr); }
   .app-head { flex-wrap: wrap; }
   .app-head h1 { font-size: 30px; line-height: 38px; }
   }

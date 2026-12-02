@@ -1413,8 +1413,8 @@
         + '</div>';
     }
     // 신청 전: 버튼 아래 한 줄과 신청 뒤 단계 막대(2026-12-02 글 줄이기, 번호 목록 네 줄과 '참여하면' 판 대신)
-    const valueLine = () => `<p class="ptext" style="margin-top:12px;font-size:14px;line-height:21px">14일 두면 ${esc(A.owner)}님이 내 앱을 테스트해 줄 차례가 돼요.</p>`;
-    const NEXT4 = '<div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line-soft)"><div class="jbar" role="img" aria-label="신청 뒤 단계: 신청, 그룹 가입, 테스터 되기, 설치 확인">'
+    const valueLine = () => `<p class="ptext vline" style="margin-top:12px;font-size:14px;line-height:21px">14일 두면 ${esc(A.owner)}님이 내 앱을 테스트해 줄 차례가 돼요.</p>`;
+    const NEXT4 = '<div class="nx"><div class="jbar" role="img" aria-label="신청 뒤 단계: 신청, 그룹 가입, 테스터 되기, 설치 확인">'
       + ['신청', '그룹 가입', '테스터 되기', '설치 확인'].map((t) => `<div><b></b><span>${t}</span></div>`).join('') + '</div></div>';
     const steps4 = (cur) => '<div class="jbar" aria-hidden="true">'
       + ['신청', '그룹 가입', '테스터 되기', '설치 확인'].map((t, i) =>
@@ -1441,43 +1441,42 @@
         + '<button type="button" class="btn2" data-do="comment">남기기</button></div>'
         + `<p class="hint">${esc(A.owner)}님 출시 신청서에 쓰여요.</p></div>`;
     }
-    // 오른쪽 판: [html, 할 차례인지]
+    // 오른쪽 판: [html, 할 차례인지, 신청 전 배치(소개 넓게 · 아래에 모집 현황과 나란히)인지]. 모집 현황은 #status 판에 따로 그린다.
+    const askLabel = '<div class="label">테스터 신청</div>';
     function sideHtml() {
       const owner = esc(A.owner);
       if (A.mine) {
         const qa = encodeURIComponent(A.app_id || '');
-        return [statusHtml()
+        return ['<div class="label">내 앱</div>'
           + `<a href="progress.html?app=${qa}" class="btn">진행판 보기<span aria-hidden="true">→</span></a>`
           + `<a href="recruit.html?app=${qa}" class="btn2" style="margin-top:10px">모집 인원 · 할 말 고치기</a>`
-          + '<p class="hint">내 앱이에요 · 이 주소를 보내 테스터를 모아요</p>', false];
+          + '<p class="hint">내 앱이에요 · 이 주소를 보내 테스터를 모아요</p>', false, true];
       }
       if (out) {
-        if (!A.open) return [statusHtml() + '<p class="ptext" style="margin-top:18px">지금은 테스터를 모으지 않아요.</p>' + browseBtn, false];
-        return [statusHtml()
+        if (!A.open) return [askLabel + '<p class="ptext" style="margin-top:12px">지금은 테스터를 모으지 않아요.</p>' + browseBtn, false, true];
+        return [askLabel
           + `<a href="my-apps.html" class="btn" data-action="signin" data-after="app.html?r=${esc(A.request_id)}">구글로 시작하고 신청하기<span aria-hidden="true">→</span></a>`
-          + valueLine() + NEXT4, false];
+          + valueLine() + NEXT4, false, true];
       }
       const M = J && J.mine;
       if (!M) {
-        if (!J || !A.open) return [statusHtml() + '<p class="ptext" style="margin-top:18px">지금은 테스터를 모으지 않아요. 모집이 끝났거나 잠시 멈췄어요.</p>' + browseBtn, false];
+        if (!J || !A.open) return [askLabel + '<p class="ptext" style="margin-top:12px">지금은 테스터를 모으지 않아요. 모집이 끝났거나 잠시 멈췄어요.</p>' + browseBtn, false, true];
         if (J.owe) {
           const t = J.their;
           const what = t ? `내 앱 ‘${esc(t.app)}’${particle(t.app, '을', '를')} ${t.days >= 14 ? '14일 테스트해 줬어요' : '테스트해 주고 있어요'}` : '내 앱을 테스트해 줬어요';
           return ['<div class="today"><span class="dot" aria-hidden="true"></span>할 차례 · 갚을 품앗이</div>'
             + `<h2 class="h3">${owner}님이 ${what}</h2>`
             + '<p class="ptext">갚으러 가는 참여는 자리가 다 차도 들어가요.</p>'
-            + `<div style="margin-top:18px;display:flex;align-items:baseline;justify-content:space-between"><span class="label">모집 현황</span><span class="mono" style="font-size:15px">${A.testers}<span class="dim">/${A.seats}</span></span></div>`
-            + `<div style="margin-top:10px">${seatBar(A.seats, A.testers)}</div>`
-            + '<button type="button" class="btn" data-do="join">갚으러 신청하기<span aria-hidden="true">→</span></button>', true];
+            + '<button type="button" class="btn" data-do="join">갚으러 신청하기<span aria-hidden="true">→</span></button>', true, true];
         }
-        if (A.testers >= A.seats) return [statusHtml() + '<p class="ptext" style="margin-top:18px">자리가 다 찼어요. 누가 그만두면 자리가 다시 열려요.</p>' + browseBtn, false];
-        return [statusHtml()
+        if (A.testers >= A.seats) return [askLabel + '<p class="ptext" style="margin-top:12px">자리가 다 찼어요. 누가 그만두면 자리가 다시 열려요.</p>' + browseBtn, false, true];
+        return [askLabel
           + '<button type="button" class="btn" data-do="join">테스터 신청하기<span aria-hidden="true">→</span></button>'
-          + valueLine() + NEXT4, false];
+          + valueLine() + NEXT4, false, true];
       }
       if (M.state === 'quit') {
         return ['<div class="label">내 참여</div><h2 class="h3">이 앱 테스트는 그만뒀어요</h2>'
-          + '<p class="ptext">그만둔 앱은 다시 신청할 수 없어요. 다른 앱을 둘러봐 주세요.</p>' + browseBtn, false];
+          + '<p class="ptext">그만둔 앱은 다시 신청할 수 없어요. 다른 앱을 둘러봐 주세요.</p>' + browseBtn, false, true];
       }
       if (M.state === 'done') return [dayHtml(M, true), false];
       if (!M.became_tester_at) {
@@ -1505,6 +1504,8 @@
         $('#crumb-app').textContent = '찾지 못한 앱';
         $('#head').innerHTML = '<div><h1>앱을 찾지 못했어요</h1><div class="sub">모집이 끝났거나 지운 앱일 수 있어요.</div></div>';
         $('#main').innerHTML = '';
+        $('#status').hidden = true;
+        $('#detail').classList.remove('wide');
         $('#side').classList.remove('now');
         $('#side').innerHTML = '<div class="label">둘러보기</div><p class="ptext">지금 테스터를 모으는 앱은 둘러보기에 있어요.</p>'
           + '<a href="browse.html" class="btn">둘러보기로 가기<span aria-hidden="true">→</span></a>';
@@ -1522,7 +1523,10 @@
         + (A.intro ? `<p class="intro">${esc(A.intro)}</p>` : '<p class="intro empty">아직 앱 소개가 없어요.</p>')
         + (A.note ? `<div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line-soft)"><div class="label">테스터에게 할 말</div><p class="say">“${esc(A.note)}”</p></div>` : '')
         + '</section>';
-      const [html, now] = sideHtml();
+      $('#status').innerHTML = statusHtml();
+      $('#status').hidden = false;
+      const [html, now, wide] = sideHtml();
+      $('#detail').classList.toggle('wide', !!wide);
       $('#side').classList.toggle('now', now);
       $('#side').innerHTML = html;
     }
