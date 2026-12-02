@@ -502,3 +502,35 @@ details.g-st .g-body ul { margin-top: 0; }
   details.g-st > summary .zone { width: 100%; order: 5; margin: 0; }
   details.g-st .g-body { padding: 0 18px 18px; }
 }
+
+/* 운영 현황(ops.html, 운영자만 · 2026-12-02 캔버스 '운영 현황') — 맨 위 네 칸, 활동 표와 7일 흐름 막대, 최근 활동·답할 문의 줄 */
+.ops-tiles { margin-top: 24px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.otile { padding: 20px 22px; border-left: 1px solid var(--line-soft); }
+.otile:first-child { border-left: 0; }
+.otile.hot { border-left: 2px solid var(--lime); }
+.otile .n { margin-top: 8px; font-size: 40px; line-height: 46px; font-weight: 600; }
+.otile .n small { margin-left: 4px; font-family: var(--sans); font-size: 16px; font-weight: 500; color: var(--dim); }
+.ops-grid { margin-top: 16px; display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 16px; align-items: start; }
+.orow { display: grid; grid-template-columns: minmax(0, 1.4fr) 80px 80px 80px 150px; align-items: center; min-height: 46px; border-bottom: 1px solid var(--line-soft); font-size: 15px; }
+.orow:last-child { border-bottom: 0; }
+.orow.h { min-height: 36px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.orow .num { text-align: right; }
+.spark { display: flex; align-items: flex-end; justify-content: flex-end; gap: 3px; height: 22px; }
+.spark i { display: block; width: 12px; background: var(--line); }
+.spark i.f { background: var(--text); }
+.ev { display: grid; grid-template-columns: 52px 86px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--line-soft); font-size: 14px; line-height: 20px; }
+.ev:last-child { border-bottom: 0; }
+.ev .t { color: var(--dim); }
+.ev .k { color: var(--text-2); font-weight: 600; }
+.ev.q { grid-template-columns: 52px minmax(0, 1fr); }
+.ev.q b { font-weight: 600; }
+@media (max-width: 1080px) { .ops-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) {
+  .ops-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .otile:nth-child(3) { border-left: 0; }
+  .otile:nth-child(n+3) { border-top: 1px solid var(--line-soft); }
+  .otile .n { font-size: 32px; line-height: 38px; }
+  .orow { grid-template-columns: minmax(0, 1fr) 40px 40px 44px 76px; font-size: 14px; }
+  .spark { gap: 2px; }
+  .spark i { width: 8px; }
+}

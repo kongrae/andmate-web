@@ -31,7 +31,7 @@
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' },
     })
     : null;
-  const PROTECTED = ['my-apps', 'register', 'recruit', 'apply', 'progress'];
+  const PROTECTED = ['my-apps', 'register', 'recruit', 'apply', 'progress', 'ops'];
   let user = null;
   // 로그인 전 머리(소개·둘러보기·이용 순서·자주 묻는 질문)를 쓰는 화면. 도움말은 로그인 전이면 이쪽이다.
   const startLike = () => page === 'start' || ((page === 'browse' || page === 'help' || page === 'app') && live && !user); // 공개 화면(개발용 안내 줄을 숨긴다)
@@ -138,6 +138,7 @@
     progress: '진행판은 실제 기록이에요',
     help: '문의는 실제로 저장돼요 · 운영자가 이메일로 답해요',
     app: '신청과 테스터 되기는 실제로 저장돼요 · 설치 확인은 폰 앱에서',
+    ops: '운영 현황은 실제 기록이에요 · 운영자 표(operators)에 있는 계정만 봐요',
   };
   function drawLoginNotice() {
     drawNotice(me
@@ -179,6 +180,7 @@
     comment: (pid, text) => run(sb.rpc('leave_comment', { p_participation: pid, p_text: text })),
     sendInquiry: (topic, body, shot) => run(sb.rpc('send_inquiry', { p_topic: topic, p_body: body, p_shot: shot })),
     uploadShot: (path, file) => run(sb.storage.from('inquiry-shots').upload(path, file, { contentType: file.type, upsert: false })),
+    ops: () => run(sb.rpc('ops_overview')), // 운영 현황(운영자만, 아니면 42501)
   };
   // 저장이 안 됐을 때 보여 줄 말. 같은 값이 이미 있으면(23505) dup을 쓴다.
   function saveError(err, what, dup) {
@@ -1505,6 +1507,62 @@
       + `<a href="${go[1]}">${go[0]}</a>`;
   }
 
+  // ---------- 운영 현황 (운영자만, ops.html) ----------
+  // 서버 ops_overview()가 센 숫자를 그린다(날은 한국 시간으로 끊는다). 운영자가 아니면(42501) 내 앱으로 돌려보낸다.
+  // 열어 둔 동안 1분마다 다시 읽는다. 예시 모드는 data.js의 ops를 쓴다.
+  const OPS_KIND = { signup: '가입', app: '앱 등록', recruit: '모집 시작', join: '테스터 신청', became: '테스터 되기', installed: '설치 확인', done: '14일 채움', quit: '그만둠', comment: '한 줄 의견', inquiry: '문의' };
+  const OPS_TOPIC = { join: '참여·설치', poomasi: '품앗이 계산', apps: '내 앱·신청서', other: '그 밖에' }; // help.html 문의 주제와 같은 이름
+  async function initOps() {
+    const kind = (k) => OPS_KIND[k] || esc(k);
+    const topic = (t) => OPS_TOPIC[t] || esc(t || '');
+    const draw = (o) => {
+      const now = new Date(o.now);
+      const hm = (d) => `${two(d.getHours())}:${two(d.getMinutes())}`;
+      const yest = new Date(now); yest.setDate(yest.getDate() - 1);
+      const when = (s) => { const d = new Date(s); return sameDay(d, now) ? hm(d) : sameDay(d, yest) ? '어제' : mdDot(d); };
+      $('#ops-time').textContent = `${fmtToday(now)} · ${hm(now)}`;
+      const T = o.totals;
+      const tile = (label, n, unit, hot) => (hot
+        ? `<div class="otile hot"><div class="today"><span class="sq" aria-hidden="true"></span>${label}</div><div class="n mono lime">${n}<small>${unit}</small></div></div>`
+        : `<div class="otile"><div class="label">${label}</div><div class="n mono">${n}<small>${unit}</small></div></div>`);
+      $('#ops-tiles').innerHTML = tile('전체 가입', T.users, '명') + tile('모집 중인 앱', T.recruiting, '개')
+        + tile('테스트하는 중', T.testing, '건') + tile('답할 문의', T.inquiries, '개', T.inquiries > 0);
+      // 7일 흐름: 왼쪽이 6일 전, 오른쪽 끝이 오늘. 있는 날만 흰 막대.
+      const spark = (v) => { const m = Math.max(1, ...v); return `<div class="spark" aria-hidden="true">${v.map((x) => `<i${x ? ' class="f"' : ''} style="height:${Math.max(3, Math.round((x / m) * 22))}px"></i>`).join('')}</div>`; };
+      $('#ops-rows').innerHTML = '<div class="orow h" role="row"><span role="columnheader">활동</span><span class="num" role="columnheader">오늘</span><span class="num" role="columnheader">어제</span><span class="num" role="columnheader">7일</span><span class="num" role="columnheader">7일 흐름</span></div>'
+        + o.rows.map((r) => `<div class="orow" role="row"><span role="rowheader">${kind(r.kind)}</span><span class="num mono" role="cell">${r.today}</span>`
+          + `<span class="num mono" role="cell" style="color:var(--muted)">${r.yesterday}</span><span class="num mono" role="cell">${r.week}</span>`
+          + `<span role="cell" title="${r.days.join(' · ')}" aria-label="6일 전부터 오늘까지 ${r.days.join(', ')}">${spark(r.days)}</span></div>`).join('');
+      const who = (e) => (e.kind === 'inquiry' ? topic(e.who) : [e.who, e.app].filter(Boolean).map(esc).join(' · '));
+      $('#ops-recent').innerHTML = o.recent.length
+        ? o.recent.map((e) => `<div class="ev"><span class="t mono">${when(e.at)}</span><span class="k">${kind(e.kind)}</span><span>${who(e)}</span></div>`).join('')
+        : '<p class="dim" style="padding:10px 0;font-size:14px">아직 기록이 없어요</p>';
+      const n = T.inquiries;
+      $('#ops-ask').classList.toggle('now', n > 0);
+      $('#ops-ask-n').className = `mono ${n > 0 ? 'lime' : 'dim'}`;
+      $('#ops-ask-n').textContent = String(n);
+      const more = n - o.inquiries.length;
+      $('#ops-asks').innerHTML = (o.inquiries.length
+        ? o.inquiries.map((q) => `<div class="ev q"><span class="t mono">${when(q.created_at)}</span><span><b>${topic(q.topic)}</b> · ${esc(q.body)}</span></div>`).join('')
+        : '<p class="dim" style="padding-top:10px;font-size:14px">답할 문의가 없어요</p>')
+        + (more > 0 ? `<p class="dim" style="padding-top:10px;font-size:14px">그 밖에 ${more}개</p>` : '');
+    };
+    const show = () => { $('#ops-wait').hidden = true; $('#ops').hidden = false; };
+    if (!live) { draw(D.ops); show(); return; }
+    const load = async () => {
+      try {
+        draw(await api.ops());
+        show();
+      } catch (err) {
+        if (err && err.code === '42501') { location.replace('my-apps.html'); return; }
+        console.warn('운영 현황을 불러오지 못했어요', err);
+        if ($('#ops').hidden) $('#ops-wait').textContent = '불러오지 못했어요 · 잠시 뒤 다시 열어 주세요';
+      }
+    };
+    await load();
+    setInterval(() => { if (!document.hidden) load(); }, 60000);
+  }
+
   // ---------- 시작 ----------
   async function boot() {
     if (live) {
@@ -1532,7 +1590,7 @@
     if (live && user) drawLoginNotice();
     await ({
       start: initStart, guide: initGuide, 'my-apps': initMyApps, register: initRegister, recruit: initRecruit, apply: initApply,
-      progress: initProgress, browse: initBrowse, app: initApp, help: initHelp,
+      progress: initProgress, browse: initBrowse, app: initApp, help: initHelp, ops: initOps,
     })[page]?.();
     if (page === 'start' && new URLSearchParams(location.search).get('login') === 'fail') toast('로그인하지 못했어요 · 다시 해 주세요');
   }

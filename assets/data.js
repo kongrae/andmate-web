@@ -127,4 +127,39 @@ window.ANDMATE = {
       open: true, mine: false, app_id: null, kept: 6, quit: 0,
     },
   },
+
+  // 운영 현황 (서버 ops_overview()와 같은 모양, 캔버스 '운영 현황' 시안과 같은 숫자). 시각은 지금에서 거꾸로 센다.
+  ops: (() => {
+    const ago = (m) => new Date(Date.now() - m * 60000).toISOString();
+    const row = (kind, today, yesterday, week, days) => ({ kind, today, yesterday, week, days });
+    return {
+      now: new Date().toISOString(),
+      totals: { users: 42, recruiting: 6, testing: 23, inquiries: 2 },
+      rows: [
+        row('signup', 3, 1, 9, [0, 1, 2, 1, 1, 1, 3]),
+        row('app', 1, 0, 4, [0, 1, 1, 0, 1, 0, 1]),
+        row('recruit', 1, 0, 3, [0, 0, 1, 0, 1, 0, 1]),
+        row('join', 5, 2, 17, [1, 2, 3, 2, 2, 2, 5]),
+        row('became', 4, 2, 14, [1, 1, 3, 2, 1, 2, 4]),
+        row('installed', 3, 1, 11, [0, 1, 2, 2, 2, 1, 3]),
+        row('done', 0, 1, 2, [0, 0, 0, 1, 0, 1, 0]),
+        row('quit', 0, 0, 1, [0, 0, 1, 0, 0, 0, 0]),
+        row('comment', 2, 1, 6, [0, 1, 1, 1, 0, 1, 2]),
+      ],
+      recent: [
+        { kind: 'join', at: ago(8), who: '바다', app: '오늘 뭐 먹지' },
+        { kind: 'signup', at: ago(30), who: '하람', app: null },
+        { kind: 'installed', at: ago(59), who: '구름', app: '단어 카드' },
+        { kind: 'app', at: ago(155), who: '달', app: '가계부 한 줄' },
+        { kind: 'comment', at: ago(162), who: '해', app: '알람 메모' },
+        { kind: 'recruit', at: ago(200), who: '달', app: '가계부 한 줄' },
+        { kind: 'became', at: ago(233), who: '윤슬', app: '식물 물주기' },
+        { kind: 'inquiry', at: ago(325), who: 'join', app: null },
+      ],
+      inquiries: [
+        { created_at: ago(325), topic: 'join', body: '설치 버튼이 안 보여요. 테스트 페이지에서 계속 기다리라고만 나와요' },
+        { created_at: ago(60 * 26), topic: 'poomasi', body: '갚을 품앗이가 두 개로 나와요. 하나는 이미 끝낸 것 같아요' },
+      ],
+    };
+  })(),
 };
