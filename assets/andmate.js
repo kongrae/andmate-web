@@ -16,12 +16,11 @@
   const QR = '<a href="' + PLAY_TEST + '" target="_blank" rel="noopener" aria-label="AndMate 테스트 참여 페이지 열기" style="flex-shrink:0;display:block"><svg aria-hidden="true" width="84" height="84" viewBox="-2 -2 37 37" shape-rendering="crispEdges" style="display:block;background:#F2F3F5"><path fill="#0B0C0E" d="M0 0h7v1h-7zM9 0h2v1h-2zM12 0h1v1h-1zM14 0h1v1h-1zM16 0h1v1h-1zM18 0h4v1h-4zM23 0h1v1h-1zM26 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM15 1h2v1h-2zM18 1h1v1h-1zM20 1h1v1h-1zM24 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h1v1h-1zM10 2h3v1h-3zM14 2h1v1h-1zM16 2h1v1h-1zM19 2h1v1h-1zM21 2h1v1h-1zM23 2h1v1h-1zM26 2h1v1h-1zM28 2h3v1h-3zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h5v1h-5zM17 3h1v1h-1zM22 3h2v1h-2zM26 3h1v1h-1zM28 3h3v1h-3zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h1v1h-1zM12 4h1v1h-1zM14 4h4v1h-4zM19 4h3v1h-3zM23 4h1v1h-1zM26 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM14 5h1v1h-1zM17 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h7v1h-7zM8 7h1v1h-1zM16 7h1v1h-1zM20 7h4v1h-4zM0 8h1v1h-1zM2 8h5v1h-5zM11 8h1v1h-1zM13 8h2v1h-2zM17 8h1v1h-1zM19 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h5v1h-5zM1 9h1v1h-1zM4 9h1v1h-1zM7 9h2v1h-2zM11 9h3v1h-3zM18 9h4v1h-4zM23 9h2v1h-2zM26 9h2v1h-2zM29 9h2v1h-2zM32 9h1v1h-1zM0 10h1v1h-1zM2 10h1v1h-1zM6 10h2v1h-2zM10 10h7v1h-7zM21 10h1v1h-1zM28 10h1v1h-1zM30 10h2v1h-2zM0 11h2v1h-2zM5 11h1v1h-1zM8 11h1v1h-1zM10 11h4v1h-4zM18 11h5v1h-5zM24 11h1v1h-1zM26 11h1v1h-1zM28 11h3v1h-3zM2 12h2v1h-2zM5 12h3v1h-3zM10 12h2v1h-2zM14 12h4v1h-4zM19 12h1v1h-1zM22 12h3v1h-3zM28 12h2v1h-2zM31 12h1v1h-1zM0 13h2v1h-2zM3 13h1v1h-1zM5 13h1v1h-1zM10 13h1v1h-1zM15 13h1v1h-1zM17 13h4v1h-4zM23 13h1v1h-1zM26 13h1v1h-1zM31 13h2v1h-2zM1 14h2v1h-2zM4 14h1v1h-1zM6 14h1v1h-1zM8 14h5v1h-5zM14 14h3v1h-3zM22 14h1v1h-1zM24 14h3v1h-3zM28 14h4v1h-4zM2 15h1v1h-1zM4 15h1v1h-1zM7 15h1v1h-1zM10 15h3v1h-3zM15 15h1v1h-1zM20 15h4v1h-4zM25 15h6v1h-6zM0 16h4v1h-4zM5 16h4v1h-4zM13 16h1v1h-1zM15 16h4v1h-4zM22 16h2v1h-2zM25 16h1v1h-1zM27 16h2v1h-2zM32 16h1v1h-1zM0 17h1v1h-1zM3 17h2v1h-2zM7 17h1v1h-1zM10 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM18 17h2v1h-2zM21 17h1v1h-1zM23 17h1v1h-1zM25 17h3v1h-3zM29 17h4v1h-4zM1 18h6v1h-6zM10 18h4v1h-4zM15 18h1v1h-1zM20 18h3v1h-3zM25 18h4v1h-4zM30 18h2v1h-2zM1 19h2v1h-2zM4 19h2v1h-2zM12 19h2v1h-2zM15 19h1v1h-1zM20 19h3v1h-3zM24 19h1v1h-1zM26 19h7v1h-7zM1 20h1v1h-1zM6 20h5v1h-5zM13 20h3v1h-3zM18 20h1v1h-1zM24 20h2v1h-2zM27 20h3v1h-3zM0 21h1v1h-1zM5 21h1v1h-1zM7 21h1v1h-1zM10 21h1v1h-1zM12 21h1v1h-1zM14 21h7v1h-7zM23 21h1v1h-1zM26 21h1v1h-1zM29 21h1v1h-1zM32 21h1v1h-1zM0 22h1v1h-1zM3 22h1v1h-1zM6 22h3v1h-3zM11 22h4v1h-4zM17 22h1v1h-1zM22 22h1v1h-1zM28 22h1v1h-1zM31 22h1v1h-1zM0 23h1v1h-1zM5 23h1v1h-1zM10 23h1v1h-1zM12 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM19 23h5v1h-5zM28 23h5v1h-5zM0 24h1v1h-1zM2 24h2v1h-2zM6 24h1v1h-1zM10 24h2v1h-2zM13 24h2v1h-2zM16 24h2v1h-2zM19 24h1v1h-1zM22 24h7v1h-7zM31 24h1v1h-1zM8 25h1v1h-1zM11 25h4v1h-4zM16 25h5v1h-5zM24 25h1v1h-1zM28 25h1v1h-1zM30 25h3v1h-3zM0 26h7v1h-7zM10 26h1v1h-1zM12 26h1v1h-1zM15 26h1v1h-1zM17 26h1v1h-1zM22 26h3v1h-3zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h2v1h-2zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h2v1h-2zM11 27h5v1h-5zM17 27h2v1h-2zM20 27h2v1h-2zM23 27h2v1h-2zM28 27h4v1h-4zM0 28h1v1h-1zM2 28h3v1h-3zM6 28h1v1h-1zM8 28h1v1h-1zM12 28h5v1h-5zM19 28h1v1h-1zM22 28h1v1h-1zM24 28h6v1h-6zM31 28h1v1h-1zM0 29h1v1h-1zM2 29h3v1h-3zM6 29h1v1h-1zM8 29h1v1h-1zM10 29h3v1h-3zM14 29h2v1h-2zM18 29h4v1h-4zM24 29h2v1h-2zM28 29h5v1h-5zM0 30h1v1h-1zM2 30h3v1h-3zM6 30h1v1h-1zM8 30h1v1h-1zM11 30h2v1h-2zM14 30h3v1h-3zM18 30h1v1h-1zM20 30h1v1h-1zM22 30h2v1h-2zM26 30h2v1h-2zM29 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM9 31h1v1h-1zM11 31h2v1h-2zM15 31h1v1h-1zM21 31h2v1h-2zM26 31h1v1h-1zM28 31h1v1h-1zM30 31h1v1h-1zM0 32h7v1h-7zM8 32h1v1h-1zM10 32h2v1h-2zM15 32h3v1h-3zM22 32h3v1h-3zM27 32h1v1h-1zM31 32h1v1h-1z"/></svg></a>';
   const GROUP_LINK = '<a href="' + GROUP_PAGE + '" target="_blank" rel="noopener" style="color:var(--text);font-weight:600;border-bottom:1px solid var(--faint)">서비스 그룹</a>';
 
-  // 로그인 후 메뉴(2026-12-02 안 A, 사용자 결정): 둘러보기를 내 앱 옆에, '신청서'는 '출시 신청'으로
-  const MENU = [
-    ['my-apps', '내 앱', 'my-apps.html'], ['browse', '둘러보기', 'browse.html'], ['register', '앱 등록', 'register.html'],
-    ['recruit', '테스터 모으기', 'recruit.html'], ['apply', '출시 신청', 'apply.html'], ['help', '도움말', 'help.html'],
-  ];
-  const START_MENU = [['start', '소개', 'index.html'], ['browse', '둘러보기', 'browse.html'], ['steps', '이용 순서', 'index.html#steps'], ['faq', '자주 묻는 질문', 'help.html']];
+  // 메뉴는 로그인 전후 하나다(2026-12-02 사용자 '메뉴 하나로'). 앱마다 하는 일(앱 등록·테스터 모으기·진행판·출시 신청)은
+  // '내 앱' 표의 '다음 할 일'과 '+ 새 앱 올리기'로 들어가고, 그 화면들에서는 메뉴의 '내 앱'이 켜진다.
+  const MENU = [['start', '소개', 'index.html'], ['browse', '둘러보기', 'browse.html'], ['my-apps', '내 앱', 'my-apps.html'], ['help', '도움말', 'help.html']];
+  const UNDER_MY_APPS = ['progress', 'register', 'recruit', 'apply'];
+  const signedIn = () => !live || !!user; // 예시 모드는 로그인한 것처럼 보인다
 
   // ---------- 로그인 (Supabase) ----------
   // config.js에 연결 값이 있으면 실제 구글 로그인, 없으면 예시 모드(로그인 없이 예시 데이터)로 돈다.
@@ -35,7 +34,7 @@
   const PROTECTED = ['my-apps', 'register', 'recruit', 'apply', 'progress'];
   let user = null;
   // 로그인 전 머리(소개·둘러보기·이용 순서·자주 묻는 질문)를 쓰는 화면. 도움말은 로그인 전이면 이쪽이다.
-  const startLike = () => page === 'start' || ((page === 'browse' || page === 'help') && live && !user); // 둘러보기·도움말은 로그인 전에만 소개 메뉴
+  const startLike = () => page === 'start' || ((page === 'browse' || page === 'help') && live && !user); // 공개 화면(개발용 안내 줄을 숨긴다)
 
   // 구글 로그인: 구글에서 ID 토큰을 바로 받아(돌아올 곳 my-apps.html) Supabase에 넘긴다. 폰 앱과 같은 방식이다.
   // Supabase를 거쳐 가면 구글 계정 선택 창에 'xxx.supabase.co(으)로 이동'이 보여서, 우리 주소로 돌아오게 바꿨다(2026-12-02).
@@ -93,20 +92,15 @@
   function drawTop() {
     const top = $('#top');
     if (!top) return;
-    const isStart = startLike();
-    const cur = { progress: 'my-apps', help: isStart ? 'faq' : 'help' }[page] || page; // 진행판은 '내 앱' 아래
-    const items = (isStart ? START_MENU : MENU).map(([id, label, href]) =>
-      `<a href="${href}" class="navi${id === cur ? ' on' : ''}"${id === cur ? ' aria-current="page"' : ''}>${label}</a>`).join('');
+    const cur = UNDER_MY_APPS.includes(page) ? 'my-apps' : page;
+    // 로그인 전에 '내 앱'을 누르면 그냥 소개로 되돌아가지 않고 구글 로그인을 시작한다(로그인 뒤 내 앱으로 온다)
+    const items = MENU.map(([id, label, href]) =>
+      `<a href="${href}" class="navi${id === cur ? ' on' : ''}"${id === cur ? ' aria-current="page"' : ''}${id === 'my-apps' && !signedIn() ? ' data-action="signin"' : ''}>${label}</a>`).join('');
     const email = live ? (user && user.email) || '' : D.me.email;
-    let right;
-    if (isStart) {
-      right = live && user
-        ? `<span class="mono">${esc(email)}</span><a href="my-apps.html" class="btn sm">내 앱으로</a>`
-        : '<a href="my-apps.html" data-action="signin">로그인</a><a href="my-apps.html" class="btn sm" data-action="signin">구글로 시작하기</a>';
-    } else {
-      right = `<span class="mono">${esc(email)}</span><a href="index.html" data-action="signout">로그아웃</a>`;
-    }
-    top.innerHTML = `<div class="wrap"><a href="${isStart ? 'index.html' : 'my-apps.html'}" class="logo">${LOGO}<span>AndMate</span></a>`
+    const right = signedIn()
+      ? `<span class="mono">${esc(email)}</span><a href="index.html" data-action="signout">로그아웃</a>`
+      : '<a href="my-apps.html" class="btn sm" data-action="signin">구글로 시작하기</a>';
+    top.innerHTML = `<div class="wrap"><a href="index.html" class="logo">${LOGO}<span>AndMate</span></a>`
       + `<nav class="menu" aria-label="주 메뉴">${items}</nav><div class="who">${right}</div></div>`;
   }
   // 실제 로그인일 때만 머리 밑에 한 줄: 무엇이 실제고 무엇이 아직 예시인지
@@ -278,6 +272,8 @@
       + '<path d="M130 342 L64 404 L-6 404" fill="none" stroke="#3A3F47"/><circle cx="130" cy="342" r="3" fill="#D4F55A"/>';
     $('#dial').insertAdjacentHTML('afterbegin', dial(460, extra));
     $('#dial-num').innerHTML = odometer(12, 80, 84);
+    const heroGo = document.querySelector('.hero [data-action="signin"]');
+    if (heroGo && signedIn()) { heroGo.removeAttribute('data-action'); heroGo.firstChild.textContent = '내 앱으로'; } // 로그인했으면 시작 버튼 대신
     $('#recruiting').innerHTML = recruiting.length ? recruiting.map((a, i) => {
       const seats = Math.max(12 - a.testers, 0);
       const color = seats >= 9 ? 'var(--lime)' : 'var(--text)';
