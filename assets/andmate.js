@@ -292,6 +292,7 @@
     waiting: { label: '시작 전', color: 'var(--muted)', meter: 'var(--text)', next: '갚을 품앗이 보기 →', nextColor: 'var(--lime)', href: 'recruit.html', w: 700 },
     ready: { label: '신청 가능', color: 'var(--lime)', meter: 'var(--lime)', next: '신청서 보기 →', href: 'apply.html', w: 700 },
     recruiting: { label: '모집 중', color: 'var(--text)', meter: 'var(--text)', next: '테스터 더 모으기 →', href: 'recruit.html', w: 600 },
+    retest: { label: '추가 테스트', color: 'var(--text)', meter: 'var(--text)', next: '진행판 보기 →', href: 'progress.html', w: 600 },
     review: { label: '심사 중', color: '#8A9099', meter: '#5A6069', next: '결과 기다리는 중', href: 'apply.html', w: 500 },
     done: { label: '끝', color: '#8A9099', meter: '#5A6069', next: '심사 통과', href: '', w: 500 },
   };
@@ -306,7 +307,7 @@
     if (waiting) date = '갚으면 시작';
     else if (a.status === 'review' && a.applied_at) date = `${dayLabel(new Date(a.applied_at))} 신청함`;
     else if (a.status === 'ready' && a.ready_on) date = dayLabel(new Date(a.ready_on));
-    else if (a.status === 'recruiting' && a.ready_on) date = `${dayLabel(new Date(a.ready_on))}*`;
+    else if ((a.status === 'recruiting' || a.status === 'retest') && a.ready_on) date = `${dayLabel(new Date(a.ready_on))}*`;
     return { id: a.id, name: a.name, pkg: a.package_name, status, testers: filled ? a.done : a.testers, date };
   }
   async function initMyApps() {
@@ -655,6 +656,7 @@
     review: { line: '심사 중', title: '심사 결과를 기다리고 있어요' },
     done: { line: '심사 통과', title: '심사를 통과했어요' },
     recruiting: { line: '신청 가능 전', title: '신청서 답 초안을 미리 볼 수 있어요' },
+    retest: { line: '추가 테스트 중', title: '14일 더 테스트하고 다시 신청해요' },
   };
   const writeQ = (ko, en, srcKo = '', srcEn = '') => ({
     write: true,
@@ -734,6 +736,7 @@
       let line = st.line;
       if (rec.status === 'ready' && rec.ready_on && sameDay(new Date(rec.ready_on), new Date())) line = '오늘 신청 가능';
       if (rec.status === 'review' && rec.applied_at) line = `심사 중 · ${dayLabel(new Date(rec.applied_at))} 신청함`;
+      if (rec.status === 'retest' && rec.ready_on) line = `추가 테스트 중 · ${dayLabel(new Date(rec.ready_on))} 다시 신청 가능(예상)`;
       $('#apply-state').textContent = line;
       $('#apply-title').textContent = st.title;
       const cur = { ready: 0, review: 3 }[rec.status];
@@ -747,6 +750,8 @@
       $('#applied').disabled = rec.status !== 'ready';
       $('#applied-desc').textContent = rec.status === 'recruiting'
         ? '테스터 12명이 14일을 채우면 누를 수 있어요'
+        : rec.status === 'retest'
+        ? '검토일부터 테스터 12명이 14일을 더 채우면 다시 누를 수 있어요'
         : `테스터 ${rec.testers}명에게 '결과 나올 때까지 두세요' 알림이 가요`;
       $('#result').hidden = rec.status !== 'review';
     }
@@ -814,7 +819,7 @@
       const passed = b.dataset.result === 'pass';
       try {
         await api.markResult(rec.request_id, passed);
-        await reload(passed ? '심사 통과를 적었어요' : '떨어진 것을 적었어요 · 테스트를 이어 가고 다시 신청해요');
+        await reload(passed ? '심사 통과를 적었어요' : '떨어진 것을 적었어요 · 오늘부터 14일 더 테스트하고 다시 신청해요. 테스터들에게 부탁 알림을 보냈어요');
       } catch (err) { toast(saveError(err, '저장')); }
     });
     drawState();
@@ -839,6 +844,9 @@
     switch (r.status) {
       case 'waiting': return ['시작 전', '갚을 품앗이를 채우면 모집이 바로 시작돼요'];
       case 'ready': return ['신청 가능', `테스터 ${r.done}명이 14일을 채웠어요 · <span class="lime">지금</span> 신청할 수 있어요`];
+      case 'retest': return ['추가 테스트', r.ready_on
+        ? `심사에서 테스트를 더 해 달라고 했어요 · ${when(r.ready_on)}에 다시 신청할 수 있어요`
+        : `심사에서 테스트를 더 해 달라고 했어요 · 테스터가 <span class="lime">12명</span> 이상 남아 있어야 해요`];
       case 'review': return ['심사 중', `${r.applied_at ? `${md(new Date(r.applied_at))}에 ` : ''}신청했어요 · 결과를 기다리고 있어요`];
       case 'done': return ['심사 통과', "심사를 통과했어요 · 테스터들에게 '지워도 돼요' 알림이 갔어요"];
       default:
@@ -923,7 +931,7 @@
     // 오른쪽 위 버튼: 앱 정보 고치기 + 지금 할 일 하나
     const NEXT = {
       registered: ['테스터 모으기', 'recruit.html'], waiting: ['갚을 품앗이 보기', 'recruit.html'], recruiting: ['테스터 더 모으기', 'recruit.html'],
-      ready: ['신청서 보기', 'apply.html'], review: ['신청서 보기', 'apply.html'],
+      ready: ['신청서 보기', 'apply.html'], review: ['신청서 보기', 'apply.html'], retest: ['테스터 더 모으기', 'recruit.html'],
     }[r ? r.status : 'registered'];
     $('#app-actions').innerHTML = `<a href="register.html${q}" class="btn2">앱 정보 고치기</a>`
       + (NEXT ? `<a href="${NEXT[1]}${q}" class="btn">${NEXT[0]}<span aria-hidden="true">→</span></a>` : '');
@@ -935,9 +943,9 @@
     const care = ps.filter((p) => p.care).length;
     const stat = (l, v, unit, color) => `<div class="pstat"><span class="label">${l}</span><b class="mono"${color ? ` style="color:${color}"` : ''}>${v}${unit ? `<small>${unit}</small>` : ''}</b></div>`;
     $('#sum-stats').innerHTML = stat('참여한 사람', r ? r.testers : 0, '명')
-      + stat('14일 채운 사람', r ? r.done : 0, '명')
+      + stat(r && r.status === 'retest' ? '추가 14일 채운 사람' : '14일 채운 사람', r ? r.done : 0, '명')
       + stat('챙길 사람', care, '명', care ? 'var(--lime)' : '')
-      + stat(r && r.status === 'recruiting' ? '신청 가능일(예상)' : '신청 가능일', r && r.ready_on ? mdDot(new Date(r.ready_on)) : '—', '');
+      + stat(r && r.status === 'recruiting' ? '신청 가능일(예상)' : r && r.status === 'retest' ? '다시 신청(예상)' : '신청 가능일', r && r.ready_on ? mdDot(new Date(r.ready_on)) : '—', '');
     // 참여자
     let all = false;
     const SHOW = 9;
@@ -946,8 +954,11 @@
       const list = all ? ps : ps.slice(0, SHOW);
       $('#p-rows').innerHTML = list.length ? list.map((p) => {
         const st = P_STATE[p.state] || P_STATE.todo;
+        const extra = r && r.status === 'retest' && p.round_days != null && p.state !== 'quit' && p.state !== 'todo';
         const days = p.state === 'todo'
           ? '<span class="dim" style="font-size:13px">설치 전</span>'
+          : extra // 추가 테스트 중에는 검토일부터 며칠째인지
+          ? `<div style="display:flex;align-items:center;gap:10px">${d14(Math.min(p.round_days, 14))}<span class="mono muted" style="font-size:13px">+${p.round_days}/14</span></div>`
           : `<div style="display:flex;align-items:center;gap:10px">${d14(Math.min(p.days, 14))}<span class="mono muted" style="font-size:13px">${p.days}/14</span></div>`;
         return `<div class="ptr row${p.state === 'quit' ? ' off' : ''}" role="row">`
           + `<div role="cell" class="who">${esc(p.who)}${p.care ? '<span class="chip care">챙길 사람</span>' : ''}</div>`
