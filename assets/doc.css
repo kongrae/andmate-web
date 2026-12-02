@@ -1,0 +1,18 @@
+/* 문서 쪽(개인정보처리방침·이용 약관·계정 삭제 안내). 읽기 쉬운 단순한 모양만 쓴다. */
+:root{--ink:#161616;--sub:#5f5e5a;--line:#e3e2dd;--bg:#fbfaf7;--accent:#7a9a12}
+@media (prefers-color-scheme:dark){:root{--ink:#f1efe8;--sub:#b4b2a9;--line:#2c2c2a;--bg:#121211;--accent:#d4f55a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
+main{max-width:720px;margin:0 auto;padding:40px 20px 80px}
+h1{font-size:26px;line-height:1.35;margin:0 0 6px}
+h2{font-size:19px;margin:40px 0 10px;padding-top:20px;border-top:1px solid var(--line)}
+.sub{color:var(--sub);margin:0 0 24px}
+.mark{display:inline-block;width:10px;height:10px;background:var(--accent);margin-right:8px;vertical-align:middle}
+table{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:14.5px}
+th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+th{color:var(--sub);font-weight:500}
+a{color:inherit;text-underline-offset:3px}
+ul,ol{padding-left:22px}
+nav{margin:40px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+nav a{border:1px solid var(--line);padding:6px 14px;text-decoration:none;font-size:14px}
+footer{margin-top:48px;color:var(--sub);font-size:13px}

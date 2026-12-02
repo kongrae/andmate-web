@@ -1,0 +1,118 @@
+// 예시 데이터 — 로그인과 저장(Supabase)을 붙이기 전까지 화면을 채운다.
+// 사람, 앱, 숫자는 모두 지어낸 것이다. 시안(디자인 캔버스)과 같은 값을 쓴다.
+window.ANDMATE = {
+  me: { name: '하늘', email: 'ha•••••@gmail.com', joined: '11월 2일' },
+  today: '2026.11.30 월',
+  groupEmail: 'andmate-testers@googlegroups.com', // 실제 서비스 구글 그룹(2026-12-01 만듦). 예시 모드가 아니어도 이 주소를 보여 준다
+
+  // 시작하기 · 지금 테스터를 모으는 앱
+  recruiting: [
+    { name: '알람 메모', owner: '바다', testers: 1 },
+    { name: '단어 카드', owner: '해', testers: 3 },
+    { name: '식물 물주기', owner: '구름', testers: 7 },
+    { name: '가계부 한 줄', owner: '달', testers: 10 },
+  ],
+
+  // 내 앱 · status: ready(신청 가능) · recruiting(모집 중) · review(심사 중)
+  myApps: [
+    { name: '버스 언제 와', pkg: 'kr.sample.buswhen', status: 'ready', testers: 13, date: '오늘' },
+    { name: '물 한 잔', pkg: 'kr.sample.water', status: 'recruiting', testers: 9, date: '12월 14일*' },
+    { name: '하루 한 줄', pkg: 'kr.sample.oneline', status: 'review', testers: 12, date: '11월 27일 신청함' },
+  ],
+
+  // 품앗이 · 갚을(내가 테스트해 줄 차례) · 받을(내 다음 앱을 해 줄 사람) · 갚는 중
+  poomasi: {
+    owe: [{ who: '나무', app: '독서 타이머' }],
+    receive: [{ who: '윤슬' }, { who: '새벽' }],
+    repaying: [{ who: '별', app: '영수증 정리', days: 3 }],
+  },
+
+  // 앱 등록 · 테스터 모으기 예시 앱
+  newApp: { name: '알뜰 장보기', pkg: 'kr.sample.cartsaver' },
+  recruit: { count: 15, keepOpen: true, note: '장보기 목록을 하나 만들어 보고, 불편했던 점을 한 줄로 남겨 주세요.', owe: { who: '나무', app: '독서 타이머', days: 0 }, start: { month: 12, day: 14, weekday: '월요일' } },
+
+  // 신청서 초안 · 버스 언제 와
+  apply: {
+    app: '버스 언제 와',
+    stats: [
+      { label: { ko: '테스터', en: 'Testers' }, num: 14, unit: { ko: '명', en: '' } },
+      { label: { ko: '이어서 테스트한 날', en: 'Days in a row' }, num: 14, unit: { ko: '일', en: '' } },
+      { label: { ko: '14일 내내 설치해 둔 사람', en: 'Kept it all 14 days' }, num: 13, unit: { ko: '명', en: '' } },
+      { label: { ko: '받은 한 줄 의견', en: 'One-line comments' }, num: 9, unit: { ko: '개', en: '' } },
+    ],
+    questions: [
+      {
+        ko: { q: '테스터는 어떻게 모았나요?', a: '안드로이드 개발자들이 서로의 앱을 테스트해 주는 서비스(AndMate)에서 테스터 14명을 모았어요. 14일 동안 이어서 비공개 테스트를 했어요.', src: '기록에서 가져온 내용이에요 · 테스터 수, 참여 기간' },
+        en: { q: 'How did you recruit testers?', a: 'We recruited 14 testers through AndMate, a service where Android developers test each other\'s apps. The closed test ran for 14 days in a row.', src: 'From your records · tester count, test period' },
+      },
+      {
+        ko: { q: '테스터들은 어떻게 참여했나요?', a: '14명 가운데 13명은 14일 내내 앱을 설치해 두었고, 9명은 써 본 뒤 한 줄 의견을 남겼어요.', src: '기록에서 가져온 내용이에요 · 설치 기록, 한 줄 의견' },
+        en: { q: 'How did testers take part?', a: '13 of the 14 testers kept the app installed for all 14 days, and 9 left a one-line comment after trying it.', src: 'From your records · installs, one-line comments' },
+      },
+      {
+        ko: { q: '테스터에게서 어떤 의견을 받았나요?', a: '한 줄 의견 9개를 받았어요. 도착 시간이 1분씩 늦게 보인다는 의견과, 자주 가는 정류장을 맨 위에 두고 싶다는 의견이 많았어요.', src: '테스터가 남긴 한 줄 의견 9개를 모았어요' },
+        en: { q: 'What feedback did you receive?', a: 'We received 9 one-line comments. Many said arrival times showed about one minute late, and that they wanted their usual stops at the top.', src: 'Collected from 9 one-line comments' },
+      },
+      {
+        write: true,
+        ko: { q: '테스트 뒤에 무엇을 고쳤나요?', ph: '직접 써 주세요', src: 'AndMate는 무엇을 고쳤는지 알 수 없어서 비워 뒀어요. 한 줄 의견을 참고해 주세요.' },
+        en: { q: 'What did you change after the test?', ph: 'Write this yourself', src: 'AndMate can\'t know what you changed, so this is left blank. Use the one-line comments as a guide.' },
+      },
+      {
+        more: true,
+        ko: { q: '테스터를 모으기는 얼마나 쉬웠나요?', a: 'AndMate에 요청을 올린 뒤 9일 만에 12명이 모였어요. 개발자끼리 서로 테스트해 주는 방식이라 어렵지 않았어요.', src: '기록에서 가져온 내용이에요 · 모집 기간' },
+        en: { q: 'How easy was it to recruit testers?', a: 'After posting the request on AndMate, 12 testers joined within 9 days. Developers test each other\'s apps there, so it was not hard.', src: 'From your records · recruiting period' },
+      },
+      { more: true, write: true, ko: { q: '누구를 위한 앱인가요?', ph: '직접 써 주세요', src: '' }, en: { q: 'Who is the app for?', ph: 'Write this yourself', src: '' } },
+      { more: true, write: true, ko: { q: '사람들에게 어떤 도움이 되나요?', ph: '직접 써 주세요', src: '' }, en: { q: 'How does it help people?', ph: 'Write this yourself', src: '' } },
+      { more: true, write: true, ko: { q: '출시할 준비가 됐다고 어떻게 판단했나요?', ph: '직접 써 주세요', src: '' }, en: { q: 'How did you decide it is ready to launch?', ph: 'Write this yourself', src: '' } },
+    ],
+  },
+
+  // 예시 앱 아이콘 자리에 넣는 그림 글자. 실제 앱은 이름 첫 글자를 쓴다.
+  marks: {
+    '물 한 잔': '💧', '알람 메모': '⏰', '단어 카드': '🗃️', '오늘 뭐 먹지': '🍚', '식물 물주기': '🪴',
+    '가계부 한 줄': '💰', '타자 연습': '⌨️', '버스 언제 와': '🚌', '하루 한 줄': '✏️',
+  },
+
+  // 내 앱 진행판 · 물 한 잔 (서버 my_progress()와 같은 모양)
+  progress: {
+    app: { id: 'sample', name: '물 한 잔', package_name: 'kr.sample.water' },
+    request: { id: 'sample', status: 'recruiting', seats: 15, keep_open: true, started_at: '2026-11-24T10:00:00+09:00', applied_at: null, testers: 12, done: 0, ready_on: '2026-12-14T10:00:00+09:00' },
+    participants: [
+      { who: '나무', joined_at: '2026-11-24T10:00:00+09:00', state: 'keeping', days: 6, commented: true, care: false, kept: 12, quits: 0 },
+      { who: '바다', joined_at: '2026-11-25T10:00:00+09:00', state: 'keeping', days: 6, commented: true, care: false, kept: 8, quits: 0 },
+      { who: '해', joined_at: '2026-11-26T10:00:00+09:00', state: 'keeping', days: 5, commented: false, care: false, kept: 3, quits: 1 },
+      { who: '구름', joined_at: '2026-11-27T10:00:00+09:00', state: 'keeping', days: 4, commented: true, care: false, kept: 5, quits: 0 },
+      { who: '달', joined_at: '2026-11-27T11:00:00+09:00', state: 'todo', days: 0, commented: false, care: true, kept: 0, quits: 0 },
+      { who: '하람', joined_at: '2026-11-28T10:00:00+09:00', state: 'keeping', days: 3, commented: false, care: false, kept: 9, quits: 0 },
+      { who: '윤슬', joined_at: '2026-11-29T10:00:00+09:00', state: 'keeping', days: 2, commented: false, care: false, kept: 2, quits: 0 },
+      { who: '새벽', joined_at: '2026-11-30T09:00:00+09:00', state: 'todo', days: 0, commented: false, care: false, kept: 1, quits: 0 },
+      { who: '이슬', joined_at: '2026-11-30T10:00:00+09:00', state: 'keeping', days: 1, commented: false, care: false, kept: 6, quits: 0 },
+      { who: '노을', joined_at: '2026-11-30T11:00:00+09:00', state: 'keeping', days: 1, commented: false, care: false, kept: 4, quits: 0 },
+      { who: '다래', joined_at: '2026-11-30T12:00:00+09:00', state: 'keeping', days: 1, commented: false, care: false, kept: 7, quits: 0 },
+      { who: '소라', joined_at: '2026-11-30T13:00:00+09:00', state: 'todo', days: 0, commented: false, care: false, kept: 2, quits: 0 },
+      { who: '가람', joined_at: '2026-11-26T12:00:00+09:00', state: 'quit', days: 2, commented: false, care: false, kept: 4, quits: 2 },
+    ],
+    comment_count: 3,
+    comments: [
+      { who: '구름', comment: '목표 잔 수를 바꾸는 곳을 찾기 어려웠어요.', at: '2026-12-01T10:00:00+09:00' },
+      { who: '바다', comment: '위젯이 있으면 더 자주 쓸 것 같아요.', at: '2026-11-30T10:00:00+09:00' },
+      { who: '나무', comment: '알림이 두 번 울려요. 한 번이면 좋겠어요.', at: '2026-11-29T10:00:00+09:00' },
+    ],
+    receive: [
+      { who: '별', app: '영수증 정리', state: 'done', days: 14 },
+      { who: '루나', app: '사진 정리', state: 'keeping', days: 3 },
+    ],
+  },
+
+  // 둘러보기 (서버 public_browse()와 같은 모양, 모자란 순)
+  browse: [
+    { request_id: 's1', app: '알람 메모', owner: '바다', seats: 15, keep_open: true, started_at: '2026-11-29T10:00:00+09:00', testers: 1 },
+    { request_id: 's2', app: '단어 카드', owner: '해', seats: 15, keep_open: true, started_at: '2026-11-29T09:00:00+09:00', testers: 3 },
+    { request_id: 's3', app: '오늘 뭐 먹지', owner: '가을', seats: 15, keep_open: true, started_at: '2026-11-28T10:00:00+09:00', testers: 5 },
+    { request_id: 's4', app: '식물 물주기', owner: '구름', seats: 15, keep_open: true, started_at: '2026-11-27T10:00:00+09:00', testers: 7 },
+    { request_id: 's5', app: '가계부 한 줄', owner: '달', seats: 15, keep_open: true, started_at: '2026-11-25T10:00:00+09:00', testers: 10 },
+    { request_id: 's6', app: '타자 연습', owner: '하람', seats: 15, keep_open: true, started_at: '2026-11-24T10:00:00+09:00', testers: 11 },
+  ],
+};

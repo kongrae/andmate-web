@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AndMate · 도움말</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="assets/andmate.css">
+</head>
+<body data-page="help">
+<header class="top" id="top" style="min-height:72px"></header>
+<main class="wrap" style="padding-top:48px">
+<div class="rise"><h1 class="h44">도움말</h1><p class="lead">자주 막히는 것부터 모았어요. 답이 없으면 오른쪽에서 문의를 남겨 주세요.</p></div>
+<div class="two" style="margin-top:32px;grid-template-columns:minmax(0,1fr) 440px">
+<section class="panel rise" id="faq" aria-label="자주 막히는 것" style="animation-delay:.06s;padding:8px 32px 12px"></section>
+<section class="panel rise" id="ask" aria-label="문의 남기기" style="animation-delay:.12s;padding:26px 28px 28px">
+<h2 class="ptitle">문의 남기기</h2>
+<p class="pdesc">공개 게시판은 없어요. 남긴 문의는 운영자만 봐요.</p>
+<div id="ask-login" hidden>
+<p style="margin-top:20px;font-size:15px;line-height:24px;color:var(--text-2)">문의는 구글로 로그인한 뒤 남길 수 있어요. 답을 받을 이메일이 로그인한 계정으로 정해져요.</p>
+<a href="my-apps.html" class="btn" data-action="signin" style="margin-top:18px;width:100%">구글로 시작하기<span aria-hidden="true">→</span></a>
+</div>
+<form id="ask-form">
+<div class="label" style="margin-top:20px" id="topic-label">무엇이 막혔나요</div>
+<div class="seg2" id="topic" role="group" aria-labelledby="topic-label" style="margin-top:10px"><button type="button" data-topic="join" aria-pressed="true">참여·설치</button><button type="button" data-topic="poomasi" aria-pressed="false">품앗이 계산</button><button type="button" data-topic="apps" aria-pressed="false">내 앱·신청서</button><button type="button" data-topic="other" aria-pressed="false">그 밖에</button></div>
+<label class="label" for="ask-body" style="display:block;margin-top:20px">어떤 일이 있었나요</label>
+<textarea class="area" id="ask-body" maxlength="2000" style="margin-top:10px;min-height:132px" placeholder="예: 테스터 되기를 눌렀는데 '앱을 찾을 수 없음'이 떠요"></textarea>
+<div class="attach"><button type="button" class="plus" id="shot-add" aria-label="화면 사진 붙이기">+</button><span id="shot-name">화면 사진 붙이기 <span style="color:var(--faint)">(선택)</span></span><button type="button" id="shot-del" hidden style="margin-left:auto;padding:0;border:0;background:none;font-size:13px;color:var(--muted);border-bottom:1px solid var(--faint)">빼기</button></div>
+<input type="file" id="shot" accept="image/png,image/jpeg,image/webp" hidden>
+<div class="kv" style="margin-top:14px;border-top:1px solid var(--line-soft)"><span class="label">답을 받을 곳</span><span class="mono" id="ask-email" style="font-size:14px"></span></div>
+<button type="submit" class="btn" id="ask-send" style="margin-top:18px;width:100%">문의 보내기<span aria-hidden="true">→</span></button>
+<p class="hint" style="text-align:center">보통 하루 안에 이메일로 답해요</p>
+</form>
+</section>
+</div>
+</main>
+<footer class="wrap foot" id="foot"></footer>
+<script src="vendor/supabase.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/andmate.js"></script>
+</body>
+</html>

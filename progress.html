@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AndMate · 내 앱 진행판</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="assets/andmate.css">
+</head>
+<body data-page="progress">
+<header class="top" id="top" style="min-height:72px"></header>
+<main class="wrap" style="padding-top:36px">
+<nav class="crumb rise" aria-label="위치"><a href="my-apps.html">내 앱</a><i aria-hidden="true">›</i><b id="crumb-app"></b></nav>
+<div class="rise" style="margin-top:14px;display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+<span class="tile" id="app-tile" aria-hidden="true" style="width:56px;height:56px;border-radius:14px;font-size:26px"></span>
+<h1 id="app-name" style="font-size:40px;line-height:50px;font-weight:800;letter-spacing:-0.035em"></h1>
+<span class="mono" id="app-pkg" style="font-size:14px;color:var(--dim)"></span>
+<span class="chip" id="app-chip"></span>
+<span id="app-actions" style="margin-left:auto;display:flex;gap:12px;flex-wrap:wrap"></span>
+</div>
+<section class="panel now rise" aria-label="한 줄 결론" style="animation-delay:.06s;margin-top:24px;padding:26px 32px">
+<div class="today"><span class="dot blink" aria-hidden="true"></span><span id="sum-label"></span></div>
+<p id="sum-title" style="margin-top:10px;font-size:28px;line-height:38px;font-weight:800;letter-spacing:-0.03em"></p>
+<div class="pstats" id="sum-stats"></div>
+</section>
+<div class="two" style="margin-top:16px">
+<section class="panel rise" aria-label="참여자" style="animation-delay:.12s;padding:26px 28px 14px">
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap"><h2 class="ptitle">참여자<span class="mono dim" id="p-count" style="margin-left:10px;font-size:14px;font-weight:500"></span></h2><span class="dim" style="font-size:13px">요청자는 테스터를 내보내지 않아요</span></div>
+<div role="table" aria-label="참여자" style="margin-top:18px">
+<div class="ptr head" role="row" style="padding-bottom:12px;border-bottom:1px solid var(--line)"><span role="columnheader" class="th">이름</span><span role="columnheader" class="th">참여한 날</span><span role="columnheader" class="th">상태</span><span role="columnheader" class="th">며칠째</span><span role="columnheader" class="th">의견</span><span role="columnheader" class="th">약속 기록</span></div>
+<div id="p-rows"></div>
+</div>
+<button type="button" class="more" id="p-more" hidden></button>
+<p class="hint" style="margin:14px 0 0">· <b class="lime" style="font-weight:700">챙길 사람</b>: 참여하고 사흘이 지나도 설치 전인 테스터예요. AndMate가 알림을 저절로 보내요.</p>
+</section>
+<div class="stack">
+<section class="panel rise" aria-label="한 줄 의견" style="animation-delay:.18s;padding:24px 24px 12px">
+<div style="display:flex;align-items:baseline;justify-content:space-between"><h2 class="ptitle">한 줄 의견<span class="mono dim" id="c-count" style="margin-left:10px;font-size:14px;font-weight:500"></span></h2><a href="apply.html" id="c-apply" class="muted" style="font-size:13px">신청서에서 보기 ›</a></div>
+<div id="c-list" style="margin-top:4px"></div>
+</section>
+<section class="panel rise" aria-label="받을 품앗이" style="animation-delay:.22s;padding:24px">
+<h2 class="ptitle">받을 품앗이<span class="mono dim" id="r-count" style="margin-left:10px;font-size:14px;font-weight:500"></span></h2>
+<p class="pdesc">내가 먼저 해 줬는데 아직 내 앱을 시작하지 않은 사람. AndMate가 알림을 보내요.</p>
+<div id="r-list" style="margin-top:8px"></div>
+</section>
+<section class="panel rise" id="share" aria-label="모집 알리기" style="animation-delay:.26s;padding:24px">
+<h2 class="ptitle">모집 알리기</h2>
+<p class="pdesc">오픈채팅이나 커뮤니티에 붙여 보세요. 링크를 누르면 이 앱을 맨 앞에 보여 주고, 참여는 폰 앱으로 이어 줘요.</p>
+<div class="sharebox" id="share-text"></div>
+<button type="button" class="btn2" id="share-copy" style="margin-top:10px;height:44px;font-size:14px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 2H2v9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>문구와 링크 복사</button>
+<div style="margin-top:18px;display:flex;gap:14px;align-items:center">
+<div class="scard" id="share-card" aria-label="공유 카드 미리보기"></div>
+<div><b style="font-size:15px">공유 카드</b><p class="pdesc" style="margin-top:4px">앱 이름, 아이콘, 남은 자리를 담은 그림이에요.</p><button type="button" class="btn2" id="share-save" style="margin-top:10px;height:40px;padding:0 16px;font-size:14px">그림 저장</button></div>
+</div>
+</section>
+</div>
+</div>
+</main>
+<footer class="wrap foot" id="foot"></footer>
+<script src="vendor/supabase.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/andmate.js"></script>
+</body>
+</html>

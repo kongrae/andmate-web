@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AndMate · 앱 등록</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="assets/andmate.css">
+</head>
+<body data-page="register">
+<header class="top" id="top" style="min-height:72px"></header>
+<main class="wrap" style="padding-top:44px">
+<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:32px;flex-wrap:wrap">
+<div class="rise"><h1 class="ttl">앱 등록</h1><p class="muted" style="margin-top:10px;font-size:16px;line-height:24px">등록한 뒤에도 언제든 고치거나 지울 수 있어요.</p></div>
+<div class="rise progs" aria-label="등록 진행" style="animation-delay:.08s;display:flex;gap:8px">
+<div class="prog"><div class="t"><span class="mono lime">01</span>&nbsp;앱 정보</div><div class="b"><i id="bar1"></i></div></div>
+<div class="prog"><div class="t"><span class="mono lime">02</span>&nbsp;그룹 주소</div><div class="b"><i id="bar2"></i></div></div>
+<div class="prog"><div class="t"><span class="mono dim">03</span>&nbsp;링크 확인</div><div class="b"><i id="bar3"></i></div></div>
+</div>
+</div>
+<div class="two" style="margin-top:28px">
+<div class="stack">
+<section class="panel rise" aria-label="앱 정보" style="padding:26px 32px 28px">
+<div class="phead"><span class="stepno mono">01</span><h2 class="ptitle">앱 정보</h2><span id="st1" class="st auto"></span></div>
+<div style="margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px">
+<label><span class="flabel">앱 이름</span><input class="field" id="app-name" autocomplete="off" maxlength="40"></label>
+<label><span class="flabel">패키지명</span><input class="field mono" id="app-pkg" autocomplete="off" spellcheck="false" maxlength="150" style="font-size:15px"><span class="hint" id="pkg-hint" style="display:block"></span></label>
+</div>
+<div style="margin-top:20px;padding-top:20px;border-top:1px solid var(--line-soft);display:flex;align-items:center;gap:16px">
+<svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true" style="flex-shrink:0"><rect width="48" height="48" rx="12" fill="#3D7BFF"/><path d="M12 15h4l3.2 13.5h13.6L36 19H17.4" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="21" cy="33.5" r="2.2" fill="#FFFFFF"/><circle cx="31" cy="33.5" r="2.2" fill="#FFFFFF"/></svg>
+<div><span class="flabel">아이콘 <span style="font-weight:500;color:var(--dim)">(선택)</span></span><button type="button" style="margin-top:4px;padding:0;border:0;background:none;font-size:14px;font-weight:600;border-bottom:1px solid var(--faint)">다른 그림으로 바꾸기</button></div>
+</div>
+<div id="del-row" hidden style="margin-top:28px;padding-top:20px;border-top:1px solid var(--line-soft);display:flex;align-items:center;justify-content:space-between;gap:16px">
+<div><b style="font-size:15px">앱 지우기</b><p class="dim" style="margin-top:4px;font-size:13px">요청과 신청서 초안도 함께 지워져요</p></div>
+<button type="button" class="btn2" id="del-open" style="height:44px;font-size:14px;color:var(--muted)">앱 지우기</button></div>
+</section>
+<section class="panel rise" id="step2" aria-label="그룹 주소 넣기" style="animation-delay:.08s;padding:26px 32px 28px">
+<div class="phead"><span class="stepno mono">02</span><h2 class="ptitle">플레이 콘솔에 그룹 주소 넣기</h2><span id="st2" class="st auto"></span></div>
+<div class="path" style="margin-top:20px"><span>플레이 콘솔</span><i aria-hidden="true">›</i><span>테스트 및 출시</span><i aria-hidden="true">›</i><span>비공개 테스트</span><i aria-hidden="true">›</i><span class="last">테스터</span></div>
+<p style="margin-top:16px;font-size:16px;line-height:26px;color:var(--text-2)">테스터 목록에 아래 그룹 주소를 넣고 저장해 주세요.</p>
+<div style="margin-top:14px;display:flex;gap:10px">
+<div class="field mono" id="group-email" style="margin-top:0;flex:1;display:flex;align-items:center;font-size:17px;overflow:hidden;white-space:nowrap"></div>
+<button type="button" class="btn2" id="copy-group" style="height:52px;padding:0 20px;font-size:15px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 2H2v9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>복사</button>
+</div>
+<label class="check" style="margin-top:20px"><input type="checkbox" id="saved">테스터 목록에 넣고 저장했어요</label>
+</section>
+<section class="panel rise" aria-label="자동으로 만든 링크" style="animation-delay:.16s;padding:26px 32px 14px">
+<div class="phead"><span class="stepno mono">03</span><h2 class="ptitle">자동으로 만든 링크</h2><span id="st3" class="st auto">자동</span></div>
+<div style="margin-top:16px;border-top:1px solid var(--line)">
+<div class="linkrow"><span class="label">테스트 참여 링크</span><span class="mono" id="link-test"></span></div>
+<div class="linkrow"><span class="label">플레이 스토어 링크</span><span class="mono" id="link-store"></span></div>
+</div>
+</section>
+<div class="rise" style="animation-delay:.24s;margin-top:8px;display:flex;gap:12px"><a href="#" class="btn" id="finish">등록 끝내기<span aria-hidden="true">→</span></a><a href="my-apps.html" class="btn2">취소</a></div>
+</div>
+<aside class="panel rise" aria-label="테스터에게 보이는 모습" style="animation-delay:.1s;padding:26px 28px 20px">
+<div class="label">테스터에게 이렇게 보여요</div>
+<div class="pv">
+<div style="display:flex;align-items:center;gap:14px"><svg width="52" height="52" viewBox="0 0 48 48" aria-hidden="true" style="flex-shrink:0"><rect width="48" height="48" rx="12" fill="#3D7BFF"/><path d="M12 15h4l3.2 13.5h13.6L36 19H17.4" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="21" cy="33.5" r="2.2" fill="#FFFFFF"/><circle cx="31" cy="33.5" r="2.2" fill="#FFFFFF"/></svg><div><div id="pv-name" style="font-size:18px;line-height:26px;font-weight:700"></div><div class="muted" id="pv-owner" style="font-size:14px;line-height:20px">하늘님 앱</div></div></div>
+<div style="margin-top:20px;display:flex;align-items:baseline;justify-content:space-between"><span class="label">테스터</span><span class="mono" style="font-size:15px">0<span class="dim">/12</span></span></div>
+<div aria-hidden="true" style="margin-top:8px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px"><i style="display:block;height:8px;background:var(--line)"></i><i style="display:block;height:8px;background:var(--line)"></i><i style="display:block;height:8px;background:var(--line)"></i><i style="display:block;height:8px;background:var(--line)"></i><i style="display:block;height:8px;background:var(--line)"></i><i style="display:block;height:8px;background:var(--line)"></i><i style="display:block;height:8px;background:var(--line)"></i><i style="display:block;height:8px;background:var(--line)"></i><i style="display:block;height:8px;background:var(--line)"></i><i style="display:block;height:8px;background:var(--line)"></i><i style="display:block;height:8px;background:var(--line)"></i><i style="display:block;height:8px;background:var(--line)"></i></div>
+<div style="margin-top:18px;height:46px;border:1px dashed var(--line-strong);display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--dim)">모집을 시작하면 열려요</div>
+</div>
+<div style="margin-top:14px"><div class="kv"><span class="label">링크</span><span>패키지명으로 자동</span></div><div class="kv"><span class="label">그룹 주소</span><span>모든 앱에 같은 주소</span></div></div>
+</aside>
+</div>
+</main>
+<footer class="wrap foot" id="foot"></footer>
+<script src="vendor/supabase.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/andmate.js"></script>
+</body>
+</html>

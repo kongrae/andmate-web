@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AndMate · 테스터 모으기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="assets/andmate.css">
+</head>
+<body data-page="recruit">
+<header class="top" id="top" style="min-height:72px"></header>
+<main class="wrap" style="padding-top:36px">
+<nav class="crumb rise" aria-label="위치"><a href="my-apps.html">내 앱</a><i aria-hidden="true">›</i><span id="crumb-app">알뜰 장보기</span><i aria-hidden="true">›</i><b>테스터 모으기</b></nav>
+<div class="rise" style="margin-top:14px;display:flex;align-items:baseline;gap:18px;flex-wrap:wrap"><h1 class="ttl">테스터 모으기</h1><span id="app-name" style="font-size:16px;font-weight:600"></span><span class="mono dim" id="app-pkg" style="font-size:14px"></span></div>
+<div class="two" style="margin-top:28px">
+<div class="stack">
+<section class="panel rise" aria-label="모집 인원" style="padding:26px 32px 26px">
+<div class="phead"><span class="stepno mono">01</span><h2 class="ptitle">모집 인원</h2></div>
+<div style="margin-top:20px;display:flex;align-items:center;gap:28px;flex-wrap:wrap">
+<div style="display:flex;align-items:center"><button type="button" class="stp" id="dec" aria-label="한 명 줄이기">−</button><span class="mono" id="count" aria-live="polite" style="width:96px;text-align:center;font-size:44px;line-height:52px;font-weight:600;letter-spacing:-0.03em"></span><button type="button" class="stp" id="inc" aria-label="한 명 늘리기">+</button></div>
+<div><div id="count-desc" style="font-size:17px;line-height:24px;font-weight:700"></div><div class="hint" style="margin-top:4px">중간에 빠지는 사람이 있어도 12명을 지켜요</div></div>
+</div>
+<div aria-hidden="true" style="margin-top:26px"><div class="seatrow" id="seats"></div><div class="dims"><div class="dim-line" style="width:546px"><span>기준 12명</span></div><div class="dim-line plus" id="dim-plus"><span id="dim-plus-label"></span></div></div></div>
+<div style="margin-top:20px;padding-top:18px;border-top:1px solid var(--line-soft);display:flex;align-items:center;justify-content:space-between;gap:16px"><span id="keep-label" style="font-size:16px;line-height:22px;font-weight:600">자리가 다 차도 계속 받기</span><span style="display:flex;align-items:center;gap:12px"><span id="keep-state" style="font-size:13px;font-weight:700"></span><button type="button" class="tog" id="keep" role="switch" aria-labelledby="keep-label"><i></i></button></span></div>
+</section>
+<section class="panel rise" aria-label="테스터에게 할 말" style="animation-delay:.08s;padding:26px 32px 24px">
+<div class="phead"><span class="stepno mono">02</span><h2 class="ptitle">테스터에게 할 말 <span style="font-size:15px;font-weight:500;color:var(--dim)">(선택)</span></h2></div>
+<textarea class="area" id="note" maxlength="200" aria-label="테스터에게 할 말" style="margin-top:18px"></textarea>
+<div style="margin-top:10px;display:flex;justify-content:space-between;font-size:13px;line-height:20px;color:var(--dim)"><span>참여 순서는 AndMate가 알려 줘요</span><span class="mono" id="note-count"></span></div>
+</section>
+<section class="panel now rise" id="owe-panel" aria-label="갚을 품앗이 확인" style="animation-delay:.16s;padding:26px 32px 28px">
+<div class="phead"><span class="stepno mono">03</span><h2 class="ptitle">갚을 품앗이 확인</h2><span class="st now" id="owe-st"><span class="sq blink" aria-hidden="true"></span>할 차례</span></div>
+<div style="margin-top:20px;display:flex;align-items:center;gap:28px;flex-wrap:wrap">
+<div style="flex:1;min-width:260px"><p id="owe-text" style="font-size:17px;line-height:28px;font-weight:600"></p><div id="owe-bar" style="margin-top:14px;display:flex;align-items:center;gap:14px"></div><p class="hint" id="owe-hint" style="margin-top:10px"></p></div>
+<a href="#" class="btn2" id="phone">폰 앱에서 참여하기<span aria-hidden="true">↗</span></a>
+</div>
+</section>
+<div class="rise" style="animation-delay:.24s;margin-top:8px;display:flex;gap:12px"><a href="#" class="btn" id="post">요청 올려 두기<span aria-hidden="true">→</span></a><a href="my-apps.html" class="btn2">취소</a></div>
+</div>
+<aside class="panel rise" aria-label="올라갈 요청" style="animation-delay:.1s;padding:26px 28px 24px">
+<div class="label">이렇게 올라가요</div>
+<div style="margin-top:16px;padding:20px;border:1px solid #2A2E35;background:var(--bg)">
+<div class="dim" id="start-label" style="font-size:13px;line-height:18px">시작 예상</div>
+<div style="margin-top:6px;display:flex;align-items:baseline;gap:4px"><span class="mono" id="start-month" style="font-size:44px;line-height:50px;font-weight:600;letter-spacing:-0.03em"></span><span class="muted" style="margin-right:10px;font-size:18px">월</span><span class="mono" id="start-day" style="font-size:44px;line-height:50px;font-weight:600;letter-spacing:-0.03em"></span><span class="muted" style="font-size:18px">일</span></div>
+<div class="muted" id="start-note" style="margin-top:8px;font-size:14px;line-height:20px"></div>
+</div>
+<div style="margin-top:12px">
+<div class="kv"><span class="label">앱</span><span id="sum-app" style="font-weight:600"></span></div>
+<div class="kv"><span class="label">모집 인원</span><span><span class="mono" id="sum-count"></span>명</span></div>
+<div class="kv"><span class="label">다 차도 계속 받기</span><span id="sum-keep" style="font-weight:700"></span></div>
+<div class="kv"><span class="label">테스터에게 할 말</span><span id="sum-note"></span></div>
+</div>
+<p class="hint" style="margin-top:14px">모집 중에도 인원과 할 말을 고칠 수 있어요.</p>
+</aside>
+</div>
+</main>
+<footer class="wrap foot" id="foot"></footer>
+<script src="vendor/supabase.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/andmate.js"></script>
+</body>
+</html>

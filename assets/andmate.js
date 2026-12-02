@@ -1,0 +1,1141 @@
+// AndMate 웹 공통 — 머리·꼬리, 작은 도구, 화면마다 그리기.
+// 실제 로그인일 때 내 앱·앱 등록·테스터 모으기는 Supabase에 저장한다. 나머지와 예시 모드는 data.js(예시)를 쓴다.
+(function () {
+  'use strict';
+  const D = window.ANDMATE;
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const page = document.body.dataset.page;
+
+  const LOGO = '<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="8.5" width="17" height="17" fill="none" stroke="#F2F3F5" stroke-width="1.6"/><rect x="9" y="2" width="17" height="17" fill="#D4F55A"/></svg>';
+  const COPY = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 2H2v9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+  const QR = '<svg aria-label="폰 앱 열기 QR" width="72" height="72" viewBox="0 0 21 21" shape-rendering="crispEdges" style="flex-shrink:0;padding:5px;background:#F2F3F5;box-sizing:content-box"><path fill="#0B0C0E" d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM14 0h7v7h-7zM15 1v5h5V1zM16 2h3v3h-3zM0 14h7v7H0zM1 15v5h5v-5zM2 16h3v3H2zM8 0h1v1H8zM10 0h2v1h-2zM9 2h2v1H9zM8 4h1v2H8zM11 4h2v1h-2zM10 6h1v2h-1zM8 8h2v1H8zM12 8h1v1h-1zM0 8h1v1H0zM2 8h2v1H2zM5 9h2v1H5zM1 10h2v1H1zM4 11h1v2H4zM0 12h2v1H0zM14 8h2v1h-2zM17 8h1v2h-1zM19 9h2v1h-2zM15 10h1v1h-1zM13 11h2v1h-2zM18 11h1v1h-1zM8 10h3v1H8zM9 12h2v1H9zM12 12h1v2h-1zM8 14h1v1H8zM10 14h2v1h-2zM9 16h1v2H9zM11 17h2v1h-2zM8 19h2v1H8zM12 19h1v2h-1zM14 13h1v1h-1zM16 13h3v1h-3zM20 13h1v2h-1zM14 15h2v1h-2zM17 15h1v1h-1zM19 16h1v1h-1zM14 17h1v2h-1zM16 17h2v1h-2zM15 19h3v1h-3zM19 19h2v2h-2z"/></svg>';
+
+  const MENU = [
+    ['my-apps', '내 앱', 'my-apps.html'], ['register', '앱 등록', 'register.html'],
+    ['recruit', '테스터 모으기', 'recruit.html'], ['apply', '신청서', 'apply.html'], ['help', '도움말', 'help.html'],
+  ];
+  const START_MENU = [['start', '소개', 'index.html'], ['browse', '둘러보기', 'browse.html'], ['steps', '이용 순서', 'index.html#steps'], ['faq', '자주 묻는 질문', 'help.html']];
+
+  // ---------- 로그인 (Supabase) ----------
+  // config.js에 연결 값이 있으면 실제 구글 로그인, 없으면 예시 모드(로그인 없이 예시 데이터)로 돈다.
+  const CFG = window.ANDMATE_CONFIG || {};
+  const live = !!(CFG.supabaseUrl && CFG.supabaseKey && window.supabase);
+  const sb = live
+    ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' },
+    })
+    : null;
+  const PROTECTED = ['my-apps', 'register', 'recruit', 'apply', 'progress'];
+  let user = null;
+  // 로그인 전 머리(소개·둘러보기·이용 순서·자주 묻는 질문)를 쓰는 화면. 도움말은 로그인 전이면 이쪽이다.
+  const startLike = () => page === 'start' || page === 'browse' || (page === 'help' && live && !user);
+
+  async function signIn() {
+    if (!live) { location.href = 'my-apps.html'; return; }
+    if (user) { location.href = 'my-apps.html'; return; }
+    const { error } = await sb.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: new URL('my-apps.html', location.href).href, queryParams: { prompt: 'select_account' } },
+    });
+    if (error) toast('로그인을 시작하지 못했어요');
+  }
+  async function signOut() {
+    if (live) await sb.auth.signOut();
+    location.href = 'index.html';
+  }
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-action]');
+    if (!a) return;
+    if (a.dataset.action === 'signin') { e.preventDefault(); signIn(); }
+    if (a.dataset.action === 'signout') { e.preventDefault(); signOut(); }
+  });
+
+  // ---------- 머리·꼬리 ----------
+  function drawTop() {
+    const top = $('#top');
+    if (!top) return;
+    const isStart = startLike();
+    const cur = { progress: 'my-apps', help: isStart ? 'faq' : 'help' }[page] || page; // 진행판은 '내 앱' 아래
+    const items = (isStart ? START_MENU : MENU).map(([id, label, href]) =>
+      `<a href="${href}" class="navi${id === cur ? ' on' : ''}"${id === cur ? ' aria-current="page"' : ''}>${label}</a>`).join('');
+    const email = live ? (user && user.email) || '' : D.me.email;
+    let right;
+    if (isStart) {
+      right = live && user
+        ? `<span class="mono">${esc(email)}</span><a href="my-apps.html" class="btn sm">내 앱으로</a>`
+        : '<a href="my-apps.html" data-action="signin">로그인</a><a href="my-apps.html" class="btn sm" data-action="signin">구글로 시작하기</a>';
+    } else {
+      right = `<span class="mono">${esc(email)}</span><a href="index.html" data-action="signout">로그아웃</a>`;
+    }
+    top.innerHTML = `<div class="wrap"><a href="${isStart ? 'index.html' : 'my-apps.html'}" class="logo">${LOGO}<span>AndMate</span></a>`
+      + `<nav class="menu" aria-label="주 메뉴">${items}</nav><div class="who">${right}</div></div>`;
+  }
+  // 실제 로그인일 때만 머리 밑에 한 줄: 무엇이 실제고 무엇이 아직 예시인지
+  function drawNotice(text) {
+    // 개발용 안내라 맥 안 서버에 붙었을 때만 보인다(공개 웹에서는 숨김)
+    if (!live || startLike() || !/127\.0\.0\.1|localhost/.test(CFG.supabaseUrl)) return;
+    let n = $('#devnote');
+    if (!n) {
+      n = document.createElement('div');
+      n.id = 'devnote';
+      n.className = 'devnote';
+      $('#top').insertAdjacentElement('afterend', n);
+    }
+    n.innerHTML = `<div class="wrap"><span class="sq" aria-hidden="true"></span>${esc(text)}</div>`;
+  }
+  const NOTICE = {
+    'my-apps': '내 앱과 품앗이는 실제 기록이에요 · 참여는 폰 앱을 만든 뒤에 생겨요',
+    register: '등록하면 실제로 저장돼요',
+    recruit: '요청을 올리면 실제로 저장돼요 · 참여는 폰 앱을 만든 뒤에 생겨요',
+    apply: '숫자와 의견은 실제 기록이에요 · 테스터 알림은 알림 단계에서 붙여요',
+    progress: '진행판은 실제 기록이에요',
+    help: '문의는 실제로 저장돼요 · 운영자가 이메일로 답해요',
+  };
+  function drawLoginNotice() {
+    drawNotice(me
+      ? `로그인됨 · ${ownerName()}님 · ${NOTICE[page] || ''}`
+      : '로그인은 됐어요 · 내 정보 표(profiles)를 아직 못 읽어요');
+  }
+
+  // ---------- 저장 (Supabase) ----------
+  // 실제 로그인일 때만 쓴다. 각자 자기 앱과 요청만 읽고 쓸 수 있다(표마다 RLS).
+  let me = null; // 내 정보(profiles 한 줄)
+  const ownerName = () => (me && (me.name || (me.email || '').split('@')[0])) || '나';
+  const run = (p) => p.then(({ data, error }) => { if (error) throw error; return data; });
+  const APP_COLS = 'id, name, package_name';
+  const api = {
+    profile: () => run(sb.from('profiles').select('name, email').eq('id', user.id).maybeSingle()),
+    myApps: () => run(sb.rpc('my_apps')), // 테스터 수, 신청 가능일까지 서버가 센다
+    poomasi: () => run(sb.rpc('my_poomasi')),
+    gate: () => run(sb.rpc('my_gate')), // 새 요청을 멈추게 하는 갚을 품앗이(없으면 null)
+    apply: (requestId) => run(sb.rpc('my_apply', requestId ? { p_request: requestId } : {})), // 신청서에 쓸 기록
+    saveAnswers: (requestId, answers) => run(sb.from('requests').update({ apply_answers: answers }).eq('id', requestId).select('id').single()),
+    markApplied: (requestId) => run(sb.rpc('mark_applied', { p_request: requestId })),
+    markResult: (requestId, passed) => run(sb.rpc('mark_result', { p_request: requestId, p_passed: passed })),
+    app: (id) => run(sb.from('apps').select(APP_COLS).eq('id', id).maybeSingle()),
+    latestApp: () => run(sb.from('apps').select(APP_COLS).order('created_at', { ascending: false }).limit(1).maybeSingle()),
+    createApp: (row) => run(sb.from('apps').insert(row).select('id').single()),
+    updateApp: (id, row) => run(sb.from('apps').update(row).eq('id', id).select('id').single()),
+    request: (appId) => run(sb.from('requests').select('id, seats, keep_open, note, status, started_at').eq('app_id', appId).maybeSingle()),
+    createRequest: (row) => run(sb.from('requests').insert(row).select('id').single()),
+    updateRequest: (id, row) => run(sb.from('requests').update(row).eq('id', id).select('id').single()),
+    progress: (appId) => run(sb.rpc('my_progress', { p_app: appId })), // 진행판 한 번에(없거나 남의 앱이면 null)
+    deleteApp: (appId) => run(sb.rpc('delete_app', { p_app: appId })), // 알림을 보낸 테스터 수
+    browse: () => run(sb.rpc('public_browse')), // 로그인 전에도 부른다
+    sendInquiry: (topic, body, shot) => run(sb.rpc('send_inquiry', { p_topic: topic, p_body: body, p_shot: shot })),
+    uploadShot: (path, file) => run(sb.storage.from('inquiry-shots').upload(path, file, { contentType: file.type, upsert: false })),
+  };
+  // 저장이 안 됐을 때 보여 줄 말. 같은 값이 이미 있으면(23505) dup을 쓴다.
+  function saveError(err, what, dup) {
+    console.warn(`${what}하지 못했어요`, err);
+    if (err && err.code === '23505' && dup) return dup;
+    if (err && err.code === 'P0001' && err.message) return err.message; // 서버가 쉬운 말로 알려 준 까닭
+    return `${what}하지 못했어요 · 잠시 뒤 다시 해 주세요`;
+  }
+  const appParam = () => new URLSearchParams(location.search).get('app');
+
+  // ---------- 날짜 ----------
+  const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+  const two = (n) => String(n).padStart(2, '0');
+  const fmtToday = (d) => `${d.getFullYear()}.${two(d.getMonth() + 1)}.${two(d.getDate())} ${WEEK[d.getDay()]}`;
+  const sameDay = (a, b) => a.toDateString() === b.toDateString();
+  const dayLabel = (d) => (sameDay(d, new Date()) ? '오늘' : `${d.getMonth() + 1}월 ${d.getDate()}일`);
+  const in14 = () => new Date(Date.now() + 14 * 86400000);
+  function drawFoot() {
+    const f = $('#foot');
+    if (f) f.innerHTML = '<span class="mono">© 2026 AndMate</span><span><a href="help.html">도움말</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="help.html#ask">문의</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="terms.html">이용 약관</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="privacy.html">개인정보처리방침</a></span>';
+  }
+  const md = (d) => `${d.getMonth() + 1}월 ${d.getDate()}일`;
+  const mdDot = (d) => `${d.getMonth() + 1}.${two(d.getDate())}`;
+  // 받침에 맞춰 조사를 붙인다: josa('물 한 잔', '을', '를') = '물 한 잔을'
+  function josa(w, a, b) {
+    const c = String(w).charCodeAt(String(w).length - 1);
+    if (c >= 0xAC00 && c <= 0xD7A3) return w + ((c - 0xAC00) % 28 ? a : b);
+    return `${w}${a}(${b})`;
+  }
+  // 앱 아이콘 자리: 예시 앱은 그림 글자, 실제 앱은 이름 첫 글자
+  const tileOf = (name) => (!live && D.marks && D.marks[name]) || esc(Array.from(String(name).trim())[0] || '?');
+
+  // ---------- 작은 도구 ----------
+  let toastTimer;
+  function toast(msg) {
+    let t = $('.toast');
+    if (!t) {
+      t = document.createElement('div');
+      t.className = 'toast';
+      t.setAttribute('role', 'status');
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.hidden = true; }, 2400);
+  }
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(() => toast('복사했어요'), () => toast('복사하지 못했어요'));
+      return;
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); toast('복사했어요'); } catch (e) { toast('복사하지 못했어요'); }
+    ta.remove();
+  }
+  // 칸 막대: kind 12(테스터) 또는 14(14일), n칸 채움
+  function cells(kind, n, color, delay) {
+    const p = kind === 12 ? 10 : 11;
+    const fill = n > 0 ? `<i class="wipe" style="width:${n * p - 3}px;--c:${color || 'var(--text)'};animation-delay:${delay || '0s'}"></i>` : '';
+    return `<div class="cells c${kind}" aria-hidden="true">${fill}</div>`;
+  }
+  // 굴러 올라가는 숫자
+  function odometer(num, fontSize, lineHeight) {
+    const col = '0<br>1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9';
+    const digits = String(num).split('').map((d, i) =>
+      `<span class="roll" aria-hidden="true" style="display:block;transform:translateY(-${Number(d) * lineHeight}px);animation-delay:${(0.5 + i * 0.15).toFixed(2)}s">${col}</span>`).join('');
+    return `<span class="mono" role="img" aria-label="${num}" style="display:inline-flex;height:${lineHeight}px;overflow:hidden;font-size:${fontSize}px;line-height:${lineHeight}px;font-weight:600;letter-spacing:-0.04em">${digits}</span>`;
+  }
+  // 14일 다이얼 (460px 기준으로 줄여 그린다)
+  function dial(size, extra) {
+    const s = size / 460;
+    const c = size / 2;
+    const pt = (r, a) => {
+      const t = (a - 90) * Math.PI / 180;
+      return `${(c + r * s * Math.cos(t)).toFixed(1)} ${(c + r * s * Math.sin(t)).toFixed(1)}`;
+    };
+    let ticks = '';
+    let major = '';
+    for (let i = 0; i < 14; i++) {
+      const a = i * 360 / 14;
+      if (i === 0 || i === 7) major += `M${pt(172, a)}L${pt(190, a)}`;
+      else ticks += `M${pt(178, a)}L${pt(190, a)}`;
+    }
+    const tr = 150 * s;
+    const len = (2 * Math.PI * tr).toFixed(2);
+    const sw = Math.max(5, 6 * s).toFixed(1);
+    return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="position:absolute;left:0;top:0;overflow:visible">`
+      + `<circle cx="${c}" cy="${c}" r="${196 * s}" fill="none" stroke="#1E2126"/>`
+      + `<g class="spin"><circle cx="${c}" cy="${c}" r="${212 * s}" fill="none" stroke="#2A2E35" stroke-dasharray="2 ${s > 0.7 ? 10 : 8}"/></g>`
+      + `<path d="${ticks}" stroke="#4A505A" stroke-width="2" stroke-linecap="square"/>`
+      + `<path d="${major}" stroke="#F2F3F5" stroke-width="2.5" stroke-linecap="square"/>`
+      + `<circle cx="${c}" cy="${c}" r="${tr}" fill="none" stroke="#1C1F24" stroke-width="${sw}"/>`
+      + `<circle class="arc" style="--len:${len}" cx="${c}" cy="${c}" r="${tr}" fill="none" stroke="#D4F55A" stroke-width="${sw}" stroke-dasharray="${len}" stroke-dashoffset="0" transform="rotate(-90 ${c} ${c})"/>`
+      + `<circle cx="${c}" cy="${c}" r="${118 * s}" fill="none" stroke="#1E2126" stroke-dasharray="3 6"/>`
+      + (extra || '') + '</svg>';
+  }
+
+  // ---------- 시작하기 ----------
+  async function initStart() {
+    let recruiting = D.recruiting;
+    if (live) {
+      // 둘러보기와 같은 목록(모자란 순)에서 넷
+      try { recruiting = (await api.browse()).slice(0, 4).map((b) => ({ name: b.app, owner: b.owner, testers: b.testers })); }
+      catch (err) { console.warn('모집 중인 앱을 불러오지 못했어요', err); recruiting = []; }
+    }
+    const extra ='<text x="230" y="30" text-anchor="middle" font-family="SF Mono, Menlo, monospace" font-size="13" fill="#9AA0A8">14일</text>'
+      + '<text x="230" y="439" text-anchor="middle" font-family="SF Mono, Menlo, monospace" font-size="13" fill="#9AA0A8">7일</text>'
+      + '<path d="M352 96 L398 62 L470 62" fill="none" stroke="#3A3F47"/><circle cx="352" cy="96" r="3" fill="#D4F55A"/>'
+      + '<path d="M130 342 L64 404 L-6 404" fill="none" stroke="#3A3F47"/><circle cx="130" cy="342" r="3" fill="#D4F55A"/>';
+    $('#dial').insertAdjacentHTML('afterbegin', dial(460, extra));
+    $('#dial-num').innerHTML = odometer(12, 80, 84);
+    $('#recruiting').innerHTML = recruiting.length ? recruiting.map((a, i) => {
+      const seats = Math.max(12 - a.testers, 0);
+      const color = seats >= 9 ? 'var(--lime)' : 'var(--text)';
+      return `<a href="browse.html" class="rrow"><span><b>${esc(a.name)}</b><span class="muted">${esc(a.owner)}님 앱</span></span>`
+        + `<span class="bar" aria-hidden="true"><i class="wipe" style="width:${(Math.min(a.testers, 12) / 12 * 100).toFixed(1)}%;background:${color};animation-delay:${(0.6 + i * 0.1).toFixed(2)}s"></i></span>`
+        + `<span class="mono num">${a.testers}/12</span><span class="seats" style="color:${color}">${seats ? `${seats}자리 남음` : '12명 다 모임'}</span></a>`;
+    }).join('')
+      : '<div class="rrow"><span class="muted" style="grid-column:1/-1">지금 테스터를 모으는 앱이 없어요</span></div>';
+  }
+
+  // ---------- 내 앱 ----------
+  // registered: 등록만 하고 아직 요청을 올리지 않은 앱. waiting: 갚을 품앗이 때문에 멈춘 요청.
+  // 나머지는 요청 상태(기능 문서 '상태 이름 정리')
+  const STATUS = {
+    registered: { label: '모집 전', color: 'var(--muted)', meter: 'var(--text)', next: '테스터 모으기 →', nextColor: 'var(--lime)', href: 'recruit.html', w: 700 },
+    waiting: { label: '시작 전', color: 'var(--muted)', meter: 'var(--text)', next: '갚을 품앗이 보기 →', nextColor: 'var(--lime)', href: 'recruit.html', w: 700 },
+    ready: { label: '신청 가능', color: 'var(--lime)', meter: 'var(--lime)', next: '신청서 보기 →', href: 'apply.html', w: 700 },
+    recruiting: { label: '모집 중', color: 'var(--text)', meter: 'var(--text)', next: '테스터 더 모으기 →', href: 'recruit.html', w: 600 },
+    review: { label: '심사 중', color: '#8A9099', meter: '#5A6069', next: '결과 기다리는 중', href: 'apply.html', w: 500 },
+    done: { label: '끝', color: '#8A9099', meter: '#5A6069', next: '심사 통과', href: '', w: 500 },
+  };
+  // my_apps() 한 줄을 화면 줄 모양으로.
+  // 테스터: 모집 중에는 참여한 사람(그만둔 사람 빼고), 신청 가능부터는 14일 채운 사람
+  // 신청일: 모집 중에는 12명이 14일을 채울 날(예상, *), 신청 가능이면 그날
+  function toRow(a) {
+    const waiting = a.status === 'recruiting' && !a.started_at;
+    const status = waiting ? 'waiting' : a.status;
+    const filled = ['ready', 'review', 'done'].includes(a.status);
+    let date = '—';
+    if (waiting) date = '갚으면 시작';
+    else if (a.status === 'review' && a.applied_at) date = `${dayLabel(new Date(a.applied_at))} 신청함`;
+    else if (a.status === 'ready' && a.ready_on) date = dayLabel(new Date(a.ready_on));
+    else if (a.status === 'recruiting' && a.ready_on) date = `${dayLabel(new Date(a.ready_on))}*`;
+    return { id: a.id, name: a.name, pkg: a.package_name, status, testers: filled ? a.done : a.testers, date };
+  }
+  async function initMyApps() {
+    let apps = D.myApps;
+    let P = D.poomasi;
+    let today = D.today;
+    if (live) {
+      const [appsRes, poomasiRes] = await Promise.allSettled([api.myApps(), api.poomasi()]);
+      if (appsRes.status === 'fulfilled') apps = appsRes.value.map(toRow);
+      else { console.warn('내 앱을 불러오지 못했어요', appsRes.reason); toast('내 앱을 불러오지 못했어요'); apps = []; }
+      if (poomasiRes.status === 'fulfilled') P = poomasiRes.value;
+      else { console.warn('품앗이를 불러오지 못했어요', poomasiRes.reason); P = { owe: [], receive: [], repaying: [] }; }
+      today = fmtToday(new Date());
+    }
+    $('#today-date').textContent = today;
+    const ready = apps.find((a) => a.status === 'ready');
+    if (ready) {
+      $('#today-title').innerHTML = `${esc(ready.name)},<br><span class="lime">오늘</span> 프로덕션을 신청할 수 있어요`;
+      $('#today-desc').textContent = `테스터 ${ready.testers}명이 14일을 다 채웠어요. 신청서 답 초안을 만들어 두었으니, 고친 점만 적어서 신청하면 돼요.`;
+      $('#dial-sm').insertAdjacentHTML('afterbegin', dial(232));
+      $('#dial-sm-num').innerHTML = odometer(ready.testers, 56, 60);
+      if (ready.id) $('#today .btn').href = `apply.html?app=${encodeURIComponent(ready.id)}`;
+    } else {
+      $('#today').hidden = true;
+    }
+    if (new URLSearchParams(location.search).get('from') === 'apply') toast('신청서는 테스터 모으기 요청을 올린 앱부터 볼 수 있어요');
+    $('#app-count').textContent = apps.length;
+    $('#app-rows').innerHTML = apps.length ? apps.map((a, i) => {
+      const s = STATUS[a.status] || STATUS.registered;
+      const q = a.id ? `?app=${encodeURIComponent(a.id)}` : '';
+      const nc = s.nextColor || s.color;
+      const next = s.href
+        ? `<a href="${s.href}${q}" style="color:${nc};font-weight:${s.w}">${s.next}</a>`
+        : `<span style="color:${nc};font-weight:${s.w}">${s.next}</span>`;
+      // 앱 이름을 누르면 진행판(예시 모드는 예시 진행판)
+      const nameHtml = `<a href="progress.html${q}" title="진행판 보기">${esc(a.name)}</a>`;
+      return `<div class="trow" role="row">`
+        + `<div role="cell"><div class="tname">${nameHtml}</div><div class="mono tpkg">${esc(a.pkg)}</div></div>`
+        + `<div role="cell"><span class="chip" style="color:${s.color}">${s.label}</span></div>`
+        + `<div role="cell"><div class="mono tnum" style="color:${s.color}">${a.testers}<span>/12</span></div>${cells(12, Math.min(a.testers, 12), s.meter, (0.5 + i * 0.12).toFixed(2) + 's')}</div>`
+        + `<div role="cell" style="color:${s.color};font-weight:${s.w}">${esc(a.date)}</div>`
+        + `<div role="cell">${next}</div></div>`;
+    }).join('')
+      : '<div class="trow" role="row"><div role="cell" class="muted" style="grid-column:1/-1">아직 올린 앱이 없어요. 아래에서 첫 앱을 올려 보세요.</div></div>';
+    const group = (label, n) => `<div class="group"><span class="label">${label}</span><span class="mono dim">${n}</span></div>`;
+    $('#poomasi').innerHTML = '<h2 class="ptitle">품앗이</h2>'
+      + group('갚을 품앗이', P.owe.length)
+      // 지금 갚을 수 있는 사람(모집 중인 앱이 있는 사람)만 한 줄씩, 나머지는 한 줄로 묶는다
+      + P.owe.filter((o) => o.app).map((o) => `<div class="prow"><b>${esc(o.who)}${o.count > 1 ? ` <span class="mono dim">×${o.count}</span>` : ''}</b>`
+        + `<b class="lime">${esc(o.app)}</b></div>`).join('')
+      + (P.owe.some((o) => !o.app)
+        ? `<div class="prow"><span class="muted">그 밖에 ${P.owe.filter((o) => !o.app).length}명 · 모집 중인 앱이 생기면 알려 줘요</span></div>` : '')
+      + `<div class="qr">${QR}<p>테스트해 주는 일은 폰 앱에서 해요.<br>폰 카메라로 비추면 바로 열려요.</p></div>`
+      + group('받을 품앗이', P.receive.length)
+      + P.receive.map((r) => `<div class="prow"><b>${esc(r.who)}</b><span class="muted">내 다음 앱을 해 줄 차례</span></div>`).join('')
+      + group('갚는 중', P.repaying.length)
+      + P.repaying.map((r) => `<div class="prow"><b>${esc(r.who)}</b><span>${esc(r.app)}</span></div>`
+        + `<div class="prow" style="margin-top:10px">${cells(14, r.days, 'var(--text)', '.9s')}<span class="mono muted" style="font-size:13px">${r.days}/14일</span></div>`).join('');
+  }
+
+  // ---------- 앱 등록 ----------
+  const PKG = /^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$/;
+  async function initRegister() {
+    const name = $('#app-name');
+    const pkg = $('#app-pkg');
+    const saved = $('#saved');
+    const finish = $('#finish');
+    let editId = null; // ?app=… 이면 그 앱 정보를 고친다
+    if (live) {
+      $('#pv-owner').textContent = `${ownerName()}님 앱`;
+      const id = appParam();
+      if (id) {
+        let a = null;
+        try { a = await api.app(id); } catch (err) { console.warn('앱을 불러오지 못했어요', err); }
+        if (a) {
+          editId = a.id;
+          name.value = a.name;
+          pkg.value = a.package_name;
+          saved.checked = true;
+          $('.ttl').textContent = '앱 정보 고치기';
+          document.title = 'AndMate · 앱 정보 고치기';
+          finish.firstChild.textContent = '고친 내용 저장';
+          $('#del-row').hidden = false;
+          $('#del-open').addEventListener('click', () => openDelete(a));
+        } else {
+          toast('앱을 찾지 못했어요 · 새로 등록해요');
+        }
+      } else if (new URLSearchParams(location.search).get('from') === 'recruit') {
+        toast('테스터를 모으려면 먼저 앱을 등록해 주세요');
+      }
+    } else {
+      name.value = D.newApp.name;
+      pkg.value = D.newApp.pkg;
+    }
+    $('#group-email').textContent = D.groupEmail;
+    $('#copy-group').addEventListener('click', () => copyText(D.groupEmail));
+    const setSt = (el, kind, text) => {
+      el.className = 'st ' + kind;
+      el.innerHTML = kind === 'now' ? `<span class="sq blink" aria-hidden="true"></span>${text}` : text;
+    };
+    const bar = (id, pct, blink) => {
+      const i = $(id);
+      i.style.width = pct + '%';
+      i.classList.toggle('blink', !!blink);
+    };
+    function update() {
+      const n = name.value.trim();
+      const p = pkg.value.trim();
+      const pkgOk = PKG.test(p);
+      const ok1 = n.length > 0 && pkgOk;
+      setSt($('#st1'), ok1 ? 'done' : 'auto', ok1 ? '✓ 입력 끝' : '입력 중');
+      $('#pkg-hint').textContent = p && !pkgOk ? '점으로 나눈 영어 이름이에요. 예: kr.sample.app' : '플레이 콘솔에 있는 패키지명과 똑같이 적어요';
+      $('#pkg-hint').style.color = p && !pkgOk ? 'var(--lime)' : '';
+      $('#pv-name').textContent = n || '앱 이름';
+      $('#link-test').textContent = pkgOk ? `play.google.com/apps/testing/${p}` : '패키지명을 적으면 만들어져요';
+      $('#link-store').textContent = pkgOk ? `play.google.com/store/apps/details?id=${p}` : '패키지명을 적으면 만들어져요';
+      const done2 = saved.checked;
+      setSt($('#st2'), done2 ? 'done' : ok1 ? 'now' : 'auto', done2 ? '✓ 넣음' : ok1 ? '할 차례' : '기다리는 중');
+      $('#step2').classList.toggle('now', ok1 && !done2);
+      setSt($('#st3'), ok1 && done2 ? 'done' : 'auto', ok1 && done2 ? '✓ 확인' : '자동');
+      bar('#bar1', ok1 ? 100 : 50, !ok1);
+      bar('#bar2', done2 ? 100 : ok1 ? 50 : 0, ok1 && !done2);
+      bar('#bar3', ok1 && done2 ? 100 : 0, false);
+      finish.setAttribute('aria-disabled', String(!(ok1 && done2)));
+    }
+    [name, pkg].forEach((el) => el.addEventListener('input', update));
+    saved.addEventListener('change', update);
+    let busy = false;
+    finish.addEventListener('click', async (e) => {
+      e.preventDefault();
+      if (finish.getAttribute('aria-disabled') === 'true') {
+        toast(PKG.test(pkg.value.trim()) && name.value.trim() ? '플레이 콘솔에 그룹 주소를 넣고 체크해 주세요' : '앱 이름과 패키지명을 먼저 적어 주세요');
+        return;
+      }
+      if (!live) {
+        toast('등록했어요 · 이어서 테스터를 모아요');
+        setTimeout(() => { location.href = 'recruit.html'; }, 900);
+        return;
+      }
+      if (busy) return;
+      busy = true;
+      const row = { name: name.value.trim(), package_name: pkg.value.trim() };
+      try {
+        if (editId) {
+          await api.updateApp(editId, row);
+          toast('고친 내용을 저장했어요');
+          setTimeout(() => { location.href = 'my-apps.html'; }, 900);
+        } else {
+          const made = await api.createApp(row);
+          toast('등록했어요 · 이어서 테스터를 모아요');
+          setTimeout(() => { location.href = `recruit.html?app=${encodeURIComponent(made.id)}`; }, 900);
+        }
+      } catch (err) {
+        toast(saveError(err, editId ? '저장' : '등록', '이미 등록된 패키지명이에요'));
+        busy = false;
+      }
+    });
+    update();
+  }
+
+  // ---------- 앱 지우기 (앱 정보 고치기 아래) ----------
+  // 확인 창: 알림이 갈 테스터 수와 지우면 생기는 일을 먼저 보여 준다. 큰 버튼은 '그대로 두기'.
+  async function openDelete(app) {
+    let P = null;
+    try { P = await api.progress(app.id); } catch (err) { console.warn('진행을 불러오지 못했어요', err); }
+    const req = P && P.request;
+    const ps = (P && P.participants) || [];
+    const notify = req && req.status !== 'done' ? ps.filter((p) => p.state !== 'quit').length : 0;
+    const unfinished = ps.filter((p) => p.state === 'todo' || p.state === 'keeping').length;
+    const lines = [];
+    if (notify) lines.push(`테스터 <b class="mono">${notify}</b>명이 참여 중이에요. 지우면 이분들에게 <b>'지워도 돼요'</b> 알림이 가요.`);
+    else if (req) lines.push('지금 참여 중인 테스터는 없어요.');
+    if (unfinished) {
+      lines.push(unfinished === notify
+        ? '테스터들이 채운 날은 해 준 테스트로 세지 않아요. 미리 알려 주세요.'
+        : `아직 14일을 못 채운 ${unfinished}명은 채운 날을 해 준 테스트로 세지 않아요. 미리 알려 주세요.`);
+    }
+    lines.push(req ? '올린 요청과 신청서 초안도 함께 지워져요. 되돌릴 수 없어요.' : '지우면 되돌릴 수 없어요.');
+    lines.push("패키지명을 잘못 적었다면 지우지 말고 '앱 정보 고치기'에서 고쳐도 돼요.");
+    const bg = document.createElement('div');
+    bg.className = 'dim-bg';
+    bg.innerHTML = '<section class="panel dialog" role="dialog" aria-modal="true" aria-labelledby="del-title">'
+      + '<div class="today"><span class="dot" aria-hidden="true"></span>앱 지우기</div>'
+      + `<h2 id="del-title" style="margin-top:12px;font-size:28px;line-height:38px;font-weight:800;letter-spacing:-0.03em">${esc(josa(app.name, '을', '를'))} 지울까요?</h2>`
+      + `<ul>${lines.map((l) => `<li>${l}</li>`).join('')}</ul>`
+      + '<div style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:12px">'
+      + '<button type="button" class="btn" data-del="keep">그대로 두기</button><button type="button" class="btn2" data-del="go">지우기</button></div></section>';
+    document.body.appendChild(bg);
+    const close = () => { bg.remove(); document.removeEventListener('keydown', onKey); $('#del-open').focus(); };
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', onKey);
+    let busy = false;
+    bg.addEventListener('click', async (e) => {
+      if (e.target === bg) { close(); return; }
+      const b = e.target.closest('[data-del]');
+      if (!b) return;
+      if (b.dataset.del === 'keep') { close(); return; }
+      if (busy) return;
+      busy = true;
+      try {
+        await api.deleteApp(app.id);
+        toast(`${josa(app.name, '을', '를')} 지웠어요`);
+        setTimeout(() => { location.href = 'my-apps.html'; }, 900);
+      } catch (err) {
+        console.warn('지우지 못했어요', err);
+        toast(err && err.code === 'P0001' && err.message ? err.message : '지우지 못했어요 · 잠시 뒤 다시 해 주세요');
+        busy = false;
+      }
+    });
+    bg.querySelector('[data-del="keep"]').focus();
+  }
+
+  // ---------- 테스터 모으기 ----------
+  async function initRecruit() {
+    const R = D.recruit;
+    const MIN = 12;
+    const MAX = 16;
+    const note = $('#note');
+    let count;
+    let keep;
+    let app = { name: D.newApp.name, package_name: D.newApp.pkg };
+    let req = null; // 이미 올린 요청이 있으면 고친다
+    let gate = null; // 새 요청을 멈추게 하는 갚을 품앗이
+    const showStart = (d, label, text) => {
+      $('#start-label').textContent = label;
+      $('#start-month').textContent = d.getMonth() + 1;
+      $('#start-day').textContent = d.getDate();
+      $('#start-note').textContent = text;
+    };
+    if (live) {
+      const id = appParam();
+      try { app = id ? await api.app(id) : await api.latestApp(); } catch (err) { console.warn('앱을 불러오지 못했어요', err); app = null; }
+      if (!app) { location.replace('register.html?from=recruit'); return; }
+      // 갚을 품앗이를 먼저 본다(멈춰 있던 요청을 이제 시작할 수 있으면 이때 시작된다). 그다음 요청을 읽는다.
+      try { gate = await api.gate(); } catch (err) { console.warn('갚을 품앗이를 불러오지 못했어요', err); }
+      try { req = await api.request(app.id); } catch (err) { console.warn('요청을 불러오지 못했어요', err); toast('올린 요청을 불러오지 못했어요'); }
+      count = req ? req.seats : 15;
+      keep = req ? req.keep_open : true;
+      note.value = req ? req.note : '';
+      if (req) $('#post').firstChild.textContent = '고친 내용 저장';
+      if (req && req.started_at) {
+        // 이미 모집 중
+        const d = new Date(req.started_at);
+        showStart(d, '모집 시작한 날', `${WEEK[d.getDay()]}요일 · ${(STATUS[req.status] || STATUS.recruiting).label}`);
+      }
+      if (gate && gate.length && !(req && req.started_at)) {
+        // 갚을 품앗이가 남아 새 요청이 멈춤: 모두 14일을 채우면 시작.
+        // 맨 앞은 아직 갚으러 가지 않은 것(지금 할 일), 없으면 가장 늦게 끝나는 것
+        const g = gate[0];
+        const todo = !g.ends_at;
+        const ends = todo ? in14() : new Date(g.ends_at);
+        const more = gate.length > 1 ? ` 외 ${gate.length - 1}개` : '';
+        $('#owe-st').lastChild.textContent = todo ? '할 차례' : '갚는 중';
+        $('#owe-text').textContent = `${g.who}님 앱(${g.app_name})${more ? `${more}를` : '을'} 14일 채우면 이 요청이 바로 시작돼요`;
+        $('#owe-bar').innerHTML = cells(14, g.days) + `<span class="mono muted" style="font-size:13px">${g.days}/14일</span>`;
+        $('#owe-hint').textContent = todo
+          ? `오늘 참여하면 ${ends.getMonth() + 1}월 ${ends.getDate()}일에 시작해요`
+          : `${ends.getMonth() + 1}월 ${ends.getDate()}일에 14일을 다 채워요`;
+        showStart(ends, '시작 예상', `${WEEK[ends.getDay()]}요일 · 갚을 품앗이를 채우면 바로 시작`);
+      } else {
+        // 갚을 품앗이가 없음 → 올리면 바로 모집
+        $('#owe-panel').classList.remove('now');
+        $('#owe-st').className = 'st done';
+        $('#owe-st').textContent = '✓ 없음';
+        $('#owe-text').textContent = '지금 갚을 품앗이가 없어요';
+        $('#owe-bar').hidden = true;
+        $('#owe-hint').textContent = req ? '모집 중에도 인원과 할 말을 고칠 수 있어요' : '올리면 오늘부터 바로 모집해요';
+        $('#phone').hidden = true;
+        if (!req) {
+          const d = new Date();
+          showStart(d, '시작 예상', `${WEEK[d.getDay()]}요일 · 갚을 품앗이가 없어 오늘 바로 시작`);
+        }
+      }
+    } else {
+      count = R.count;
+      keep = R.keepOpen;
+      note.value = R.note;
+      $('#owe-text').textContent = `${R.owe.who}님 앱(${R.owe.app})을 14일 채우면 이 요청이 바로 시작돼요`;
+      $('#owe-bar').innerHTML = cells(14, R.owe.days) + `<span class="mono muted" style="font-size:13px">${R.owe.days}/14일</span>`;
+      $('#start-month').textContent = R.start.month;
+      $('#start-day').textContent = R.start.day;
+      $('#start-note').textContent = `${R.start.weekday} · 갚을 품앗이를 채우면 바로 시작`;
+      $('#owe-hint').textContent = `오늘 참여하면 ${R.start.month}월 ${R.start.day}일에 시작해요`;
+    }
+    $('#app-name').textContent = app.name;
+    $('#app-pkg').textContent = app.package_name;
+    $('#sum-app').textContent = app.name;
+    $('#crumb-app').textContent = app.name;
+    function render() {
+      const extra = count - MIN;
+      $('#count').textContent = count;
+      $('#count-desc').textContent = extra > 0 ? `기준 12명 + 여유 ${extra}명` : '기준 12명';
+      let seats = '';
+      for (let i = 1; i <= MIN; i++) seats += `<span class="seat mono">${i}</span>`;
+      for (let i = 1; i <= extra; i++) seats += `<span class="seat plus mono">+${i}</span>`;
+      $('#seats').innerHTML = seats;
+      const plus = $('#dim-plus');
+      plus.hidden = extra === 0;
+      plus.style.width = `${extra * 40 + (extra - 1) * 6}px`;
+      $('#dim-plus-label').textContent = `여유 ${extra}명`;
+      $('#dec').disabled = count <= MIN;
+      $('#inc').disabled = count >= MAX;
+      $('#sum-count').textContent = count;
+      $('#keep').setAttribute('aria-checked', String(keep));
+      $('#keep-state').textContent = keep ? '켜짐' : '꺼짐';
+      $('#keep-state').style.color = keep ? 'var(--lime)' : 'var(--dim)';
+      $('#sum-keep').textContent = keep ? '켜짐' : '꺼짐';
+      $('#sum-keep').style.color = keep ? 'var(--lime)' : 'var(--muted)';
+      const len = note.value.length;
+      $('#note-count').textContent = `${len}/200`;
+      $('#sum-note').textContent = note.value.trim() ? '있음' : '없음';
+    }
+    $('#dec').addEventListener('click', () => { if (count > MIN) { count--; render(); } });
+    $('#inc').addEventListener('click', () => { if (count < MAX) { count++; render(); } });
+    $('#keep').addEventListener('click', () => { keep = !keep; render(); });
+    note.addEventListener('input', render);
+    let busy = false;
+    $('#post').addEventListener('click', async (e) => {
+      e.preventDefault();
+      if (!live) { toast(`요청을 올려 뒀어요 · ${R.owe.who}님 앱을 14일 채우면 시작돼요`); return; }
+      if (busy) return;
+      busy = true;
+      const row = { seats: count, keep_open: keep, note: note.value.trim() };
+      try {
+        if (req) {
+          await api.updateRequest(req.id, row);
+          toast('고친 내용을 저장했어요');
+          busy = false;
+        } else {
+          await api.createRequest({ app_id: app.id, ...row });
+          toast(gate && gate.length ? '요청을 올려 뒀어요 · 갚을 품앗이를 14일 채우면 시작돼요' : '요청을 올렸어요 · 오늘부터 모집해요');
+          setTimeout(() => { location.href = 'my-apps.html'; }, 900);
+        }
+      } catch (err) {
+        toast(saveError(err, '저장', '이미 요청을 올린 앱이에요'));
+        busy = false;
+      }
+    });
+    $('#phone').addEventListener('click', (e) => { e.preventDefault(); toast('폰 앱은 다음 단계에서 만들어요'); });
+    render();
+  }
+
+  // ---------- 신청서 ----------
+  // 실제 로그인이면 기록(my_apply)으로 답 초안을 만든다. 사실만 넣고, 알 수 없는 것은 '직접 쓰기'로 남긴다.
+  const APPLY_STATE = {
+    ready: { line: '신청 가능', title: '신청서 답 초안이 준비됐어요' },
+    review: { line: '심사 중', title: '심사 결과를 기다리고 있어요' },
+    done: { line: '심사 통과', title: '심사를 통과했어요' },
+    recruiting: { line: '신청 가능 전', title: '신청서 답 초안을 미리 볼 수 있어요' },
+  };
+  const writeQ = (ko, en, srcKo = '', srcEn = '') => ({
+    write: true,
+    ko: { q: ko, ph: '직접 써 주세요', src: srcKo },
+    en: { q: en, ph: 'Write this yourself', src: srcEn },
+  });
+  function applyFromRecord(rec) {
+    const n = rec.testers;
+    const m = rec.done;
+    const k = rec.comments;
+    const d = rec.test_days || 0;
+    const g = rec.gather_days;
+    const quotes = (rec.comment_list || []).slice(0, 2);
+    const fromRec = (ko, en) => ({ ko: `기록에서 가져온 내용이에요 · ${ko}`, en: `From your records · ${en}` });
+    const s1 = fromRec('테스터 수, 참여 기간', 'tester count, test period');
+    const s2 = fromRec('설치 기록, 한 줄 의견', 'installs, one-line comments');
+    const s5 = fromRec('모집 기간', 'recruiting period');
+    const questions = [
+      {
+        key: 'recruit',
+        ko: { q: '테스터는 어떻게 모았나요?', a: `안드로이드 개발자들이 서로의 앱을 테스트해 주는 서비스(AndMate)에서 테스터 ${n}명을 모았어요. ${d}일 동안 이어서 비공개 테스트를 했어요.`, src: s1.ko },
+        en: { q: 'How did you recruit testers?', a: `We recruited ${n} testers through AndMate, a service where Android developers test each other's apps. The closed test ran for ${d} days in a row.`, src: s1.en },
+      },
+      {
+        key: 'took_part',
+        ko: { q: '테스터들은 어떻게 참여했나요?', a: k ? `${n}명 가운데 ${m}명은 14일 내내 앱을 설치해 두었고, ${k}명은 써 본 뒤 한 줄 의견을 남겼어요.` : `${n}명 가운데 ${m}명은 14일 내내 앱을 설치해 두었어요.`, src: s2.ko },
+        en: { q: 'How did testers take part?', a: k ? `${m} of the ${n} testers kept the app installed for all 14 days, and ${k} left a one-line comment after trying it.` : `${m} of the ${n} testers kept the app installed for all 14 days.`, src: s2.en },
+      },
+      k ? {
+        key: 'feedback',
+        ko: { q: '테스터에게서 어떤 의견을 받았나요?', a: `한 줄 의견 ${k}개를 받았어요. 예를 들면 ${quotes.map((c) => `'${c}'`).join(', ')} 같은 의견이 있었어요.`, src: `테스터가 남긴 한 줄 의견 ${k}개 가운데 최근 ${quotes.length}개를 옮겼어요` },
+        en: { q: 'What feedback did you receive?', a: `We received ${k} one-line comments, for example ${quotes.map((c) => `"${c}"`).join(' and ')}.`, src: `Quoted from the latest ${quotes.length} of ${k} one-line comments` },
+      } : { key: 'feedback', ...writeQ('테스터에게서 어떤 의견을 받았나요?', 'What feedback did you receive?', '아직 받은 한 줄 의견이 없어요', 'No one-line comments yet') },
+      { key: 'fix', ...writeQ('테스트 뒤에 무엇을 고쳤나요?', 'What did you change after the test?', 'AndMate는 무엇을 고쳤는지 알 수 없어서 비워 뒀어요. 한 줄 의견을 참고해 주세요.', "AndMate can't know what you changed, so this is left blank. Use the one-line comments as a guide.") },
+      g != null ? {
+        key: 'ease',
+        more: true,
+        ko: { q: '테스터를 모으기는 얼마나 쉬웠나요?', a: `AndMate에 요청을 올린 뒤 ${g === 0 ? '하루 안에' : `${g}일 만에`} 테스터 12명이 모였어요.`, src: s5.ko },
+        en: { q: 'How easy was it to recruit testers?', a: `After posting the request on AndMate, 12 testers joined ${g === 0 ? 'within a day' : `within ${g} days`}.`, src: s5.en },
+      } : { key: 'ease', more: true, ...writeQ('테스터를 모으기는 얼마나 쉬웠나요?', 'How easy was it to recruit testers?') },
+      { key: 'who', more: true, ...writeQ('누구를 위한 앱인가요?', 'Who is the app for?') },
+      { key: 'help', more: true, ...writeQ('사람들에게 어떤 도움이 되나요?', 'How does it help people?') },
+      { key: 'ready', more: true, ...writeQ('출시할 준비가 됐다고 어떻게 판단했나요?', 'How did you decide it is ready to launch?') },
+    ];
+    const stats = [
+      { label: { ko: '테스터', en: 'Testers' }, num: n, unit: { ko: '명', en: '' } },
+      { label: { ko: '이어서 테스트한 날', en: 'Days in a row' }, num: d, unit: { ko: '일', en: '' } },
+      { label: { ko: '14일 내내 설치해 둔 사람', en: 'Kept it all 14 days' }, num: m, unit: { ko: '명', en: '' } },
+      { label: { ko: '받은 한 줄 의견', en: 'One-line comments' }, num: k, unit: { ko: '개', en: '' } },
+    ];
+    return { app: rec.app, stats, questions };
+  }
+
+  async function initApply() {
+    let A = D.apply;
+    let rec = null; // 실제 기록(my_apply)
+    let lang = 'ko';
+    let more = false;
+    let typed = {}; // 직접 쓴 답. 실제 로그인이면 요청에 저장한다
+    let saveTimer;
+    if (live) {
+      const appId = appParam();
+      let rid = null;
+      if (appId) {
+        try { const r = await api.request(appId); rid = r && r.id; } catch (err) { console.warn('요청을 불러오지 못했어요', err); }
+      }
+      try { rec = await api.apply(rid); } catch (err) { console.warn('신청서 기록을 불러오지 못했어요', err); }
+      if (!rec) { location.replace('my-apps.html?from=apply'); return; }
+      A = applyFromRecord(rec);
+      typed = { ...(rec.answers || {}) };
+    }
+    const keyOf = (q, i) => q.key || String(i);
+    // 지금 상태에 맞춰 머리 글과 신청 순서를 바꾼다(실제 로그인일 때)
+    function drawState() {
+      if (!rec) return;
+      const st = APPLY_STATE[rec.status] || APPLY_STATE.recruiting;
+      let line = st.line;
+      if (rec.status === 'ready' && rec.ready_on && sameDay(new Date(rec.ready_on), new Date())) line = '오늘 신청 가능';
+      if (rec.status === 'review' && rec.applied_at) line = `심사 중 · ${dayLabel(new Date(rec.applied_at))} 신청함`;
+      $('#apply-state').textContent = line;
+      $('#apply-title').textContent = st.title;
+      const cur = { ready: 0, review: 3 }[rec.status];
+      document.querySelectorAll('.st4').forEach((li, i) => {
+        const done = rec.status === 'done' || (rec.status === 'review' && i < 3);
+        li.classList.toggle('cur', i === cur);
+        li.classList.toggle('done', done);
+        li.querySelector('.node').textContent = done ? '✓' : String(i + 1);
+      });
+      $('#applied').hidden = rec.status === 'review' || rec.status === 'done';
+      $('#applied').disabled = rec.status !== 'ready';
+      $('#applied-desc').textContent = rec.status === 'recruiting'
+        ? '테스터 12명이 14일을 채우면 누를 수 있어요'
+        : `테스터 ${rec.testers}명에게 '결과 나올 때까지 두세요' 알림이 가요`;
+      $('#result').hidden = rec.status !== 'review';
+    }
+    function render() {
+      $('#stats').innerHTML = A.stats.map((s) => `<div class="stat"><div class="label">${esc(s.label[lang])}</div>`
+        + `<div class="statv"><span class="mono">${s.num}</span><span class="muted">${esc(s.unit[lang])}</span></div></div>`).join('');
+      const list = A.questions.map((q, i) => ({ q, i })).filter(({ q }) => !q.more || more);
+      const firstWrite = list.findIndex(({ q }) => q.write);
+      $('#questions').innerHTML = list.map(({ q, i }, k) => {
+        const t = q[lang];
+        const no = `Q${k + 1}`;
+        if (q.write) {
+          const key = keyOf(q, i);
+          return `<section class="panel${k === firstWrite ? ' now' : ''}" style="padding:24px 28px">`
+            + `<div class="qhead"><span class="stepno mono">${no}</span><h2 class="qtitle">${esc(t.q)}</h2><span class="st now"><span class="sq blink" aria-hidden="true"></span>직접 쓰기</span></div>`
+            + `<textarea class="area" data-q="${esc(key)}" maxlength="2000" style="margin-top:16px;min-height:96px" placeholder="${esc(t.ph)}">${esc(typed[key] || '')}</textarea>`
+            + (t.src ? `<div class="src">${esc(t.src)}</div>` : '') + '</section>';
+        }
+        return '<section class="panel" style="padding:24px 28px 22px">'
+          + `<div class="qhead"><span class="stepno mono">${no}</span><h2 class="qtitle">${esc(t.q)}</h2><button type="button" class="btn2 sm" data-copy="${i}" style="margin-left:auto">${COPY}${lang === 'ko' ? '복사' : 'Copy'}</button></div>`
+          + `<p class="answer">${esc(t.a)}</p><div class="src"><i class="sq" style="background:var(--faint);width:6px;height:6px"></i>${esc(t.src)}</div></section>`;
+      }).join('');
+      const hidden = A.questions.filter((q) => q.more).length;
+      $('#more').innerHTML = more ? '질문 접기 <span aria-hidden="true">↑</span>' : `나머지 질문 ${hidden}개 보기 <span aria-hidden="true">↓</span>`;
+      document.querySelectorAll('#lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+      $('#apply-app').textContent = A.app;
+      $('#crumb-app').textContent = A.app;
+    }
+    async function reload(msg) {
+      rec = await api.apply(rec.request_id);
+      A = applyFromRecord(rec);
+      drawState();
+      render();
+      toast(msg);
+    }
+    $('#questions').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-copy]');
+      if (b) copyText(A.questions[Number(b.dataset.copy)][lang].a);
+    });
+    $('#questions').addEventListener('input', (e) => {
+      const key = e.target.dataset.q;
+      if (!key) return;
+      typed[key] = e.target.value;
+      if (!live) return;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        api.saveAnswers(rec.request_id, typed).catch((err) => toast(saveError(err, '직접 쓴 답을 저장')));
+      }, 800);
+    });
+    $('#more').addEventListener('click', () => { more = !more; render(); });
+    $('#lang').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-lang]');
+      if (b) { lang = b.dataset.lang; render(); }
+    });
+    $('#applied').addEventListener('click', async () => {
+      if (!live) { toast('예시 화면이라 아직 알림을 보내지 않아요'); return; }
+      try {
+        await api.markApplied(rec.request_id);
+        await reload('신청했다고 적었어요 · 결과가 나오면 골라 주세요');
+      } catch (err) { toast(saveError(err, '저장')); }
+    });
+    $('#result').addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-result]');
+      if (!b || !live) return;
+      const passed = b.dataset.result === 'pass';
+      try {
+        await api.markResult(rec.request_id, passed);
+        await reload(passed ? '심사 통과를 적었어요' : '떨어진 것을 적었어요 · 테스트를 이어 가고 다시 신청해요');
+      } catch (err) { toast(saveError(err, '저장')); }
+    });
+    drawState();
+    render();
+  }
+
+  // ---------- 내 앱 진행판 ----------
+  // 한 줄 결론 → 숫자 네 칸 → 참여자 표(처음 9명) → 오른쪽에 한 줄 의견, 받을 품앗이, 모집 알리기
+  const P_STATE = {
+    todo: { label: '할 일', color: 'var(--lime)' },
+    keeping: { label: '유지 중', color: 'var(--text)' },
+    done: { label: '끝', color: 'var(--text-2)' },
+    quit: { label: '그만둠', color: 'var(--faint)' },
+  };
+  const d14 = (n, lime) => `<div class="d14${lime ? ' l' : ''}" aria-hidden="true">${'<i class="f"></i>'.repeat(n)}${'<i></i>'.repeat(14 - n)}</div>`;
+  const c12g = (n, lime) => `<div class="c12g${lime ? ' l' : ''}" aria-hidden="true">${'<i class="f"></i>'.repeat(n)}${'<i></i>'.repeat(12 - n)}</div>`;
+  // 결론 한 줄(라벨, 제목)
+  function progressSummary(r) {
+    if (!r) return ['모집 전', '아직 테스터 모으기 요청을 올리지 않았어요'];
+    const n = r.testers;
+    const when = (iso) => `<span class="lime">${md(new Date(iso))}</span>`;
+    switch (r.status) {
+      case 'waiting': return ['시작 전', '갚을 품앗이를 채우면 모집이 바로 시작돼요'];
+      case 'ready': return ['신청 가능', `테스터 ${r.done}명이 14일을 채웠어요 · <span class="lime">지금</span> 신청할 수 있어요`];
+      case 'review': return ['심사 중', `${r.applied_at ? `${md(new Date(r.applied_at))}에 ` : ''}신청했어요 · 결과를 기다리고 있어요`];
+      case 'done': return ['심사 통과', "심사를 통과했어요 · 테스터들에게 '지워도 돼요' 알림이 갔어요"];
+      default:
+        if (n < 12) return ['모으는 중', `테스터 ${n}명이 모였어요 · <span class="lime">${12 - n}명</span> 더 모이면 돼요`];
+        return ['잘되고 있어요', r.ready_on
+          ? `테스터 ${n}명이 모였어요 · ${when(r.ready_on)}에 신청할 수 있어요`
+          : `테스터 ${n}명이 모였어요 · 모두 설치를 마치면 신청 가능일이 나와요`];
+    }
+  }
+  function shareText(app, r, link) {
+    const left = r.seats - r.testers;
+    return `[비공개 테스트 품앗이] ${app.name} · ${left > 0 ? `테스터 ${left}자리 남았어요` : '테스터를 계속 받고 있어요'}\n`
+      + `14일 동안 설치만 해 두면 돼요. 저도 테스트해 드려요!\n${link}`;
+  }
+  // 공유 카드 그림(1080×1080 PNG)
+  async function saveCard(app, r) {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const S = 1080;
+    const cv = document.createElement('canvas');
+    cv.width = S;
+    cv.height = S;
+    const g = cv.getContext('2d');
+    const sans = getComputedStyle(document.body).fontFamily;
+    g.fillStyle = '#0B0C0E';
+    g.fillRect(0, 0, S, S);
+    g.strokeStyle = 'rgba(255,255,255,0.05)';
+    g.lineWidth = 2;
+    for (let x = 0; x <= S; x += 96) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, S); g.stroke(); g.beginPath(); g.moveTo(0, x); g.lineTo(S, x); g.stroke(); }
+    g.fillStyle = '#D4F55A'; // 모서리 꺾쇠
+    g.fillRect(0, 0, 90, 10); g.fillRect(0, 0, 10, 90); g.fillRect(S - 90, S - 10, 90, 10); g.fillRect(S - 10, S - 90, 10, 90);
+    g.strokeStyle = '#F2F3F5'; g.lineWidth = 6; g.strokeRect(96, 150, 66, 66); // 로고
+    g.fillRect(126, 120, 66, 66);
+    g.fillStyle = '#F2F3F5';
+    g.font = `800 52px ${sans}`;
+    g.textBaseline = 'middle';
+    g.fillText('AndMate', 224, 168);
+    g.fillStyle = '#16191D'; g.fillRect(96, 330, 150, 150);
+    g.strokeStyle = '#2A2E35'; g.lineWidth = 3; g.strokeRect(96, 330, 150, 150);
+    g.fillStyle = '#F2F3F5'; g.textAlign = 'center';
+    g.font = `700 76px ${sans}`;
+    g.fillText(Array.from(app.name.trim())[0] || '?', 171, 408);
+    g.textAlign = 'left';
+    g.font = `800 76px ${sans}`;
+    g.fillText(app.name, 280, 405, S - 380);
+    const filled = Math.min(r.testers, 12);
+    const cw = (S - 192 - 11 * 12) / 12;
+    for (let i = 0; i < 12; i++) { g.fillStyle = i < filled ? '#F2F3F5' : '#262A31'; g.fillRect(96 + i * (cw + 12), 640, cw, 26); }
+    g.font = '600 46px "SF Mono", ui-monospace, Menlo, monospace';
+    g.fillStyle = '#9AA0A8';
+    g.fillText(`${r.testers}/${r.seats}`, 96, 740);
+    const left = r.seats - r.testers;
+    g.textAlign = 'right'; g.fillStyle = '#D4F55A'; g.font = `800 50px ${sans}`;
+    g.fillText(left > 0 ? `${left}자리 남음` : '계속 받는 중', S - 96, 740);
+    g.textAlign = 'left'; g.fillStyle = '#9AA0A8'; g.font = `500 40px ${sans}`;
+    g.fillText('구글 플레이 비공개 테스트 품앗이 · 12명, 14일', 96, 930);
+    const a = document.createElement('a');
+    a.href = cv.toDataURL('image/png');
+    a.download = `AndMate-${app.name}.png`;
+    a.click();
+  }
+  async function initProgress() {
+    let P = D.progress;
+    if (live) {
+      const id = appParam();
+      P = null;
+      if (id) {
+        try { P = await api.progress(id); } catch (err) { console.warn('진행판을 불러오지 못했어요', err); toast('진행판을 불러오지 못했어요'); }
+      }
+      if (!P) { location.replace('my-apps.html'); return; }
+    }
+    const app = P.app;
+    const r = P.request;
+    const q = live ? `?app=${encodeURIComponent(app.id)}` : '';
+    document.title = `AndMate · ${app.name}`;
+    $('#crumb-app').textContent = app.name;
+    $('#app-tile').innerHTML = tileOf(app.name);
+    $('#app-name').textContent = app.name;
+    $('#app-pkg').textContent = app.package_name;
+    const s = STATUS[r ? r.status : 'registered'] || STATUS.recruiting;
+    $('#app-chip').textContent = s.label;
+    $('#app-chip').style.color = s.color;
+    // 오른쪽 위 버튼: 앱 정보 고치기 + 지금 할 일 하나
+    const NEXT = {
+      registered: ['테스터 모으기', 'recruit.html'], waiting: ['갚을 품앗이 보기', 'recruit.html'], recruiting: ['테스터 더 모으기', 'recruit.html'],
+      ready: ['신청서 보기', 'apply.html'], review: ['신청서 보기', 'apply.html'],
+    }[r ? r.status : 'registered'];
+    $('#app-actions').innerHTML = `<a href="register.html${q}" class="btn2">앱 정보 고치기</a>`
+      + (NEXT ? `<a href="${NEXT[1]}${q}" class="btn">${NEXT[0]}<span aria-hidden="true">→</span></a>` : '');
+    // 결론과 숫자
+    const [label, title] = progressSummary(r);
+    $('#sum-label').textContent = label;
+    $('#sum-title').innerHTML = title;
+    const ps = P.participants || [];
+    const care = ps.filter((p) => p.care).length;
+    const stat = (l, v, unit, color) => `<div class="pstat"><span class="label">${l}</span><b class="mono"${color ? ` style="color:${color}"` : ''}>${v}${unit ? `<small>${unit}</small>` : ''}</b></div>`;
+    $('#sum-stats').innerHTML = stat('참여한 사람', r ? r.testers : 0, '명')
+      + stat('14일 채운 사람', r ? r.done : 0, '명')
+      + stat('챙길 사람', care, '명', care ? 'var(--lime)' : '')
+      + stat(r && r.status === 'recruiting' ? '신청 가능일(예상)' : '신청 가능일', r && r.ready_on ? mdDot(new Date(r.ready_on)) : '—', '');
+    // 참여자
+    let all = false;
+    const SHOW = 9;
+    function drawPeople() {
+      $('#p-count').textContent = ps.length;
+      const list = all ? ps : ps.slice(0, SHOW);
+      $('#p-rows').innerHTML = list.length ? list.map((p) => {
+        const st = P_STATE[p.state] || P_STATE.todo;
+        const days = p.state === 'todo'
+          ? '<span class="dim" style="font-size:13px">설치 전</span>'
+          : `<div style="display:flex;align-items:center;gap:10px">${d14(Math.min(p.days, 14))}<span class="mono muted" style="font-size:13px">${p.days}/14</span></div>`;
+        return `<div class="ptr row${p.state === 'quit' ? ' off' : ''}" role="row">`
+          + `<div role="cell" class="who">${esc(p.who)}${p.care ? '<span class="chip care">챙길 사람</span>' : ''}</div>`
+          + `<span role="cell" class="sub">${md(new Date(p.joined_at))}</span>`
+          + `<span role="cell"><span class="chip" style="color:${st.color}">${st.label}</span></span>`
+          + `<div role="cell">${days}</div>`
+          + `<span role="cell" style="font-size:14px;color:${p.commented ? 'var(--lime)' : 'var(--faint)'}">${p.commented ? '✓' : '—'}</span>`
+          + `<span role="cell" class="rec">끝낸 테스트 ${p.kept} · 그만둔 ${p.quits}</span></div>`;
+      }).join('')
+        : `<div class="ptr row" role="row"><span role="cell" class="muted" style="grid-column:1/-1">${r && r.status !== 'waiting' ? '아직 참여한 테스터가 없어요. 오른쪽 모집 알리기로 알려 보세요.' : '모집을 시작하면 참여한 테스터가 여기에 보여요.'}</span></div>`;
+      const more = $('#p-more');
+      more.hidden = ps.length <= SHOW;
+      more.innerHTML = all ? '접기 <span aria-hidden="true">↑</span>' : `나머지 ${ps.length - SHOW}명 보기 <span aria-hidden="true">↓</span>`;
+    }
+    $('#p-more').addEventListener('click', () => { all = !all; drawPeople(); });
+    drawPeople();
+    // 한 줄 의견
+    $('#c-count').textContent = P.comment_count || 0;
+    $('#c-apply').hidden = !r;
+    $('#c-apply').href = `apply.html${q}`;
+    $('#c-list').innerHTML = (P.comments || []).length
+      ? P.comments.map((c) => `<div class="q"><p>“${esc(c.comment)}”</p><span>${esc(c.who)} · ${md(new Date(c.at))}</span></div>`).join('')
+      : '<p class="muted" style="padding:14px 0;font-size:14px;line-height:22px">아직 남긴 의견이 없어요. 테스터가 폰 앱에서 남기면 여기에 보여요.</p>';
+    // 받을 품앗이
+    const rv = P.receive || [];
+    $('#r-count').textContent = rv.length;
+    $('#r-list').innerHTML = rv.length ? rv.map((x) => {
+      const what = !x.app ? '내가 먼저 해 줬어요'
+        : x.state === 'done' ? `내가 ${josa(x.app, '을', '를')} 14일 채워 줬어요`
+          : `내가 ${josa(x.app, '을', '를')} 해 주는 중 · ${x.days}/14일`;
+      return `<div class="kv"><b>${esc(x.who)}</b><span class="muted" style="font-size:14px;text-align:right">${esc(what)}</span></div>`;
+    }).join('') : '<p class="muted" style="padding:10px 0 0;font-size:14px">지금은 없어요</p>';
+    // 모집 알리기: 모집 중일 때만
+    const sharing = r && r.status === 'recruiting';
+    $('#share').hidden = !sharing;
+    if (sharing) {
+      const link = new URL(`browse.html?app=${encodeURIComponent(r.id)}`, location.href).href;
+      const text = shareText(app, r, link);
+      $('#share-text').innerHTML = esc(text).replace(esc(link), `<span class="mono lime">${esc(link)}</span>`);
+      $('#share-copy').addEventListener('click', () => copyText(text));
+      const left = r.seats - r.testers;
+      $('#share-card').innerHTML = `<div style="display:flex;align-items:center;gap:6px">${LOGO.replace('width="28" height="28"', 'width="14" height="14"')}<span style="font-size:10px;font-weight:800">AndMate</span></div>`
+        + `<div style="margin-top:16px;display:flex;align-items:center;gap:8px"><span class="tile" style="width:34px;height:34px;font-size:16px;border-radius:10px">${tileOf(app.name)}</span><b style="font-size:15px;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(app.name)}</b></div>`
+        + `<div style="margin-top:14px">${c12g(Math.min(r.testers, 12))}</div>`
+        + `<div style="margin-top:8px;display:flex;justify-content:space-between;font-size:11px"><span class="mono muted">${r.testers}/${r.seats}</span><b class="lime">${left > 0 ? `${left}자리 남음` : '계속 받는 중'}</b></div>`;
+      $('#share-save').addEventListener('click', () => saveCard(app, r).catch((err) => { console.warn('그림을 만들지 못했어요', err); toast('그림을 만들지 못했어요'); }));
+    }
+  }
+
+  // ---------- 둘러보기 (로그인 전에도) ----------
+  async function initBrowse() {
+    let rows = D.browse;
+    if (live) {
+      try { rows = await api.browse(); } catch (err) { console.warn('모집 중인 앱을 불러오지 못했어요', err); toast('모집 중인 앱을 불러오지 못했어요'); rows = []; }
+    }
+    const shared = new URLSearchParams(location.search).get('app'); // 모집 알리기 링크로 들어오면 그 앱을 맨 앞에
+    let sort = 'lack';
+    const since = (iso) => {
+      const d = new Date(iso);
+      const days = Math.floor((new Date(new Date().toDateString()) - new Date(d.toDateString())) / 86400000);
+      return days <= 0 ? '오늘 올라옴' : days === 1 ? '어제 올라옴' : md(d);
+    };
+    function draw() {
+      const list = [...rows].sort(sort === 'new'
+        ? (a, b) => new Date(b.started_at) - new Date(a.started_at)
+        : (a, b) => a.testers - b.testers || new Date(a.started_at) - new Date(b.started_at));
+      const i = list.findIndex((b) => b.request_id === shared);
+      if (i > 0) list.unshift(list.splice(i, 1)[0]);
+      $('#cards').innerHTML = list.length ? list.map((b, k) => {
+        const left = 12 - b.testers;
+        const lime = left >= 9;
+        const color = lime ? 'var(--lime)' : 'var(--text)';
+        return `<div class="panel rise${b.request_id === shared ? ' now' : ''}" style="animation-delay:${(k * 0.06).toFixed(2)}s">`
+          + `<div style="display:flex;align-items:center;gap:12px"><span class="tile">${tileOf(b.app)}</span><div style="min-width:0">`
+          + `<b style="display:block;font-size:17px;line-height:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(b.app)}</b>`
+          + `<div class="muted" style="font-size:13px;line-height:18px">${esc(b.owner)}님 앱 · ${since(b.started_at)}</div></div></div>`
+          + `<div style="margin-top:18px">${c12g(Math.min(b.testers, 12), lime)}</div>`
+          + '<div style="margin-top:10px;display:flex;justify-content:space-between;align-items:baseline">'
+          + `<span class="mono" style="font-size:14px"><span style="color:${color}">${b.testers}</span><span class="dim">/12</span></span>`
+          + `<b style="font-size:14px;color:${color}">${left > 0 ? `${left}자리 남음` : '12명 다 모임'}</b></div></div>`;
+      }).join('')
+        : '<p class="muted" style="grid-column:1/-1;font-size:15px;line-height:24px">지금 테스터를 모으는 앱이 없어요. 내 앱을 올리면 여기에 보여요.</p>';
+      document.querySelectorAll('#sort button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sort === sort)));
+    }
+    $('#sort').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-sort]');
+      if (b) { sort = b.dataset.sort; draw(); }
+    });
+    $('#phone-qr').innerHTML = `${QR}<p>폰 카메라로 비추면<br>AndMate 앱이 열려요.</p>`;
+    if (live && user) { // 로그인했으면 시작하기 대신 내 앱으로
+      const go = $('#phone-go');
+      go.removeAttribute('data-action');
+      go.firstChild.textContent = '내 앱으로';
+    }
+    draw();
+  }
+
+  // ---------- 도움말 · 문의 ----------
+  const FAQ = [
+    {
+      q: '구글 계정이 다를 때',
+      a: 'AndMate, 서비스 구글 그룹, 플레이 스토어가 모두 같은 구글 계정이어야 테스트가 이어져요.',
+      steps: ['폰 플레이 스토어 오른쪽 위 사진을 눌러 지금 계정을 봐요', "AndMate 폰 앱 '내 기록'에서 로그인한 계정과 같은지 봐요", '다르면 내 기록 › 설정에서 로그아웃하고 플레이 스토어 계정으로 다시 들어와요'],
+    },
+    {
+      q: "'테스터 되기' 페이지가 안 열릴 때",
+      a: '서비스 구글 그룹에 가입한 계정이어야 테스트 페이지가 열려요.',
+      steps: ['AndMate 폰 앱 시작하기에서 그룹 가입을 마쳤는지 봐요', '그룹 가입과 플레이 스토어가 같은 계정인지 봐요', "그래도 '앱을 찾을 수 없음'이 뜨면 요청자가 그룹 주소를 아직 넣지 않은 거예요. 아래 문의로 알려 주세요"],
+    },
+    {
+      q: '설치 버튼이 안 보일 때',
+      a: "테스트 페이지에서 '테스터 되기'를 먼저 눌러야 플레이 스토어에 설치 버튼이 생겨요.",
+      steps: ["테스트 페이지에서 '테스터 되기'를 눌렀는지 봐요", '누른 뒤 플레이 스토어에 반영되기까지 몇 분 걸릴 수 있어요', "AndMate 참여 화면에서 '플레이 스토어에서 설치하기'를 다시 눌러요"],
+    },
+    {
+      q: '14일은 언제부터 세나요?',
+      a: "테스터 되기를 한 때부터 꼭 14×24시간을 세요. 설치는 AndMate 폰 앱이 확인해요. 14일을 채운 뒤에 지운 것은 그만둔 것으로 치지 않지만, '지워도 돼요' 알림이 올 때까지 두면 요청자에게 큰 도움이 돼요.",
+    },
+    {
+      q: '갚을 품앗이가 뭐예요?',
+      a: '누가 내 앱에 참여하면, 나도 그 사람 앱 하나를 14일 테스트해 줄 차례가 돼요. 이게 갚을 품앗이예요. 갚을 품앗이가 남았고 그 사람에게 모집 중인 앱이 있으면, 내 새 요청은 갚을 때까지 멈춰 있다가 다 갚으면 바로 시작돼요. 그 사람이 14일 전에 그만두면 갚지 않아도 돼요.',
+    },
+    {
+      q: '테스트를 그만두면 어떻게 되나요?',
+      a: "14일을 채우기 전에 앱을 지우거나 '그만두기'를 누르면 그만둔 것이 돼요. 채운 날은 해 준 테스트로 세지 않고, 약속 기록에 '그만둔 테스트' 하나가 남아요. 요청자가 앱을 지워서 끝난 것은 그만둔 것으로 치지 않아요.",
+    },
+  ];
+  async function initHelp() {
+    $('#faq').innerHTML = FAQ.map((f, i) => `<div class="acc"><h3><button type="button" aria-expanded="${i === 0}" aria-controls="faq-${i}">${esc(f.q)}<i aria-hidden="true">${i === 0 ? '−' : '+'}</i></button></h3>`
+      + `<div class="body" id="faq-${i}"${i === 0 ? '' : ' hidden'}><p>${esc(f.a)}</p>`
+      + (f.steps ? `<ol>${f.steps.map((s, k) => `<li><span class="mono">${k + 1}</span>${esc(s)}</li>`).join('')}</ol>` : '')
+      + '</div></div>').join('');
+    $('#faq').addEventListener('click', (e) => {
+      const b = e.target.closest('h3 button');
+      if (!b) return;
+      const open = b.getAttribute('aria-expanded') !== 'true';
+      b.setAttribute('aria-expanded', String(open));
+      b.querySelector('i').textContent = open ? '−' : '+';
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !open;
+    });
+    if (live && !user) { // 로그인 전: 문의는 로그인한 뒤에
+      $('#ask-form').hidden = true;
+      $('#ask-login').hidden = false;
+      return;
+    }
+    $('#ask-email').textContent = live ? (user.email || '') : D.me.email;
+    let topic = 'join';
+    let shot = null;
+    $('#topic').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-topic]');
+      if (!b) return;
+      topic = b.dataset.topic;
+      document.querySelectorAll('#topic button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    });
+    const showShot = () => {
+      $('#shot-name').innerHTML = shot ? `<span style="color:var(--text)">${esc(shot.name)}</span>` : '화면 사진 붙이기 <span style="color:var(--faint)">(선택)</span>';
+      $('#shot-del').hidden = !shot;
+    };
+    $('#shot-add').addEventListener('click', () => $('#shot').click());
+    $('#shot').addEventListener('change', () => {
+      const f = $('#shot').files[0];
+      $('#shot').value = '';
+      if (!f) return;
+      if (!/^image\/(png|jpeg|webp)$/.test(f.type)) { toast('PNG, JPG, WEBP 그림만 붙일 수 있어요'); return; }
+      if (f.size > 5 * 1024 * 1024) { toast('5MB보다 작은 그림만 붙일 수 있어요'); return; }
+      shot = f;
+      showShot();
+    });
+    $('#shot-del').addEventListener('click', () => { shot = null; showShot(); });
+    let busy = false;
+    $('#ask-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const body = $('#ask-body').value.trim();
+      if (!body) { toast('어떤 일이 있었는지 적어 주세요'); $('#ask-body').focus(); return; }
+      if (!live) { toast('예시 화면이라 보내지 않아요'); return; }
+      if (busy) return;
+      busy = true;
+      try {
+        let path = null;
+        if (shot) {
+          path = `${user.id}/${Date.now()}.${{ 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }[shot.type]}`;
+          await api.uploadShot(path, shot);
+        }
+        await api.sendInquiry(topic, body, path);
+        $('#ask-body').value = '';
+        shot = null;
+        showShot();
+        toast('문의를 보냈어요 · 보통 하루 안에 이메일로 답해요');
+      } catch (err) {
+        console.warn('문의를 보내지 못했어요', err);
+        toast(err && err.code === 'P0001' && err.message ? err.message : '문의를 보내지 못했어요 · 잠시 뒤 다시 해 주세요');
+      }
+      busy = false;
+    });
+    if (location.hash === '#ask') $('#ask-body').focus();
+  }
+
+  // ---------- 시작 ----------
+  async function boot() {
+    if (live) {
+      const params = new URLSearchParams(location.search);
+      if (params.has('error')) { location.replace('index.html?login=fail'); return; }
+      const { data } = await sb.auth.getSession();
+      user = data.session ? data.session.user : null;
+      if (params.has('code')) history.replaceState(null, '', location.pathname + location.hash);
+      if (!user && PROTECTED.includes(page)) { location.replace('index.html'); return; }
+      sb.auth.onAuthStateChange((event) => {
+        if (event === 'SIGNED_OUT' && PROTECTED.includes(page)) location.replace('index.html');
+      });
+      if (user) {
+        try { me = await api.profile(); } catch (err) { console.warn('profiles 표를 읽지 못했어요', err); }
+      }
+    }
+    drawTop();
+    drawFoot();
+    if (live && user) drawLoginNotice();
+    await ({
+      start: initStart, 'my-apps': initMyApps, register: initRegister, recruit: initRecruit, apply: initApply,
+      progress: initProgress, browse: initBrowse, help: initHelp,
+    })[page]?.();
+    if (page === 'start' && new URLSearchParams(location.search).get('login') === 'fail') toast('로그인하지 못했어요 · 다시 해 주세요');
+  }
+  boot();
+})();

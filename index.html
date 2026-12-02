@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AndMate · 시작하기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="assets/andmate.css">
+</head>
+<body data-page="start">
+<header class="top" id="top" style="min-height:72px"></header>
+<main class="wrap">
+<section class="hero" aria-label="소개">
+<div class="rise">
+<div class="today"><span class="sq blink" aria-hidden="true"></span>구글 플레이 비공개 테스트 품앗이</div>
+<h1>테스터 <span class="lime">12명</span>, <span class="lime">14일</span>.<br>개발자끼리<br>주고받아요.</h1>
+<p class="deck">구글 플레이 비공개 테스트를 서로 해 주는 곳이에요. 크레딧도 점수도 없이, 내 앱을 해 준 사람의 앱을 내가 해 줘요.</p>
+<div style="margin-top:34px;display:flex;flex-wrap:wrap;gap:14px"><a href="my-apps.html" class="btn" data-action="signin">구글로 시작하기<span aria-hidden="true">→</span></a><a href="#steps" class="btn2">이용 순서 보기</a></div>
+<p class="hint" style="margin-top:18px;font-size:14px">가입하면 서비스 구글 그룹에 한 번만 들어가요</p>
+</div>
+<div class="dialbox rise" id="dial" style="animation-delay:.15s">
+<div class="callout" style="right:-10px;top:18px;text-align:right"><small>하루도 안 빠지고</small>14일 연속</div>
+<div class="callout" style="left:-6px;top:412px"><small>기준</small>테스터 12명</div>
+<div class="dialc" style="top:154px">
+<div class="label">채우면 신청 가능</div>
+<div style="margin-top:8px;display:flex;justify-content:center;align-items:baseline;gap:4px"><span id="dial-num"></span><span style="font-size:20px;color:var(--muted)">명</span></div>
+<div style="margin-top:10px;display:flex;justify-content:center"><span class="chip lime" style="height:28px;padding:0 12px">신청 가능</span></div>
+</div>
+</div>
+</section>
+<section class="steps3" id="steps" aria-label="이용 순서">
+<div class="panel rise" style="animation-delay:.25s"><div class="mono stepno">01</div><h2>구글로 로그인</h2><p>늘 쓰는 구글 계정으로 들어와요. 플레이 스토어 계정과 다르면 바로 알려 드려요.</p></div>
+<div class="panel rise" style="animation-delay:.32s"><div class="mono stepno">02</div><h2>그룹에 한 번 가입</h2><p>서비스 구글 그룹에 한 번만 들어가면, 앱마다 테스터 되기와 설치만 하면 돼요.</p></div>
+<div class="panel rise" style="animation-delay:.39s"><div class="mono stepno">03</div><h2>폰 앱 받기</h2><p>다른 앱을 테스트해 주는 일은 폰 앱에서 해요. 설치했는지는 앱이 알아서 확인해요.</p></div>
+</section>
+<section class="panel rise" aria-label="지금 테스터를 모으는 앱" style="animation-delay:.45s;margin-top:16px;padding:26px 28px 14px">
+<div style="display:flex;align-items:center;justify-content:space-between"><h2 class="ptitle">지금 테스터를 모으는 앱</h2><a href="browse.html" class="lime" style="font-size:15px;font-weight:600">둘러보기 →</a></div>
+<div id="recruiting" style="margin-top:14px;border-top:1px solid var(--line)"></div>
+</section>
+</main>
+<footer class="wrap foot" id="foot"></footer>
+<script src="vendor/supabase.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/andmate.js"></script>
+</body>
+</html>
