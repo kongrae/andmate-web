@@ -1015,6 +1015,7 @@
       try { rows = await api.browse(); } catch (err) { console.warn('모집 중인 앱을 불러오지 못했어요', err); toast('모집 중인 앱을 불러오지 못했어요'); rows = []; }
     }
     const shared = new URLSearchParams(location.search).get('app'); // 모집 알리기 링크로 들어오면 그 앱을 맨 앞에
+    let picked = shared; // 누른 카드(오른쪽 판이 이 앱 기준 안내로 바뀐다)
     let sort = 'lack';
     const since = (iso) => {
       const d = new Date(iso);
@@ -1031,14 +1032,15 @@
         const left = 12 - b.testers;
         const lime = left >= 9;
         const color = lime ? 'var(--lime)' : 'var(--text)';
-        return `<div class="panel rise${b.request_id === shared ? ' now' : ''}" style="animation-delay:${(k * 0.06).toFixed(2)}s">`
+        return `<div class="panel rise${b.request_id === picked ? ' now' : ''}" data-req="${esc(b.request_id)}" style="animation-delay:${(k * 0.06).toFixed(2)}s">`
           + `<div style="display:flex;align-items:center;gap:12px"><span class="tile">${tileOf(b.app)}</span><div style="min-width:0">`
           + `<b style="display:block;font-size:17px;line-height:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(b.app)}</b>`
           + `<div class="muted" style="font-size:13px;line-height:18px">${esc(b.owner)}님 앱 · ${since(b.started_at)}</div></div></div>`
           + `<div style="margin-top:18px">${c12g(Math.min(b.testers, 12), lime)}</div>`
           + '<div style="margin-top:10px;display:flex;justify-content:space-between;align-items:baseline">'
           + `<span class="mono" style="font-size:14px"><span style="color:${color}">${b.testers}</span><span class="dim">/12</span></span>`
-          + `<b style="font-size:14px;color:${color}">${left > 0 ? `${left}자리 남음` : '12명 다 모임'}</b></div></div>`;
+          + `<b style="font-size:14px;color:${color}">${left > 0 ? `${left}자리 남음` : '12명 다 모임'}</b></div>`
+          + `<button type="button" class="pick" aria-pressed="${b.request_id === picked}">폰 앱에서 참여 →</button></div>`;
       }).join('')
         : '<p class="muted" style="grid-column:1/-1;font-size:15px;line-height:24px">지금 테스터를 모으는 앱이 없어요. 내 앱을 올리면 여기에 보여요.</p>';
       document.querySelectorAll('#sort button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sort === sort)));
@@ -1048,12 +1050,36 @@
       if (b) { sort = b.dataset.sort; draw(); }
     });
     $('#phone-qr').innerHTML = `${QR}<p>${GROUP_LINK}에 가입한 뒤<br>폰 카메라로 비추면 AndMate를 받을 수 있어요.</p>`;
+    // 카드를 누르면 오른쪽 판을 그 앱 기준으로: 폰 앱 열기 → 둘러보기에서 그 앱 → 참여하기
+    function drawPhone() {
+      const b = rows.find((x) => x.request_id === picked);
+      if (!b) return;
+      $('#phone-kicker').innerHTML = `<span class="dot" aria-hidden="true"></span>${esc(b.app)} 테스트하기`;
+      $('#phone-title').textContent = '폰 앱에서 이어서 참여해요';
+      const li = (n, t, last) => `<li style="display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line-soft)${last ? ';border-bottom:1px solid var(--line-soft)' : ''}"><span class="mono lime">${n}</span><span>${t}</span></li>`;
+      $('#phone-steps').innerHTML = li('01', 'AndMate 폰 앱 열기 · 처음이면 그룹에 가입한 뒤 위 QR로 받기')
+        + li('02', `둘러보기에서 <b style="color:var(--text)">${esc(b.app)}</b> → 참여하기`)
+        + li('03', '테스터 되기 → 설치 → 14일 동안 두기', true);
+    }
+    $('#cards').addEventListener('click', (e) => {
+      const card = e.target.closest('[data-req]');
+      if (!card) return;
+      picked = card.dataset.req;
+      document.querySelectorAll('#cards [data-req]').forEach((c) => {
+        const on = c.dataset.req === picked;
+        c.classList.toggle('now', on);
+        c.querySelector('.pick').setAttribute('aria-pressed', String(on));
+      });
+      drawPhone();
+      if (window.matchMedia('(max-width: 1080px)').matches) $('#phone').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
     if (live && user) { // 로그인했으면 시작하기 대신 내 앱으로
       const go = $('#phone-go');
       go.removeAttribute('data-action');
       go.firstChild.textContent = '내 앱으로';
     }
     draw();
+    drawPhone();
   }
 
   // ---------- 도움말 · 문의 ----------

@@ -327,7 +327,10 @@ h1, h2, p { margin: 0; }
 
 /* 둘러보기 */
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.cards .panel { padding: 22px 22px 20px; }
+.cards .panel { padding: 22px 22px 20px; cursor: pointer; transition: border-color .15s; }
+.cards .panel:hover { border-color: var(--line-strong); }
+.cards .pick { margin-top: 14px; padding: 0; border: 0; background: none; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text-2); }
+.cards .panel:hover .pick, .cards .panel.now .pick { color: var(--lime); }
 
 /* 도움말 */
 .acc { border-bottom: 1px solid var(--line); }
