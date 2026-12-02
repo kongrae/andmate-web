@@ -1220,9 +1220,9 @@
     }
     // 신청 전: 버튼 아래 한 줄과 신청 뒤 단계 막대(2026-12-02 글 줄이기, 번호 목록 네 줄과 '참여하면' 판 대신)
     const valueLine = () => `<p class="ptext" style="margin-top:12px;font-size:14px;line-height:21px">14일 두면 ${esc(A.owner)}님이 내 앱을 테스트해 줄 차례가 돼요.</p>`;
-    const NEXT4 = '<div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line-soft)"><div class="steps4" role="img" aria-label="신청 뒤 단계: 신청, 그룹 가입, 테스터 되기, 설치 확인">'
+    const NEXT4 = '<div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line-soft)"><div class="jbar" role="img" aria-label="신청 뒤 단계: 신청, 그룹 가입, 테스터 되기, 설치 확인">'
       + ['신청', '그룹 가입', '테스터 되기', '설치 확인'].map((t) => `<div><b></b><span>${t}</span></div>`).join('') + '</div></div>';
-    const steps4 = (cur) => '<div class="steps4" aria-hidden="true">'
+    const steps4 = (cur) => '<div class="jbar" aria-hidden="true">'
       + ['신청', '그룹 가입', '테스터 되기', '설치 확인'].map((t, i) =>
         `<div class="${i < cur ? 'd' : i === cur ? 'n' : ''}"><b></b><span>${i < cur ? '✓ ' : ''}${t}</span></div>`).join('') + '</div>';
     const todo = (cur, kicker, title, text, act) => '<div class="label">내 참여</div>'

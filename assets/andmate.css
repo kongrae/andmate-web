@@ -436,13 +436,13 @@ h1, h2, p { margin: 0; }
 .side .btn, .side .btn2 { width: 100%; margin-top: 22px; }
 .side .check { margin-top: 18px; }
 .side .qr { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
-.steps4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
-.steps4 b { display: block; height: 4px; background: var(--line); }
-.steps4 span { display: block; margin-top: 8px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--dim); white-space: nowrap; }
-.steps4 .d b { background: var(--text); }
-.steps4 .d span { color: var(--text-2); }
-.steps4 .n b { background: var(--lime); }
-.steps4 .n span { color: var(--lime); }
+.jbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.jbar b { display: block; height: 4px; background: var(--line); }
+.jbar span { display: block; margin-top: 8px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--dim); white-space: nowrap; }
+.jbar .d b { background: var(--text); }
+.jbar .d span { color: var(--text-2); }
+.jbar .n b { background: var(--lime); }
+.jbar .n span { color: var(--lime); }
 .todo { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line-soft); }
 .h3 { margin-top: 10px; font-size: 20px; line-height: 28px; font-weight: 800; letter-spacing: -0.02em; }
 .ptext { margin-top: 8px; font-size: 15px; line-height: 23px; color: var(--text-2); }
