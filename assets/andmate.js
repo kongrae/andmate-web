@@ -34,7 +34,7 @@
   const PROTECTED = ['my-apps', 'register', 'recruit', 'apply', 'progress'];
   let user = null;
   // 로그인 전 머리(소개·둘러보기·이용 순서·자주 묻는 질문)를 쓰는 화면. 도움말은 로그인 전이면 이쪽이다.
-  const startLike = () => page === 'start' || ((page === 'browse' || page === 'help') && live && !user); // 공개 화면(개발용 안내 줄을 숨긴다)
+  const startLike = () => page === 'start' || ((page === 'browse' || page === 'help' || page === 'app') && live && !user); // 공개 화면(개발용 안내 줄을 숨긴다)
 
   // 구글 로그인: 구글에서 ID 토큰을 바로 받아(돌아올 곳 my-apps.html) Supabase에 넘긴다. 폰 앱과 같은 방식이다.
   // Supabase를 거쳐 가면 구글 계정 선택 창에 'xxx.supabase.co(으)로 이동'이 보여서, 우리 주소로 돌아오게 바꿨다(2026-12-02).
@@ -43,7 +43,12 @@
   const LOGIN_KEY = 'andmate-login';
   const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
   const randomHex = (n) => hex(crypto.getRandomValues(new Uint8Array(n)));
-  async function signIn() {
+  // 로그인 뒤 돌아갈 화면(앱 상세의 '구글로 시작하고 신청하기'). 구글은 my-apps.html로만 돌려보내서, 시작할 때 거기서 다시 보낸다.
+  const AFTER_KEY = 'andmate-after-login';
+  const AFTER_OK = /^app\.html\?r=[0-9a-f-]{36}$/;
+  async function signIn(after) {
+    if (after && AFTER_OK.test(after)) sessionStorage.setItem(AFTER_KEY, after);
+    else sessionStorage.removeItem(AFTER_KEY);
     if (!live) { location.href = 'my-apps.html'; return; }
     if (user) { location.href = 'my-apps.html'; return; }
     const back = new URL('my-apps.html', location.href).href;
@@ -84,7 +89,7 @@
   document.addEventListener('click', (e) => {
     const a = e.target.closest('[data-action]');
     if (!a) return;
-    if (a.dataset.action === 'signin') { e.preventDefault(); signIn(); }
+    if (a.dataset.action === 'signin') { e.preventDefault(); signIn(a.dataset.after); }
     if (a.dataset.action === 'signout') { e.preventDefault(); signOut(); }
   });
 
@@ -123,6 +128,7 @@
     apply: '숫자와 의견은 실제 기록이에요 · 테스터 알림은 알림 단계에서 붙여요',
     progress: '진행판은 실제 기록이에요',
     help: '문의는 실제로 저장돼요 · 운영자가 이메일로 답해요',
+    app: '신청과 테스터 되기는 실제로 저장돼요 · 설치 확인은 폰 앱에서',
   };
   function drawLoginNotice() {
     drawNotice(me
@@ -135,9 +141,9 @@
   let me = null; // 내 정보(profiles 한 줄)
   const ownerName = () => (me && (me.name || (me.email || '').split('@')[0])) || '나';
   const run = (p) => p.then(({ data, error }) => { if (error) throw error; return data; });
-  const APP_COLS = 'id, name, package_name';
+  const APP_COLS = 'id, name, package_name, intro';
   const api = {
-    profile: () => run(sb.from('profiles').select('name, email').eq('id', user.id).maybeSingle()),
+    profile: () => run(sb.from('profiles').select('name, email, group_joined_at').eq('id', user.id).maybeSingle()),
     myApps: () => run(sb.rpc('my_apps')), // 테스터 수, 신청 가능일까지 서버가 센다
     poomasi: () => run(sb.rpc('my_poomasi')),
     gate: () => run(sb.rpc('my_gate')), // 새 요청을 멈추게 하는 갚을 품앗이(없으면 null)
@@ -149,12 +155,19 @@
     latestApp: () => run(sb.from('apps').select(APP_COLS).order('created_at', { ascending: false }).limit(1).maybeSingle()),
     createApp: (row) => run(sb.from('apps').insert(row).select('id').single()),
     updateApp: (id, row) => run(sb.from('apps').update(row).eq('id', id).select('id').single()),
-    request: (appId) => run(sb.from('requests').select('id, seats, keep_open, note, status, started_at').eq('app_id', appId).maybeSingle()),
+    request: (appId) => run(sb.from('requests').select('id, seats, note, status, started_at').eq('app_id', appId).maybeSingle()),
     createRequest: (row) => run(sb.from('requests').insert(row).select('id').single()),
     updateRequest: (id, row) => run(sb.from('requests').update(row).eq('id', id).select('id').single()),
     progress: (appId) => run(sb.rpc('my_progress', { p_app: appId })), // 진행판 한 번에(없거나 남의 앱이면 null)
     deleteApp: (appId) => run(sb.rpc('delete_app', { p_app: appId })), // 알림을 보낸 테스터 수
     browse: () => run(sb.rpc('public_browse')), // 로그인 전에도 부른다
+    publicApp: (requestId) => run(sb.rpc('public_app', { p_request: requestId })), // 앱 상세(로그인 전에도). 없으면 null
+    // 웹에서 참여하기(앱 상세). 설치 확인(mark_installed)만 폰 앱에서 한다.
+    joinInfo: (requestId) => run(sb.rpc('app_join_info', { p_request: requestId })), // 내 참여 상태·갚을 차례(남의 앱일 때)
+    join: (requestId) => run(sb.rpc('join_request', { p_request: requestId })),
+    groupJoined: () => run(sb.rpc('mark_group_joined')),
+    becameTester: (pid) => run(sb.rpc('mark_became_tester', { p_participation: pid })),
+    comment: (pid, text) => run(sb.rpc('leave_comment', { p_participation: pid, p_text: text })),
     sendInquiry: (topic, body, shot) => run(sb.rpc('send_inquiry', { p_topic: topic, p_body: body, p_shot: shot })),
     uploadShot: (path, file) => run(sb.storage.from('inquiry-shots').upload(path, file, { contentType: file.type, upsert: false })),
   };
@@ -222,6 +235,45 @@
     const fill = n > 0 ? `<i class="wipe" style="width:${n * p - 3}px;--c:${color || 'var(--text)'};animation-delay:${delay || '0s'}"></i>` : '';
     return `<div class="cells c${kind}" aria-hidden="true">${fill}</div>`;
   }
+  // 자리 막대: 앱이 정한 인원(seats)만큼 칸, 12칸 뒤 세로줄이 구글 기준 12명, 그 뒤 빈 칸은 여유 자리(2026-12-02)
+  const sgCols = (n) => `repeat(12,minmax(0,1fr))${n > 12 ? ` 2px repeat(${n - 12},minmax(0,1fr))` : ''}`;
+  function seatBar(n, filled, opt = {}) {
+    let h = '';
+    for (let i = 0; i < 12; i++) h += i < filled ? '<i class="f"></i>' : '<i></i>';
+    if (n > 12) {
+      h += '<b></b>';
+      for (let i = 12; i < n; i++) h += i < filled ? '<i class="x f"></i>' : '<i class="x"></i>';
+    }
+    const tight = n > 24 ? ' tight' : '';
+    let out = `<div class="sg${opt.lime ? ' l' : ''}${opt.big ? ' big' : ''}${tight}" aria-hidden="true" style="grid-template-columns:${sgCols(n)}">${h}</div>`;
+    if (opt.dims) {
+      const extra = n - 12;
+      out += `<div class="sgd${tight}" aria-hidden="true" style="grid-template-columns:${sgCols(n)}"><span style="grid-column:1/13">기준 12명</span>`
+        + (extra > 0 ? `<span class="x" style="grid-column:14/-1">${extra < 5 ? `+${extra}` : `여유 ${extra}명`}</span>` : '') + '</div>';
+    }
+    return out;
+  }
+  const since = (iso) => {
+    const d = new Date(iso);
+    const days = Math.floor((new Date(new Date().toDateString()) - new Date(d.toDateString())) / 86400000);
+    return days <= 0 ? '오늘 올라옴' : days === 1 ? '어제 올라옴' : md(d);
+  };
+  // 둘러보기 카드(앱 상세의 '다른 앱'도 같은 카드). 누르면 앱 상세로 간다.
+  // 막대 칸이 셋 이하로 찬 앱(아직 많이 모자란 앱)은 라임으로 보여 준다.
+  function appCard(b, k) {
+    const left = b.seats - b.testers;
+    const lime = b.testers <= 3;
+    const color = lime ? 'var(--lime)' : 'var(--text)';
+    return `<a href="app.html?r=${encodeURIComponent(b.request_id)}" class="panel rise" style="display:block;animation-delay:${(k * 0.06).toFixed(2)}s">`
+      + `<div style="display:flex;align-items:center;gap:12px"><span class="tile">${tileOf(b.app)}</span><div style="min-width:0">`
+      + `<b style="display:block;font-size:17px;line-height:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(b.app)}</b>`
+      + `<div class="muted" style="font-size:13px;line-height:18px">${esc(b.owner)}님 앱 · ${since(b.started_at)}</div></div></div>`
+      + `<div style="margin-top:18px">${seatBar(b.seats, b.testers, { lime })}</div>`
+      + '<div style="margin-top:10px;display:flex;justify-content:space-between;align-items:baseline">'
+      + `<span class="mono" style="font-size:14px"><span style="color:${color}">${b.testers}</span><span class="dim">/${b.seats}</span></span>`
+      + `<b style="font-size:14px;color:${color}">${left > 0 ? `${left}자리 남음` : '다 찼어요'}</b></div>`
+      + '<span class="pick">자세히 보기 →</span></a>';
+  }
   // 굴러 올라가는 숫자
   function odometer(num, fontSize, lineHeight) {
     const col = '0<br>1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9';
@@ -263,7 +315,7 @@
     let recruiting = D.recruiting;
     if (live) {
       // 둘러보기와 같은 목록(모자란 순)에서 넷
-      try { recruiting = (await api.browse()).slice(0, 4).map((b) => ({ name: b.app, owner: b.owner, testers: b.testers })); }
+      try { recruiting = (await api.browse()).slice(0, 4).map((b) => ({ request_id: b.request_id, name: b.app, owner: b.owner, testers: b.testers, seats: b.seats })); }
       catch (err) { console.warn('모집 중인 앱을 불러오지 못했어요', err); recruiting = []; }
     }
     const extra ='<text x="230" y="30" text-anchor="middle" font-family="SF Mono, Menlo, monospace" font-size="13" fill="#9AA0A8">14일</text>'
@@ -275,11 +327,13 @@
     const heroGo = document.querySelector('.hero [data-action="signin"]');
     if (heroGo && signedIn()) { heroGo.removeAttribute('data-action'); heroGo.firstChild.textContent = '내 앱으로'; } // 로그인했으면 시작 버튼 대신
     $('#recruiting').innerHTML = recruiting.length ? recruiting.map((a, i) => {
-      const seats = Math.max(12 - a.testers, 0);
-      const color = seats >= 9 ? 'var(--lime)' : 'var(--text)';
-      return `<a href="browse.html" class="rrow"><span><b>${esc(a.name)}</b><span class="muted">${esc(a.owner)}님 앱</span></span>`
-        + `<span class="bar" aria-hidden="true"><i class="wipe" style="width:${(Math.min(a.testers, 12) / 12 * 100).toFixed(1)}%;background:${color};animation-delay:${(0.6 + i * 0.1).toFixed(2)}s"></i></span>`
-        + `<span class="mono num">${a.testers}/12</span><span class="seats" style="color:${color}">${seats ? `${seats}자리 남음` : '12명 다 모임'}</span></a>`;
+      // 막대는 앱이 정한 인원 기준, 세로줄이 구글 기준 12명
+      const left = a.seats - a.testers;
+      const color = a.testers <= 3 ? 'var(--lime)' : 'var(--text)';
+      return `<a href="app.html?r=${encodeURIComponent(a.request_id)}" class="rrow"><span><b>${esc(a.name)}</b><span class="muted">${esc(a.owner)}님 앱</span></span>`
+        + `<span class="bar" aria-hidden="true"><i class="wipe" style="width:${(Math.min(a.testers, a.seats) / a.seats * 100).toFixed(1)}%;background:${color};animation-delay:${(0.6 + i * 0.1).toFixed(2)}s"></i>`
+        + `<b class="tick" style="left:${(12 / a.seats * 100).toFixed(1)}%"></b></span>`
+        + `<span class="mono num">${a.testers}/${a.seats}</span><span class="seats" style="color:${color}">${left > 0 ? `${left}자리 남음` : '다 찼어요'}</span></a>`;
     }).join('')
       : '<div class="rrow"><span class="muted" style="grid-column:1/-1">지금 테스터를 모으는 앱이 없어요</span></div>';
   }
@@ -375,6 +429,7 @@
     const pkg = $('#app-pkg');
     const saved = $('#saved');
     const finish = $('#finish');
+    const intro = $('#app-intro'); // 앱 소개(선택, 300자). 앱 상세에 보인다
     let editId = null; // ?app=… 이면 그 앱 정보를 고친다
     if (live) {
       $('#pv-owner').textContent = `${ownerName()}님 앱`;
@@ -386,6 +441,7 @@
           editId = a.id;
           name.value = a.name;
           pkg.value = a.package_name;
+          intro.value = a.intro || '';
           saved.checked = true;
           $('.ttl').textContent = '앱 정보 고치기';
           document.title = 'AndMate · 앱 정보 고치기';
@@ -401,8 +457,10 @@
     } else {
       name.value = D.newApp.name;
       pkg.value = D.newApp.pkg;
+      intro.value = D.newApp.intro || '';
     }
     $('#group-email').textContent = D.groupEmail;
+    $('#pv-bar').innerHTML = seatBar(20, 0); // 새 요청은 20명으로 시작한다
     $('#copy-group').addEventListener('click', () => copyText(D.groupEmail));
     const setSt = (el, kind, text) => {
       el.className = 'st ' + kind;
@@ -422,6 +480,10 @@
       $('#pkg-hint').textContent = p && !pkgOk ? '점으로 나눈 영어 이름이에요. 예: kr.sample.app' : '플레이 콘솔에 있는 패키지명과 똑같이 적어요';
       $('#pkg-hint').style.color = p && !pkgOk ? 'var(--lime)' : '';
       $('#pv-name').textContent = n || '앱 이름';
+      const say = intro.value.trim();
+      $('#intro-count').textContent = `${intro.value.length}/300`;
+      $('#pv-intro').textContent = say;
+      $('#pv-intro').hidden = !say;
       $('#link-test').textContent = pkgOk ? `play.google.com/apps/testing/${p}` : '패키지명을 적으면 만들어져요';
       $('#link-store').textContent = pkgOk ? `play.google.com/store/apps/details?id=${p}` : '패키지명을 적으면 만들어져요';
       const done2 = saved.checked;
@@ -433,7 +495,7 @@
       bar('#bar3', ok1 && done2 ? 100 : 0, false);
       finish.setAttribute('aria-disabled', String(!(ok1 && done2)));
     }
-    [name, pkg].forEach((el) => el.addEventListener('input', update));
+    [name, pkg, intro].forEach((el) => el.addEventListener('input', update));
     saved.addEventListener('change', update);
     let busy = false;
     finish.addEventListener('click', async (e) => {
@@ -449,7 +511,7 @@
       }
       if (busy) return;
       busy = true;
-      const row = { name: name.value.trim(), package_name: pkg.value.trim() };
+      const row = { name: name.value.trim(), package_name: pkg.value.trim(), intro: intro.value.trim() };
       try {
         if (editId) {
           await api.updateApp(editId, row);
@@ -523,11 +585,12 @@
   // ---------- 테스터 모으기 ----------
   async function initRecruit() {
     const R = D.recruit;
+    // 모집 인원은 12~50명, 새 요청은 20명(추천). '다 차도 계속 받기'는 뺐다(2026-12-02 '이대로 만들어').
     const MIN = 12;
-    const MAX = 16;
+    const MAX = 50;
     const note = $('#note');
     let count;
-    let keep;
+    let testers = null; // 이미 모집 중이면 지금 참여한 사람 수
     let app = { name: D.newApp.name, package_name: D.newApp.pkg };
     let req = null; // 이미 올린 요청이 있으면 고친다
     let gate = null; // 새 요청을 멈추게 하는 갚을 품앗이
@@ -544,8 +607,13 @@
       // 갚을 품앗이를 먼저 본다(멈춰 있던 요청을 이제 시작할 수 있으면 이때 시작된다). 그다음 요청을 읽는다.
       try { gate = await api.gate(); } catch (err) { console.warn('갚을 품앗이를 불러오지 못했어요', err); }
       try { req = await api.request(app.id); } catch (err) { console.warn('요청을 불러오지 못했어요', err); toast('올린 요청을 불러오지 못했어요'); }
-      count = req ? req.seats : 15;
-      keep = req ? req.keep_open : true;
+      count = req ? req.seats : 20;
+      if (req && req.started_at) {
+        try {
+          const row = (await api.myApps()).find((m) => m.id === app.id);
+          if (row) testers = row.testers;
+        } catch (err) { console.warn('참여한 사람 수를 불러오지 못했어요', err); }
+      }
       note.value = req ? req.note : '';
       if (req) $('#post').firstChild.textContent = '고친 내용 저장';
       if (req && req.started_at) {
@@ -583,7 +651,6 @@
       }
     } else {
       count = R.count;
-      keep = R.keepOpen;
       note.value = R.note;
       $('#owe-text').textContent = `${R.owe.who}님 앱(${R.owe.app})을 14일 채우면 이 요청이 바로 시작돼요`;
       $('#owe-bar').innerHTML = cells(14, R.owe.days) + `<span class="mono muted" style="font-size:13px">${R.owe.days}/14일</span>`;
@@ -596,41 +663,52 @@
     $('#app-pkg').textContent = app.package_name;
     $('#sum-app').textContent = app.name;
     $('#crumb-app').textContent = app.name;
-    function render() {
+    function render(typing) {
       const extra = count - MIN;
-      $('#count').textContent = count;
+      if (!typing) $('#count').value = count;
       $('#count-desc').textContent = extra > 0 ? `기준 12명 + 여유 ${extra}명` : '기준 12명';
-      let seats = '';
-      for (let i = 1; i <= MIN; i++) seats += `<span class="seat mono">${i}</span>`;
-      for (let i = 1; i <= extra; i++) seats += `<span class="seat plus mono">+${i}</span>`;
-      $('#seats').innerHTML = seats;
-      const plus = $('#dim-plus');
-      plus.hidden = extra === 0;
-      plus.style.width = `${extra * 40 + (extra - 1) * 6}px`;
-      $('#dim-plus-label').textContent = `여유 ${extra}명`;
+      document.querySelectorAll('#picks button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.n) === count)));
+      $('#gauge').innerHTML = seatBar(count, testers || 0, { big: true, dims: true });
+      const fill = $('#fill');
+      fill.hidden = testers === null;
+      if (testers !== null) {
+        const left = count - testers;
+        fill.innerHTML = `<span><span class="mono">${testers}</span>명 참여 중</span><b>${left > 0 ? `${left}자리 남음` : '다 찼어요 · 둘러보기에서 빠져요'}</b>`;
+      }
       $('#dec').disabled = count <= MIN;
       $('#inc').disabled = count >= MAX;
       $('#sum-count').textContent = count;
-      $('#keep').setAttribute('aria-checked', String(keep));
-      $('#keep-state').textContent = keep ? '켜짐' : '꺼짐';
-      $('#keep-state').style.color = keep ? 'var(--lime)' : 'var(--dim)';
-      $('#sum-keep').textContent = keep ? '켜짐' : '꺼짐';
-      $('#sum-keep').style.color = keep ? 'var(--lime)' : 'var(--muted)';
+      $('#sum-extra').textContent = extra > 0 ? `· 기준 12 + 여유 ${extra}` : '· 기준 12';
+      $('#sum-testers-row').hidden = testers === null;
+      if (testers !== null) $('#sum-testers').textContent = testers;
       const len = note.value.length;
       $('#note-count').textContent = `${len}/200`;
       $('#sum-note').textContent = note.value.trim() ? '있음' : '없음';
     }
-    $('#dec').addEventListener('click', () => { if (count > MIN) { count--; render(); } });
-    $('#inc').addEventListener('click', () => { if (count < MAX) { count++; render(); } });
-    $('#keep').addEventListener('click', () => { keep = !keep; render(); });
-    note.addEventListener('input', render);
+    const setCount = (n) => { count = Math.min(MAX, Math.max(MIN, n)); render(); };
+    $('#dec').addEventListener('click', () => setCount(count - 1));
+    $('#inc').addEventListener('click', () => setCount(count + 1));
+    $('#picks').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-n]');
+      if (b) setCount(Number(b.dataset.n));
+    });
+    // 숫자를 바로 쓸 때: 12~50 안이면 바로 반영하고, 칸을 떠날 때 범위 밖이면 가까운 끝으로 맞춘다
+    $('#count').addEventListener('input', (e) => {
+      const n = parseInt(e.target.value, 10);
+      if (n >= MIN && n <= MAX) { count = n; render(true); }
+    });
+    $('#count').addEventListener('change', (e) => {
+      const n = parseInt(e.target.value, 10);
+      setCount(Number.isNaN(n) ? count : n);
+    });
+    note.addEventListener('input', () => render());
     let busy = false;
     $('#post').addEventListener('click', async (e) => {
       e.preventDefault();
       if (!live) { toast(`요청을 올려 뒀어요 · ${R.owe.who}님 앱을 14일 채우면 시작돼요`); return; }
       if (busy) return;
       busy = true;
-      const row = { seats: count, keep_open: keep, note: note.value.trim() };
+      const row = { seats: count, note: note.value.trim() };
       try {
         if (req) {
           await api.updateRequest(req.id, row);
@@ -835,7 +913,6 @@
     quit: { label: '그만둠', color: 'var(--faint)' },
   };
   const d14 = (n, lime) => `<div class="d14${lime ? ' l' : ''}" aria-hidden="true">${'<i class="f"></i>'.repeat(n)}${'<i></i>'.repeat(14 - n)}</div>`;
-  const c12g = (n, lime) => `<div class="c12g${lime ? ' l' : ''}" aria-hidden="true">${'<i class="f"></i>'.repeat(n)}${'<i></i>'.repeat(12 - n)}</div>`;
   // 결론 한 줄(라벨, 제목)
   function progressSummary(r) {
     if (!r) return ['모집 전', '아직 테스터 모으기 요청을 올리지 않았어요'];
@@ -858,7 +935,7 @@
   }
   function shareText(app, r, link) {
     const left = r.seats - r.testers;
-    return `[비공개 테스트 품앗이] ${app.name} · ${left > 0 ? `테스터 ${left}자리 남았어요` : '테스터를 계속 받고 있어요'}\n`
+    return `[비공개 테스트 품앗이] ${app.name} · ${left > 0 ? `테스터 ${left}자리 남았어요` : '테스터 자리가 다 찼어요'}\n`
       + `14일 동안 설치만 해 두면 돼요. 저도 테스트해 드려요!\n${link}`;
   }
   // 공유 카드 그림(1080×1080 PNG)
@@ -891,15 +968,25 @@
     g.textAlign = 'left';
     g.font = `800 76px ${sans}`;
     g.fillText(app.name, 280, 405, S - 380);
-    const filled = Math.min(r.testers, 12);
-    const cw = (S - 192 - 11 * 12) / 12;
-    for (let i = 0; i < 12; i++) { g.fillStyle = i < filled ? '#F2F3F5' : '#262A31'; g.fillRect(96 + i * (cw + 12), 640, cw, 26); }
+    // 자리 막대: 앱이 정한 인원만큼 칸, 12칸 뒤 세로줄(구글 기준 12명), 그 뒤 빈 칸은 테두리만
+    const n = r.seats;
+    const gap = n > 24 ? 6 : 10;
+    const tickW = 8;
+    const cw = (S - 192 - (n - 1) * gap - (n > 12 ? tickW + gap : 0)) / n;
+    let cx = 96;
+    for (let i = 0; i < n; i++) {
+      if (i === 12) { g.fillStyle = '#9AA0A8'; g.fillRect(cx, 626, tickW, 54); cx += tickW + gap; }
+      const f = i < r.testers;
+      if (i < 12 || f) { g.fillStyle = f ? '#F2F3F5' : '#262A31'; g.fillRect(cx, 640, cw, 26); }
+      else { g.strokeStyle = '#3A3F47'; g.lineWidth = 2; g.strokeRect(cx + 1, 641, cw - 2, 24); }
+      cx += cw + gap;
+    }
     g.font = '600 46px "SF Mono", ui-monospace, Menlo, monospace';
     g.fillStyle = '#9AA0A8';
     g.fillText(`${r.testers}/${r.seats}`, 96, 740);
     const left = r.seats - r.testers;
     g.textAlign = 'right'; g.fillStyle = '#D4F55A'; g.font = `800 50px ${sans}`;
-    g.fillText(left > 0 ? `${left}자리 남음` : '계속 받는 중', S - 96, 740);
+    g.fillText(left > 0 ? `${left}자리 남음` : '다 찼어요', S - 96, 740);
     g.textAlign = 'left'; g.fillStyle = '#9AA0A8'; g.font = `500 40px ${sans}`;
     g.fillText('구글 플레이 비공개 테스트 품앗이 · 12명, 14일', 96, 930);
     const a = document.createElement('a');
@@ -991,57 +1078,39 @@
           : `내가 ${josa(x.app, '을', '를')} 해 주는 중 · ${x.days}/14일`;
       return `<div class="kv"><b>${esc(x.who)}</b><span class="muted" style="font-size:14px;text-align:right">${esc(what)}</span></div>`;
     }).join('') : '<p class="muted" style="padding:10px 0 0;font-size:14px">지금은 없어요</p>';
-    // 모집 알리기: 모집 중일 때만
-    const sharing = r && r.status === 'recruiting';
+    // 모집 알리기: 모집 중이고 자리가 남았을 때만. 링크는 앱 상세(앱 소개와 신청 버튼)로 간다.
+    const sharing = r && r.status === 'recruiting' && r.testers < r.seats;
     $('#share').hidden = !sharing;
     if (sharing) {
-      const link = new URL(`browse.html?app=${encodeURIComponent(r.id)}`, location.href).href;
+      const link = new URL(`app.html?r=${encodeURIComponent(r.id)}`, location.href).href;
       const text = shareText(app, r, link);
       $('#share-text').innerHTML = esc(text).replace(esc(link), `<span class="mono lime">${esc(link)}</span>`);
       $('#share-copy').addEventListener('click', () => copyText(text));
       const left = r.seats - r.testers;
       $('#share-card').innerHTML = `<div style="display:flex;align-items:center;gap:6px">${LOGO.replace('width="28" height="28"', 'width="14" height="14"')}<span style="font-size:10px;font-weight:800">AndMate</span></div>`
         + `<div style="margin-top:16px;display:flex;align-items:center;gap:8px"><span class="tile" style="width:34px;height:34px;font-size:16px;border-radius:10px">${tileOf(app.name)}</span><b style="font-size:15px;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(app.name)}</b></div>`
-        + `<div style="margin-top:14px">${c12g(Math.min(r.testers, 12))}</div>`
-        + `<div style="margin-top:8px;display:flex;justify-content:space-between;font-size:11px"><span class="mono muted">${r.testers}/${r.seats}</span><b class="lime">${left > 0 ? `${left}자리 남음` : '계속 받는 중'}</b></div>`;
+        + `<div style="margin-top:14px">${seatBar(r.seats, r.testers)}</div>`
+        + `<div style="margin-top:8px;display:flex;justify-content:space-between;font-size:11px"><span class="mono muted">${r.testers}/${r.seats}</span><b class="lime">${left > 0 ? `${left}자리 남음` : '다 찼어요'}</b></div>`;
       $('#share-save').addEventListener('click', () => saveCard(app, r).catch((err) => { console.warn('그림을 만들지 못했어요', err); toast('그림을 만들지 못했어요'); }));
     }
   }
 
   // ---------- 둘러보기 (로그인 전에도) ----------
+  // 카드를 누르면 앱 상세(app.html?r=요청 id)로 간다. 신청은 거기서 한다(2026-12-02 '이대로 만들어').
   async function initBrowse() {
+    // 예전 '모집 알리기' 링크(browse.html?app=요청 id)는 앱 상세로 넘긴다
+    const shared = new URLSearchParams(location.search).get('app');
+    if (shared) { location.replace(`app.html?r=${encodeURIComponent(shared)}`); return; }
     let rows = D.browse;
     if (live) {
       try { rows = await api.browse(); } catch (err) { console.warn('모집 중인 앱을 불러오지 못했어요', err); toast('모집 중인 앱을 불러오지 못했어요'); rows = []; }
     }
-    const shared = new URLSearchParams(location.search).get('app'); // 모집 알리기 링크로 들어오면 그 앱을 맨 앞에
-    let picked = shared; // 누른 카드(오른쪽 판이 이 앱 기준 안내로 바뀐다)
     let sort = 'lack';
-    const since = (iso) => {
-      const d = new Date(iso);
-      const days = Math.floor((new Date(new Date().toDateString()) - new Date(d.toDateString())) / 86400000);
-      return days <= 0 ? '오늘 올라옴' : days === 1 ? '어제 올라옴' : md(d);
-    };
     function draw() {
       const list = [...rows].sort(sort === 'new'
         ? (a, b) => new Date(b.started_at) - new Date(a.started_at)
         : (a, b) => a.testers - b.testers || new Date(a.started_at) - new Date(b.started_at));
-      const i = list.findIndex((b) => b.request_id === shared);
-      if (i > 0) list.unshift(list.splice(i, 1)[0]);
-      $('#cards').innerHTML = list.length ? list.map((b, k) => {
-        const left = 12 - b.testers;
-        const lime = left >= 9;
-        const color = lime ? 'var(--lime)' : 'var(--text)';
-        return `<div class="panel rise${b.request_id === picked ? ' now' : ''}" data-req="${esc(b.request_id)}" style="animation-delay:${(k * 0.06).toFixed(2)}s">`
-          + `<div style="display:flex;align-items:center;gap:12px"><span class="tile">${tileOf(b.app)}</span><div style="min-width:0">`
-          + `<b style="display:block;font-size:17px;line-height:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(b.app)}</b>`
-          + `<div class="muted" style="font-size:13px;line-height:18px">${esc(b.owner)}님 앱 · ${since(b.started_at)}</div></div></div>`
-          + `<div style="margin-top:18px">${c12g(Math.min(b.testers, 12), lime)}</div>`
-          + '<div style="margin-top:10px;display:flex;justify-content:space-between;align-items:baseline">'
-          + `<span class="mono" style="font-size:14px"><span style="color:${color}">${b.testers}</span><span class="dim">/12</span></span>`
-          + `<b style="font-size:14px;color:${color}">${left > 0 ? `${left}자리 남음` : '12명 다 모임'}</b></div>`
-          + `<button type="button" class="pick" aria-pressed="${b.request_id === picked}">폰 앱에서 참여 →</button></div>`;
-      }).join('')
+      $('#cards').innerHTML = list.length ? list.map((b, k) => appCard(b, k)).join('')
         : '<p class="muted" style="grid-column:1/-1;font-size:15px;line-height:24px">지금 테스터를 모으는 앱이 없어요. 내 앱을 올리면 여기에 보여요.</p>';
       document.querySelectorAll('#sort button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sort === sort)));
     }
@@ -1049,37 +1118,250 @@
       const b = e.target.closest('button[data-sort]');
       if (b) { sort = b.dataset.sort; draw(); }
     });
-    $('#phone-qr').innerHTML = `${QR}<p>${GROUP_LINK}에 가입한 뒤<br>폰 카메라로 비추면 AndMate를 받을 수 있어요.</p>`;
-    // 카드를 누르면 오른쪽 판을 그 앱 기준으로: 폰 앱 열기 → 둘러보기에서 그 앱 → 참여하기
-    function drawPhone() {
-      const b = rows.find((x) => x.request_id === picked);
-      if (!b) return;
-      $('#phone-kicker').innerHTML = `<span class="dot" aria-hidden="true"></span>${esc(b.app)} 테스트하기`;
-      $('#phone-title').textContent = '폰 앱에서 이어서 참여해요';
-      const li = (n, t, last) => `<li style="display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line-soft)${last ? ';border-bottom:1px solid var(--line-soft)' : ''}"><span class="mono lime">${n}</span><span>${t}</span></li>`;
-      $('#phone-steps').innerHTML = li('01', 'AndMate 폰 앱 열기 · 처음이면 그룹에 가입한 뒤 위 QR로 받기')
-        + li('02', `둘러보기에서 <b style="color:var(--text)">${esc(b.app)}</b> → 참여하기`)
-        + li('03', '테스터 되기 → 설치 → 14일 동안 두기', true);
-    }
-    $('#cards').addEventListener('click', (e) => {
-      const card = e.target.closest('[data-req]');
-      if (!card) return;
-      picked = card.dataset.req;
-      document.querySelectorAll('#cards [data-req]').forEach((c) => {
-        const on = c.dataset.req === picked;
-        c.classList.toggle('now', on);
-        c.querySelector('.pick').setAttribute('aria-pressed', String(on));
-      });
-      drawPhone();
-      if (window.matchMedia('(max-width: 1080px)').matches) $('#phone').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
+    $('#phone-qr').innerHTML = `${QR}<p>${GROUP_LINK}에 가입한 뒤<br>폰 카메라로 비추면 AndMate 폰 앱을 받을 수 있어요.</p>`;
     if (live && user) { // 로그인했으면 시작하기 대신 내 앱으로
       const go = $('#phone-go');
       go.removeAttribute('data-action');
       go.firstChild.textContent = '내 앱으로';
     }
     draw();
-    drawPhone();
+  }
+
+  // ---------- 앱 상세 (로그인 전에도) ----------
+  // 둘러보기에서 앱을 누르면 연다(app.html?r=요청 id, 2026-12-02 '이대로 만들어').
+  // 왼쪽은 앱 소개, 오른쪽 판은 모집 현황과 지금 할 일 하나.
+  // 웹에서 신청 → 그룹 가입(처음 한 번) → 테스터 되기까지 하고, 설치 확인만 폰 앱에서 한다(앱이 깔렸는지는 폰만 안다).
+  const playTest = (pkg) => `https://play.google.com/apps/testing/${encodeURIComponent(pkg)}`;
+  const playStore = (pkg) => `https://play.google.com/store/apps/details?id=${encodeURIComponent(pkg)}`;
+  const particle = (w, a, b) => josa(w, a, b).slice(String(w).length); // '물 한 잔' → '을'
+  // 예시 모드: ?demo= 로 오른쪽 판 상태를 바꿔 본다(data.js detail 설명)
+  function sampleDetail(rid, demo) {
+    const row = D.browse.find((x) => x.request_id === rid) || D.browse[0];
+    const A = {
+      ...((D.detail && D.detail[rid]) || {
+        request_id: row.request_id, app: row.app, owner: row.owner, seats: row.seats, testers: row.testers, started_at: row.started_at,
+        intro: '', note: '', open: true, mine: false, app_id: null, kept: 3, quit: 0,
+      }),
+    };
+    const ago = (d) => new Date(Date.now() - d * 86400000 - 3600000).toISOString();
+    const mine = (o) => ({ participation_id: 'sample', state: 'todo', days: 0, is_repay: false, became_tester_at: null, installed_at: null, comment: null, ...o });
+    let J = { request_id: A.request_id, package_name: 'kr.sample.lunch', owe: false, their: null, mine: null };
+    let group = true;
+    let out = false;
+    if (demo === 'out') out = true;
+    else if (demo === 'owe') { J.owe = true; J.their = { app: '물 한 잔', days: 14 }; }
+    else if (demo === 'group') { J.mine = mine({}); group = false; }
+    else if (demo === 'tester') J.mine = mine({});
+    else if (demo === 'install') J.mine = mine({ became_tester_at: ago(0) });
+    else if (demo === 'days') J.mine = mine({ state: 'keeping', days: 5, became_tester_at: ago(5), installed_at: ago(5) });
+    else if (demo === 'done') J.mine = mine({ state: 'done', days: 14, became_tester_at: ago(15), installed_at: ago(15), comment: '룰렛이 빨라서 좋아요' });
+    else if (demo === 'quit') J.mine = mine({ state: 'quit', days: 3, became_tester_at: ago(6), installed_at: ago(6) });
+    else if (demo === 'full') A.testers = A.seats;
+    else if (demo === 'closed') A.open = false;
+    else if (demo === 'owner') { A.mine = true; A.app_id = 'sample'; J = null; }
+    return { A, J, group, out };
+  }
+  async function initApp() {
+    const q = new URLSearchParams(location.search);
+    const rid = q.get('r') || '';
+    const email = live ? (user && user.email) || '' : D.me.email;
+    let A = null; // public_app: 앱 소개와 모집 현황
+    let J = null; // app_join_info: 내 참여 상태와 갚을 차례(로그인했고 남의 앱일 때)
+    let group = false; // 서비스 그룹에 가입했다고 적었는지
+    let out = live && !user; // 로그인 전
+    let groupDone = false;
+    let busy = false;
+    async function load() {
+      if (!live) { ({ A, J, group, out } = sampleDetail(rid || 's3', q.get('demo') || '')); return; }
+      A = /^[0-9a-f-]{36}$/.test(rid) ? await api.publicApp(rid) : null;
+      J = A && user && !A.mine ? await api.joinInfo(rid) : null;
+      group = groupDone || !!(me && me.group_joined_at);
+    }
+    // 모집 현황: 앱이 정한 인원 기준 막대, 구글 기준 12명까지 몇 명 더, 앱 주인의 약속 기록
+    function statusHtml() {
+      const left = A.seats - A.testers;
+      const toGoogle = Math.max(12 - A.testers, 0);
+      return '<div class="label">모집 현황</div>'
+        + `<div class="dstat"><span class="mono">${A.testers}<span>/${A.seats}</span></span><b>${!A.open ? (A.started_at ? '모집 끝' : '시작 전') : left > 0 ? `${left}자리 남음` : '다 찼어요'}</b></div>`
+        + `<div style="margin-top:14px">${seatBar(A.seats, A.testers, { big: true, dims: true })}</div>`
+        + '<div class="kvs">'
+        + `<div class="kv"><span class="label">구글 기준 12명까지</span><span>${toGoogle ? `<span class="mono">${toGoogle}</span>명 더` : '다 모였어요'}</span></div>`
+        + (A.started_at ? `<div class="kv"><span class="label">모집 시작</span><span class="mono">${mdDot(new Date(A.started_at))}</span></div>` : '')
+        + `<div class="kv"><span class="label">${esc(A.owner)}님 약속 기록</span><span>14일 채움 <span class="mono">${A.kept}</span> · 그만둠 <span class="mono">${A.quit}</span></span></div>`
+        + '</div>';
+    }
+    const NEXT4 = '<ol class="jsteps">'
+      + '<li><span class="mono">01</span>신청하기</li>'
+      + '<li><span class="mono">02</span>서비스 그룹 가입 · 처음 한 번만</li>'
+      + "<li><span class=\"mono\">03</span>테스트 페이지에서 '테스터 되기'</li>"
+      + '<li><span class="mono">04</span>폰에 설치하면 AndMate 폰 앱이 확인 · 14일 동안 두기</li></ol>';
+    const steps4 = (cur) => '<div class="steps4" aria-hidden="true">'
+      + ['신청', '그룹 가입', '테스터 되기', '설치 확인'].map((t, i) =>
+        `<div class="${i < cur ? 'd' : i === cur ? 'n' : ''}"><b></b><span>${i < cur ? '✓ ' : ''}${t}</span></div>`).join('') + '</div>';
+    const todo = (cur, kicker, title, text, act) => '<div class="label">내 참여</div>'
+      + `<div style="margin-top:12px">${steps4(cur)}</div>`
+      + `<div class="todo"><div class="today"><span class="dot" aria-hidden="true"></span>할 차례 · ${kicker}</div>`
+      + `<h2 class="h3">${title}</h2><p class="ptext">${text}</p>${act}</div>`;
+    const browseBtn = '<a href="browse.html" class="btn2">다른 앱 둘러보기<span aria-hidden="true">→</span></a>';
+    // 14일 세는 중이거나 다 채움: 날 막대, 끝나는 날, 한 줄 의견(선택)
+    function dayHtml(M, done) {
+      const days = done ? 14 : Math.min(M.days || 0, 14);
+      const end = new Date(new Date(M.became_tester_at).getTime() + 14 * 86400000);
+      return `<div class="label">${done ? '14일 다 채웠어요' : '테스트하는 중'}</div>`
+        + `<div class="dstat"><span><span class="mono">${days}<span>/14</span></span><span class="dim" style="font-size:18px">일</span></span><b>${done ? '다 채움' : `${14 - days}일 남음`}</b></div>`
+        + `<div style="margin-top:12px"><div class="sg big" aria-hidden="true" style="grid-template-columns:repeat(14,minmax(0,1fr))">${'<i class="f"></i>'.repeat(days)}${'<i></i>'.repeat(14 - days)}</div></div>`
+        + '<div class="kvs">'
+        + '<div class="kv"><span class="label">설치 확인</span><span>✓ 됐어요</span></div>'
+        + `<div class="kv"><span class="label">${done ? '끝난 날' : '끝나는 날'}</span><span class="mono">${mdDot(end)}</span></div></div>`
+        + `<p class="ptext" style="margin-top:16px">${done ? "고마워요. '지워도 돼요' 알림이 올 때까지 그대로 두면 좋아요." : '할 일은 없어요. 지우지 말고 두면 돼요.'}</p>`
+        + '<div style="margin-top:20px;padding-top:18px;border-top:1px solid var(--line-soft)">'
+        + '<label class="flabel" for="cmt">한 줄 의견 <span style="font-weight:500;color:var(--dim)">(선택)</span></label>'
+        + `<div class="cmt"><input class="field" id="cmt" maxlength="100" placeholder="써 보고 느낀 점 한 줄" value="${esc(M.comment || '')}">`
+        + '<button type="button" class="btn2" data-do="comment">남기기</button></div>'
+        + `<p class="hint">${esc(A.owner)}님 출시 신청서에 쓰여요.</p></div>`;
+    }
+    // 오른쪽 판: [html, 할 차례인지]
+    function sideHtml() {
+      const owner = esc(A.owner);
+      if (A.mine) {
+        const qa = encodeURIComponent(A.app_id || '');
+        return [statusHtml()
+          + `<a href="progress.html?app=${qa}" class="btn">진행판 보기<span aria-hidden="true">→</span></a>`
+          + `<a href="recruit.html?app=${qa}" class="btn2" style="margin-top:10px">모집 인원 · 할 말 고치기</a>`
+          + '<p class="hint">내 앱이에요. 이 화면 주소를 보내면 앱 소개와 신청 버튼이 함께 보여요.</p>', false];
+      }
+      if (out) {
+        if (!A.open) return [statusHtml() + '<p class="ptext" style="margin-top:18px">지금은 테스터를 모으지 않아요.</p>' + browseBtn, false];
+        return [statusHtml()
+          + `<a href="my-apps.html" class="btn" data-action="signin" data-after="app.html?r=${esc(A.request_id)}">구글로 시작하고 신청하기<span aria-hidden="true">→</span></a>`
+          + '<p class="hint">플레이 스토어에 쓰는 구글 계정으로 들어와요.</p>' + NEXT4, false];
+      }
+      const M = J && J.mine;
+      if (!M) {
+        if (!J || !A.open) return [statusHtml() + '<p class="ptext" style="margin-top:18px">지금은 테스터를 모으지 않아요. 모집이 끝났거나 잠시 멈췄어요.</p>' + browseBtn, false];
+        if (J.owe) {
+          const t = J.their;
+          const what = t ? `내 앱 ‘${esc(t.app)}’${particle(t.app, '을', '를')} ${t.days >= 14 ? '14일 테스트해 줬어요' : '테스트해 주고 있어요'}` : '내 앱을 테스트해 줬어요';
+          return ['<div class="today"><span class="dot" aria-hidden="true"></span>할 차례 · 갚을 품앗이</div>'
+            + `<h2 class="h3">${owner}님이 ${what}</h2>`
+            + '<p class="ptext">이번엔 내가 갚을 차례예요. 갚으러 가는 참여는 자리가 다 차도 들어갈 수 있어요.</p>'
+            + `<div style="margin-top:18px;display:flex;align-items:baseline;justify-content:space-between"><span class="label">모집 현황</span><span class="mono" style="font-size:15px">${A.testers}<span class="dim">/${A.seats}</span></span></div>`
+            + `<div style="margin-top:10px">${seatBar(A.seats, A.testers)}</div>`
+            + '<button type="button" class="btn" data-do="join">갚으러 신청하기<span aria-hidden="true">→</span></button>', true];
+        }
+        if (A.testers >= A.seats) return [statusHtml() + '<p class="ptext" style="margin-top:18px">자리가 다 찼어요. 누가 그만두면 자리가 다시 열려요.</p>' + browseBtn, false];
+        return [statusHtml()
+          + '<button type="button" class="btn" data-do="join">테스터 신청하기<span aria-hidden="true">→</span></button>'
+          + '<p class="hint">신청하면 자리 하나를 잡아 둬요. 그다음 할 일은 이 판에서 하나씩 알려 줘요.</p>' + NEXT4, false];
+      }
+      if (M.state === 'quit') {
+        return ['<div class="label">내 참여</div><h2 class="h3">이 앱 테스트는 그만뒀어요</h2>'
+          + '<p class="ptext">그만둔 앱은 다시 신청할 수 없어요. 다른 앱을 둘러봐 주세요.</p>' + browseBtn, false];
+      }
+      if (M.state === 'done') return [dayHtml(M, true), false];
+      if (!M.became_tester_at) {
+        if (!group) {
+          return [todo(1, '처음 한 번만', '서비스 그룹에 가입해요', '가입해야 테스트 페이지가 열려요. 한 번 가입하면 다른 앱도 모두 돼요.',
+            `<a href="${GROUP_PAGE}" target="_blank" rel="noopener" class="btn">그룹 페이지 열기<span aria-hidden="true">↗</span></a>`
+            + '<label class="check"><input type="checkbox" data-do="group">가입했어요</label>'), true];
+        }
+        return [todo(2, '테스터 되기', "테스트 페이지에서 '테스터 되기'를 눌러요",
+          `플레이 스토어에 쓰는 계정으로 열어야 해요${email ? ` · <span class="mono" style="font-size:14px">${esc(email)}</span>` : ''}`,
+          `<a href="${playTest(J.package_name)}" target="_blank" rel="noopener" class="btn">테스트 페이지 열기<span aria-hidden="true">↗</span></a>`
+          + '<label class="check"><input type="checkbox" data-do="became">테스터 되기를 했어요</label>'
+          + '<p class="hint" style="margin-left:34px">누른 날부터 14일을 세요.</p>'), true];
+      }
+      if (!M.installed_at) {
+        return [todo(3, '폰에서', '폰에 설치하고, AndMate 폰 앱에서 확인해요', '폰 앱 홈에서 이 앱을 누르면 설치를 바로 확인해요. 확인돼야 14일이 인정돼요.',
+          `<a href="${playStore(J.package_name)}" target="_blank" rel="noopener" class="btn">플레이에서 설치하기<span aria-hidden="true">↗</span></a>`
+          + `<div class="qr">${QR}<p>AndMate 폰 앱이 아직 없으면<br>폰 카메라로 비춰서 받아요.</p></div>`
+          + `<div class="kv" style="margin-top:14px;border-top:1px solid var(--line-soft)"><span class="label">테스터 된 날</span><span class="mono">${mdDot(new Date(M.became_tester_at))}</span></div>`), true];
+      }
+      return [dayHtml(M, false), false];
+    }
+    function drawAll() {
+      if (!A) {
+        document.title = 'AndMate · 앱을 찾지 못했어요';
+        $('#crumb-app').textContent = '찾지 못한 앱';
+        $('#head').innerHTML = '<div><h1>앱을 찾지 못했어요</h1><div class="sub">모집이 끝났거나 지운 앱일 수 있어요.</div></div>';
+        $('#main').innerHTML = '';
+        $('#side').classList.remove('now');
+        $('#side').innerHTML = '<div class="label">둘러보기</div><p class="ptext">지금 테스터를 모으는 앱은 둘러보기에 있어요.</p>'
+          + '<a href="browse.html" class="btn">둘러보기로 가기<span aria-hidden="true">→</span></a>';
+        return;
+      }
+      document.title = `AndMate · ${A.app}`;
+      $('#crumb-app').textContent = A.app;
+      const owner = esc(A.owner);
+      const chip = !A.open ? (A.started_at ? '모집 끝' : '시작 전') : A.testers >= A.seats ? '다 찼어요' : '모집 중';
+      $('#head').innerHTML = `<span class="tile" aria-hidden="true">${tileOf(A.app)}</span>`
+        + `<div style="min-width:0"><h1>${esc(A.app)}</h1><div class="sub">${owner}님 앱${A.started_at ? ` · ${md(new Date(A.started_at))}부터 모집` : ''}</div></div>`
+        + `<span class="chip">${chip}</span>`;
+      const repay = J && (J.mine ? J.mine.is_repay : J.owe);
+      $('#main').innerHTML = '<section class="panel rise" aria-label="앱 소개" style="padding:26px 30px 28px">'
+        + '<div class="label">앱 소개</div>'
+        + (A.intro ? `<p class="intro">${esc(A.intro)}</p>` : '<p class="intro empty">아직 앱 소개가 없어요.</p>')
+        + (A.note ? `<div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line-soft)"><div class="label">테스터에게 할 말</div><p class="say">“${esc(A.note)}”</p></div>` : '')
+        + '</section>'
+        + '<section class="panel rise" aria-label="참여하면" style="animation-delay:.06s;padding:26px 30px 28px"><h2 class="ptitle">참여하면 이렇게 돼요</h2><div class="join3">'
+        + '<div><div class="mono lime" style="font-size:14px">01</div><b>14일 동안 두기</b><p>테스터 되기를 한 날부터 14일이에요. 날은 AndMate가 세요.</p></div>'
+        + `<div><div class="mono lime" style="font-size:14px">02</div><b>한 줄 의견 · 선택</b><p>써 보고 한 줄 남기면 ${owner}님 출시 신청서에 쓰여요.</p></div>`
+        + (repay
+          ? `<div><div class="mono lime" style="font-size:14px">03</div><b>내 품앗이를 갚아요</b><p>14일을 채우면 ${owner}님에게 갚을 품앗이가 끝나요.</p></div>`
+          : `<div><div class="mono lime" style="font-size:14px">03</div><b>${owner}님이 갚을 차례</b><p>내 앱을 올리면 ${owner}님이 14일 테스트해 줘요.</p></div>`)
+        + '</div></section>';
+      const [html, now] = sideHtml();
+      $('#side').classList.toggle('now', now);
+      $('#side').innerHTML = html;
+    }
+    async function act(kind, el) {
+      if (!live) { toast('예시 화면이에요'); if (el && el.type === 'checkbox') el.checked = false; return; }
+      if (busy) return;
+      busy = true;
+      try {
+        if (kind === 'join') {
+          await api.join(A.request_id);
+          toast(J && J.owe ? '갚으러 신청했어요 · 이어서 할 일을 알려 줘요' : '신청했어요 · 이어서 할 일을 알려 줘요');
+        } else if (kind === 'group') {
+          await api.groupJoined();
+          groupDone = true;
+          if (me) me.group_joined_at = new Date().toISOString();
+          toast('적었어요 · 이제 테스트 페이지에서 테스터가 돼요');
+        } else if (kind === 'became') {
+          await api.becameTester(J.mine.participation_id);
+          toast('적었어요 · 이제 폰에 설치해요');
+        } else if (kind === 'comment') {
+          const text = $('#cmt').value.trim();
+          await api.comment(J.mine.participation_id, text);
+          toast(text ? `의견을 남겼어요 · ${A.owner}님 신청서에 쓰여요` : '의견을 지웠어요');
+        }
+      } catch (err) {
+        if (el && el.type === 'checkbox') el.checked = false;
+        toast(saveError(err, kind === 'join' ? '신청' : '저장'));
+      }
+      try { await load(); } catch (err) { console.warn('앱을 다시 불러오지 못했어요', err); }
+      drawAll();
+      busy = false;
+    }
+    $('#side').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-do]');
+      if (b) act(b.dataset.do, b);
+    });
+    $('#side').addEventListener('change', (e) => {
+      const c = e.target.closest('input[type="checkbox"][data-do]');
+      if (c && c.checked) act(c.dataset.do, c);
+    });
+    try { await load(); } catch (err) { console.warn('앱을 불러오지 못했어요', err); toast('앱을 불러오지 못했어요'); A = null; }
+    drawAll();
+    // 다른 앱 셋(모자란 순)
+    try {
+      const rows = live ? await api.browse() : D.browse;
+      const list = rows.filter((b) => !A || b.request_id !== A.request_id).slice(0, 3);
+      if (list.length) {
+        $('#other-cards').innerHTML = list.map((b, k) => appCard(b, k)).join('');
+        $('#others').hidden = false;
+      }
+    } catch (err) { console.warn('다른 앱을 불러오지 못했어요', err); }
   }
 
   // ---------- 도움말 · 문의 ----------
@@ -1203,6 +1485,11 @@
       if (await finishGoogleLogin() === 'fail') { location.replace('index.html?login=fail'); return; }
       const { data } = await sb.auth.getSession();
       user = data.session ? data.session.user : null;
+      const after = sessionStorage.getItem(AFTER_KEY);
+      if (after) {
+        sessionStorage.removeItem(AFTER_KEY);
+        if (user && AFTER_OK.test(after)) { location.replace(after); return; }
+      }
       if (params.has('code')) history.replaceState(null, '', location.pathname + location.hash);
       if (!user && PROTECTED.includes(page)) { location.replace('index.html'); return; }
       sb.auth.onAuthStateChange((event) => {
@@ -1217,7 +1504,7 @@
     if (live && user) drawLoginNotice();
     await ({
       start: initStart, guide: initGuide, 'my-apps': initMyApps, register: initRegister, recruit: initRecruit, apply: initApply,
-      progress: initProgress, browse: initBrowse, help: initHelp,
+      progress: initProgress, browse: initBrowse, app: initApp, help: initHelp,
     })[page]?.();
     if (page === 'start' && new URLSearchParams(location.search).get('login') === 'fail') toast('로그인하지 못했어요 · 다시 해 주세요');
   }

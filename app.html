@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AndMate · 앱</title>
+<meta name="description" content="구글 플레이 비공개 테스트 테스터를 모으는 앱이에요. 앱 소개를 보고 바로 테스터 신청을 할 수 있어요. 먼저 테스트해 주면, 그 개발자가 내 앱을 테스트해 줄 차례가 돼요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AndMate">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="AndMate · 테스터를 모으는 앱">
+<meta property="og:description" content="앱 소개를 보고 바로 테스터 신청을 할 수 있어요. 먼저 테스트해 주면, 그 개발자가 내 앱을 테스트해 줄 차례가 돼요.">
+<meta property="og:image" content="https://andmate.app/assets/og.png">
+<meta property="og:image:width" content="1024">
+<meta property="og:image:height" content="500">
+<meta property="og:image:alt" content="AndMate · 구글 플레이 비공개 테스트 품앗이 · 테스터 12명, 14일">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="assets/andmate.css">
+</head>
+<body data-page="app">
+<header class="top" id="top" style="min-height:72px"></header>
+<main class="wrap" style="padding-top:36px">
+<nav class="crumb rise" aria-label="위치"><a href="browse.html">둘러보기</a><i aria-hidden="true">›</i><b id="crumb-app">앱</b></nav>
+<section class="app-head rise" id="head" aria-label="앱"></section>
+<div class="detail" style="margin-top:28px">
+<div class="stack" id="main"></div>
+<aside class="panel side rise" id="side" aria-label="테스터 신청" style="animation-delay:.1s" aria-live="polite"></aside>
+</div>
+<section id="others" aria-label="다른 앱" style="margin-top:56px" hidden>
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap">
+<div style="display:flex;align-items:baseline;gap:16px;flex-wrap:wrap"><h2 style="font-size:22px;line-height:30px;font-weight:800;letter-spacing:-0.02em">다른 앱도 테스터를 찾고 있어요</h2><span class="dim" style="font-size:13px;line-height:18px">막대의 세로줄이 구글 기준 12명이에요</span></div>
+<a href="browse.html" style="font-size:15px;font-weight:600;color:var(--text-2)">둘러보기 전체 →</a>
+</div>
+<div class="cards" id="other-cards" style="margin-top:18px"></div>
+</section>
+</main>
+<footer class="wrap foot" id="foot"></footer>
+<script src="vendor/supabase.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/andmate.js"></script>
+</body>
+</html>

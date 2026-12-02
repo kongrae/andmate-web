@@ -15,14 +15,16 @@
 <div class="rise" style="margin-top:14px;display:flex;align-items:baseline;gap:18px;flex-wrap:wrap"><h1 class="ttl">테스터 모으기</h1><span id="app-name" style="font-size:16px;font-weight:600"></span><span class="mono dim" id="app-pkg" style="font-size:14px"></span></div>
 <div class="two" style="margin-top:28px">
 <div class="stack">
-<section class="panel rise" aria-label="모집 인원" style="padding:26px 32px 26px">
+<section class="panel rise" aria-label="모집 인원" style="padding:26px 32px 28px">
 <div class="phead"><span class="stepno mono">01</span><h2 class="ptitle">모집 인원</h2></div>
 <div style="margin-top:20px;display:flex;align-items:center;gap:28px;flex-wrap:wrap">
-<div style="display:flex;align-items:center"><button type="button" class="stp" id="dec" aria-label="한 명 줄이기">−</button><span class="mono" id="count" aria-live="polite" style="width:96px;text-align:center;font-size:44px;line-height:52px;font-weight:600;letter-spacing:-0.03em"></span><button type="button" class="stp" id="inc" aria-label="한 명 늘리기">+</button></div>
-<div><div id="count-desc" style="font-size:17px;line-height:24px;font-weight:700"></div><div class="hint" style="margin-top:4px">중간에 빠지는 사람이 있어도 12명을 지켜요</div></div>
+<div style="display:flex;align-items:center"><button type="button" class="stp" id="dec" aria-label="한 명 줄이기">−</button><input class="count" id="count" type="number" inputmode="numeric" min="12" max="50" step="1" aria-label="모집 인원(12~50명)"><button type="button" class="stp" id="inc" aria-label="한 명 늘리기">+</button></div>
+<div><div id="count-desc" style="font-size:17px;line-height:24px;font-weight:700"></div><div class="hint" style="margin-top:4px">중간에 지우는 사람이 있어도 12명을 지키려면 넉넉히 잡아요</div></div>
 </div>
-<div aria-hidden="true" style="margin-top:26px"><div class="seatrow" id="seats"></div><div class="dims"><div class="dim-line" style="width:546px"><span>기준 12명</span></div><div class="dim-line plus" id="dim-plus"><span id="dim-plus-label"></span></div></div></div>
-<div style="margin-top:20px;padding-top:18px;border-top:1px solid var(--line-soft);display:flex;align-items:center;justify-content:space-between;gap:16px"><span id="keep-label" style="font-size:16px;line-height:22px;font-weight:600">자리가 다 차도 계속 받기</span><span style="display:flex;align-items:center;gap:12px"><span id="keep-state" style="font-size:13px;font-weight:700"></span><button type="button" class="tog" id="keep" role="switch" aria-labelledby="keep-label"><i></i></button></span></div>
+<div style="margin-top:20px;display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap"><div class="seg2" id="picks" role="group" aria-label="모집 인원 빠르게 고르기"><button type="button" data-n="15">15명</button><button type="button" data-n="20">20명 · 추천</button><button type="button" data-n="25">25명</button><button type="button" data-n="30">30명</button></div><span style="font-size:13px;line-height:20px;color:var(--dim)">12명부터 50명까지 · 숫자를 바로 써도 돼요</span></div>
+<div id="gauge" style="margin-top:28px"></div>
+<div id="fill" style="margin-top:14px;display:flex;justify-content:space-between;gap:12px;font-size:15px;line-height:22px" hidden></div>
+<div style="margin-top:20px;padding-top:18px;border-top:1px solid var(--line-soft)"><p style="font-size:15px;line-height:23px;color:var(--text-2)">다 차면 둘러보기에서 빠지고, 누가 그만두면 그 자리가 다시 열려요.</p><p class="hint">많이 받을수록 갚을 품앗이도 늘어요(들어온 사람마다 한 번).</p></div>
 </section>
 <section class="panel rise" aria-label="테스터에게 할 말" style="animation-delay:.08s;padding:26px 32px 24px">
 <div class="phead"><span class="stepno mono">02</span><h2 class="ptitle">테스터에게 할 말 <span style="font-size:15px;font-weight:500;color:var(--dim)">(선택)</span></h2></div>
@@ -47,8 +49,8 @@
 </div>
 <div style="margin-top:12px">
 <div class="kv"><span class="label">앱</span><span id="sum-app" style="font-weight:600"></span></div>
-<div class="kv"><span class="label">모집 인원</span><span><span class="mono" id="sum-count"></span>명</span></div>
-<div class="kv"><span class="label">다 차도 계속 받기</span><span id="sum-keep" style="font-weight:700"></span></div>
+<div class="kv"><span class="label">모집 인원</span><span><span class="mono" id="sum-count"></span>명 <span class="dim" id="sum-extra" style="font-size:13px"></span></span></div>
+<div class="kv" id="sum-testers-row" hidden><span class="label">지금 참여</span><span><span class="mono" id="sum-testers"></span>명</span></div>
 <div class="kv"><span class="label">테스터에게 할 말</span><span id="sum-note"></span></div>
 </div>
 <p class="hint" style="margin-top:14px">모집 중에도 인원과 할 말을 고칠 수 있어요.</p>

@@ -7,10 +7,10 @@ window.ANDMATE = {
 
   // 시작하기 · 지금 테스터를 모으는 앱
   recruiting: [
-    { name: '알람 메모', owner: '바다', testers: 1 },
-    { name: '단어 카드', owner: '해', testers: 3 },
-    { name: '식물 물주기', owner: '구름', testers: 7 },
-    { name: '가계부 한 줄', owner: '달', testers: 10 },
+    { request_id: 's1', name: '알람 메모', owner: '바다', testers: 1, seats: 15 },
+    { request_id: 's2', name: '단어 카드', owner: '해', testers: 3, seats: 20 },
+    { request_id: 's4', name: '식물 물주기', owner: '구름', testers: 7, seats: 30 },
+    { request_id: 's5', name: '가계부 한 줄', owner: '달', testers: 10, seats: 15 },
   ],
 
   // 내 앱 · status: ready(신청 가능) · recruiting(모집 중) · review(심사 중)
@@ -28,8 +28,8 @@ window.ANDMATE = {
   },
 
   // 앱 등록 · 테스터 모으기 예시 앱
-  newApp: { name: '알뜰 장보기', pkg: 'kr.sample.cartsaver' },
-  recruit: { count: 15, keepOpen: true, note: '장보기 목록을 하나 만들어 보고, 불편했던 점을 한 줄로 남겨 주세요.', owe: { who: '나무', app: '독서 타이머', days: 0 }, start: { month: 12, day: 14, weekday: '월요일' } },
+  newApp: { name: '알뜰 장보기', pkg: 'kr.sample.cartsaver', intro: '장 보기 전에 살 것을 적어 두고, 마트에서 지난번에 산 값과 비교해 주는 앱이에요.' },
+  recruit: { count: 20, note: '장보기 목록을 하나 만들어 보고, 불편했던 점을 한 줄로 남겨 주세요.', owe: { who: '나무', app: '독서 타이머', days: 0 }, start: { month: 12, day: 14, weekday: '월요일' } },
 
   // 신청서 초안 · 버스 언제 와
   apply: {
@@ -78,7 +78,7 @@ window.ANDMATE = {
   // 내 앱 진행판 · 물 한 잔 (서버 my_progress()와 같은 모양)
   progress: {
     app: { id: 'sample', name: '물 한 잔', package_name: 'kr.sample.water' },
-    request: { id: 'sample', status: 'recruiting', seats: 15, keep_open: true, started_at: '2026-11-24T10:00:00+09:00', applied_at: null, testers: 12, done: 0, ready_on: '2026-12-14T10:00:00+09:00' },
+    request: { id: 'sample', status: 'recruiting', seats: 20, keep_open: false, started_at: '2026-11-24T10:00:00+09:00', applied_at: null, testers: 12, done: 0, ready_on: '2026-12-14T10:00:00+09:00' },
     participants: [
       { who: '나무', joined_at: '2026-11-24T10:00:00+09:00', state: 'keeping', days: 6, commented: true, care: false, kept: 12, quits: 0 },
       { who: '바다', joined_at: '2026-11-25T10:00:00+09:00', state: 'keeping', days: 6, commented: true, care: false, kept: 8, quits: 0 },
@@ -108,11 +108,23 @@ window.ANDMATE = {
 
   // 둘러보기 (서버 public_browse()와 같은 모양, 모자란 순)
   browse: [
-    { request_id: 's1', app: '알람 메모', owner: '바다', seats: 15, keep_open: true, started_at: '2026-11-29T10:00:00+09:00', testers: 1 },
-    { request_id: 's2', app: '단어 카드', owner: '해', seats: 15, keep_open: true, started_at: '2026-11-29T09:00:00+09:00', testers: 3 },
-    { request_id: 's3', app: '오늘 뭐 먹지', owner: '가을', seats: 15, keep_open: true, started_at: '2026-11-28T10:00:00+09:00', testers: 5 },
-    { request_id: 's4', app: '식물 물주기', owner: '구름', seats: 15, keep_open: true, started_at: '2026-11-27T10:00:00+09:00', testers: 7 },
-    { request_id: 's5', app: '가계부 한 줄', owner: '달', seats: 15, keep_open: true, started_at: '2026-11-25T10:00:00+09:00', testers: 10 },
-    { request_id: 's6', app: '타자 연습', owner: '하람', seats: 15, keep_open: true, started_at: '2026-11-24T10:00:00+09:00', testers: 11 },
+    { request_id: 's1', app: '알람 메모', owner: '바다', seats: 15, keep_open: false, started_at: '2026-11-29T10:00:00+09:00', testers: 1 },
+    { request_id: 's2', app: '단어 카드', owner: '해', seats: 20, keep_open: false, started_at: '2026-11-29T09:00:00+09:00', testers: 3 },
+    { request_id: 's3', app: '오늘 뭐 먹지', owner: '가을', seats: 20, keep_open: false, started_at: '2026-11-28T10:00:00+09:00', testers: 5 },
+    { request_id: 's4', app: '식물 물주기', owner: '구름', seats: 30, keep_open: false, started_at: '2026-11-27T10:00:00+09:00', testers: 7 },
+    { request_id: 's5', app: '가계부 한 줄', owner: '달', seats: 15, keep_open: false, started_at: '2026-11-25T10:00:00+09:00', testers: 10 },
+    { request_id: 's6', app: '타자 연습', owner: '하람', seats: 20, keep_open: false, started_at: '2026-11-24T10:00:00+09:00', testers: 11 },
   ],
+
+  // 앱 상세 (서버 public_app()과 같은 모양). 없는 앱은 둘러보기 줄로 만든다.
+  // 예시 모드에서는 주소에 ?demo= 를 붙여 오른쪽 판 상태를 바꿔 볼 수 있다:
+  // out(로그인 전) · owe(갚을 차례) · group · tester · install · days · done · quit · full · closed · owner
+  detail: {
+    s3: {
+      request_id: 's3', app: '오늘 뭐 먹지', owner: '가을', seats: 20, testers: 5, started_at: '2026-11-28T10:00:00+09:00',
+      intro: '점심 메뉴가 고민될 때 버튼 한 번으로 골라 주는 앱이에요. 회사 근처 식당을 저장해 두고 룰렛처럼 돌려요.',
+      note: '점심 한 번 돌려 보고, 고르기 어려웠던 점을 한 줄로 남겨 주세요.',
+      open: true, mine: false, app_id: null, kept: 6, quit: 0,
+    },
+  },
 };
