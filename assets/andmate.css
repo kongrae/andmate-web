@@ -358,7 +358,9 @@ h1, h2, p { margin: 0; }
 .g-who p { margin-top: 10px; font-size: 15px; line-height: 24px; color: var(--text-2); }
 .g-who p b { color: var(--text); }
 .g-who p.dim { margin-top: 8px; font-size: 14px; line-height: 22px; color: var(--dim); }
-.g-route { margin-top: 32px; padding: 26px 28px 24px; overflow-x: auto; }
+.g-route { margin-top: 32px; padding: 26px 28px 24px; }
+/* 좁은 화면에서만 노선도가 옆으로 넘어간다. 판(꺾쇠가 1px 밖으로 나감)이 아니라 안쪽 칸이 넘기게 해서 넓은 화면에 스크롤 막대가 안 생긴다(2026-12-02) */
+.g-scroll { overflow-x: auto; overflow-y: hidden; }
 .g-zones, .g-track { display: grid; grid-template-columns: repeat(10, minmax(84px, 1fr)); min-width: 900px; }
 .g-track { list-style: none; margin: 0; padding: 0; }
 .g-zone { margin: 0 6px; padding: 0 8px 12px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; line-height: 20px; font-weight: 700; }
