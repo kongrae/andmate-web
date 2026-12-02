@@ -55,7 +55,7 @@ window.ANDMATE = {
       },
       {
         write: true,
-        ko: { q: '테스트 뒤에 무엇을 고쳤나요?', ph: '직접 써 주세요', src: 'AndMate는 무엇을 고쳤는지 알 수 없어서 비워 뒀어요. 한 줄 의견을 참고해 주세요.' },
+        ko: { q: '테스트 뒤에 무엇을 고쳤나요?', ph: '직접 써 주세요', src: '한 줄 의견을 보고 고친 점을 직접 써 주세요' },
         en: { q: 'What did you change after the test?', ph: 'Write this yourself', src: 'AndMate can\'t know what you changed, so this is left blank. Use the one-line comments as a guide.' },
       },
       {

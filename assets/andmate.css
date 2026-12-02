@@ -479,3 +479,26 @@ details.warn1 p { padding: 0 14px 12px; font-size: 14px; line-height: 22px; colo
 .exrow:hover span, .exrow.on span { color: var(--text); }
 .exrow:hover b, .exrow.on b { color: var(--lime); }
 .exrow.on b { font-weight: 700; }
+
+/* 글 줄이기 2차 (2026-12-02): 가이드 정거장 접기, 신청서 '기록에서' 이름표 */
+.g-list { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+details.g-st { padding: 0; }
+details.g-st > summary { list-style: none; cursor: pointer; padding: 18px 24px; display: flex; align-items: center; gap: 12px; }
+details.g-st > summary::-webkit-details-marker { display: none; }
+details.g-st > summary h2 { font-size: 18px; line-height: 26px; }
+details.g-st > summary .zone { margin: 0 0 0 6px; }
+details.g-st > summary .chip { margin-left: auto; }
+.g-arr { width: 22px; height: 22px; border: 1px solid var(--line-strong); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-style: normal; color: var(--muted); }
+.g-arr::before { content: '+'; font-family: var(--mono); font-size: 13px; font-weight: 700; }
+details.g-st[open] .g-arr::before { content: '−'; }
+details.g-st[open] { border-color: var(--line-strong); }
+details.g-st > summary:hover .g-arr { border-color: var(--lime); color: var(--lime); }
+details.g-st .g-body { padding: 0 24px 22px 60px; }
+details.g-st .g-body ul { margin-top: 0; }
+.srctag { margin-left: auto; height: 24px; padding: 0 8px; border: 1px solid var(--line); display: inline-flex; align-items: center; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--dim); white-space: nowrap; }
+.qhead .srctag + .btn2 { margin-left: 8px; }
+@media (max-width: 760px) {
+  details.g-st > summary { flex-wrap: wrap; padding: 16px 18px; }
+  details.g-st > summary .zone { width: 100%; order: 5; margin: 0; }
+  details.g-st .g-body { padding: 0 18px 18px; }
+}

@@ -389,7 +389,7 @@
     const ready = apps.find((a) => a.status === 'ready');
     if (ready) {
       $('#today-title').innerHTML = `${esc(ready.name)},<br><span class="lime">오늘</span> 프로덕션을 신청할 수 있어요`;
-      $('#today-desc').textContent = `테스터 ${ready.testers}명이 14일을 다 채웠어요. 신청서 답 초안을 만들어 두었으니, 고친 점만 적어서 신청하면 돼요.`;
+      $('#today-desc').textContent = `${ready.testers}명이 14일을 채웠어요. 고친 점만 적으면 신청할 수 있어요.`;
       $('#dial-sm').insertAdjacentHTML('afterbegin', dial(232));
       $('#dial-sm-num').innerHTML = odometer(ready.testers, 56, 60);
       if (ready.id) $('#today .btn').href = `apply.html?app=${encodeURIComponent(ready.id)}`;
@@ -423,7 +423,7 @@
         + `<b class="lime">${esc(o.app)}</b></div>`).join('')
       + (P.owe.some((o) => !o.app)
         ? `<div class="prow"><span class="muted">그 밖에 ${P.owe.filter((o) => !o.app).length}명 · 모집 중인 앱이 생기면 알려 줘요</span></div>` : '')
-      + `<div class="qr">${QR}<p>테스트해 주는 일은 폰 앱에서 해요.<br>${GROUP_LINK}에 가입한 뒤 폰 카메라로 비추면 받을 수 있어요.</p></div>`
+      + `<div class="qr">${QR}<p><b style="color:var(--text)">폰 앱 받기</b><br>${GROUP_LINK} 가입 뒤 카메라로 비춰요</p></div>`
       + group('받을 품앗이', P.receive.length)
       + P.receive.map((r) => `<div class="prow"><b>${esc(r.who)}</b><span class="muted">내 다음 앱을 해 줄 차례</span></div>`).join('')
       + group('갚는 중', P.repaying.length)
@@ -797,7 +797,7 @@
         ko: { q: '테스터에게서 어떤 의견을 받았나요?', a: `한 줄 의견 ${k}개를 받았어요. 예를 들면 ${quotes.map((c) => `'${c}'`).join(', ')} 같은 의견이 있었어요.`, src: `테스터가 남긴 한 줄 의견 ${k}개 가운데 최근 ${quotes.length}개를 옮겼어요` },
         en: { q: 'What feedback did you receive?', a: `We received ${k} one-line comments, for example ${quotes.map((c) => `"${c}"`).join(' and ')}.`, src: `Quoted from the latest ${quotes.length} of ${k} one-line comments` },
       } : { key: 'feedback', ...writeQ('테스터에게서 어떤 의견을 받았나요?', 'What feedback did you receive?', '아직 받은 한 줄 의견이 없어요', 'No one-line comments yet') },
-      { key: 'fix', ...writeQ('테스트 뒤에 무엇을 고쳤나요?', 'What did you change after the test?', 'AndMate는 무엇을 고쳤는지 알 수 없어서 비워 뒀어요. 한 줄 의견을 참고해 주세요.', "AndMate can't know what you changed, so this is left blank. Use the one-line comments as a guide.") },
+      { key: 'fix', ...writeQ('테스트 뒤에 무엇을 고쳤나요?', 'What did you change after the test?', '한 줄 의견을 보고 고친 점을 직접 써 주세요', "AndMate can't know what you changed, so this is left blank. Use the one-line comments as a guide.") },
       g != null ? {
         key: 'ease',
         more: true,
@@ -856,10 +856,10 @@
       $('#applied').hidden = rec.status === 'review' || rec.status === 'done';
       $('#applied').disabled = rec.status !== 'ready';
       $('#applied-desc').textContent = rec.status === 'recruiting'
-        ? '테스터 12명이 14일을 채우면 누를 수 있어요'
+        ? '12명이 14일을 채우면 눌러요'
         : rec.status === 'retest'
-        ? '검토일부터 테스터 12명이 14일을 더 채우면 다시 누를 수 있어요'
-        : `테스터 ${rec.testers}명에게 '결과 나올 때까지 두세요' 알림이 가요`;
+        ? '14일을 더 채우면 다시 눌러요'
+        : '누르면 테스터에게 알림이 가요';
       $('#result').hidden = rec.status !== 'review';
     }
     function render() {
@@ -874,12 +874,12 @@
           const key = keyOf(q, i);
           return `<section class="panel${k === firstWrite ? ' now' : ''}" style="padding:24px 28px">`
             + `<div class="qhead"><span class="stepno mono">${no}</span><h2 class="qtitle">${esc(t.q)}</h2><span class="st now"><span class="sq blink" aria-hidden="true"></span>직접 쓰기</span></div>`
-            + `<textarea class="area" data-q="${esc(key)}" maxlength="2000" style="margin-top:16px;min-height:96px" placeholder="${esc(t.ph)}">${esc(typed[key] || '')}</textarea>`
-            + (t.src ? `<div class="src">${esc(t.src)}</div>` : '') + '</section>';
+            + `<textarea class="area" data-q="${esc(key)}" maxlength="2000" style="margin-top:16px;min-height:96px" placeholder="${esc(t.src || t.ph)}">${esc(typed[key] || '')}</textarea>`
+            + '</section>';
         }
         return '<section class="panel" style="padding:24px 28px 22px">'
-          + `<div class="qhead"><span class="stepno mono">${no}</span><h2 class="qtitle">${esc(t.q)}</h2><button type="button" class="btn2 sm" data-copy="${i}" style="margin-left:auto">${COPY}${lang === 'ko' ? '복사' : 'Copy'}</button></div>`
-          + `<p class="answer">${esc(t.a)}</p><div class="src"><i class="sq" style="background:var(--faint);width:6px;height:6px"></i>${esc(t.src)}</div></section>`;
+          + `<div class="qhead"><span class="stepno mono">${no}</span><h2 class="qtitle">${esc(t.q)}</h2><span class="srctag" title="${esc(t.src)}">${lang === 'ko' ? '기록에서' : 'From records'}</span><button type="button" class="btn2 sm" data-copy="${i}">${COPY}${lang === 'ko' ? '복사' : 'Copy'}</button></div>`
+          + `<p class="answer">${esc(t.a)}</p></section>`;
       }).join('');
       const hidden = A.questions.filter((q) => q.more).length;
       $('#more').innerHTML = more ? '질문 접기 <span aria-hidden="true">↑</span>' : `나머지 질문 ${hidden}개 보기 <span aria-hidden="true">↓</span>`;
@@ -1082,7 +1082,7 @@
           + `<span role="cell"><span class="chip" style="color:${st.color}">${st.label}</span></span>`
           + `<div role="cell">${days}</div>`
           + `<span role="cell" style="font-size:14px;color:${p.commented ? 'var(--lime)' : 'var(--faint)'}">${p.commented ? '✓' : '—'}</span>`
-          + `<span role="cell" class="rec">끝낸 테스트 ${p.kept} · 그만둔 ${p.quits}</span></div>`;
+          + `<span role="cell" class="rec"><span class="mono" style="color:var(--text-2)">${p.kept}</span>${p.quits ? ` <span class="dim">· 그만둠 ${p.quits}</span>` : ''}</span></div>`;
       }).join('')
         : `<div class="ptr row" role="row"><span role="cell" class="muted" style="grid-column:1/-1">${r && r.status !== 'waiting' ? '아직 참여한 테스터가 없어요. 오른쪽 모집 알리기로 알려 보세요.' : '모집을 시작하면 참여한 테스터가 여기에 보여요.'}</span></div>`;
       const more = $('#p-more');
@@ -1102,9 +1102,9 @@
     const rv = P.receive || [];
     $('#r-count').textContent = rv.length;
     $('#r-list').innerHTML = rv.length ? rv.map((x) => {
-      const what = !x.app ? '내가 먼저 해 줬어요'
-        : x.state === 'done' ? `내가 ${josa(x.app, '을', '를')} 14일 채워 줬어요`
-          : `내가 ${josa(x.app, '을', '를')} 해 주는 중 · ${x.days}/14일`;
+      const what = !x.app ? '먼저 해 줌'
+        : x.state === 'done' ? `${x.app} · 14일 채움`
+          : `${x.app} · ${x.days}/14일`;
       return `<div class="kv"><b>${esc(x.who)}</b><span class="muted" style="font-size:14px;text-align:right">${esc(what)}</span></div>`;
     }).join('') : '<p class="muted" style="padding:10px 0 0;font-size:14px">지금은 없어요</p>';
     // 모집 알리기: 모집 중이고 자리가 남았을 때만. 링크는 앱 상세(앱 소개와 신청 버튼)로 간다.
@@ -1147,7 +1147,7 @@
       const b = e.target.closest('button[data-sort]');
       if (b) { sort = b.dataset.sort; draw(); }
     });
-    $('#phone-qr').innerHTML = `${QR}<p>${GROUP_LINK}에 가입한 뒤<br>폰 카메라로 비추면 AndMate 폰 앱을 받을 수 있어요.</p>`;
+    $('#phone-qr').innerHTML = `${QR}<p>${GROUP_LINK} 가입 뒤<br>카메라로 비춰 받아요</p>`;
     if (live && user) { // 로그인했으면 시작하기 대신 내 앱으로
       const go = $('#phone-go');
       go.removeAttribute('data-action');
@@ -1460,6 +1460,15 @@
     return { retest: 7, ready: 8, review: 9, done: 10 }[a.status] || 6;
   }
   async function initGuide() {
+    // 정거장은 접어 두고 하나만 펼친다: 주소의 #s05 같은 정거장, 아니면 내 앱의 지금 정거장, 로그인 전에는 01(2026-12-02 글 줄이기)
+    const stops = [...document.querySelectorAll('details.g-st')];
+    const openOnly = (n) => stops.forEach((el, i) => { el.open = i + 1 === n; });
+    const fromHash = () => { const m = /^#s(\d\d)$/.exec(location.hash); return m ? Number(m[1]) : 0; };
+    openOnly(fromHash() || 1);
+    document.querySelectorAll('.g-stop a[href^="#s"]').forEach((a) => a.addEventListener('click', () => {
+      const el = stops[Number(a.getAttribute('href').slice(2)) - 1];
+      if (el) el.open = true;
+    }));
     if (!signedIn()) return; // 로그인 전: HTML에 적힌 안내 그대로
     let app = null;
     if (live) {
@@ -1481,6 +1490,7 @@
       li.classList.toggle('cur', i + 1 === k);
     });
     document.querySelectorAll('.g-st').forEach((el, i) => el.classList.toggle('now', i + 1 === k));
+    if (!fromHash()) openOnly(k);
     const q = app.id ? `?app=${encodeURIComponent(app.id)}` : '';
     const detail = {
       5: '모집을 올리면 시작돼요',
