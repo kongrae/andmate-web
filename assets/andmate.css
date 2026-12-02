@@ -427,9 +427,6 @@ h1, h2, p { margin: 0; }
 .intro { margin-top: 12px; font-size: 18px; line-height: 30px; color: #E3E5E8; white-space: pre-line; overflow-wrap: anywhere; }
 .intro.empty { font-size: 16px; line-height: 26px; color: var(--dim); }
 .say { margin-top: 10px; font-size: 16px; line-height: 27px; color: var(--text-2); white-space: pre-line; overflow-wrap: anywhere; }
-.join3 { margin-top: 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-.join3 b { display: block; margin-top: 8px; font-size: 16px; line-height: 24px; }
-.join3 p { margin-top: 6px; font-size: 14px; line-height: 22px; color: var(--muted); }
 .side { padding: 26px 26px 28px; }
 .dstat { margin-top: 12px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .dstat .mono { font-size: 40px; line-height: 46px; font-weight: 600; }
@@ -449,10 +446,6 @@ h1, h2, p { margin: 0; }
 .todo { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line-soft); }
 .h3 { margin-top: 10px; font-size: 20px; line-height: 28px; font-weight: 800; letter-spacing: -0.02em; }
 .ptext { margin-top: 8px; font-size: 15px; line-height: 23px; color: var(--text-2); }
-.jsteps { margin-top: 18px; padding: 0; list-style: none; font-size: 14px; line-height: 20px; color: var(--text-2); }
-.jsteps li { display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line-soft); }
-.jsteps li:last-child { border-bottom: 1px solid var(--line-soft); }
-.jsteps .mono { color: var(--lime); }
 .cmt { margin-top: 8px; display: flex; gap: 8px; }
 .cmt .field { margin-top: 0; flex: 1; min-width: 0; height: 44px; font-size: 15px; }
 .side .cmt .btn2 { width: auto; margin-top: 0; height: 44px; padding: 0 16px; font-size: 14px; }
@@ -460,8 +453,24 @@ h1, h2, p { margin: 0; }
 @media (max-width: 760px) {
   .app-head { flex-wrap: wrap; }
   .app-head h1 { font-size: 30px; line-height: 38px; }
-  .join3 { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-}
+  }
+
+/* 글 줄이기 (2026-12-02 캔버스 '글 줄이기', 사용자 '넣고 올려'): 규칙 설명은 ? 를 눌러야 보이고, 예시는 짧은 이름표 */
+.qi { width: 22px; height: 22px; padding: 0; border: 1px solid var(--line-strong); background: transparent; display: inline-flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 12px; font-weight: 700; line-height: 1; color: var(--muted); flex-shrink: 0; }
+.qi:hover, .qi[aria-expanded="true"] { border-color: var(--lime); color: var(--lime); }
+.qpop { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--line); background: #16191D; font-size: 14px; line-height: 22px; color: var(--text-2); }
+.exchips { display: flex; flex-wrap: wrap; gap: 8px; }
+.exc { height: 34px; padding: 0 12px; border: 1px solid var(--line); background: transparent; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; line-height: 20px; color: var(--text-2); white-space: nowrap; }
+.exc b { font-family: var(--mono); font-weight: 700; color: var(--muted); }
+.exc:hover { border-color: var(--line-strong); color: var(--text); }
+.exc:hover b, .exc.on b { color: var(--lime); }
+.exc.on { border-color: var(--line-strong); color: var(--text); }
+details.warn1 { margin-top: 14px; border: 1px solid var(--line); border-left: 2px solid var(--muted); }
+details.warn1 summary { min-height: 44px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px; color: var(--text-2); cursor: pointer; list-style: none; }
+details.warn1 summary::-webkit-details-marker { display: none; }
+details.warn1 summary b { font-weight: 600; color: var(--text); white-space: nowrap; }
+details.warn1[open] summary b { color: var(--lime); }
+details.warn1 p { padding: 0 14px 12px; font-size: 14px; line-height: 22px; color: var(--text-2); }
 
 /* 테스터 모으기 · 테스터에게 할 말 예시 (2026-12-02 '넣고 올려'): 누르면 칸에 들어간다 */
 .exlist { margin-top: 6px; border-top: 1px solid var(--line-soft); }

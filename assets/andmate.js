@@ -87,6 +87,15 @@
     location.href = 'index.html';
   }
   document.addEventListener('click', (e) => {
+    // ? 단추: 규칙 설명을 판 안에서 열고 닫는다(2026-12-02 글 줄이기, 설명은 눌러야 보인다)
+    const q = e.target.closest('.qi[aria-controls]');
+    if (q) {
+      const open = q.getAttribute('aria-expanded') !== 'true';
+      q.setAttribute('aria-expanded', String(open));
+      const t = document.getElementById(q.getAttribute('aria-controls'));
+      if (t) t.hidden = !open;
+      return;
+    }
     const a = e.target.closest('[data-action]');
     if (!a) return;
     if (a.dataset.action === 'signin') { e.preventDefault(); signIn(a.dataset.after); }
@@ -477,7 +486,7 @@
       const pkgOk = PKG.test(p);
       const ok1 = n.length > 0 && pkgOk;
       setSt($('#st1'), ok1 ? 'done' : 'auto', ok1 ? '✓ 입력 끝' : '입력 중');
-      $('#pkg-hint').textContent = p && !pkgOk ? '점으로 나눈 영어 이름이에요. 예: kr.sample.app' : '플레이 콘솔에 있는 패키지명과 똑같이 적어요';
+      $('#pkg-hint').textContent = p && !pkgOk ? '점으로 나눈 영어 이름이에요. 플레이 콘솔의 패키지명과 똑같이 적어요' : ''; // 틀렸을 때만 보인다
       $('#pkg-hint').style.color = p && !pkgOk ? 'var(--lime)' : '';
       $('#pv-name').textContent = n || '앱 이름';
       const say = intro.value.trim();
@@ -591,11 +600,12 @@
     const note = $('#note');
     let count;
     let testers = null; // 이미 모집 중이면 지금 참여한 사람 수
+    // [이름표, 칸에 넣는 문장] (2026-12-02 글 줄이기: 예시는 짧은 이름표로, 누르면 문장이 칸에 들어간다)
     const EXAMPLES = [
-      '첫 화면만 둘러봐도 괜찮아요. 불편한 점이 있으면 한 줄 남겨 주세요.',
-      '회원가입 없이 바로 써 볼 수 있어요. 버튼이 잘 눌리는지 봐 주세요.',
-      '알림을 켜 두고, 제때 오는지 봐 주세요.',
-      '14일 동안 지우지만 말아 주세요. 고마워요!',
+      ['둘러보기만', '첫 화면만 둘러봐도 괜찮아요. 불편한 점이 있으면 한 줄 남겨 주세요.'],
+      ['가입 없이', '회원가입 없이 바로 써 볼 수 있어요. 버튼이 잘 눌리는지 봐 주세요.'],
+      ['알림 확인', '알림을 켜 두고, 제때 오는지 봐 주세요.'],
+      ['지우지만 말기', '14일 동안 지우지만 말아 주세요. 고마워요!'],
     ];
     let app = { name: D.newApp.name, package_name: D.newApp.pkg };
     let req = null; // 이미 올린 요청이 있으면 고친다
@@ -635,44 +645,37 @@
         const ends = todo ? in14() : new Date(g.ends_at);
         const more = gate.length > 1 ? ` 외 ${gate.length - 1}개` : '';
         $('#owe-st').lastChild.textContent = todo ? '할 차례' : '갚는 중';
-        $('#owe-text').textContent = `${g.who}님 앱(${g.app_name})${more ? `${more}를` : '을'} 14일 채우면 이 요청이 바로 시작돼요`;
-        $('#owe-bar').innerHTML = cells(14, g.days) + `<span class="mono muted" style="font-size:13px">${g.days}/14일</span>`;
-        $('#owe-hint').textContent = todo
-          ? `오늘 참여하면 ${ends.getMonth() + 1}월 ${ends.getDate()}일에 시작해요`
-          : `${ends.getMonth() + 1}월 ${ends.getDate()}일에 14일을 다 채워요`;
-        showStart(ends, '시작 예상', `${WEEK[ends.getDay()]}요일 · 갚을 품앗이를 채우면 바로 시작`);
+        $('#owe-text').textContent = `${g.who}님 ‘${g.app_name}’${more} 14일 채우면 시작돼요`;
+        $('#owe-bar').innerHTML = cells(14, g.days) + `<span class="mono muted" style="font-size:13px">${g.days}/14</span>`;
+        showStart(ends, '시작 예상', `${WEEK[ends.getDay()]}요일`);
       } else {
         // 갚을 품앗이가 없음 → 올리면 바로 모집
         $('#owe-panel').classList.remove('now');
         $('#owe-st').className = 'st done';
         $('#owe-st').textContent = '✓ 없음';
-        $('#owe-text').textContent = '지금 갚을 품앗이가 없어요';
+        $('#owe-text').textContent = '갚을 품앗이가 없어요';
         $('#owe-bar').hidden = true;
-        $('#owe-hint').textContent = req ? '모집 중에도 인원과 할 말을 고칠 수 있어요' : '올리면 오늘부터 바로 모집해요';
         $('#phone').hidden = true;
         if (!req) {
           const d = new Date();
-          showStart(d, '시작 예상', `${WEEK[d.getDay()]}요일 · 갚을 품앗이가 없어 오늘 바로 시작`);
+          showStart(d, '시작 예상', `${WEEK[d.getDay()]}요일 · 오늘 바로`);
         }
       }
     } else {
       count = R.count;
       note.value = R.note;
-      $('#owe-text').textContent = `${R.owe.who}님 앱(${R.owe.app})을 14일 채우면 이 요청이 바로 시작돼요`;
-      $('#owe-bar').innerHTML = cells(14, R.owe.days) + `<span class="mono muted" style="font-size:13px">${R.owe.days}/14일</span>`;
+      $('#owe-text').textContent = `${R.owe.who}님 ‘${R.owe.app}’ 14일 채우면 시작돼요`;
+      $('#owe-bar').innerHTML = cells(14, R.owe.days) + `<span class="mono muted" style="font-size:13px">${R.owe.days}/14</span>`;
       $('#start-month').textContent = R.start.month;
       $('#start-day').textContent = R.start.day;
-      $('#start-note').textContent = `${R.start.weekday} · 갚을 품앗이를 채우면 바로 시작`;
-      $('#owe-hint').textContent = `오늘 참여하면 ${R.start.month}월 ${R.start.day}일에 시작해요`;
+      $('#start-note').textContent = R.start.weekday;
     }
     $('#app-name').textContent = app.name;
     $('#app-pkg').textContent = app.package_name;
     $('#sum-app').textContent = app.name;
     $('#crumb-app').textContent = app.name;
     function render(typing) {
-      const extra = count - MIN;
       if (!typing) $('#count').value = count;
-      $('#count-desc').textContent = extra > 0 ? `기준 12명 + 여유 ${extra}명` : '기준 12명';
       document.querySelectorAll('#picks button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.n) === count)));
       $('#gauge').innerHTML = seatBar(count, testers || 0, { big: true, dims: true });
       const fill = $('#fill');
@@ -684,16 +687,15 @@
       $('#dec').disabled = count <= MIN;
       $('#inc').disabled = count >= MAX;
       $('#sum-count').textContent = count;
-      $('#sum-extra').textContent = extra > 0 ? `· 기준 12 + 여유 ${extra}` : '· 기준 12';
       $('#sum-testers-row').hidden = testers === null;
       if (testers !== null) $('#sum-testers').textContent = testers;
       const len = note.value.length;
       $('#note-count').textContent = `${len}/200`;
-      document.querySelectorAll('#examples .exrow').forEach((b) => {
-        const on = note.value.includes(EXAMPLES[Number(b.dataset.ex)]);
+      document.querySelectorAll('#examples .exc').forEach((b) => {
+        const on = note.value.includes(EXAMPLES[Number(b.dataset.ex)][1]);
         b.classList.toggle('on', on);
         b.setAttribute('aria-pressed', String(on));
-        b.querySelector('b').textContent = on ? '✓ 넣음' : '넣기 +';
+        b.querySelector('b').textContent = on ? '✓' : '+';
       });
       $('#sum-note').textContent = note.value.trim() ? '있음' : '없음';
     }
@@ -716,11 +718,11 @@
     note.addEventListener('input', () => render());
     // 테스터에게 할 말 예시(2026-12-02 '넣고 올려'): 누르면 칸에 넣는다. 이미 쓴 말이 있으면 지우지 않고 뒤에 이어 붙인다(200자까지).
     // 구글이 요구하지 않는 일(매일 열기 같은 것)을 시키는 예시는 넣지 않는다.
-    $('#examples').innerHTML = EXAMPLES.map((t, i) => `<button type="button" class="exrow" data-ex="${i}" aria-pressed="false"><span>“${esc(t)}”</span><b>넣기 +</b></button>`).join('');
+    $('#examples').innerHTML = EXAMPLES.map(([label, t], i) => `<button type="button" class="exc" data-ex="${i}" aria-pressed="false" title="${esc(t)}"><b aria-hidden="true">+</b>${esc(label)}</button>`).join('');
     $('#examples').addEventListener('click', (e) => {
       const b = e.target.closest('button[data-ex]');
       if (!b) return;
-      const t = EXAMPLES[Number(b.dataset.ex)];
+      const t = EXAMPLES[Number(b.dataset.ex)][1];
       const cur = note.value.trim();
       if (cur.includes(t)) return;
       const next = cur ? `${cur} ${t}` : t;
@@ -1213,15 +1215,13 @@
         + `<div style="margin-top:14px">${seatBar(A.seats, A.testers, { big: true, dims: true })}</div>`
         + '<div class="kvs">'
         + `<div class="kv"><span class="label">구글 기준 12명까지</span><span>${toGoogle ? `<span class="mono">${toGoogle}</span>명 더` : '다 모였어요'}</span></div>`
-        + (A.started_at ? `<div class="kv"><span class="label">모집 시작</span><span class="mono">${mdDot(new Date(A.started_at))}</span></div>` : '')
         + `<div class="kv"><span class="label">${esc(A.owner)}님 약속 기록</span><span>14일 채움 <span class="mono">${A.kept}</span> · 그만둠 <span class="mono">${A.quit}</span></span></div>`
         + '</div>';
     }
-    const NEXT4 = '<ol class="jsteps">'
-      + '<li><span class="mono">01</span>신청하기</li>'
-      + '<li><span class="mono">02</span>서비스 그룹 가입 · 처음 한 번만</li>'
-      + "<li><span class=\"mono\">03</span>테스트 페이지에서 '테스터 되기'</li>"
-      + '<li><span class="mono">04</span>폰에 설치하면 AndMate 폰 앱이 확인 · 14일 동안 두기</li></ol>';
+    // 신청 전: 버튼 아래 한 줄과 신청 뒤 단계 막대(2026-12-02 글 줄이기, 번호 목록 네 줄과 '참여하면' 판 대신)
+    const valueLine = () => `<p class="ptext" style="margin-top:12px;font-size:14px;line-height:21px">14일 두면 ${esc(A.owner)}님이 내 앱을 테스트해 줄 차례가 돼요.</p>`;
+    const NEXT4 = '<div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line-soft)"><div class="steps4" role="img" aria-label="신청 뒤 단계: 신청, 그룹 가입, 테스터 되기, 설치 확인">'
+      + ['신청', '그룹 가입', '테스터 되기', '설치 확인'].map((t) => `<div><b></b><span>${t}</span></div>`).join('') + '</div></div>';
     const steps4 = (cur) => '<div class="steps4" aria-hidden="true">'
       + ['신청', '그룹 가입', '테스터 되기', '설치 확인'].map((t, i) =>
         `<div class="${i < cur ? 'd' : i === cur ? 'n' : ''}"><b></b><span>${i < cur ? '✓ ' : ''}${t}</span></div>`).join('') + '</div>';
@@ -1255,13 +1255,13 @@
         return [statusHtml()
           + `<a href="progress.html?app=${qa}" class="btn">진행판 보기<span aria-hidden="true">→</span></a>`
           + `<a href="recruit.html?app=${qa}" class="btn2" style="margin-top:10px">모집 인원 · 할 말 고치기</a>`
-          + '<p class="hint">내 앱이에요. 이 화면 주소를 보내면 앱 소개와 신청 버튼이 함께 보여요.</p>', false];
+          + '<p class="hint">내 앱이에요 · 이 주소를 보내 테스터를 모아요</p>', false];
       }
       if (out) {
         if (!A.open) return [statusHtml() + '<p class="ptext" style="margin-top:18px">지금은 테스터를 모으지 않아요.</p>' + browseBtn, false];
         return [statusHtml()
           + `<a href="my-apps.html" class="btn" data-action="signin" data-after="app.html?r=${esc(A.request_id)}">구글로 시작하고 신청하기<span aria-hidden="true">→</span></a>`
-          + '<p class="hint">플레이 스토어에 쓰는 구글 계정으로 들어와요.</p>' + NEXT4, false];
+          + valueLine() + NEXT4, false];
       }
       const M = J && J.mine;
       if (!M) {
@@ -1271,7 +1271,7 @@
           const what = t ? `내 앱 ‘${esc(t.app)}’${particle(t.app, '을', '를')} ${t.days >= 14 ? '14일 테스트해 줬어요' : '테스트해 주고 있어요'}` : '내 앱을 테스트해 줬어요';
           return ['<div class="today"><span class="dot" aria-hidden="true"></span>할 차례 · 갚을 품앗이</div>'
             + `<h2 class="h3">${owner}님이 ${what}</h2>`
-            + '<p class="ptext">이번엔 내가 갚을 차례예요. 갚으러 가는 참여는 자리가 다 차도 들어갈 수 있어요.</p>'
+            + '<p class="ptext">갚으러 가는 참여는 자리가 다 차도 들어가요.</p>'
             + `<div style="margin-top:18px;display:flex;align-items:baseline;justify-content:space-between"><span class="label">모집 현황</span><span class="mono" style="font-size:15px">${A.testers}<span class="dim">/${A.seats}</span></span></div>`
             + `<div style="margin-top:10px">${seatBar(A.seats, A.testers)}</div>`
             + '<button type="button" class="btn" data-do="join">갚으러 신청하기<span aria-hidden="true">→</span></button>', true];
@@ -1279,7 +1279,7 @@
         if (A.testers >= A.seats) return [statusHtml() + '<p class="ptext" style="margin-top:18px">자리가 다 찼어요. 누가 그만두면 자리가 다시 열려요.</p>' + browseBtn, false];
         return [statusHtml()
           + '<button type="button" class="btn" data-do="join">테스터 신청하기<span aria-hidden="true">→</span></button>'
-          + '<p class="hint">신청하면 자리 하나를 잡아 둬요. 그다음 할 일은 이 판에서 하나씩 알려 줘요.</p>' + NEXT4, false];
+          + valueLine() + NEXT4, false];
       }
       if (M.state === 'quit') {
         return ['<div class="label">내 참여</div><h2 class="h3">이 앱 테스트는 그만뒀어요</h2>'
@@ -1288,15 +1288,14 @@
       if (M.state === 'done') return [dayHtml(M, true), false];
       if (!M.became_tester_at) {
         if (!group) {
-          return [todo(1, '처음 한 번만', '서비스 그룹에 가입해요', '가입해야 테스트 페이지가 열려요. 한 번 가입하면 다른 앱도 모두 돼요.',
+          return [todo(1, '처음 한 번만', '서비스 그룹에 가입해요', '한 번 가입하면 모든 앱의 테스트 페이지가 열려요.',
             `<a href="${GROUP_PAGE}" target="_blank" rel="noopener" class="btn">그룹 페이지 열기<span aria-hidden="true">↗</span></a>`
             + '<label class="check"><input type="checkbox" data-do="group">가입했어요</label>'), true];
         }
         return [todo(2, '테스터 되기', "테스트 페이지에서 '테스터 되기'를 눌러요",
           `플레이 스토어에 쓰는 계정으로 열어야 해요${email ? ` · <span class="mono" style="font-size:14px">${esc(email)}</span>` : ''}`,
           `<a href="${playTest(J.package_name)}" target="_blank" rel="noopener" class="btn">테스트 페이지 열기<span aria-hidden="true">↗</span></a>`
-          + '<label class="check"><input type="checkbox" data-do="became">테스터 되기를 했어요</label>'
-          + '<p class="hint" style="margin-left:34px">누른 날부터 14일을 세요.</p>'), true];
+          + '<label class="check"><input type="checkbox" data-do="became">테스터 되기를 했어요</label>'), true];
       }
       if (!M.installed_at) {
         return [todo(3, '폰에서', '폰에 설치하고, AndMate 폰 앱에서 확인해요', '폰 앱 홈에서 이 앱을 누르면 설치를 바로 확인해요. 확인돼야 14일이 인정돼요.',
@@ -1324,19 +1323,11 @@
       $('#head').innerHTML = `<span class="tile" aria-hidden="true">${tileOf(A.app)}</span>`
         + `<div style="min-width:0"><h1>${esc(A.app)}</h1><div class="sub">${owner}님 앱${A.started_at ? ` · ${md(new Date(A.started_at))}부터 모집` : ''}</div></div>`
         + `<span class="chip">${chip}</span>`;
-      const repay = J && (J.mine ? J.mine.is_repay : J.owe);
       $('#main').innerHTML = '<section class="panel rise" aria-label="앱 소개" style="padding:26px 30px 28px">'
         + '<div class="label">앱 소개</div>'
         + (A.intro ? `<p class="intro">${esc(A.intro)}</p>` : '<p class="intro empty">아직 앱 소개가 없어요.</p>')
         + (A.note ? `<div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line-soft)"><div class="label">테스터에게 할 말</div><p class="say">“${esc(A.note)}”</p></div>` : '')
-        + '</section>'
-        + '<section class="panel rise" aria-label="참여하면" style="animation-delay:.06s;padding:26px 30px 28px"><h2 class="ptitle">참여하면 이렇게 돼요</h2><div class="join3">'
-        + '<div><div class="mono lime" style="font-size:14px">01</div><b>14일 동안 두기</b><p>테스터 되기를 한 날부터 14일이에요. 날은 AndMate가 세요.</p></div>'
-        + `<div><div class="mono lime" style="font-size:14px">02</div><b>한 줄 의견 · 선택</b><p>써 보고 한 줄 남기면 ${owner}님 출시 신청서에 쓰여요.</p></div>`
-        + (repay
-          ? `<div><div class="mono lime" style="font-size:14px">03</div><b>내 품앗이를 갚아요</b><p>14일을 채우면 ${owner}님에게 갚을 품앗이가 끝나요.</p></div>`
-          : `<div><div class="mono lime" style="font-size:14px">03</div><b>${owner}님이 갚을 차례</b><p>내 앱을 올리면 ${owner}님이 14일 테스트해 줘요.</p></div>`)
-        + '</div></section>';
+        + '</section>';
       const [html, now] = sideHtml();
       $('#side').classList.toggle('now', now);
       $('#side').innerHTML = html;
