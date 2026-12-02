@@ -12,28 +12,43 @@
 <body data-page="my-apps">
 <header class="top" id="top" style="min-height:72px"></header>
 <main class="wrap" style="padding-top:40px">
-<section class="two stretch" id="today" aria-label="오늘 할 일">
-<div class="panel rise" style="padding:34px 40px 38px">
-<div style="display:flex;align-items:center;justify-content:space-between"><div class="today"><span class="sq blink" aria-hidden="true"></span>오늘 할 일</div><span class="dim" id="today-date" style="font-size:13px"></span></div>
-<h1 id="today-title" style="margin-top:26px;font-size:44px;line-height:58px;font-weight:800;letter-spacing:-0.04em"></h1>
-<p id="today-desc" style="margin-top:18px;max-width:600px;font-size:18px;line-height:30px;color:var(--muted)"></p>
-<div style="margin-top:30px;display:flex;flex-wrap:wrap;gap:12px"><a href="apply.html" class="btn">신청서 보기<span aria-hidden="true">→</span></a><a href="apply.html#steps" class="btn2">신청 순서 네 단계</a></div>
-</div>
-<div class="panel rise" style="animation-delay:.1s;padding:28px 28px 24px;display:flex;flex-direction:column">
-<div style="display:flex;align-items:center;justify-content:space-between"><span class="label">14일 채운 테스터</span><span class="dim" style="font-size:13px">기준 12명</span></div>
-<div class="dialsm" id="dial-sm"><div class="dialc" style="top:76px"><div style="display:flex;justify-content:center;align-items:baseline;gap:3px"><span id="dial-sm-num"></span><span style="font-size:16px;color:var(--muted)">명</span></div><div class="dim" style="margin-top:4px;font-size:12px;line-height:16px">14일 연속</div></div></div>
-<div style="margin-top:auto;padding-top:18px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between"><span class="label">신청 가능일</span><span class="lime" style="font-size:24px;line-height:30px;font-weight:800">오늘</span></div>
-</div>
+<!-- 맨 위 판: 신청 가능 / 심사 통과(정식 출시 세 단계) / 출시함 중 하나. 없으면 숨긴다 -->
+<section class="two stretch" id="today" aria-label="오늘 할 일" hidden>
+<div class="panel rise" id="today-main" style="padding:34px 40px 38px"></div>
+<div class="panel rise" id="today-side" style="animation-delay:.1s;padding:28px 28px 24px;display:flex;flex-direction:column"></div>
 </section>
-<section class="two stretch" style="margin-top:16px">
+<!-- 앱이 하나도 없을 때: 어디서 시작할까요 -->
+<section class="two" id="start" aria-label="시작하기" hidden>
+<div class="panel rise" style="padding:34px 40px 38px">
+<div style="display:flex;align-items:center;justify-content:space-between"><div class="today"><span class="sq blink" aria-hidden="true"></span>처음이에요</div><span class="dim" id="start-date" style="font-size:13px"></span></div>
+<h1 style="margin-top:22px;font-size:40px;line-height:52px;font-weight:800;letter-spacing:-0.04em">어디서 시작할까요?</h1>
+<div class="begin2">
+<div class="on">
+<div style="display:flex;align-items:baseline;justify-content:space-between"><span class="mono lime" style="font-size:13px">01–05</span><span class="dim" style="font-size:13px">2~5일</span></div>
+<div class="h3" style="margin-top:8px">내 앱 출시 준비</div>
+<div id="prep" style="margin-top:14px" aria-label="준비한 것 표시"></div>
+<div style="margin-top:auto;padding-top:22px;display:flex;align-items:center;flex-wrap:wrap;gap:16px"><a href="register.html" class="btn">앱 올리기<span aria-hidden="true">→</span></a><a href="guide.html#s01" style="font-size:14px;font-weight:600;color:var(--text-2)">가이드 01–04</a></div>
+</div>
+<div>
+<div style="display:flex;align-items:baseline;justify-content:space-between"><span class="dim" style="font-size:13px">품앗이</span><span class="dim" id="start-count" style="font-size:13px"></span></div>
+<div class="h3" style="margin-top:8px">먼저 테스트해 주기</div>
+<p class="ptext" style="margin-top:6px;color:var(--muted)">해 준 사람이 내 앱을 갚으러 와요</p>
+<div id="start-apps" style="margin-top:8px"></div>
+<div style="margin-top:auto;padding-top:22px"><a href="browse.html" class="btn2">둘러보기<span aria-hidden="true">→</span></a></div>
+</div>
+</div>
+</div>
+<aside class="panel rise" id="start-side" aria-label="폰 앱과 품앗이" style="animation-delay:.1s;padding:28px 28px 26px;display:flex;flex-direction:column"></aside>
+</section>
+<section class="two stretch" id="apps-sec" style="margin-top:16px">
 <div class="panel rise" style="animation-delay:.2s;padding:26px 28px 22px;display:flex;flex-direction:column">
 <h2 class="ptitle">내 앱<span class="mono dim" id="app-count" style="margin-left:10px;font-size:14px;font-weight:500"></span></h2>
 <div role="table" aria-label="내 앱" style="margin-top:18px">
-<div class="thead" role="row"><span role="columnheader" class="th">앱</span><span role="columnheader" class="th">상태</span><span role="columnheader" class="th">테스터</span><span role="columnheader" class="th">신청일 <button type="button" class="qi" aria-expanded="false" aria-controls="date-help" aria-label="신청일 자세히" style="margin-left:4px;width:18px;height:18px;font-size:11px;vertical-align:1px">?</button></span><span role="columnheader" class="th">다음 할 일</span></div>
+<div class="thead" role="row"><span role="columnheader" class="th">앱</span><span role="columnheader" class="th">노선</span><span role="columnheader" class="th">테스터</span><span role="columnheader" class="th">예상 <button type="button" class="qi" aria-expanded="false" aria-controls="date-help" aria-label="예상 날짜 자세히" style="margin-left:4px;width:18px;height:18px;font-size:11px;vertical-align:1px">?</button></span><span role="columnheader" class="th">다음 할 일</span></div>
 <div id="app-rows"></div>
 </div>
 <a href="register.html" class="add" style="margin-top:14px">+ 새 앱 올리기</a>
-<p class="qpop" id="date-help" hidden>신청일은 테스터 12명이 14일을 채우는 날이에요. *는 예상이에요.</p>
+<p class="qpop" id="date-help" hidden>예상은 신청 가능일 + 심사 보통 7일 + 출시 몇 시간~7일이에요.</p>
 </div>
 <aside class="panel rise" id="poomasi" aria-label="품앗이" style="animation-delay:.3s;padding:26px 28px"></aside>
 </section>

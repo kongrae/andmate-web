@@ -14,11 +14,17 @@ window.ANDMATE = {
   ],
 
   // 내 앱 · status: ready(신청 가능) · recruiting(모집 중) · review(심사 중)
-  myApps: [
-    { name: '버스 언제 와', pkg: 'kr.sample.buswhen', status: 'ready', testers: 13, date: '오늘' },
-    { name: '물 한 잔', pkg: 'kr.sample.water', status: 'recruiting', testers: 9, date: '12월 14일*' },
-    { name: '하루 한 줄', pkg: 'kr.sample.oneline', status: 'review', testers: 12, date: '11월 27일 신청함' },
-  ],
+  // my_apps() 한 줄 모양(날짜는 오늘 기준으로 만든다)
+  myApps: (() => {
+    const ago = (d) => new Date(Date.now() - d * 86400000).toISOString();
+    const row = (o) => ({ id: null, request_id: null, seats: 20, decided_at: null, launched_at: null, applied_at: null, ready_on: null, ...o });
+    return [
+      row({ name: '버스 언제 와', package_name: 'kr.sample.buswhen', status: 'ready', started_at: ago(19), testers: 13, done: 13, ready_on: ago(0), created_at: ago(22) }),
+      row({ name: '물 한 잔', package_name: 'kr.sample.water', status: 'recruiting', started_at: ago(4), testers: 12, done: 0, ready_on: ago(-12), created_at: ago(5) }),
+      row({ name: '하루 한 줄', package_name: 'kr.sample.oneline', status: 'review', started_at: ago(21), testers: 12, done: 12, applied_at: ago(4), created_at: ago(24) }),
+      row({ name: '식단 한 컷', package_name: 'kr.sample.mealshot', status: 'done', started_at: ago(27), testers: 12, done: 12, applied_at: ago(8), decided_at: ago(1), created_at: ago(33) }),
+    ];
+  })(),
 
   // 품앗이 · 갚을(내가 테스트해 줄 차례) · 받을(내 다음 앱을 해 줄 사람) · 갚는 중
   poomasi: {
