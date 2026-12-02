@@ -1,0 +1,11 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "kr.hongrae.andmate",
+      "sha256_cert_fingerprints":
+        ["33:AD:3A:68:22:22:E1:3F:A3:8A:DC:42:C8:16:97:05:0D:06:E0:34:C3:5C:D8:A1:74:54:7D:ED:E4:88:08:86"]
+    }
+  }
+]
