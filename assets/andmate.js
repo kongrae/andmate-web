@@ -28,6 +28,7 @@
   // 폰 앱 받기: AndMate 비공개 테스트 참여 링크와 서비스 구글 그룹(그룹 가입자만 테스트 페이지가 열린다).
   const PLAY_TEST = 'https://play.google.com/apps/testing/kr.hongrae.andmate';
   const GROUP_PAGE = 'https://groups.google.com/g/andmate-testers';
+  const GROUP_OPENED = 'andmate-group-opened'; // 앱 상세에서 그룹 페이지를 열었는지(열어야 '그룹 가입'을 눌렀어요 체크가 풀린다)
   // QR 내용은 PLAY_TEST다(2026-12-02 만듦, 버전 4·오류 정정 M, macOS CoreImage로 읽힘 확인). 주소를 바꾸면 QR도 다시 만든다.
   const QR = '<a href="' + PLAY_TEST + '" target="_blank" rel="noopener" aria-label="AndMate 테스트 참여 페이지 열기" style="flex-shrink:0;display:block"><svg aria-hidden="true" width="84" height="84" viewBox="-2 -2 37 37" shape-rendering="crispEdges" style="display:block;background:#F2F3F5"><path fill="#0B0C0E" d="M0 0h7v1h-7zM9 0h2v1h-2zM12 0h1v1h-1zM14 0h1v1h-1zM16 0h1v1h-1zM18 0h4v1h-4zM23 0h1v1h-1zM26 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM15 1h2v1h-2zM18 1h1v1h-1zM20 1h1v1h-1zM24 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h1v1h-1zM10 2h3v1h-3zM14 2h1v1h-1zM16 2h1v1h-1zM19 2h1v1h-1zM21 2h1v1h-1zM23 2h1v1h-1zM26 2h1v1h-1zM28 2h3v1h-3zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h5v1h-5zM17 3h1v1h-1zM22 3h2v1h-2zM26 3h1v1h-1zM28 3h3v1h-3zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h1v1h-1zM12 4h1v1h-1zM14 4h4v1h-4zM19 4h3v1h-3zM23 4h1v1h-1zM26 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM14 5h1v1h-1zM17 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h7v1h-7zM8 7h1v1h-1zM16 7h1v1h-1zM20 7h4v1h-4zM0 8h1v1h-1zM2 8h5v1h-5zM11 8h1v1h-1zM13 8h2v1h-2zM17 8h1v1h-1zM19 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h5v1h-5zM1 9h1v1h-1zM4 9h1v1h-1zM7 9h2v1h-2zM11 9h3v1h-3zM18 9h4v1h-4zM23 9h2v1h-2zM26 9h2v1h-2zM29 9h2v1h-2zM32 9h1v1h-1zM0 10h1v1h-1zM2 10h1v1h-1zM6 10h2v1h-2zM10 10h7v1h-7zM21 10h1v1h-1zM28 10h1v1h-1zM30 10h2v1h-2zM0 11h2v1h-2zM5 11h1v1h-1zM8 11h1v1h-1zM10 11h4v1h-4zM18 11h5v1h-5zM24 11h1v1h-1zM26 11h1v1h-1zM28 11h3v1h-3zM2 12h2v1h-2zM5 12h3v1h-3zM10 12h2v1h-2zM14 12h4v1h-4zM19 12h1v1h-1zM22 12h3v1h-3zM28 12h2v1h-2zM31 12h1v1h-1zM0 13h2v1h-2zM3 13h1v1h-1zM5 13h1v1h-1zM10 13h1v1h-1zM15 13h1v1h-1zM17 13h4v1h-4zM23 13h1v1h-1zM26 13h1v1h-1zM31 13h2v1h-2zM1 14h2v1h-2zM4 14h1v1h-1zM6 14h1v1h-1zM8 14h5v1h-5zM14 14h3v1h-3zM22 14h1v1h-1zM24 14h3v1h-3zM28 14h4v1h-4zM2 15h1v1h-1zM4 15h1v1h-1zM7 15h1v1h-1zM10 15h3v1h-3zM15 15h1v1h-1zM20 15h4v1h-4zM25 15h6v1h-6zM0 16h4v1h-4zM5 16h4v1h-4zM13 16h1v1h-1zM15 16h4v1h-4zM22 16h2v1h-2zM25 16h1v1h-1zM27 16h2v1h-2zM32 16h1v1h-1zM0 17h1v1h-1zM3 17h2v1h-2zM7 17h1v1h-1zM10 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM18 17h2v1h-2zM21 17h1v1h-1zM23 17h1v1h-1zM25 17h3v1h-3zM29 17h4v1h-4zM1 18h6v1h-6zM10 18h4v1h-4zM15 18h1v1h-1zM20 18h3v1h-3zM25 18h4v1h-4zM30 18h2v1h-2zM1 19h2v1h-2zM4 19h2v1h-2zM12 19h2v1h-2zM15 19h1v1h-1zM20 19h3v1h-3zM24 19h1v1h-1zM26 19h7v1h-7zM1 20h1v1h-1zM6 20h5v1h-5zM13 20h3v1h-3zM18 20h1v1h-1zM24 20h2v1h-2zM27 20h3v1h-3zM0 21h1v1h-1zM5 21h1v1h-1zM7 21h1v1h-1zM10 21h1v1h-1zM12 21h1v1h-1zM14 21h7v1h-7zM23 21h1v1h-1zM26 21h1v1h-1zM29 21h1v1h-1zM32 21h1v1h-1zM0 22h1v1h-1zM3 22h1v1h-1zM6 22h3v1h-3zM11 22h4v1h-4zM17 22h1v1h-1zM22 22h1v1h-1zM28 22h1v1h-1zM31 22h1v1h-1zM0 23h1v1h-1zM5 23h1v1h-1zM10 23h1v1h-1zM12 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM19 23h5v1h-5zM28 23h5v1h-5zM0 24h1v1h-1zM2 24h2v1h-2zM6 24h1v1h-1zM10 24h2v1h-2zM13 24h2v1h-2zM16 24h2v1h-2zM19 24h1v1h-1zM22 24h7v1h-7zM31 24h1v1h-1zM8 25h1v1h-1zM11 25h4v1h-4zM16 25h5v1h-5zM24 25h1v1h-1zM28 25h1v1h-1zM30 25h3v1h-3zM0 26h7v1h-7zM10 26h1v1h-1zM12 26h1v1h-1zM15 26h1v1h-1zM17 26h1v1h-1zM22 26h3v1h-3zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h2v1h-2zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h2v1h-2zM11 27h5v1h-5zM17 27h2v1h-2zM20 27h2v1h-2zM23 27h2v1h-2zM28 27h4v1h-4zM0 28h1v1h-1zM2 28h3v1h-3zM6 28h1v1h-1zM8 28h1v1h-1zM12 28h5v1h-5zM19 28h1v1h-1zM22 28h1v1h-1zM24 28h6v1h-6zM31 28h1v1h-1zM0 29h1v1h-1zM2 29h3v1h-3zM6 29h1v1h-1zM8 29h1v1h-1zM10 29h3v1h-3zM14 29h2v1h-2zM18 29h4v1h-4zM24 29h2v1h-2zM28 29h5v1h-5zM0 30h1v1h-1zM2 30h3v1h-3zM6 30h1v1h-1zM8 30h1v1h-1zM11 30h2v1h-2zM14 30h3v1h-3zM18 30h1v1h-1zM20 30h1v1h-1zM22 30h2v1h-2zM26 30h2v1h-2zM29 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM9 31h1v1h-1zM11 31h2v1h-2zM15 31h1v1h-1zM21 31h2v1h-2zM26 31h1v1h-1zM28 31h1v1h-1zM30 31h1v1h-1zM0 32h7v1h-7zM8 32h1v1h-1zM10 32h2v1h-2zM15 32h3v1h-3zM22 32h3v1h-3zM27 32h1v1h-1zM31 32h1v1h-1z"/></svg></a>';
   const GROUP_LINK = '<a href="' + GROUP_PAGE + '" target="_blank" rel="noopener" style="color:var(--text);font-weight:600;border-bottom:1px solid var(--faint)">' + tr('서비스 그룹') + '</a>';
@@ -1480,7 +1481,7 @@
     const A = {
       ...((D.detail && D.detail[rid]) || {
         request_id: row.request_id, app: row.app, owner: row.owner, seats: row.seats, testers: row.testers, started_at: row.started_at,
-        intro: '', note: '', open: true, mine: false, app_id: null, kept: 3, quit: 0,
+        intro: '', note: '', open: true, mine: false, app_id: null, kept: 3, quit: 0, received: 2, repaid: 2,
       }),
     };
     const ago = (d) => new Date(Date.now() - d * 86400000 - 3600000).toISOString();
@@ -1527,6 +1528,12 @@
         + '<div class="kvs">'
         + `<div class="kv"><span class="label">구글 기준 12명까지</span><span>${toGoogle ? tr('<span class="mono">{n}</span>명 더', { n: toGoogle }) : tr('다 모였어요')}</span></div>`
         + `<div class="kv"><span class="label">${tr('{owner}님 약속 기록', { owner: own(A.owner) })}</span><span>${tr('14일 채움 <span class="mono">{k}</span> · 그만둠 <span class="mono">{q}</span>', { k: A.kept, q: A.quit })}</span></div>`
+        // 받은 만큼 갚는 사람인지(2026-12-03 사용자 '그렇게 추가해줘'). 옛 서버라 칸이 없으면 줄을 뺀다.
+        + (A.received === undefined ? ''
+          : `<div class="kv kv-span"><span class="label">${tr('{owner}님 품앗이', { owner: own(A.owner) })}`
+            + `<button type="button" class="qi" aria-expanded="false" aria-controls="swap-help" aria-label="${esc(tr('품앗이 기록 자세히'))}" style="margin-left:8px;width:18px;height:18px;font-size:11px;vertical-align:1px">?</button></span>`
+            + `<span>${tr('받은 테스트 <span class="mono">{r}</span> · 갚은 테스트 <span class="mono">{p}</span>', { r: A.received, p: A.repaid })}</span></div>`
+            + `<p class="qpop kv-span" id="swap-help" hidden>${tr('받은 테스트는 다른 사람이 먼저 14일 채워 준 수예요(갚을 앱이 있는 사람만). 갚은 테스트는 갚으러 가서 14일 채운 수예요.')}</p>`)
         + '</div>';
     }
     // 신청 전: 버튼 아래 한 줄과 신청 뒤 단계 막대(2026-12-02 글 줄이기, 번호 목록 네 줄과 '참여하면' 판 대신)
@@ -1601,21 +1608,26 @@
       if (M.state === 'done') return [dayHtml(M, true), false];
       if (!M.became_tester_at) {
         if (!group) {
-          return [todo(1, '처음 한 번만', '서비스 그룹에 가입해요', tr('한 번 가입하면 모든 앱의 테스트 페이지가 열려요.'),
-            `<a href="${GROUP_PAGE}" target="_blank" rel="noopener" class="btn">그룹 페이지 열기<span aria-hidden="true">↗</span></a>`
-            + '<label class="check"><input type="checkbox" data-do="group">가입했어요</label>'
+          // 2026-12-03: '가입했어요'만 누르고 그룹에는 안 들어간 계정이 6개였다(구글은 가입 여부를 알려 주지 않는다).
+          // 그래서 누를 단추 이름('그룹 가입')을 바로 적고, 그룹 페이지를 열기 전에는 체크를 잠근다.
+          const opened = sessionStorage.getItem(GROUP_OPENED) === '1';
+          return [todo(1, '처음 한 번만', '서비스 그룹에 가입해요', tr("그룹 페이지에서 '그룹 가입'을 눌러야 테스트 페이지가 열려요."),
+            `<a href="${GROUP_PAGE}" target="_blank" rel="noopener" class="btn" data-open="group">그룹 페이지 열기<span aria-hidden="true">↗</span></a>`
+            + `<label class="check${opened ? '' : ' off'}"><input type="checkbox" data-do="group"${opened ? '' : ' disabled'}>'그룹 가입'을 눌렀어요</label>`
             + `<p class="hint">${tr('그룹에서 나가면 참여 중인 테스트에서 한꺼번에 빠져요')}</p>`), true];
         }
         return [todo(2, '테스터 되기', "테스트 페이지에서 '테스터 되기'를 눌러요",
           `${tr('플레이 스토어에 쓰는 계정으로 열어야 해요')}${email ? ` · <span class="mono" translate="no" style="font-size:14px">${esc(email)}</span>` : ''}`,
           `<a href="${playTest(J.package_name)}" target="_blank" rel="noopener" class="btn">테스트 페이지 열기<span aria-hidden="true">↗</span></a>`
-          + '<label class="check"><input type="checkbox" data-do="became">테스터 되기를 했어요</label>'), true];
+          + '<label class="check"><input type="checkbox" data-do="became">테스터 되기를 했어요</label>'
+          + `<p class="hint"><button type="button" class="tlink" data-do="regroup">${tr('페이지가 안 열리면 그룹 가입부터')}</button></p>`), true];
       }
       if (!M.installed_at) {
         return [todo(3, '폰에서', '폰에 설치하고, AndMate 폰 앱에서 확인해요', tr('폰 앱 홈에서 이 앱을 누르면 설치를 바로 확인해요. 확인돼야 14일이 인정돼요.'),
           `<a href="${playStore(J.package_name)}" target="_blank" rel="noopener" class="btn">플레이에서 설치하기<span aria-hidden="true">↗</span></a>`
           + `<div class="qr">${QR}<p>AndMate 폰 앱이 아직 없으면<br>폰 카메라로 비춰서 받아요.</p></div>`
-          + `<div class="kv" style="margin-top:14px;border-top:1px solid var(--line-soft)"><span class="label">테스터 된 날</span><span class="mono">${mdDot(new Date(M.became_tester_at))}</span></div>`), true];
+          + `<div class="kv" style="margin-top:14px;border-top:1px solid var(--line-soft)"><span class="label">테스터 된 날</span><span class="mono">${mdDot(new Date(M.became_tester_at))}</span></div>`
+          + `<p class="hint">${tr('스토어 페이지가 안 열리면')} <a href="${GROUP_PAGE}" target="_blank" rel="noopener" class="tlink">${tr('그룹 가입부터')}<span aria-hidden="true"> ↗</span></a></p>`), true];
       }
       return [dayHtml(M, false), false];
     }
@@ -1682,7 +1694,22 @@
       busy = false;
     }
     $('#side').addEventListener('click', (e) => {
+      // 그룹 페이지를 열면 '그룹 가입'을 눌렀어요 체크를 푼다(링크는 그대로 새 탭에서 열린다)
+      if (e.target.closest('a[data-open="group"]')) {
+        sessionStorage.setItem(GROUP_OPENED, '1');
+        const c = $('#side input[data-do="group"]');
+        if (c) { c.disabled = false; c.closest('.check').classList.remove('off'); }
+        return;
+      }
       const b = e.target.closest('button[data-do]');
+      if (b && b.dataset.do === 'regroup') { // 테스트 페이지가 안 열림 → 그룹 가입 단계를 다시 보여 준다(이 화면에서만)
+        groupDone = false;
+        group = false;
+        if (me) me.group_joined_at = null;
+        sessionStorage.removeItem(GROUP_OPENED);
+        drawAll();
+        return;
+      }
       if (b) act(b.dataset.do, b);
     });
     $('#side').addEventListener('change', (e) => {

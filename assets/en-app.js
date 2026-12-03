@@ -489,9 +489,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '그만둔 앱은 다시 신청할 수 없어요. 다른 앱을 둘러봐 주세요.': "You can't rejoin an app you quit. Try another app.",
   '처음 한 번만': 'First time only',
   '서비스 그룹에 가입해요': 'Join the AndMate group',
-  '한 번 가입하면 모든 앱의 테스트 페이지가 열려요.': "Join once, and every app's test page opens.",
   '그룹 페이지 열기': 'Open group page',
-  '가입했어요': "I've joined",
   "테스트 페이지에서 '테스터 되기'를 눌러요": "Tap 'Become a tester' on the test page",
   '플레이 스토어에 쓰는 계정으로 열어야 해요': 'Open it with your Play Store account',
   '테스트 페이지 열기': 'Open test page',
@@ -558,4 +556,15 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '올리면 여기에 떠요': 'It shows up here',
   '시작하기 →': 'Get started →',
   '그룹에서 나가면 참여 중인 테스트에서 한꺼번에 빠져요': 'Leaving the group drops you from all your tests',
+  // ---------- 앱 주인의 품앗이 기록 (2026-12-03) ----------
+  '{owner}님 품앗이': "{owner}'s swaps",
+  // ---------- 그룹 가입 안내 고침 (2026-12-03) ----------
+  "그룹 페이지에서 '그룹 가입'을 눌러야 테스트 페이지가 열려요.": "Tap 'Join group' on the group page, or test pages won't open.",
+  "'그룹 가입'을 눌렀어요": "I tapped 'Join group'",
+  '페이지가 안 열리면 그룹 가입부터': "Page won't open? Join the group first",
+  '스토어 페이지가 안 열리면': "Store page won't open?",
+  '그룹 가입부터': 'Join the group first',
+  '품앗이 기록 자세히': 'About swaps',
+  '받은 테스트 <span class="mono">{r}</span> · 갚은 테스트 <span class="mono">{p}</span>': 'Received <span class="mono">{r}</span> · Tested back <span class="mono">{p}</span>',
+  '받은 테스트는 다른 사람이 먼저 14일 채워 준 수예요(갚을 앱이 있는 사람만). 갚은 테스트는 갚으러 가서 14일 채운 수예요.': 'Received: tests others completed for them first (only from people with an app to test back). Tested back: tests they completed to return the favor.',
 });

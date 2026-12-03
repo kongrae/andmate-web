@@ -122,6 +122,8 @@ h1, h2, p { margin: 0; }
 .check input { appearance: none; -webkit-appearance: none; margin: 0; width: 22px; height: 22px; border: 1.5px solid var(--lime); background: transparent; display: grid; place-content: center; cursor: pointer; flex-shrink: 0; }
 .check input:checked { background: var(--lime); }
 .check input:checked::after { content: '✓'; color: var(--bg); font-size: 15px; font-weight: 800; line-height: 1; }
+.check.off { opacity: .4; cursor: not-allowed; } /* 그룹 페이지를 열기 전 '그룹 가입'을 눌렀어요 */
+.check.off input { cursor: not-allowed; }
 .stp { width: 48px; height: 48px; border: 1px solid var(--line-strong); background: transparent; font-size: 22px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; padding: 0; transition: border-color .15s; }
 .stp:hover { border-color: var(--lime); }
 .stp:disabled { opacity: .35; cursor: not-allowed; border-color: var(--line-strong); }
@@ -554,6 +556,7 @@ h1, h2, p { margin: 0; }
 .nx { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
 .astat { padding: 26px 30px 28px; }
 .astat .kvs { margin-top: 18px; border-top: 1px solid var(--line-soft); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; }
+.kvs .kv-span { grid-column: 1 / -1; } /* 앱 주인 품앗이 줄과 그 ? 설명은 한 줄 전체 */
 .dstat { margin-top: 12px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .dstat .mono { font-size: 40px; line-height: 46px; font-weight: 600; }
 .dstat .mono span { font-size: 18px; color: var(--dim); }
