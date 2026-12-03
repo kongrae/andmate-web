@@ -546,4 +546,15 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   // ---------- 갚을 품앗이 → 그 앱 (2026-12-03) ----------
   '갚으러 가기': 'Test back',
   '그 앱 보기': 'View that app',
+  // ---------- 보이는 이름 · 둘러보기 '내 앱 올리기' (2026-12-03) ----------
+  '보이는 이름': 'Display name',
+  '저장': 'Save',
+  '둘러보기·진행판에 이 이름이 보여요': 'Others see this name on Browse and progress',
+  '로그인': 'Signed in',
+  '이름을 적어 주세요': 'Please enter a name',
+  '이름을 바꿨어요': 'Name updated',
+  '첫 테스터': 'Be first',
+  '내 앱 올리기': 'List my app',
+  '올리면 여기에 떠요': 'It shows up here',
+  '시작하기 →': 'Get started →',
 });

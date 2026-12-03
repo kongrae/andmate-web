@@ -50,6 +50,20 @@ h1, h2, p { margin: 0; }
 .navi.on { color: var(--text); box-shadow: inset 0 -2px 0 var(--lime); }
 .who { display: flex; align-items: center; gap: 18px; font-size: 15px; color: var(--muted); white-space: nowrap; }
 .who .mono { font-size: 13px; }
+/* 머리의 보이는 이름 단추와 창(2026-12-03 이름 바꾸기) */
+.top .wrap { position: relative; }
+.who-btn { display: inline-flex; align-items: center; gap: 8px; max-width: 220px; height: 40px; padding: 0 14px; border: 1px solid var(--line-strong); background: none; color: var(--text); font-size: 15px; line-height: 20px; font-weight: 700; cursor: pointer; }
+.who-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who-btn i { font-style: normal; font-size: 10px; color: var(--muted); }
+.who-btn:hover, .who-btn[aria-expanded="true"] { border-color: var(--text-2); }
+.panel.who-pop { position: absolute; right: 0; top: 66px; z-index: 20; width: min(360px, 100%); padding: 22px 22px 16px; background: #121418; text-align: left; white-space: normal; }
+.who-row { display: flex; gap: 8px; margin-top: 10px; }
+.who-row .field { margin: 0; min-width: 0; }
+.who-row .btn { height: 52px; flex-shrink: 0; }
+.who-pop .kv { margin-top: 14px; border-top: 1px solid var(--line-soft); }
+.who-pop .kv .mono { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who-out { display: inline-block; margin-top: 8px; font-size: 14px; line-height: 20px; color: var(--muted); }
+.who-out:hover { color: var(--text); }
 .foot { margin-top: 56px; padding: 20px 0 32px; border-top: 1px solid var(--line-soft); display: flex; justify-content: space-between; font-size: 13px; line-height: 20px; color: var(--dim); }
 /* 꼬리의 언어 바꾸기(2026-12-03 다국어): 지금 언어는 밝게, 링크 묶음과 조금 띄운다 */
 .foot .langs { margin-left: 28px; white-space: nowrap; }
@@ -167,11 +181,26 @@ h1, h2, p { margin: 0; }
   .menu { order: 3; width: 100%; overflow-x: auto; gap: 22px; }
   .navi { height: 48px; }
   .who .mono { display: none; }
+  .who-btn { max-width: 160px; }
+  .panel.who-pop { top: 58px; }
   .ttl { font-size: 32px; line-height: 40px; }
   /* 언어 바꾸기는 좁은 화면에선 링크 아래 줄로(390px에서 7px 넘쳤다) */
   .foot .langs { display: block; margin: 8px 0 0; }
   /* 영어 메뉴 이름이 길어 390px에서 '도움말'이 잘렸다: 영어만 간격을 좁힌다 */
   .lang-en .menu { gap: 14px; }
+}
+/* 폰에서 손가락으로 누르기 쉽게(2026-12-03 점검: 글 링크 높이가 15~23px였다).
+   보이는 모양과 줄 간격은 그대로 두고, 글 링크와 ? 단추의 누르는 범위만 위아래 44px로 넓힌다.
+   꼬리는 두 줄(링크 · 언어)이 겹치지 않게 줄 사이를 띄운다. */
+@media (max-width: 760px) {
+  main a:not([class]), .foot a, .top .who a, .logo, a.lime, a.muted, .steplink, .g-st .go, .tlink, .qi { position: relative; }
+  main a:not([class])::after, .foot a::after, .top .who a::after, .logo::after, a.lime::after, a.muted::after, .steplink::after, .g-st .go::after, .tlink::after, .qi::after {
+    content: ''; position: absolute; left: -6px; right: -6px; top: 50%; height: 44px; transform: translateY(-50%);
+  }
+  /* 꼬리: 좁은 폰에서 '© 2026 AndMate'와 '이용 약관'이 두 줄로 쪼개졌다 → 세로로 쌓고 링크는 줄바꿈 없이 */
+  .foot { flex-direction: column; gap: 6px; line-height: 30px; }
+  .foot a { white-space: nowrap; }
+  .foot .langs { margin-top: 14px; }
 }
 /* 360px 폰(안드로이드에 흔함)에서 영어 메뉴 'Help'가 13px 잘렸다(2026-12-03 점검): 글자와 간격을 줄여 한 줄에 다 보이게 */
 @media (max-width: 380px) {
@@ -388,6 +417,13 @@ h1, h2, p { margin: 0; }
 .cards .panel:hover { border-color: var(--line-strong); }
 .cards .pick { display: block; margin-top: 14px; padding: 0; border: 0; background: none; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text-2); }
 .cards .panel:hover .pick, .cards .panel.now .pick { color: var(--lime); }
+/* 둘러보기: 아직 0명인 앱의 '첫 테스터', 끝에 붙는 '내 앱 올리기' 카드(2026-12-03) */
+.chip.first { margin-left: auto; align-self: flex-start; flex-shrink: 0; }
+.cards .panel.newapp { display: flex; flex-direction: column; justify-content: center; border-style: dashed; border-color: var(--line-strong); background: transparent; }
+.newapp .tile { border-style: dashed; color: var(--lime); font-size: 24px; font-weight: 500; }
+.newapp b { margin-top: 16px; font-size: 17px; line-height: 24px; }
+.newapp .muted { font-size: 13px; line-height: 18px; }
+.cards .newapp .pick { color: var(--lime); }
 
 /* 도움말 */
 .acc { border-bottom: 1px solid var(--line); }

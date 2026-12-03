@@ -65,7 +65,7 @@
   const randomHex = (n) => hex(crypto.getRandomValues(new Uint8Array(n)));
   // 로그인 뒤 돌아갈 화면(앱 상세의 '구글로 시작하고 신청하기'). 구글은 my-apps.html로만 돌려보내서, 시작할 때 거기서 다시 보낸다.
   const AFTER_KEY = 'andmate-after-login';
-  const AFTER_OK = /^app\.html\?r=[0-9a-f-]{36}$/;
+  const AFTER_OK = /^(app\.html\?r=[0-9a-f-]{36}|help\.html#ask|register\.html)$/; // 도움말 문의 칸·새 앱 등록(2026-12-03)
   async function signIn(after) {
     if (after && AFTER_OK.test(after)) sessionStorage.setItem(AFTER_KEY, after);
     else sessionStorage.removeItem(AFTER_KEY);
@@ -146,10 +146,57 @@
       `<a href="${href}" class="navi${id === cur ? ' on' : ''}"${id === cur ? ' aria-current="page"' : ''}${id === 'my-apps' && !signedIn() ? ' data-action="signin"' : ''}>${label}</a>`).join('');
     const email = live ? (user && user.email) || '' : D.me.email;
     const right = signedIn()
-      ? `<span class="mono" translate="no">${esc(email)}</span><a href="index.html" data-action="signout">로그아웃</a>`
+      ? `<button type="button" class="who-btn" id="who-btn" aria-expanded="false" aria-controls="who-pop" aria-label="${tr('보이는 이름')}"><span translate="no">${esc(myName())}</span><i aria-hidden="true">▼</i></button>`
       : '<a href="my-apps.html" class="btn sm" data-action="signin">구글로 시작하기</a>';
+    // 보이는 이름 창(2026-12-03 캔버스 '웹 · 점검 남은 세 가지' 이름 A): 둘러보기·진행판에 보이는 이름을 바꾸고, 로그인 계정과 로그아웃도 여기
+    const pop = signedIn()
+      ? '<form class="panel who-pop" id="who-pop" hidden><label class="label" for="who-name">보이는 이름</label>'
+        + '<div class="who-row"><input class="field" id="who-name" maxlength="30" autocomplete="nickname" translate="no"><button type="submit" class="btn sm">저장</button></div>'
+        + '<p class="hint">둘러보기·진행판에 이 이름이 보여요</p>'
+        + `<div class="kv"><span class="label">로그인</span><span class="mono" translate="no">${esc(email)}</span></div>`
+        + '<a href="index.html" class="who-out" data-action="signout">로그아웃</a></form>'
+      : '';
     top.innerHTML = `<div class="wrap"><a href="index.html" class="logo">${LOGO}<span>AndMate</span></a>`
-      + `<nav class="menu" aria-label="주 메뉴">${items}</nav><div class="who">${right}</div></div>`;
+      + `<nav class="menu" aria-label="주 메뉴">${items}</nav><div class="who">${right}</div>${pop}</div>`;
+    wireWho();
+  }
+  const myName = () => (live ? ownerName() : D.me.name);
+  function wireWho() {
+    const b = $('#who-btn');
+    const p = $('#who-pop');
+    if (!b || !p) return;
+    const input = $('#who-name');
+    const close = () => { p.hidden = true; b.setAttribute('aria-expanded', 'false'); };
+    b.addEventListener('click', () => {
+      const open = p.hidden;
+      p.hidden = !open;
+      b.setAttribute('aria-expanded', String(open));
+      if (open) { input.value = myName(); input.focus(); input.select(); }
+    });
+    document.addEventListener('click', (e) => { if (!p.hidden && !p.contains(e.target) && !b.contains(e.target)) close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !p.hidden) { close(); b.focus(); } });
+    p.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const v = input.value.replace(/\s+/g, ' ').trim();
+      if (!v) { toast(tr('이름을 적어 주세요')); input.focus(); return; }
+      if (v === myName()) { close(); return; }
+      const save = p.querySelector('button[type="submit"]');
+      save.disabled = true;
+      try {
+        if (live) {
+          const saved = await run(sb.rpc('set_name', { p_name: v }));
+          if (me) me.name = saved;
+        } else D.me.name = v; // 예시 모드는 이 화면에서만 바뀐다
+        b.firstElementChild.textContent = myName();
+        close();
+        toast(tr('이름을 바꿨어요'));
+        if (live && user) drawLoginNotice();
+      } catch (err) {
+        toast(saveError(err, '저장'));
+      } finally {
+        save.disabled = false;
+      }
+    });
   }
   // 실제 로그인일 때만 머리 밑에 한 줄: 무엇이 실제고 무엇이 아직 예시인지
   function drawNotice(text) {
@@ -329,7 +376,8 @@
     return `<a href="app.html?r=${encodeURIComponent(b.request_id)}" class="panel rise" style="display:block;animation-delay:${(k * 0.06).toFixed(2)}s">`
       + `<div style="display:flex;align-items:center;gap:12px"><span class="tile">${tileOf(b.app)}</span><div style="min-width:0">`
       + `<b translate="no" style="display:block;font-size:17px;line-height:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(b.app)}</b>`
-      + `<div class="muted" style="font-size:13px;line-height:18px">${tr('{owner}님 앱 · {since}', { owner: own(b.owner), since: since(b.started_at) })}</div></div></div>`
+      + `<div class="muted" style="font-size:13px;line-height:18px">${tr('{owner}님 앱 · {since}', { owner: own(b.owner), since: since(b.started_at) })}</div></div>`
+      + `${b.testers === 0 ? `<span class="chip care first">${tr('첫 테스터')}</span>` : ''}</div>`
       + `<div style="margin-top:18px">${seatBar(b.seats, b.testers, { lime })}</div>`
       + '<div style="margin-top:10px;display:flex;justify-content:space-between;align-items:baseline">'
       + `<span class="mono" style="font-size:14px"><span style="color:${color}">${b.testers}</span><span class="dim">/${b.seats}</span></span>`
@@ -1400,8 +1448,10 @@
       const list = [...rows].sort(sort === 'new'
         ? (a, b) => new Date(b.started_at) - new Date(a.started_at)
         : (a, b) => a.testers - b.testers || new Date(a.started_at) - new Date(b.started_at));
-      $('#cards').innerHTML = list.length ? list.map((b, k) => appCard(b, k)).join('')
-        : '<p class="muted" style="grid-column:1/-1;font-size:15px;line-height:24px">지금 테스터를 모으는 앱이 없어요. 내 앱을 올리면 여기에 보여요.</p>';
+      const add = `<a ${signedIn() ? 'href="register.html"' : 'href="my-apps.html" data-action="signin" data-after="register.html"'} class="panel newapp">`
+        + `<span class="tile" aria-hidden="true">+</span><b>${tr('내 앱 올리기')}</b><span class="muted">${tr('올리면 여기에 떠요')}</span><span class="pick">${tr('시작하기 →')}</span></a>`;
+      $('#cards').innerHTML = (list.length ? list.map((b, k) => appCard(b, k)).join('')
+        : '<p class="muted" style="grid-column:1/-1;font-size:15px;line-height:24px">지금 테스터를 모으는 앱이 없어요. 내 앱을 올리면 여기에 보여요.</p>') + add;
       document.querySelectorAll('#sort button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sort === sort)));
     }
     $('#sort').addEventListener('click', (e) => {
