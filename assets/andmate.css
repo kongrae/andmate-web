@@ -229,7 +229,7 @@ h1, h2, p { margin: 0; }
 .journey { padding: 26px 28px 30px; }
 .journey-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
 .journey-head .mono { font-size: 14px; }
-.jtrack { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.jtrack { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .jstop { position: relative; padding-right: 18px; }
 .jstop::after { content: ''; position: absolute; top: 17px; left: 36px; right: 0; height: 2px; background: var(--line); }
 .jstop:last-child::after { display: none; }
@@ -243,11 +243,13 @@ h1, h2, p { margin: 0; }
 .fanp { margin-top: 16px; padding: 26px 28px 18px; }
 .fan-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .fan-all { font-size: 15px; font-weight: 600; white-space: nowrap; }
-.fan { margin-top: 22px; display: grid; grid-template-columns: 210px minmax(0, 1fr); align-items: center; }
-.gbox { position: relative; border: 1px solid var(--lime); padding: 18px 18px 16px; margin-right: 44px; }
+.fan { margin-top: 22px; display: grid; grid-template-columns: 300px minmax(0, 1fr); align-items: center; }
+.gbox { position: relative; border: 1px solid var(--lime); padding: 20px 22px; margin-right: 44px; }
 .gbox::after { content: ''; position: absolute; right: -45px; top: 50%; width: 44px; height: 1px; background: var(--lime); }
-.gbox b { display: block; margin-top: 6px; font-family: var(--mono); font-size: 44px; line-height: 48px; color: var(--lime); font-weight: 700; }
-.gbox b small { font-family: var(--sans); font-size: 18px; color: var(--text-2); margin-left: 4px; font-weight: 600; }
+/* 2026-12-04 상자 글: 처음 1번만 가입하면 / 이 앱들 모두 테스터 명단에 등록 */
+.gbox .g-once { margin-top: 6px; display: flex; align-items: baseline; gap: 6px; font-size: 18px; font-weight: 600; color: var(--text-2); white-space: nowrap; }
+.gbox .g-once b { margin: 0 2px; font-family: var(--mono); font-size: 44px; line-height: 48px; color: var(--lime); font-weight: 700; }
+.gbox .g-all { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 21px; line-height: 29px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); }
 .bus { position: relative; padding-left: 34px; }
 .bus::before { content: ''; position: absolute; left: 0; top: 29px; bottom: 24px; width: 1px; background: var(--lime); }
 .bus .rrow { position: relative; grid-template-columns: 2fr 2.2fr .8fr 1.1fr 64px; }
@@ -387,6 +389,14 @@ h1, h2, p { margin: 0; }
   .dialbox { margin: 0 auto; }
   .stats4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stat:nth-child(3) { border-left: 0; }
+  /* 2026-12-04 그룹 상자 글이 길어져(폭 300) 태블릿부터는 상자를 위에 두고 앱 줄을 넓게 쓴다(폰도 이 규칙) */
+  .fan { grid-template-columns: minmax(0, 1fr); }
+  .gbox { margin: 0 0 22px; max-width: 340px; }
+  .gbox::after { right: auto; left: 20px; top: 100%; width: 1px; height: 22px; }
+  .bus { margin-left: 20px; padding-left: 22px; }
+  .bus::before { top: -22px; }
+  .bus .rrow::before { left: -22px; width: 16px; }
+  .bus-more::before { left: -22px; width: 16px; }
 }
 @media (max-width: 760px) {
   .hero h1 { font-size: 48px; line-height: 56px; }
@@ -401,16 +411,9 @@ h1, h2, p { margin: 0; }
   .jstop::after { top: 36px; left: 17px; right: auto; bottom: 0; width: 2px; height: auto; }
   .jstop b { margin-top: 5px; font-size: 17px; }
   .fanp { padding: 22px 20px 14px; }
-  .fan { grid-template-columns: minmax(0, 1fr); }
-  .gbox { margin: 0 0 22px; }
-  .gbox::after { right: auto; left: 20px; top: 100%; width: 1px; height: 22px; }
-  .bus { margin-left: 20px; padding-left: 22px; }
-  .bus::before { top: -22px; }
   .bus .rrow { grid-template-columns: minmax(0, 1fr) auto; }
-  .bus .rrow::before { left: -22px; width: 16px; }
   .bus .rrow .opened { position: absolute; right: 0; top: 12px; }
   .bus .rrow > span:first-child { grid-column: 1 / -1; padding-right: 64px; min-height: 26px; display: flex; align-items: center; flex-wrap: wrap; }
-  .bus-more::before { left: -22px; width: 16px; }
   .rrow { grid-template-columns: 1fr auto; height: auto; padding: 12px 0; row-gap: 8px; }
   .rrow .bar { grid-column: 1 / -1; }
   .thead { display: none; }

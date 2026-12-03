@@ -87,26 +87,31 @@
 <div class="dialc" style="top:154px">
 <div class="label">Fill to apply</div>
 <div style="margin-top:8px;display:flex;justify-content:center;align-items:baseline;gap:4px"><span id="dial-num"></span><span style="font-size:20px;color:var(--muted)"><span data-lang="en">testers</span></span></div>
-<div style="margin-top:10px;display:flex;justify-content:center" data-i18n=""><span class="chip lime boxed" style="height:28px;padding:0 12px">Ready to apply</span></div>
+<div style="margin-top:10px;display:flex;justify-content:center"><span class="chip lime boxed" style="height:28px;padding:0 12px">Ready to apply</span></div>
 </div>
 </div>
 </section>
-<!-- 2026-12-03 캔버스 '웹 · 그룹 한 번 = 모든 앱' D(사용자 'D로 만들어'): 처음부터 출시까지 다섯 단계, 그룹 가입(딱 한 번)을 강조 -->
+<!-- 2026-12-03 캔버스 '웹 · 그룹 한 번 = 모든 앱' D(사용자 'D로 만들어'): 처음부터 출시까지, 그룹 가입(딱 한 번)을 강조 -->
+<!-- 2026-12-04 캔버스 phonefirst(사용자 '네, 올려'): 02 그룹 가입 바로 다음에 03 폰 앱 받기(설치 확인·14일은 폰에서). 폰 앱도 비공개 테스트라 그룹에 들어가야 받을 수 있어서 그룹 다음. 6단계 -->
 <section class="panel rise journey" id="steps" aria-label="How it works" style="animation-delay:.25s">
-<div class="journey-head"><h2 class="ptitle">From sign-in to launch</h2><span class="mono dim">5 steps</span></div>
+<div class="journey-head"><h2 class="ptitle">From sign-in to launch</h2><span class="mono dim">6 steps</span></div>
 <ol class="jtrack">
 <li class="jstop"><span class="jnode">01</span><b>Sign in with Google</b><span class="jsub">The account you always use</span></li>
 <li class="jstop key"><span class="jnode">02</span><b>Join group</b><span class="jsub">Just once · every app opens</span></li>
-<li class="jstop"><span class="jnode">03</span><b>List my app</b><span class="jsub">Add the group address <span class="lime">once</span></span></li>
-<li class="jstop"><span class="jnode">04</span><b>Test each other for 14 days</b><span class="jsub">Get back what you give</span></li>
-<li class="jstop end"><span class="jnode">05</span><b>Apply for production</b><span class="jsub">Once 12 testers reach 14 days</span></li>
+<li class="jstop key"><span class="jnode">03</span><b>Get the phone app</b><span class="jsub">Install check and 14 days on your phone</span></li>
+<li class="jstop"><span class="jnode">04</span><b>List my app</b><span class="jsub">Add the group address <span class="lime">once</span></span></li>
+<li class="jstop"><span class="jnode">05</span><b>Test each other for 14 days</b><span class="jsub">Get back what you give</span></li>
+<li class="jstop end"><span class="jnode">06</span><b>Apply for production</b><span class="jsub">Once 12 testers reach 14 days</span></li>
 </ol>
 </section>
 <!-- 같은 시안 D: 그룹 한 번 가입에서 모집 중인 앱마다 선이 뻗어 '열림'(줄은 andmate.js initStart가 그린다) -->
+<!-- 2026-12-04 phonefirst: 상자 '처음 1번만 가입하면 / 이 앱들 모두 테스터 명단에 등록'('테스터 되기'는 앱마다 남아서 '명단에'), 제목은 상자와 겹치지 않게 장점 쪽으로 -->
 <section class="panel rise fanp" aria-label="Apps looking for testers" style="animation-delay:.45s">
-<div class="fan-head"><h2 class="ptitle">Join the group once, and all these apps open</h2><a href="browse.en.html" class="lime fan-all">Browse&nbsp;→</a></div>
+<div class="fan-head"><h2 class="ptitle">No separate sign-up for each app</h2><a href="browse.en.html" class="lime fan-all">Browse&nbsp;→</a></div>
 <div class="fan">
-<div class="gbox"><span class="label">AndMate testers group</span><b>1<small>join</small></b></div>
+<div class="gbox"><span class="label">AndMate testers group</span>
+<div class="g-once">Just <b>1</b> sign-up</div>
+<div class="g-all">All these apps<br><span class="lime">list you as a tester</span></div></div>
 <div class="bus"><div id="recruiting"></div><div class="bus-more">+ every app added later</div></div>
 </div>
 </section>
