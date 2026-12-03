@@ -1,6 +1,8 @@
 // AndMate 웹 다국어(2026-12-03, 영어부터). 모든 페이지 <head>에서 en-app.js·en-pages.js(영어 사전) 다음, ga.js 앞에 부른다.
 // - 언어 고르기: 주소 ?lang=ko|en(고르면 이 브라우저에 기억) → 기억한 값 → 브라우저 첫 언어가 ko면 한국어, 아니면 영어.
-//   검색 로봇은 주소에 ?lang=en이 없으면 한국어로 본다(한 주소에 한 언어. 영어 주소는 ?lang=en, 머리의 hreflang).
+//   검색 로봇은 주소에 ?lang=en이 없으면 한국어로 본다(한 주소에 한 언어, 머리의 hreflang).
+// - 공개 페이지의 영어판은 정적 HTML이다(2026-12-04, AI 수집기는 JS를 안 돌려서): 웹을 올릴 때 scripts/prod/build-en.js가
+//   아래 EN_PAGES대로 guide.html → guide.en.html(첫 화면은 en.html)을 만든다. 그 파일은 <html data-am-lang="en">이라 늘 영어다.
 // - 한국어 글이 원본이다. 영어는 사전(window.AM_EN: '한국어 원문' → 'English')으로 바꾼다.
 //   · 정적 HTML과 나중에 그려지는 글: 글 조각(text node)과 속성(placeholder, aria-label, title, alt, meta content)을 사전에서 찾아 바꾼다.
 //     문장 안에 <b>·<a> 같은 태그가 섞이면 그 요소에 data-i18n을 달고, 사전 열쇠는 그 요소의 innerHTML(공백 한 칸으로 줄임)이다.
@@ -12,10 +14,25 @@
   'use strict';
   var KEY = 'andmate-lang';
   var OK = { ko: 1, en: 1 };
+  // 정적 영어판이 있는 공개 페이지: 한국어 파일 → 영어 파일(build-en.js도 이 목록을 쓴다)
+  var EN_PAGES = {
+    'index.html': 'en.html', 'guide.html': 'guide.en.html', 'browse.html': 'browse.en.html', 'help.html': 'help.en.html',
+    'terms.html': 'terms.en.html', 'privacy.html': 'privacy.en.html', 'delete-account.html': 'delete-account.en.html',
+  };
+  var KO_PAGES = {};
+  for (var kf in EN_PAGES) if (Object.prototype.hasOwnProperty.call(EN_PAGES, kf)) KO_PAGES[EN_PAGES[kf]] = kf;
+  // 지금 파일 이름(/ 는 index.html). GitHub Pages는 .html 없이도 열어 준다(/guide → guide.html)
+  var here = (location.pathname.split('/').pop() || 'index.html');
+  if (here.indexOf('.') < 0) here += '.html';
   var lang = null;
   var q = null;
   try { q = new URLSearchParams(location.search).get('lang'); } catch (e) { /* 옛 브라우저 */ }
-  if (q && OK[q]) {
+  var fixed = document.documentElement.getAttribute('data-am-lang');
+  if (fixed && OK[fixed]) {
+    // 정적 영어판: 늘 그 언어. 여기서 다른 화면으로 가도 이어지게 기억한다
+    lang = fixed;
+    try { localStorage.setItem(KEY, fixed); } catch (e) { /* 저장 못 해도 이 페이지는 이 언어 */ }
+  } else if (q && OK[q]) {
     lang = q;
     try { localStorage.setItem(KEY, q); } catch (e) { /* 저장 못 해도 이 페이지는 이 언어 */ }
   } else {
@@ -93,11 +110,17 @@
       if (META.test(name) && c && HAN.test(c)) { var e2 = lookup(c); if (e2 != null) el.setAttribute('content', e2); }
     }
   }
+  // 공개 페이지로 가는 상대 링크는 정적 영어판으로(guide.html → guide.en.html). ?lang=가 붙은 링크(언어 바꾸기)는 그대로
+  function doHref(el) {
+    var m = /^(?:\.\/)?([\w-]+\.html)([?#].*)?$/.exec(el.getAttribute('href') || '');
+    if (m && EN_PAGES[m[1]] && !/[?&]lang=/.test(m[2] || '')) el.setAttribute('href', EN_PAGES[m[1]] + (m[2] || ''));
+  }
   function doEl(el) {
     if (el.hasAttribute('data-i18n')) {
       var en = lookup(el.innerHTML);
       if (en != null) { el.innerHTML = en; el.removeAttribute('data-i18n'); }
     }
+    if (el.nodeName === 'A') doHref(el);
     doAttrs(el);
   }
   // root 아래를 영어로. 한국어면 아무것도 안 한다.
@@ -131,7 +154,11 @@
     if (!OK[next]) return;
     try { localStorage.setItem(KEY, next); } catch (e) { /* 없음 */ }
     var u = new URL(location.href);
-    if (next === 'en') u.searchParams.set('lang', 'en'); else u.searchParams.delete('lang');
+    u.searchParams.delete('lang');
+    // 짝이 되는 정적 파일이 있으면 그리로(guide.html ↔ guide.en.html), 없으면 같은 주소에 ?lang=
+    var pair = next === 'en' ? EN_PAGES[here] : KO_PAGES[here];
+    if (pair) u.pathname = u.pathname.replace(/[^/]*$/, pair === 'index.html' ? '' : pair);
+    else if (next === 'en') u.searchParams.set('lang', 'en');
     location.href = u.pathname + u.search + u.hash;
   }
   // 날짜: 한국어 '12월 2일', 영어 'Dec 2'
@@ -140,14 +167,18 @@
 
   window.AM_LANG = lang;
   window.t = t;
-  window.AM_I18N = { lang: lang, t: t, translate: translate, set: set, md: md, missing: function () { return Object.keys(missing); } };
+  window.AM_I18N = { lang: lang, t: t, translate: translate, set: set, md: md, pages: EN_PAGES, missing: function () { return Object.keys(missing); } };
 
-  // ?lang=en으로 연 공개 페이지는 대표 주소(canonical)도 영어 주소로(한국어 주소는 HTML에 적힌 그대로)
+  // ?lang=en으로 연 공개 페이지는 대표 주소(canonical)를 정적 영어판으로(한국어 주소는 HTML에 적힌 그대로)
   function canon() {
-    if (q !== 'en') return;
+    if (q !== 'en' || fixed) return;
     var c = document.querySelector('link[rel="canonical"]');
     if (!c) return;
-    try { var cu = new URL(c.href); cu.searchParams.set('lang', 'en'); c.href = cu.href; } catch (e) { /* 그대로 */ }
+    try {
+      var cu = new URL(c.href);
+      if (EN_PAGES[here]) { cu.pathname = cu.pathname.replace(/[^/]*$/, EN_PAGES[here]); cu.search = ''; } else cu.searchParams.set('lang', 'en');
+      c.href = cu.href;
+    } catch (e) { /* 그대로 */ }
   }
   if (lang === 'en') {
     root.classList.add('am-wait');

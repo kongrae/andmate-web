@@ -41,7 +41,12 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '지금 테스터를 모으는 앱': 'Apps looking for testers',
   '둘러보기 →': 'Browse\u00a0→',
 
+  // 구조화 데이터(JSON-LD) 설명. 한국어판은 두 언어를 함께 둔다, 영어판(en.html)은 영어만
+  '구글 플레이 비공개 테스트(테스터 12명, 14일)를 개발자끼리 주고받는 품앗이 서비스. 웹에서 내 앱을 등록하고 테스터를 모으며, 다른 개발자의 앱 소개를 보고 테스터 신청을 한다. 설치 확인과 14일 세기는 안드로이드 폰 앱이 한다. A free exchange where Android developers test each other\'s apps to meet Google Play\'s closed testing requirement (12 testers for 14 days).':
+    'A free exchange where Android developers test each other\'s apps to meet Google Play\'s closed testing requirement (12 testers for 14 days). Register your app and gather testers on the web, and sign up to test other developers\' apps. The AndMate Android app checks installs and counts the 14 days.',
+
   // ---------- 출시 가이드(guide) ----------
+  '구글 플레이 첫 앱부터 정식 출시까지': 'From your first Google Play app to production launch', // 구조화 데이터(HowTo) 이름
   'AndMate · 출시 가이드 · 구글 플레이 첫 앱부터 정식 출시까지': 'AndMate · Release guide · From your first Google Play app to production launch',
   '구글 플레이 개인 개발자 계정으로 첫 앱을 정식 출시하는 길을 열 정거장으로 정리했어요. 개발자 계정, 앱 콘텐츠, 비공개 테스트 트랙, 테스터 12명과 14일, 프로덕션 액세스 신청, 심사, 정식 출시까지 할 일과 막히는 곳을 알려 드려요.':
     'The path to launching your first app on a Google Play personal developer account, in ten stops. Developer account, app content, closed testing track, 12 testers and 14 days, applying for production access, review and production launch: what to do at each stop and where people get stuck.',

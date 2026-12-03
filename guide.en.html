@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en" data-am-lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0B0C0E">
+<title>AndMate · Release guide · From your first Google Play app to production launch</title>
+<meta name="description" content="The path to launching your first app on a Google Play personal developer account, in ten stops. Developer account, app content, closed testing track, 12 testers and 14 days, applying for production access, review and production launch: what to do at each stop and where people get stuck.">
+<!-- 언어별 주소: 한국어가 기본, 영어는 정적 영어판 guide.en.html(scripts/prod/build-en.js가 올릴 때 만든다). ?lang=en으로 열면 i18n.js가 대표 주소를 영어판으로 바꾼다. -->
+<link rel="alternate" hreflang="ko" href="https://andmate.app/guide.html">
+<link rel="alternate" hreflang="en" href="https://andmate.app/guide.en.html">
+<link rel="alternate" hreflang="x-default" href="https://andmate.app/guide.html">
+<link rel="canonical" href="https://andmate.app/guide.en.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AndMate">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:url" content="https://andmate.app/guide.en.html">
+<meta property="og:title" content="AndMate · Release guide · From your first Google Play app to production launch">
+<meta property="og:description" content="The path to launching your first app on a Google Play personal developer account, in ten stops. Developer account, app content, closed testing track, 12 testers and 14 days, applying for production access, review and production launch: what to do at each stop and where people get stuck.">
+<meta property="og:image" content="https://andmate.app/assets/og.png">
+<meta property="og:image:width" content="1024">
+<meta property="og:image:height" content="500">
+<meta property="og:image:alt" content="AndMate · Google Play closed testing swap · 12 testers, 14 days">
+<meta name="twitter:card" content="summary_large_image">
+<!-- 출시 가이드: 열 정거장 글은 아래 본문이 원본이다. 고치면 이 HowTo JSON-LD도 같이 고친다(검색·AI용). -->
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "HowTo",
+ "name": "From your first Google Play app to production launch",
+ "inLanguage": "en",
+ "description": "The path to launching your first app on a Google Play personal developer account, in ten stops. Developer account, app content, closed testing track, 12 testers and 14 days, applying for production access, review and production launch: what to do at each stop and where people get stuck.",
+ "totalTime": "P35D",
+ "step": [
+  {
+   "@type": "HowToStep",
+   "position": 1,
+   "name": "Create a developer account",
+   "url": "https://andmate.app/guide.en.html#s01",
+   "text": "Sign up for Play Console · choose personal or organization $25 registration fee (one time) and identity verification In South Korea: fill in the Korean developer info in Account details Watch out: In South Korea, if the Korean developer info is empty, the button to send for review stays locked later."
+  },
+  {
+   "@type": "HowToStep",
+   "position": 2,
+   "name": "Create the app and app content",
+   "url": "https://andmate.app/guide.en.html#s02",
+   "text": "Create app: name · default language · free App content: privacy policy · ads · content rating · target audience · data safety Store listing: description · icon · feature graphic · screenshots Watch out: Reviewers don't create new accounts. If your app has sign-in, add a review account ahead of time."
+  },
+  {
+   "@type": "HowToStep",
+   "position": 3,
+   "name": "Closed testing track",
+   "url": "https://andmate.app/guide.en.html#s03",
+   "text": "Choose countries Testers: Google Groups · andmate-testers@googlegroups.com Upload a signed AAB and add release notes Watch out: Testers can be an email list or a Google Group, not both. If you already use an email list, switching removes your current testers."
+  },
+  {
+   "@type": "HowToStep",
+   "position": 4,
+   "name": "Pass the first review",
+   "url": "https://andmate.app/guide.en.html#s04",
+   "text": "Send changes for review in Publishing overview Once approved, the test opt-in link opens Watch out: If the dashboard still has tasks left, the send button stays locked."
+  },
+  {
+   "@type": "HowToStep",
+   "position": 5,
+   "name": "Add your app to AndMate",
+   "url": "https://andmate.app/guide.en.html#s05",
+   "text": "My apps › Add a new app (name · package name) Check that you added the group address and sent it for review Find testers: 12 plus two or three spare Watch out: If you still owe a swap back, recruiting starts after you test back."
+  },
+  {
+   "@type": "HowToStep",
+   "position": 6,
+   "name": "Find 12 testers",
+   "url": "https://andmate.app/guide.en.html#s06",
+   "text": "Test someone's app first, and they test yours Spread the word with the recruiting link and share card On Progress, see who still needs to install Watch out: Some people drop out midway, so it's safer to get two or three more than 12."
+  },
+  {
+   "@type": "HowToStep",
+   "position": 7,
+   "name": "Complete 14 days in a row",
+   "url": "https://andmate.app/guide.en.html#s07",
+   "text": "12 or more testers stay opted in for 14 days in a row The AndMate phone app checks installs and counts the days The official numbers are on the Play Console dashboard Watch out: If you drop below 12 testers, the day count in Play Console may start over."
+  },
+  {
+   "@type": "HowToStep",
+   "position": 8,
+   "name": "Apply for production",
+   "url": "https://andmate.app/guide.en.html#s08",
+   "text": "Answer the application questions in Play Console Copy the draft answers from AndMate's Apply for production screen Tap 'I applied' and your testers are asked to keep the app until the result Watch out: AndMate can't know what you changed. Read the one-line feedback and write it yourself."
+  },
+  {
+   "@type": "HowToStep",
+   "position": 9,
+   "name": "Review result",
+   "url": "https://andmate.app/guide.en.html#s09",
+   "text": "If approved, go on to 10 Production launch If more testing is needed, test 14 more days from the review date and apply again Watch out: Not approved doesn't mean starting over. AndMate counts again from the review date and asks your testers for 14 more days."
+  },
+  {
+   "@type": "HowToStep",
+   "position": 10,
+   "name": "Production launch",
+   "url": "https://andmate.app/guide.en.html#s10",
+   "text": "Upload a release to the production track (the closed testing release works as is) Choose countries and the rollout percentage, then send for review Once approved, testers get a 'You can uninstall now' notification Watch out: The production release is reviewed once more. If managed publishing is off, it goes live as soon as it's approved."
+  }
+ ]
+}
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="assets/andmate.css">
+<script src="assets/en-app.js"></script>
+<script src="assets/en-pages.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/ga.js"></script>
+</head>
+<body data-page="guide">
+<header class="top" id="top" style="min-height:72px"></header>
+<main class="wrap" style="padding-top:56px">
+<section class="g-hero rise" aria-label="Release guide">
+<div>
+<div class="today"><span class="sq blink" aria-hidden="true"></span>Release guide</div>
+<h1>Your first app to launch,<br><span class="lime">in ten stops</span></h1>
+<p class="g-lead">The path to your first app on a personal developer account. If all goes well, it takes 4–5 weeks.</p>
+</div>
+<div class="panel g-who">
+<div class="label">First, does this apply to you?</div>
+<p><b>Personal accounts</b> created after November 2023 need 12 testers · 14 days first.</p>
+<p class="dim">Organization accounts start at 02</p>
+</div>
+</section>
+<section class="panel g-route rise" aria-label="Route map of ten stops" style="animation-delay:.08s">
+<div class="g-scroll">
+<div class="g-zones" aria-hidden="true">
+<div class="g-zone" style="grid-column:span 4">Prep · Play Console<span class="mono">2–5 days</span></div>
+<div class="g-zone mate" style="grid-column:span 3">Together · AndMate<span class="mono">~3 weeks</span></div>
+<div class="g-zone" style="grid-column:span 3">Launch<span class="mono">1–2 weeks</span></div>
+</div>
+<ol class="g-track">
+<li class="g-stop"><a href="#s01"><span class="g-node mono">01</span><b>Developer account</b><span class="g-time mono">1–3 days</span></a><span class="g-here">You are here</span></li>
+<li class="g-stop"><a href="#s02"><span class="g-node mono">02</span><b>Create app</b><span class="g-time mono">1 day</span></a><span class="g-here">You are here</span></li>
+<li class="g-stop"><a href="#s03"><span class="g-node mono">03</span><b>Closed track</b><span class="g-time mono">1 hour</span></a><span class="g-here">You are here</span></li>
+<li class="g-stop"><a href="#s04"><span class="g-node mono">04</span><b>First review</b><span class="g-time mono">Hours to 7 days</span></a><span class="g-here">You are here</span></li>
+<li class="g-stop"><a href="#s05"><span class="g-node mono">05</span><b>Add to AndMate</b><span class="g-time mono">5 min</span></a><span class="g-here">You are here</span></li>
+<li class="g-stop"><a href="#s06"><span class="g-node mono">06</span><b>12 testers</b><span class="g-time mono">A few days</span></a><span class="g-here">You are here</span></li>
+<li class="g-stop"><a href="#s07"><span class="g-node mono">07</span><b>14 days</b><span class="g-time mono">14 days</span></a><span class="g-here">You are here</span></li>
+<li class="g-stop"><a href="#s08"><span class="g-node mono">08</span><b>Apply for production</b><span class="g-time mono">30 min</span></a><span class="g-here">You are here</span></li>
+<li class="g-stop"><a href="#s09"><span class="g-node mono">09</span><b>Review result</b><span class="g-time mono">Within ~7 days</span></a><span class="g-here">You are here</span></li>
+<li class="g-stop"><a href="#s10"><span class="g-node mono">10</span><b>Production launch</b><span class="g-time mono">Hours to 7 days</span></a><span class="g-here">You are here</span></li>
+</ol>
+</div>
+<div class="g-me" id="g-me"><span>Sign in to see which stop your app is at</span><a href="my-apps.html" data-action="signin">Continue with Google&nbsp;→</a></div>
+</section>
+<section class="g-list" aria-label="What to do at each stop">
+<details class="panel g-st" id="s01"><summary class="head"><span class="mono stepno">01</span><h2>Create a developer account</h2><span class="zone">Prep · Play Console</span><span class="chip">1–3 days</span><i class="g-arr" aria-hidden="true"></i></summary><div class="g-body"><ul><li>Sign up for Play Console · choose personal or organization</li><li>$25 registration fee (one time) and identity verification</li><li>In South Korea: fill in the Korean developer info in Account details</li></ul><div class="path"><span>Play Console</span><i aria-hidden="true">›</i><span class="last">Account details</span></div><div class="warn"><b>Watch out</b> · In South Korea, if the Korean developer info is empty, the button to send for review stays locked later.</div><a class="go" href="https://play.google.com/console" target="_blank" rel="noopener">Open Play Console&nbsp;↗</a></div></details>
+<details class="panel g-st" id="s02"><summary class="head"><span class="mono stepno">02</span><h2>Create the app and app content</h2><span class="zone">Prep · Play Console</span><span class="chip">1 day</span><i class="g-arr" aria-hidden="true"></i></summary><div class="g-body"><ul><li>Create app: name · default language · free</li><li>App content: privacy policy · ads · content rating · target audience · data safety</li><li>Store listing: description · icon · feature graphic · screenshots</li></ul><div class="path"><span>Dashboard</span><i aria-hidden="true">›</i><span>Set up your app</span><i aria-hidden="true">›</i><span class="last">App content</span></div><div class="warn"><b>Watch out</b> · Reviewers don't create new accounts. If your app has sign-in, add a review account ahead of time.</div></div></details>
+<details class="panel g-st" id="s03"><summary class="head"><span class="mono stepno">03</span><h2>Closed testing track</h2><span class="zone">Prep · Play Console</span><span class="chip">1 hour</span><i class="g-arr" aria-hidden="true"></i></summary><div class="g-body"><ul><li>Choose countries</li><li>Testers: Google Groups · andmate-testers@googlegroups.com</li><li>Upload a signed AAB and add release notes</li></ul><div class="path"><span>Test and release</span><i aria-hidden="true">›</i><span>Closed testing</span><i aria-hidden="true">›</i><span class="last">Testers</span></div><div class="warn"><b>Watch out</b> · Testers can be an email list or a Google Group, not both. If you already use an email list, switching removes your current testers.</div></div></details>
+<details class="panel g-st" id="s04"><summary class="head"><span class="mono stepno">04</span><h2>Pass the first review</h2><span class="zone">Prep · Play Console</span><span class="chip">Hours to 7 days</span><i class="g-arr" aria-hidden="true"></i></summary><div class="g-body"><ul><li>Send changes for review in Publishing overview</li><li>Once approved, the test opt-in link opens</li></ul><div class="path"><span class="last">Publishing overview</span></div><div class="warn"><b>Watch out</b> · If the dashboard still has tasks left, the send button stays locked.</div></div></details>
+<details class="panel g-st" id="s05"><summary class="head"><span class="mono stepno">05</span><h2>Add your app to AndMate</h2><span class="zone">Together · AndMate</span><span class="chip">5 min</span><i class="g-arr" aria-hidden="true"></i></summary><div class="g-body"><ul><li>My apps › Add a new app (name · package name)</li><li>Check that you added the group address and sent it for review</li><li>Find testers: 12 plus two or three spare</li></ul><div class="path"><span>andmate.app</span><i aria-hidden="true">›</i><span>My apps</span><i aria-hidden="true">›</i><span class="last">Add a new app</span></div><div class="warn"><b>Watch out</b> · If you still owe a swap back, recruiting starts after you test back.</div><a class="go" href="register.html">Add an app&nbsp;→</a></div></details>
+<details class="panel g-st" id="s06"><summary class="head"><span class="mono stepno">06</span><h2>Find 12 testers</h2><span class="zone">Together · AndMate</span><span class="chip">A few days</span><i class="g-arr" aria-hidden="true"></i></summary><div class="g-body"><ul><li>Test someone's app first, and they test yours</li><li>Spread the word with the recruiting link and share card</li><li>On Progress, see who still needs to install</li></ul><div class="path"><span>My apps</span><i aria-hidden="true">›</i><span class="last">Progress</span></div><div class="warn"><b>Watch out</b> · Some people drop out midway, so it's safer to get two or three more than 12.</div><a class="go" href="browse.en.html">Browse&nbsp;→</a></div></details>
+<details class="panel g-st" id="s07"><summary class="head"><span class="mono stepno">07</span><h2>Complete 14 days in a row</h2><span class="zone">Together · AndMate</span><span class="chip">14 days</span><i class="g-arr" aria-hidden="true"></i></summary><div class="g-body"><ul><li>12 or more testers stay opted in for 14 days in a row</li><li>The AndMate phone app checks installs and counts the days</li><li>The official numbers are on the Play Console dashboard</li></ul><div class="path"><span>Dashboard</span><i aria-hidden="true">›</i><span class="last">Apply for production</span></div><div class="warn"><b>Watch out</b> · If you drop below 12 testers, the day count in Play Console may start over.</div></div></details>
+<details class="panel g-st" id="s08"><summary class="head"><span class="mono stepno">08</span><h2>Apply for production access</h2><span class="zone">Launch</span><span class="chip">30 min</span><i class="g-arr" aria-hidden="true"></i></summary><div class="g-body"><ul><li>Answer the application questions in Play Console</li><li>Copy the draft answers from AndMate's Apply for production screen</li><li>Tap 'I applied' and your testers are asked to keep the app until the result</li></ul><div class="path"><span>Dashboard</span><i aria-hidden="true">›</i><span class="last">Apply for production</span></div><div class="warn"><b>Watch out</b> · AndMate can't know what you changed. Read the one-line feedback and write it yourself.</div><a class="go" href="apply.html">Apply for production&nbsp;→</a></div></details>
+<details class="panel g-st" id="s09"><summary class="head"><span class="mono stepno">09</span><h2>Review result</h2><span class="zone">Launch</span><span class="chip">Within ~7 days</span><i class="g-arr" aria-hidden="true"></i></summary><div class="g-body"><ul><li>If approved, go on to 10 Production launch</li><li>If more testing is needed, test 14 more days from the review date and apply again</li></ul><div class="path"><span class="last">Dashboard</span></div><div class="warn"><b>Watch out</b> · Not approved doesn't mean starting over. AndMate counts again from the review date and asks your testers for 14 more days.</div></div></details>
+<details class="panel g-st" id="s10"><summary class="head"><span class="mono stepno">10</span><h2>Production launch</h2><span class="zone">Launch</span><span class="chip">Hours to 7 days</span><i class="g-arr" aria-hidden="true"></i></summary><div class="g-body"><ul><li>Upload a release to the production track (the closed testing release works as is)</li><li>Choose countries and the rollout percentage, then send for review</li><li>Once approved, testers get a 'You can uninstall now' notification</li></ul><div class="path"><span>Test and release</span><i aria-hidden="true">›</i><span class="last">Production</span></div><div class="warn"><b>Watch out</b> · The production release is reviewed once more. If managed publishing is off, it goes live as soon as it's approved.</div></div></details>
+</section>
+</main>
+<footer class="wrap foot" id="foot"></footer>
+<script src="vendor/supabase.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/andmate.js"></script>
+
+
+</body></html>
