@@ -1603,7 +1603,8 @@
         if (!group) {
           return [todo(1, '처음 한 번만', '서비스 그룹에 가입해요', tr('한 번 가입하면 모든 앱의 테스트 페이지가 열려요.'),
             `<a href="${GROUP_PAGE}" target="_blank" rel="noopener" class="btn">그룹 페이지 열기<span aria-hidden="true">↗</span></a>`
-            + '<label class="check"><input type="checkbox" data-do="group">가입했어요</label>'), true];
+            + '<label class="check"><input type="checkbox" data-do="group">가입했어요</label>'
+            + `<p class="hint">${tr('그룹에서 나가면 참여 중인 테스트에서 한꺼번에 빠져요')}</p>`), true];
         }
         return [todo(2, '테스터 되기', "테스트 페이지에서 '테스터 되기'를 눌러요",
           `${tr('플레이 스토어에 쓰는 계정으로 열어야 해요')}${email ? ` · <span class="mono" translate="no" style="font-size:14px">${esc(email)}</span>` : ''}`,

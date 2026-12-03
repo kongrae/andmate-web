@@ -557,4 +557,5 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '내 앱 올리기': 'List my app',
   '올리면 여기에 떠요': 'It shows up here',
   '시작하기 →': 'Get started →',
+  '그룹에서 나가면 참여 중인 테스트에서 한꺼번에 빠져요': 'Leaving the group drops you from all your tests',
 });

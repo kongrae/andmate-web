@@ -180,6 +180,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '테스트를 그만두면 어떻게 되나요?': 'What happens if I quit a test?',
   "14일을 채우기 전에 앱을 지우거나 '그만두기'를 누르면 그만둔 것이 돼요. 채운 날은 해 준 테스트로 세지 않고, 약속 기록에 '그만둔 테스트' 하나가 남아요. 요청자가 앱을 지워서 끝난 것은 그만둔 것으로 치지 않아요.":
     "If you uninstall the app or tap 'Quit' before 14 days, you've quit. The days you did don't count as a test given, and one 'quit test' stays on your track record. If the test ended because the app owner deleted the app, it doesn't count as quitting.",
+  '서비스 그룹에서 나가면 참여 중인 테스트에서 한꺼번에 빠져요.': "Leaving the service group drops you from every test you're in.",
   '심사에서 떨어지면 어떻게 되나요?': "What if my app isn't approved?",
   "플레이가 테스트를 더 해 달라고 하면 검토일부터 14일을 더 테스트한 뒤 다시 신청해요. 출시 신청 화면에서 '떨어졌어요'를 누르면 AndMate가 그날부터 다시 세고, 테스터들에게 14일 더 둬 달라는 부탁 알림을 보내요. 꼭 지켜야 하는 건 아니라서 품앗이 셈은 바뀌지 않아요. 남아 있는 테스터가 12명보다 적으면 모집이 다시 열려 새 테스터를 받아요.":
     "If Play asks for more testing, test 14 more days from the review date, then apply again. Tap 'Not approved' on the Apply for production screen, and AndMate starts counting again from that day and asks your testers to keep the app 14 more days. It's a request, not a must, so the swap count doesn't change. If fewer than 12 testers remain, recruiting reopens for new testers.",
