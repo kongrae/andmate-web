@@ -32,8 +32,7 @@
 <p id="sum-title" style="margin-top:10px;font-size:28px;line-height:38px;font-weight:800;letter-spacing:-0.03em"></p>
 <div class="pstats" id="sum-stats"></div>
 </section>
-<div class="two" style="margin-top:16px">
-<section class="panel rise" aria-label="참여자" style="animation-delay:.12s;padding:26px 28px 14px">
+<section class="panel rise" aria-label="참여자" style="animation-delay:.12s;margin-top:16px;padding:26px 28px 14px">
 <div class="phead"><h2 class="ptitle">참여자<span class="mono dim" id="p-count" style="margin-left:10px;font-size:14px;font-weight:500"></span></h2><button type="button" class="qi" aria-expanded="false" aria-controls="p-help" aria-label="참여자 자세히">?</button></div>
 <p class="qpop" id="p-help" hidden data-i18n><b class="lime">챙길 사람</b>은 참여하고 사흘이 지나도 설치 전인 테스터예요. AndMate가 알림을 저절로 보내요. 약속 기록은 그 사람이 다른 앱 테스트를 14일 채운 수예요. 요청자는 테스터를 내보내지 않아요.</p>
 <div role="table" aria-label="참여자" style="margin-top:18px">
@@ -42,7 +41,7 @@
 </div>
 <button type="button" class="more" id="p-more" hidden></button>
 </section>
-<div class="stack">
+<div class="two stretch" style="margin-top:16px">
 <section class="panel rise" aria-label="한 줄 의견" style="animation-delay:.18s;padding:24px 24px 12px">
 <div style="display:flex;align-items:baseline;justify-content:space-between"><h2 class="ptitle">한 줄 의견<span class="mono dim" id="c-count" style="margin-left:10px;font-size:14px;font-weight:500"></span></h2><a href="apply.html" id="c-apply" class="muted" style="font-size:13px">신청서에서 보기 ›</a></div>
 <div id="c-list" style="margin-top:4px"></div>
@@ -52,18 +51,19 @@
 <p class="qpop" id="r-help" hidden>내가 먼저 해 줬는데 아직 내 앱을 시작하지 않은 사람이에요. 내 앱을 올리면 이분들이 테스트해 줄 차례예요. AndMate가 알림을 보내요.</p>
 <div id="r-list" style="margin-top:8px"></div>
 </section>
-<section class="panel rise" id="share" aria-label="모집 알리기" style="animation-delay:.26s;padding:24px">
+</div>
+<section class="panel rise share-wide" id="share" aria-label="모집 알리기" style="animation-delay:.26s;margin-top:16px;padding:24px 28px">
+<div class="share-main">
 <h2 class="ptitle">모집 알리기</h2>
 <p class="pdesc">링크를 누르면 앱 소개와 신청 화면이 열려요.</p>
 <div class="sharebox" id="share-text" translate="no"></div>
 <button type="button" class="btn2" id="share-copy" style="margin-top:10px;height:44px;font-size:14px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 2H2v9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>문구와 링크 복사</button>
-<div style="margin-top:18px;display:flex;gap:14px;align-items:center">
+</div>
+<div class="share-card-col">
 <div class="scard" id="share-card" aria-label="공유 카드 미리보기"></div>
 <div style="display:flex;flex-direction:column;align-items:flex-start"><b style="font-size:15px">공유 카드</b><button type="button" class="btn2" id="share-save" style="margin-top:10px;height:40px;padding:0 16px;font-size:14px">그림 저장</button></div>
 </div>
 </section>
-</div>
-</div>
 </main>
 <footer class="wrap foot" id="foot"></footer>
 <script src="vendor/supabase.js"></script>

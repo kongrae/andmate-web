@@ -721,3 +721,81 @@ details.g-st .g-body ul { margin-top: 0; }
 .lang-en #start-month { margin-right: 12px; }
 /* 참여 단계 막대 이름('Become a tester')이 옆 칸과 붙지 않게 줄바꿈 */
 .lang-en .jbar span { white-space: normal; padding-right: 4px; }
+
+/* ---------- 빈 곳 없이 (2026-12-03 사용자 '컨텐츠 영역 아래가 비는 곳 다 체크해서 꽉 차게') ----------
+   나란히 놓인 판은 아래 끝을 맞추고, 늘어난 판은 마지막 줄(단추·QR·표)을 바닥에 붙인다.
+   오른쪽 칸이 짧아 아래가 비던 화면은 배치를 바꿨다: 둘러보기(폰 앱 띠 + 카드 네 칸), 앱 등록(01 옆에만 미리보기),
+   테스터 모으기(01·02 옆에만 요약), 진행판(참여자 한 칸 전체), 출시 신청(신청 순서 가로). */
+/* 내 앱 */
+#apps-sec > .panel > [role="table"] { flex: 1; }
+#poomasi { display: flex; flex-direction: column; }
+#poomasi > .pend { margin-top: auto; padding-top: 24px; }
+#poomasi > .pend .qr { margin-top: 0; padding-top: 18px; border-top: 1px solid var(--line); }
+#start-main { display: flex; flex-direction: column; }
+#start-main .start-row { margin-bottom: 30px; }
+#start-main .start-wait { margin-top: auto; }
+/* 앱이 없을 때는 판이 짧아 꼬리 위가 비었다 → 화면 높이만큼(너무 큰 화면에선 760px까지) */
+@media (min-width: 1081px) { #start:not([hidden]) { min-height: min(calc(100vh - 242px), 760px); } }
+/* 둘러보기: 폰 앱은 카드 위 가로 띠, 카드는 네 칸 */
+.phone-strip { display: grid; grid-template-columns: minmax(0, 1fr) auto 260px; align-items: center; gap: 20px 36px; padding: 22px 28px; }
+.phone-strip .qr { margin-top: 0; }
+.phone-strip .btn { width: 100%; }
+@media (min-width: 1081px) { .cards.four { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 1080px) { .phone-strip { grid-template-columns: minmax(0, 1fr) auto; } .phone-strip .btn { grid-column: 1 / -1; } }
+@media (max-width: 760px) { .phone-strip { display: block; padding: 24px 22px; } .phone-strip .qr { margin-top: 16px; } .phone-strip .btn { margin-top: 20px; } }
+/* 앱 등록: 미리보기 판은 01 판 높이만큼, 테스터 막대는 바닥에 */
+.pv-side { display: flex; flex-direction: column; }
+.pv-side .pv { flex: 1; display: flex; flex-direction: column; }
+.pv-side .pv-foot { margin-top: auto; padding-top: 20px; }
+.pv-pick { margin-top: 14px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text-2); } /* 둘러보기 카드와 같은 끝줄 */
+/* 테스터 모으기: 요약 판은 01·02 높이만큼, 시작 예상 칸이 늘어난다 */
+.sum-side { display: flex; flex-direction: column; }
+.sum-when { flex: 1; margin-top: 16px; padding: 20px; border: 1px solid #2A2E35; background: var(--bg); display: flex; flex-direction: column; justify-content: center; }
+/* 진행판: 모집 알리기는 가로(글·복사 | 공유 카드) */
+.share-wide { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 40px; align-items: end; }
+.share-card-col { display: flex; gap: 14px; align-items: center; }
+@media (max-width: 760px) { .share-wide { display: block; } .share-card-col { margin-top: 18px; } }
+/* 진행판: 한 줄 의견은 옆 '받을 품앗이'와 높이가 비슷하게 가로 세 칸 */
+@media (min-width: 1081px) {
+  #c-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 28px; }
+  #c-list > .q { border-bottom: 0; border-top: 1px solid var(--line-soft); }
+  #c-list > p { grid-column: 1 / -1; }
+}
+/* 출시 신청: 신청 순서 네 단계 가로(번호 위, 이름 아래, 번호끼리 선으로 잇는다) */
+.steps4.across { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 28px; margin-top: 20px; }
+.steps4.across .st4 { flex-direction: column; gap: 12px; padding-bottom: 0; }
+.steps4.across .st4::before { left: 41px; right: -16px; top: 14px; bottom: auto; border-left: 0; border-top: 1px solid #2A2E35; }
+@media (max-width: 1080px) { .steps4.across { grid-template-columns: repeat(2, minmax(0, 1fr)); } .steps4.across .st4:nth-child(2)::before { display: none; } }
+@media (max-width: 760px) {
+  .steps4.across { display: block; }
+  .steps4.across .st4 { flex-direction: row; gap: 16px; padding-bottom: 26px; }
+  .steps4.across .st4:last-child { padding-bottom: 0; }
+  .steps4.across .st4::before { left: 14px; right: auto; top: 35px; bottom: 6px; border-top: 0; border-left: 1px solid #2A2E35; }
+  .steps4.across .st4:nth-child(2)::before { display: block; }
+  .steps4.across .st4:last-child::before { display: none; }
+}
+/* 앱 상세: 두 칸 아래 끝을 맞춘다. 오른쪽 판이 짧으면 스크립트가 '넓게'(소개 위, 아래 줄 두 판)로 바꾼다 */
+@media (min-width: 1081px) {
+  .detail { align-items: stretch; }
+  .detail > #status { display: flex; flex-direction: column; }
+  .detail > #status > .kvs:last-child { margin-top: auto; }
+  .detail > #status > :nth-last-child(2) { margin-bottom: 18px; }
+  .detail > #side { display: flex; flex-direction: column; }
+  .detail.wide > #side > :last-child:not(.todo):not(:first-child) { margin-top: auto; }
+  .detail > #side > .todo:last-child { flex: 1; display: flex; flex-direction: column; }
+  .detail > #side > .todo:last-child > .hint:last-child { margin-top: auto; padding-top: 14px; }
+}
+/* 도움말: 문의 판은 왼쪽 높이만큼, 늘어난 만큼 글 쓰는 칸이 커진다 */
+@media (min-width: 1081px) {
+  #ask { align-self: stretch; display: flex; flex-direction: column; }
+  #ask-form { flex: 1; display: flex; flex-direction: column; }
+  #ask-form .seg2 { align-self: flex-start; }
+  #ask-body { flex: 1; }
+}
+/* 운영 현황: 왼쪽 표는 오른쪽 두 판 높이만큼, 줄 간격이 늘어난다 */
+@media (min-width: 1081px) {
+  .ops-grid { align-items: stretch; }
+  .ops-grid > section.panel { display: flex; flex-direction: column; }
+  .ops-grid > section.panel > #ops-rows { flex: 1; display: flex; flex-direction: column; }
+  #ops-rows > .orow:not(.h) { flex: 1; }
+}

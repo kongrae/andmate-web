@@ -625,24 +625,26 @@
     const title = (html) => `<h1 style="margin-top:26px;font-size:44px;line-height:58px;font-weight:800;letter-spacing:-0.04em">${html}</h1>`;
     const sub = (t) => `<p style="margin-top:18px;max-width:600px;font-size:18px;line-height:30px;color:var(--muted)">${tr(t)}</p>`;
     const kick = `<div style="display:flex;align-items:center;justify-content:space-between"><div class="today"><span class="sq blink" aria-hidden="true"></span>${tr('오늘 할 일')}</div><span class="dim" style="font-size:13px">${today}</span></div>`;
+    const list = rows.length
+      ? rows.slice(0, 3).map((b) => `<a href="app.html?r=${encodeURIComponent(b.request_id)}" class="mapp"><b translate="no">${esc(b.app)}</b>`
+        + `<span class="minibar" aria-hidden="true"><i style="width:${(Math.min(b.testers, b.seats) / b.seats * 100).toFixed(1)}%"></i></span>`
+        + `<span class="mono dim">${b.testers}/${b.seats}</span></a>`).join('')
+      : `<p class="muted" style="padding:10px 0;font-size:14px">${tr('지금 모으는 앱이 없어요')}</p>`;
+    const wait = (label) => `<div class="start-wait"><div class="start-wait-head"><span class="label">${tr(label)}</span><a href="browse.html" class="tlink" style="font-weight:600">둘러보기 →</a></div>`
+      + `<div style="margin-top:6px">${list}</div></div>`;
     if (!group) {
       main.innerHTML = kick
         + title(tr('먼저, AndMate 그룹에<br><span class="lime">한 번</span> 가입해요'))
         + sub('가입하면 모든 앱 테스트가 열려요')
         + `<div class="start-row"><a href="${GROUP_PAGE}" target="_blank" rel="noopener" class="btn" data-open="group">그룹 페이지 열기<span aria-hidden="true">↗</span></a>`
-        + lockedCheck(sessionStorage.getItem(GROUP_OPENED) === '1', 'vgroup', "'그룹 가입'을 눌렀어요") + '</div>';
+        + lockedCheck(sessionStorage.getItem(GROUP_OPENED) === '1', 'vgroup', "'그룹 가입'을 눌렀어요") + '</div>'
+        + wait('가입하면 열리는 앱'); // 2026-12-03 빈 곳 없이: 판 아래가 비었다
     } else {
-      const list = rows.length
-        ? rows.slice(0, 3).map((b) => `<a href="app.html?r=${encodeURIComponent(b.request_id)}" class="mapp"><b translate="no">${esc(b.app)}</b>`
-          + `<span class="minibar" aria-hidden="true"><i style="width:${(Math.min(b.testers, b.seats) / b.seats * 100).toFixed(1)}%"></i></span>`
-          + `<span class="mono dim">${b.testers}/${b.seats}</span></a>`).join('')
-        : '<p class="muted" style="padding:10px 0;font-size:14px">지금 모으는 앱이 없어요</p>';
       main.innerHTML = kick
         + title(tr('이제 <span class="lime">내 앱</span>을 올려요'))
         + sub('플레이 콘솔에 비공개 테스트가 있으면 바로 돼요')
         + '<div class="start-row"><a href="register.html" class="btn">앱 올리기<span aria-hidden="true">→</span></a><a href="guide.html#s01" class="btn2">아직이면 출시 가이드</a></div>'
-        + '<div class="start-wait"><div class="start-wait-head"><span class="label">기다리는 동안 먼저 테스트해 주기</span><a href="browse.html" class="tlink" style="font-weight:600">둘러보기 →</a></div>'
-        + `<div style="margin-top:6px">${list}</div></div>`;
+        + wait('기다리는 동안 먼저 테스트해 주기');
     }
     $('#start-side').innerHTML = '<span class="label">출시까지</span><div style="margin-top:18px">'
       + (group ? step('01', 'd', '그룹 가입 ✓', '가입함') : step('01', 'n', '그룹 가입', '딱 한 번'))
@@ -748,12 +750,13 @@
           : `<b class="lime" translate="no">${esc(o.app)}</b>`) + '</div>').join('')
       + (P.owe.some((o) => !o.app)
         ? `<div class="prow"><span class="muted">${tr('그 밖에 {n}명 · 모집 중인 앱이 생기면 알려 줘요', { n: P.owe.filter((o) => !o.app).length })}</span></div>` : '')
-      + `<div class="qr">${QR}<p><b style="color:var(--text)">폰 앱 받기</b><br>${groupLine('{group} 가입 뒤 카메라로 비춰요')}</p></div>`
       + group('받을 품앗이', P.receive.length)
       + P.receive.map((r) => `<div class="prow"><b translate="no">${esc(r.who)}</b><span class="muted">내 다음 앱을 해 줄 차례</span></div>`).join('')
       + group('갚는 중', P.repaying.length)
       + P.repaying.map((r) => `<div class="prow"><b translate="no">${esc(r.who)}</b>${r.request_id ? `<a href="${swapHref(r.request_id, 'days')}"><span translate="no">${esc(r.app)}</span> →</a>` : `<span translate="no">${esc(r.app)}</span>`}</div>`
-        + `<div class="prow" style="margin-top:10px">${cells(14, r.days, 'var(--text)', '.9s')}<span class="mono muted" style="font-size:13px">${tr('{n}/14일', { n: r.days })}</span></div>`).join('');
+        + `<div class="prow" style="margin-top:10px">${cells(14, r.days, 'var(--text)', '.9s')}<span class="mono muted" style="font-size:13px">${tr('{n}/14일', { n: r.days })}</span></div>`).join('')
+      // 폰 앱 받기는 판 바닥에(2026-12-03 빈 곳 없이: 왼쪽 표가 길면 품앗이 판 아래가 비었다)
+      + `<div class="pend"><div class="qr">${QR}<p><b style="color:var(--text)">폰 앱 받기</b><br>${groupLine('{group} 가입 뒤 카메라로 비춰요')}</p></div></div>`;
   }
 
   // ---------- 앱 등록 ----------
@@ -1880,10 +1883,27 @@
       $('#status').innerHTML = statusHtml();
       $('#status').hidden = false;
       const [html, now, wide] = sideHtml();
-      $('#detail').classList.toggle('wide', !!wide);
       $('#side').classList.toggle('now', now);
       $('#side').innerHTML = html;
+      sideWide = !!wide;
+      fitDetail();
     }
+    // 2026-12-03 빈 곳 없이: 오른쪽 판이 (앱 소개 + 모집 현황)보다 짧으면 오른쪽 아래가 비었다.
+    // 그럴 땐 '넓게'로 바꿔 소개를 위 한 줄 전체로 펴고, 아래 줄 모집 현황과 오른쪽 판 높이를 맞춘다.
+    let sideWide = false;
+    function fitDetail() {
+      const d = $('#detail');
+      d.classList.toggle('wide', sideWide);
+      if (sideWide || innerWidth <= 1080 || $('#status').hidden) return;
+      const side = $('#side');
+      side.style.alignSelf = 'start'; // 늘이기 전 제 높이로 잰다
+      const left = $('#main').offsetHeight + 16 + $('#status').offsetHeight;
+      const short = side.offsetHeight < left - 8;
+      side.style.alignSelf = '';
+      d.classList.toggle('wide', short);
+    }
+    window.addEventListener('resize', () => { if (A) fitDetail(); });
+    if (document.fonts) document.fonts.ready.then(() => { if (A) fitDetail(); });
     async function act(kind, el) {
       if (!live) { toast(tr('예시 화면이에요')); if (el && el.type === 'checkbox') el.checked = false; return; }
       if (busy) return;

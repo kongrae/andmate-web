@@ -27,8 +27,7 @@
 <div class="prog"><div class="t"><span class="mono dim">03</span>&nbsp;열리는지 확인</div><div class="b"><i id="bar3"></i></div></div>
 </div>
 </div>
-<div class="two" style="margin-top:28px">
-<div class="stack">
+<div class="two stretch" style="margin-top:28px">
 <section class="panel rise" aria-label="앱 정보" style="padding:26px 32px 28px">
 <div class="phead"><span class="stepno mono">01</span><h2 class="ptitle">앱 정보</h2><span id="st1" class="st auto"></span></div>
 <div style="margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px">
@@ -45,6 +44,17 @@
 <div><b style="font-size:15px">앱 지우기</b><p class="dim" style="margin-top:4px;font-size:13px">요청과 신청서 초안도 함께 지워져요</p></div>
 <button type="button" class="btn2" id="del-open" style="height:44px;font-size:14px;color:var(--muted)">앱 지우기</button></div>
 </section>
+<aside class="panel rise pv-side" aria-label="테스터에게 보이는 모습" style="animation-delay:.1s;padding:26px 28px 24px">
+<div class="label">테스터에게 이렇게 보여요</div>
+<div class="pv">
+<div style="display:flex;align-items:center;gap:14px"><svg width="52" height="52" viewBox="0 0 48 48" aria-hidden="true" style="flex-shrink:0"><rect width="48" height="48" rx="12" fill="#3D7BFF"/><path d="M12 15h4l3.2 13.5h13.6L36 19H17.4" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="21" cy="33.5" r="2.2" fill="#FFFFFF"/><circle cx="31" cy="33.5" r="2.2" fill="#FFFFFF"/></svg><div><div id="pv-name" translate="no" style="font-size:18px;line-height:26px;font-weight:700"></div><div class="muted" id="pv-owner" style="font-size:14px;line-height:20px">하늘님 앱</div></div></div>
+<p id="pv-intro" hidden translate="no" style="margin-top:16px;font-size:15px;line-height:24px;color:var(--text-2);white-space:pre-line;overflow-wrap:anywhere"></p>
+<div class="pv-foot"><div style="display:flex;align-items:baseline;justify-content:space-between"><span class="label">테스터</span><span class="mono" style="font-size:15px">0<span class="dim">/20</span></span></div>
+<div id="pv-bar" style="margin-top:8px"></div><div class="pv-pick" aria-hidden="true">자세히 보기 →</div></div>
+</div>
+</aside>
+</div>
+<div class="stack" style="margin-top:16px">
 <section class="panel rise" id="step2" aria-label="그룹 주소 넣기" style="animation-delay:.08s;padding:26px 32px 28px">
 <div class="phead"><span class="stepno mono">02</span><h2 class="ptitle">플레이 콘솔에 그룹 주소 넣기</h2><span id="st2" class="st auto"></span></div>
 <div class="path" style="margin-top:20px"><span>플레이 콘솔</span><i aria-hidden="true">›</i><span>테스트 및 출시</span><i aria-hidden="true">›</i><span>비공개 테스트</span><i aria-hidden="true">›</i><span>테스터</span><i aria-hidden="true">›</i><span class="last">Google 그룹스</span></div>
@@ -61,16 +71,6 @@
 <p class="hint" id="verify-hint">안 보이면 플레이 검토 중이에요 · 등록은 끝내고 나중에 확인해도 돼요</p>
 </section>
 <div class="rise" style="animation-delay:.24s;margin-top:8px;display:flex;gap:12px"><a href="#" class="btn" id="finish">등록 끝내기<span aria-hidden="true">→</span></a><a href="my-apps.html" class="btn2">취소</a></div>
-</div>
-<aside class="panel rise" aria-label="테스터에게 보이는 모습" style="animation-delay:.1s;padding:26px 28px 20px">
-<div class="label">테스터에게 이렇게 보여요</div>
-<div class="pv">
-<div style="display:flex;align-items:center;gap:14px"><svg width="52" height="52" viewBox="0 0 48 48" aria-hidden="true" style="flex-shrink:0"><rect width="48" height="48" rx="12" fill="#3D7BFF"/><path d="M12 15h4l3.2 13.5h13.6L36 19H17.4" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="21" cy="33.5" r="2.2" fill="#FFFFFF"/><circle cx="31" cy="33.5" r="2.2" fill="#FFFFFF"/></svg><div><div id="pv-name" translate="no" style="font-size:18px;line-height:26px;font-weight:700"></div><div class="muted" id="pv-owner" style="font-size:14px;line-height:20px">하늘님 앱</div></div></div>
-<p id="pv-intro" hidden translate="no" style="margin-top:16px;font-size:15px;line-height:24px;color:var(--text-2);white-space:pre-line;overflow-wrap:anywhere"></p>
-<div style="margin-top:20px;display:flex;align-items:baseline;justify-content:space-between"><span class="label">테스터</span><span class="mono" style="font-size:15px">0<span class="dim">/20</span></span></div>
-<div id="pv-bar" style="margin-top:8px"></div>
-</div>
-</aside>
 </div>
 </main>
 <footer class="wrap foot" id="foot"></footer>

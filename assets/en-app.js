@@ -133,6 +133,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '플레이 콘솔에 비공개 테스트가 있으면 바로 돼요': 'Ready now if your closed test is set up in Play Console',
   '아직이면 출시 가이드': 'Not yet? Release guide',
   '기다리는 동안 먼저 테스트해 주기': 'Meanwhile, test other apps first',
+  '가입하면 열리는 앱': 'Apps you can test once you join',
   '그룹 가입 ✓': 'Join group ✓',
   '딱 한 번': 'Just once',
   '비공개 테스트가 있으면': 'Once your closed test is ready',
