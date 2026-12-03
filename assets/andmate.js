@@ -123,6 +123,19 @@
     if (a.dataset.action === 'signout') { e.preventDefault(); signOut(); }
   });
 
+  // 갚을 품앗이·갚는 중에서 그 앱 상세로(2026-12-03 점검: 이름만 있고 누를 수 없었다)
+  const swapHref = (rid, demo) => `app.html?r=${encodeURIComponent(rid)}${live ? '' : `&demo=${demo}`}`;
+
+  // 테스터 모으기 '먼저 갚을 품앗이' 단추를 그 앱 상세로 바꾼다. todo면 아직 갚으러 가지 않음.
+  function oweGo(rid, todo) {
+    const a = $('#phone');
+    if (!a || !rid) return;
+    a.href = swapHref(rid, todo ? 'owe' : 'days');
+    a.removeAttribute('target');
+    a.removeAttribute('rel');
+    a.innerHTML = `${tr(todo ? '갚으러 가기' : '그 앱 보기')}<span aria-hidden="true">→</span>`;
+  }
+
   // ---------- 머리·꼬리 ----------
   function drawTop() {
     const top = $('#top');
@@ -653,14 +666,16 @@
       + group('갚을 품앗이', P.owe.length)
       // 지금 갚을 수 있는 사람(모집 중인 앱이 있는 사람)만 한 줄씩, 나머지는 한 줄로 묶는다
       + P.owe.filter((o) => o.app).map((o) => `<div class="prow"><b>${own(o.who)}${o.count > 1 ? ` <span class="mono dim">×${o.count}</span>` : ''}</b>`
-        + `<b class="lime" translate="no">${esc(o.app)}</b></div>`).join('')
+        + (o.request_id
+          ? `<a class="lime" href="${swapHref(o.request_id, 'owe')}" style="font-weight:700"><span translate="no">${esc(o.app)}</span> →</a>`
+          : `<b class="lime" translate="no">${esc(o.app)}</b>`) + '</div>').join('')
       + (P.owe.some((o) => !o.app)
         ? `<div class="prow"><span class="muted">${tr('그 밖에 {n}명 · 모집 중인 앱이 생기면 알려 줘요', { n: P.owe.filter((o) => !o.app).length })}</span></div>` : '')
       + `<div class="qr">${QR}<p><b style="color:var(--text)">폰 앱 받기</b><br>${groupLine('{group} 가입 뒤 카메라로 비춰요')}</p></div>`
       + group('받을 품앗이', P.receive.length)
       + P.receive.map((r) => `<div class="prow"><b translate="no">${esc(r.who)}</b><span class="muted">내 다음 앱을 해 줄 차례</span></div>`).join('')
       + group('갚는 중', P.repaying.length)
-      + P.repaying.map((r) => `<div class="prow"><b translate="no">${esc(r.who)}</b><span translate="no">${esc(r.app)}</span></div>`
+      + P.repaying.map((r) => `<div class="prow"><b translate="no">${esc(r.who)}</b>${r.request_id ? `<a href="${swapHref(r.request_id, 'days')}"><span translate="no">${esc(r.app)}</span> →</a>` : `<span translate="no">${esc(r.app)}</span>`}</div>`
         + `<div class="prow" style="margin-top:10px">${cells(14, r.days, 'var(--text)', '.9s')}<span class="mono muted" style="font-size:13px">${tr('{n}/14일', { n: r.days })}</span></div>`).join('');
   }
 
@@ -882,6 +897,7 @@
           : tr('{who}님 ‘{app}’ 14일 채우면 시작돼요', { who: own(g.who), app: own(g.app_name) });
         $('#owe-bar').innerHTML = cells(14, g.days) + `<span class="mono muted" style="font-size:13px">${g.days}/14</span>`;
         showStart(ends, tr('시작 예상'), weekday(ends));
+        oweGo(g.request_id, todo);
       } else {
         // 갚을 품앗이가 없음 → 올리면 바로 모집
         $('#owe-panel').classList.remove('now');
@@ -900,6 +916,7 @@
       note.value = R.note;
       $('#owe-text').innerHTML = tr('{who}님 ‘{app}’ 14일 채우면 시작돼요', { who: own(R.owe.who), app: own(R.owe.app) });
       $('#owe-bar').innerHTML = cells(14, R.owe.days) + `<span class="mono muted" style="font-size:13px">${R.owe.days}/14</span>`;
+      oweGo(R.owe.request_id, true);
       $('#start-month').textContent = EN ? MON[R.start.month - 1] : R.start.month;
       $('#start-day').textContent = R.start.day;
       $('#start-note').textContent = tr(R.start.weekday);
@@ -1308,7 +1325,9 @@
     let all = false;
     const SHOW = 9;
     function drawPeople() {
-      $('#p-count').textContent = ps.length;
+      // 위 '참여한 사람'과 같게 그만둔 사람은 빼고 세고, 있으면 뒤에 따로 적는다(2026-12-03 점검: 13 vs 12)
+      const quitN = ps.filter((p) => p.state === 'quit').length;
+      $('#p-count').textContent = String(ps.length - quitN) + (quitN ? ' ' + tr('· 그만둠 {n}', { n: quitN }) : '');
       const list = all ? ps : ps.slice(0, SHOW);
       $('#p-rows').innerHTML = list.length ? list.map((p) => {
         const st = P_STATE[p.state] || P_STATE.todo;
@@ -1323,8 +1342,8 @@
           + `<span role="cell" class="sub">${md(new Date(p.joined_at))}</span>`
           + `<span role="cell"><span class="chip" style="color:${st.color}">${tr(st.label)}</span></span>`
           + `<div role="cell">${days}</div>`
-          + `<span role="cell" style="font-size:14px;color:${p.commented ? 'var(--lime)' : 'var(--faint)'}">${p.commented ? '✓' : '—'}</span>`
-          + `<span role="cell" class="rec"><span class="mono" style="color:var(--text-2)">${p.kept}</span>${p.quits ? ` <span class="dim">${tr('· 그만둠 {n}', { n: p.quits })}</span>` : ''}</span></div>`;
+          + `<span role="cell" style="font-size:14px;color:${p.commented ? 'var(--lime)' : 'var(--faint)'}"><span class="ml">${tr('의견')}</span>${p.commented ? '✓' : '—'}</span>`
+          + `<span role="cell" class="rec"><span class="ml">${tr('약속 기록')}</span><span class="mono" style="color:var(--text-2)">${p.kept}</span>${p.quits ? ` <span class="dim">${tr('· 그만둠 {n}', { n: p.quits })}</span>` : ''}</span></div>`;
       }).join('')
         : `<div class="ptr row" role="row"><span role="cell" class="muted" style="grid-column:1/-1">${tr(r && r.status !== 'waiting' ? '아직 참여한 테스터가 없어요. 오른쪽 모집 알리기로 알려 보세요.' : '모집을 시작하면 참여한 테스터가 여기에 보여요.')}</span></div>`;
       const more = $('#p-more');

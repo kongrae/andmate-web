@@ -204,4 +204,10 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '개인정보처리방침 · AndMate': 'Privacy policy · AndMate',
   '이용 약관 · AndMate': 'Terms of service · AndMate',
   '계정 삭제 안내 · AndMate': 'Account deletion · AndMate',
+
+  // ---------- 없는 주소(404.html) ----------
+  'AndMate · 페이지를 찾을 수 없어요': 'AndMate · Page not found',
+  '페이지를 찾을 수 없어요': 'Page not found',
+  '주소가 바뀌었거나 지워진 페이지예요.': 'The address may have changed, or the page was removed.',
+  '소개로': 'Go to About',
 });

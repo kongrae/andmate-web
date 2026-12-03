@@ -28,14 +28,14 @@ window.ANDMATE = {
 
   // 품앗이 · 갚을(내가 테스트해 줄 차례) · 받을(내 다음 앱을 해 줄 사람) · 갚는 중
   poomasi: {
-    owe: [{ who: '나무', app: '독서 타이머' }],
+    owe: [{ who: '나무', app: '독서 타이머', request_id: 's7' }],
     receive: [{ who: '윤슬' }, { who: '새벽' }],
-    repaying: [{ who: '별', app: '영수증 정리', days: 3 }],
+    repaying: [{ who: '별', app: '영수증 정리', days: 3, request_id: 's8' }],
   },
 
   // 앱 등록 · 테스터 모으기 예시 앱
   newApp: { name: '알뜰 장보기', pkg: 'kr.sample.cartsaver', intro: '장 보기 전에 살 것을 적어 두고, 마트에서 지난번에 산 값과 비교해 주는 앱이에요.' },
-  recruit: { count: 20, note: '장보기 목록을 하나 만들어 보고, 불편했던 점을 한 줄로 남겨 주세요.', owe: { who: '나무', app: '독서 타이머', days: 0 }, start: { month: 12, day: 14, weekday: '월요일' } },
+  recruit: { count: 20, note: '장보기 목록을 하나 만들어 보고, 불편했던 점을 한 줄로 남겨 주세요.', owe: { who: '나무', app: '독서 타이머', days: 0, request_id: 's7' }, start: { month: 12, day: 14, weekday: '월요일' } },
 
   // 신청서 초안 · 버스 언제 와
   apply: {
@@ -131,6 +131,19 @@ window.ANDMATE = {
       intro: '점심 메뉴가 고민될 때 버튼 한 번으로 골라 주는 앱이에요. 회사 근처 식당을 저장해 두고 룰렛처럼 돌려요.',
       note: '점심 한 번 돌려 보고, 고르기 어려웠던 점을 한 줄로 남겨 주세요.',
       open: true, mine: false, app_id: null, kept: 6, quit: 0,
+    },
+    // 갚을 품앗이(나무)·갚는 중(별) 앱. 내 앱 품앗이 판과 테스터 모으기에서 누르면 온다.
+    s7: {
+      request_id: 's7', app: '독서 타이머', owner: '나무', seats: 20, testers: 9, started_at: '2026-11-26T10:00:00+09:00',
+      intro: '읽은 쪽수와 시간을 재서 하루 독서량을 막대로 보여 주는 앱이에요.',
+      note: '책 한 권을 등록하고 10분만 재 봐 주세요.',
+      open: true, mine: false, app_id: null, kept: 5, quit: 0,
+    },
+    s8: {
+      request_id: 's8', app: '영수증 정리', owner: '별', seats: 15, testers: 13, started_at: '2026-11-29T10:00:00+09:00',
+      intro: '영수증 사진을 찍으면 날짜와 금액을 읽어 달마다 모아 주는 앱이에요.',
+      note: '영수증 한 장만 찍어 보고, 잘못 읽은 곳이 있으면 알려 주세요.',
+      open: true, mine: false, app_id: null, kept: 2, quit: 0,
     },
   },
 

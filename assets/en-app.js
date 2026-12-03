@@ -365,7 +365,8 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '상태': 'Status',
   '며칠째': 'Days',
   '의견': 'Feedback',
-  '14일 채움': 'Track record',
+  '14일 채움': 'Completed 14 days',
+  '약속 기록': 'Track record',
   '한 줄 의견': 'One-line feedback',
   '신청서에서 보기 ›': 'View in application ›',
   '받을 품앗이 자세히': 'About swaps to receive',
@@ -541,4 +542,8 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '10 정식 출시 ✓': '10 Production launch ✓',
   '지금 <b class="lime">{k} {stop}</b>': 'Now at <b class="lime">{k} {stop}</b>',
   '내 앱 <b>{app}</b> · {where} · {detail}': 'My app <b>{app}</b> · {where} · {detail}',
+
+  // ---------- 갚을 품앗이 → 그 앱 (2026-12-03) ----------
+  '갚으러 가기': 'Test back',
+  '그 앱 보기': 'View that app',
 });
