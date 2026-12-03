@@ -66,9 +66,15 @@
   const randomHex = (n) => hex(crypto.getRandomValues(new Uint8Array(n)));
   // 로그인 뒤 돌아갈 화면(앱 상세의 '구글로 시작하고 신청하기'). 구글은 my-apps.html로만 돌려보내서, 시작할 때 거기서 다시 보낸다.
   const AFTER_KEY = 'andmate-after-login';
-  const AFTER_OK = /^(app\.html\?r=[0-9a-f-]{36}|help\.html#ask|register\.html)$/; // 도움말 문의 칸·새 앱 등록(2026-12-03)
+  // 도움말 문의 칸·새 앱 등록(2026-12-03), 로그인이 필요해 소개로 돌려보낸 화면(신청서·진행판 등, 2026-12-03 폰 '신청서 초안 열기 ↗')
+  const AFTER_OK = /^(app\.html\?r=[0-9a-f-]{36}|help\.html#ask|register\.html|(apply|progress|recruit|register)\.html\?app=[0-9a-f-]{36}|apply\.html)$/;
+  // 로그인 안 된 채 신청서 같은 화면을 열면 소개로 보내는데, 그때 열려던 화면을 적어 두고 '구글로 시작하기' 뒤 거기로 간다
+  const WANT_KEY = 'andmate-want';
   async function signIn(after) {
-    if (after && AFTER_OK.test(after)) sessionStorage.setItem(AFTER_KEY, after);
+    const want = sessionStorage.getItem(WANT_KEY);
+    sessionStorage.removeItem(WANT_KEY);
+    const go = after || want;
+    if (go && AFTER_OK.test(go)) sessionStorage.setItem(AFTER_KEY, go);
     else sessionStorage.removeItem(AFTER_KEY);
     if (!live) { location.href = 'my-apps.html'; return; }
     if (user) { location.href = 'my-apps.html'; return; }
@@ -115,6 +121,13 @@
       q.setAttribute('aria-expanded', String(open));
       const t = document.getElementById(q.getAttribute('aria-controls'));
       if (t) t.hidden = !open;
+      return;
+    }
+    // 잠긴 체크: 눌러도 아무 말이 없어서 왜 잠겼는지 한 줄로 알린다(2026-12-03 '다 이대로 만들어')
+    const off = e.target.closest('label.check.off');
+    if (off) {
+      const page = off.querySelector('input[data-do="vpage"]');
+      toast(tr(page ? '먼저 테스트 페이지 열기를 눌러 주세요' : '먼저 그룹 페이지 열기를 눌러 주세요'));
       return;
     }
     const a = e.target.closest('[data-action]');
@@ -2252,7 +2265,12 @@
         if (user && AFTER_OK.test(after)) { location.replace(after); return; }
       }
       if (params.has('code')) history.replaceState(null, '', location.pathname + location.hash);
-      if (!user && PROTECTED.includes(page)) { location.replace('index.html'); return; }
+      if (!user && PROTECTED.includes(page)) {
+        const want = (location.pathname.split('/').pop() || '') + location.search;
+        if (AFTER_OK.test(want)) sessionStorage.setItem(WANT_KEY, want);
+        location.replace('index.html');
+        return;
+      }
       sb.auth.onAuthStateChange((event) => {
         if (event === 'SIGNED_OUT' && PROTECTED.includes(page)) location.replace('index.html');
       });
