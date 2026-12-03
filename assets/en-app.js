@@ -80,6 +80,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '자세히 보기 →': 'See details →',
   '내 앱으로': 'Go to my apps',
   '지금 테스터를 모으는 앱이 없어요': 'No apps are looking for testers right now',
+  '열림': 'Open', // 시작하기 '그룹 한 번이면 다 열려요' 그림의 앱 줄
 
   // ---------- 상태 이름 ----------
   '모집 전': 'Registered',

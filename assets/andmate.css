@@ -195,8 +195,8 @@ h1, h2, p { margin: 0; }
    보이는 모양과 줄 간격은 그대로 두고, 글 링크와 ? 단추의 누르는 범위만 위아래 44px로 넓힌다.
    꼬리는 두 줄(링크 · 언어)이 겹치지 않게 줄 사이를 띄운다. */
 @media (max-width: 760px) {
-  main a:not([class]), .foot a, .top .who a, .logo, a.lime, a.muted, .steplink, .g-st .go, .tlink, .qi { position: relative; }
-  main a:not([class])::after, .foot a::after, .top .who a::after, .logo::after, a.lime::after, a.muted::after, .steplink::after, .g-st .go::after, .tlink::after, .qi::after {
+  main a:not([class]), .foot a, .top .who a, .logo, a.lime, a.muted, .g-st .go, .tlink, .qi { position: relative; }
+  main a:not([class])::after, .foot a::after, .top .who a::after, .logo::after, a.lime::after, a.muted::after, .g-st .go::after, .tlink::after, .qi::after {
     content: ''; position: absolute; left: -6px; right: -6px; top: 50%; height: 44px; transform: translateY(-50%);
   }
   /* 꼬리: 좁은 폰에서 '© 2026 AndMate'와 '이용 약관'이 두 줄로 쪼개졌다 → 세로로 쌓고 링크는 줄바꿈 없이 */
@@ -220,12 +220,36 @@ h1, h2, p { margin: 0; }
 .callout { position: absolute; font-size: 14px; line-height: 20px; font-weight: 600; }
 .callout small { display: block; font-size: 12px; line-height: 16px; font-weight: 400; color: var(--dim); }
 .dialc { position: absolute; left: 0; right: 0; text-align: center; }
-.steps3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.steps3 .panel { padding: 28px; }
-.steps3 h2 { margin-top: 14px; font-size: 22px; line-height: 30px; font-weight: 700; letter-spacing: -0.02em; }
-.steps3 p { margin-top: 10px; font-size: 15px; line-height: 26px; color: var(--muted); }
-.steps3 .steplink { display: inline-flex; align-items: center; gap: 6px; margin-top: 16px; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--text); border-bottom: 1px solid var(--line-strong); transition: border-color .15s; }
-.steps3 .steplink:hover { border-color: var(--lime); }
+/* 시작하기 · 처음부터 출시까지 노선도와 '그룹 한 번이면 다 열림' 그림 (2026-12-03 캔버스 '웹 · 그룹 한 번 = 모든 앱' D) */
+.journey { padding: 26px 28px 30px; }
+.journey-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.journey-head .mono { font-size: 14px; }
+.jtrack { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.jstop { position: relative; padding-right: 18px; }
+.jstop::after { content: ''; position: absolute; top: 17px; left: 36px; right: 0; height: 2px; background: var(--line); }
+.jstop:last-child::after { display: none; }
+.jnode { position: relative; z-index: 1; display: inline-flex; width: 36px; height: 36px; align-items: center; justify-content: center; border: 1px solid var(--line-strong); background: var(--bg); font-family: var(--mono); font-size: 13px; color: var(--text-2); }
+.jstop b { display: block; margin-top: 14px; font-size: 18px; line-height: 26px; font-weight: 700; letter-spacing: -0.02em; }
+.jsub { display: block; margin-top: 4px; font-size: 14px; line-height: 20px; color: var(--dim); }
+.jstop.key .jnode { background: var(--lime); border-color: var(--lime); color: var(--bg); font-weight: 700; }
+.jstop.key .jsub { color: var(--lime); font-weight: 600; }
+.jsub .lime { font-weight: 600; }
+.jstop.end .jnode { border-color: var(--lime); color: var(--lime); }
+.fanp { margin-top: 16px; padding: 26px 28px 18px; }
+.fan-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.fan-all { font-size: 15px; font-weight: 600; white-space: nowrap; }
+.fan { margin-top: 22px; display: grid; grid-template-columns: 210px minmax(0, 1fr); align-items: center; }
+.gbox { position: relative; border: 1px solid var(--lime); padding: 18px 18px 16px; margin-right: 44px; }
+.gbox::after { content: ''; position: absolute; right: -45px; top: 50%; width: 44px; height: 1px; background: var(--lime); }
+.gbox b { display: block; margin-top: 6px; font-family: var(--mono); font-size: 44px; line-height: 48px; color: var(--lime); font-weight: 700; }
+.gbox b small { font-family: var(--sans); font-size: 18px; color: var(--text-2); margin-left: 4px; font-weight: 600; }
+.bus { position: relative; padding-left: 34px; }
+.bus::before { content: ''; position: absolute; left: 0; top: 29px; bottom: 24px; width: 1px; background: var(--lime); }
+.bus .rrow { position: relative; grid-template-columns: 2fr 2.2fr .8fr 1.1fr 64px; }
+.bus .rrow::before { content: ''; position: absolute; left: -34px; top: 50%; width: 26px; height: 1px; background: var(--lime); }
+.bus .rrow .opened { justify-self: end; }
+.bus-more { position: relative; height: 48px; display: flex; align-items: center; font-size: 14px; color: var(--dim); border-top: 1px solid var(--line-soft); }
+.bus-more::before { content: ''; position: absolute; left: -34px; top: 50%; width: 26px; height: 0; border-top: 1px dashed var(--lime); }
 .rrow { height: 58px; border-bottom: 1px solid var(--line-soft); display: grid; grid-template-columns: 2.2fr 3fr 1fr 1.3fr; align-items: center; column-gap: 24px; }
 .rrow:last-child { border-bottom: 0; }
 .rrow b { font-size: 16px; font-weight: 700; }
@@ -363,7 +387,24 @@ h1, h2, p { margin: 0; }
   .dialbox { zoom: .68; }
   .progs { width: 100%; }
   .prog { flex: 1 1 0; min-width: 0; width: auto; }
-  .steps3 { grid-template-columns: minmax(0, 1fr); }
+  .journey { padding: 22px 20px 24px; }
+  .jtrack { grid-template-columns: minmax(0, 1fr); margin-top: 22px; }
+  .jstop { padding: 0 0 22px 52px; min-height: 36px; }
+  .jstop:last-child { padding-bottom: 0; }
+  .jstop .jnode { position: absolute; left: 0; top: 0; }
+  .jstop::after { top: 36px; left: 17px; right: auto; bottom: 0; width: 2px; height: auto; }
+  .jstop b { margin-top: 5px; font-size: 17px; }
+  .fanp { padding: 22px 20px 14px; }
+  .fan { grid-template-columns: minmax(0, 1fr); }
+  .gbox { margin: 0 0 22px; }
+  .gbox::after { right: auto; left: 20px; top: 100%; width: 1px; height: 22px; }
+  .bus { margin-left: 20px; padding-left: 22px; }
+  .bus::before { top: -22px; }
+  .bus .rrow { grid-template-columns: minmax(0, 1fr) auto; }
+  .bus .rrow::before { left: -22px; width: 16px; }
+  .bus .rrow .opened { position: absolute; right: 0; top: 12px; }
+  .bus .rrow > span:first-child { grid-column: 1 / -1; padding-right: 64px; min-height: 26px; display: flex; align-items: center; flex-wrap: wrap; }
+  .bus-more::before { left: -22px; width: 16px; }
   .rrow { grid-template-columns: 1fr auto; height: auto; padding: 12px 0; row-gap: 8px; }
   .rrow .bar { grid-column: 1 / -1; }
   .thead { display: none; }

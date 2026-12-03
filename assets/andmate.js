@@ -444,7 +444,8 @@
       return `<a href="app.html?r=${encodeURIComponent(a.request_id)}" class="rrow"><span><b translate="no">${esc(a.name)}</b><span class="muted">${tr('{owner}님 앱', { owner: own(a.owner) })}</span></span>`
         + `<span class="bar" aria-hidden="true"><i class="wipe" style="width:${(Math.min(a.testers, a.seats) / a.seats * 100).toFixed(1)}%;background:${color};animation-delay:${(0.6 + i * 0.1).toFixed(2)}s"></i>`
         + `<b class="tick" style="left:${(12 / a.seats * 100).toFixed(1)}%"></b></span>`
-        + `<span class="mono num">${a.testers}/${a.seats}</span><span class="seats" style="color:${color}">${left > 0 ? tr('{n}자리 남음', { n: left }) : tr('다 찼어요')}</span></a>`;
+        + `<span class="mono num">${a.testers}/${a.seats}</span><span class="seats" style="color:${color}">${left > 0 ? tr('{n}자리 남음', { n: left }) : tr('다 찼어요')}</span>`
+        + `<span class="chip lime opened">${tr('열림')}</span></a>`; // 그룹 한 번 가입이면 이 앱 테스트 페이지가 열린다
     }).join('')
       : '<div class="rrow"><span class="muted" style="grid-column:1/-1">지금 테스터를 모으는 앱이 없어요</span></div>';
   }
