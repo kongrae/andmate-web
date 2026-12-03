@@ -240,6 +240,21 @@ h1, h2, p { margin: 0; }
 .jstop.key .jsub { color: var(--lime); font-weight: 600; }
 .jsub .lime { font-weight: 600; }
 .jstop.end .jnode { border-color: var(--lime); color: var(--lime); }
+/* 2026-12-04 캔버스 reg5: 메인 '내 앱 등록, 5분이면 끝나요'(세 칸은 그림이라 테두리 없이) */
+.regp { margin-top: 16px; padding: 26px 28px 28px; }
+.reg-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.reg-t { font-size: 24px; line-height: 32px; }
+.reg-sub { margin-top: 6px; font-size: 15px; line-height: 22px; color: var(--text-2); }
+.reg-go { display: grid; justify-items: end; gap: 10px; flex: none; }
+.reg-guide { font-size: 13px; color: var(--muted); }
+.reg3 { list-style: none; margin: 24px 0 0; padding: 22px 0 0; border-top: 1px solid var(--line-soft); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr); }
+.reg3 li { padding: 2px 22px 0 0; }
+.reg3 li + li { padding-left: 22px; border-left: 1px solid var(--line-soft); }
+.reg3 li b { display: block; margin-top: 12px; font-size: 17px; line-height: 24px; font-weight: 700; }
+.reg-mock { margin-top: 12px; height: 46px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 14px; background: var(--bg); font-size: 14px; color: var(--text-2); }
+.reg-mock .mono { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reg-mock.ok { justify-content: flex-start; gap: 10px; color: var(--lime); font-weight: 700; }
+.reg-mock .ck { width: 20px; height: 20px; display: grid; place-items: center; background: var(--lime); color: var(--bg); font-size: 13px; }
 .fanp { margin-top: 16px; padding: 26px 28px 18px; }
 .fan-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .fan-all { font-size: 15px; font-weight: 600; white-space: nowrap; }
@@ -410,6 +425,12 @@ h1, h2, p { margin: 0; }
   .jstop .jnode { position: absolute; left: 0; top: 0; }
   .jstop::after { top: 36px; left: 17px; right: auto; bottom: 0; width: 2px; height: auto; }
   .jstop b { margin-top: 5px; font-size: 17px; }
+  .regp { padding: 22px 20px 22px; }
+  .reg-head { flex-direction: column; }
+  .reg-go { justify-items: start; }
+  .reg3 { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-top: 18px; }
+  .reg3 li, .reg3 li + li { padding: 0; border-left: 0; }
+  .reg-mock { font-size: 12px; }
   .fanp { padding: 22px 20px 14px; }
   .bus .rrow { grid-template-columns: minmax(0, 1fr) auto; }
   .bus .rrow .opened { position: absolute; right: 0; top: 12px; }
