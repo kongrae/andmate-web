@@ -597,6 +597,22 @@ h1, h2, p { margin: 0; }
 .side > .label + .btn, .side > .label + .btn2 { margin-top: 16px; }
 .nx { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
 .astat { padding: 26px 30px 28px; }
+/* 테스터가 보는 '이 앱은 지금'과 그만두기(2026-12-03 캔버스 quitroute 'A로 만들어') */
+.aroute { margin-top: 26px; padding: 20px 0 4px; border-top: 1px solid var(--line-soft); }
+.aroute-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.aroute-h .mono { font-size: 13px; color: var(--dim); }
+.aroute-r { margin-top: 14px; display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap; }
+.aroute-r .rt i { width: 16px; height: 16px; }
+.aroute-r b { font-size: 20px; line-height: 28px; }
+.aroute-r b .mono { margin-right: 8px; }
+.aroute .ptext { margin-top: 10px; }
+.aroute .tlink { display: inline-block; margin-top: 6px; font-size: 14px; color: var(--lime); }
+.qspace { display: block; height: 20px; flex: 1 0 20px; }
+.quitrow { padding-top: 14px; border-top: 1px solid var(--line-soft); display: flex; justify-content: flex-end; }
+.quitrow .tlink { font-size: 14px; color: var(--dim); padding: 8px 0; margin: -8px 0; } /* 누르는 곳만 키운다 */
+.qcells { margin-top: 18px; display: flex; align-items: center; gap: 12px; }
+.qcells .sg { flex: 1; }
+.qcells .mono { font-size: 13px; color: var(--dim); white-space: nowrap; }
 .astat .kvs { margin-top: 18px; border-top: 1px solid var(--line-soft); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; }
 .kvs .kv-span { grid-column: 1 / -1; } /* 앱 주인 품앗이 줄과 그 ? 설명은 한 줄 전체 */
 .dstat { margin-top: 12px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }

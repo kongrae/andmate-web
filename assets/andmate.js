@@ -265,6 +265,7 @@
     pageOks: () => run(sb.from('apps').select('id, page_ok_at')), // 내 앱마다 테스트 페이지를 확인했는지
     becameTester: (pid) => run(sb.rpc('mark_became_tester', { p_participation: pid })),
     comment: (pid, text) => run(sb.rpc('leave_comment', { p_participation: pid, p_text: text })),
+    quit: (pid) => run(sb.rpc('quit_participation', { p_participation: pid })), // 14일 전 그만두기(폰 앱과 같은 함수)
     sendInquiry: (topic, body, shot) => run(sb.rpc('send_inquiry', { p_topic: topic, p_body: body, p_shot: shot })),
     uploadShot: (path, file) => run(sb.storage.from('inquiry-shots').upload(path, file, { contentType: file.type, upsert: false })),
     ops: () => run(sb.rpc('ops_overview')), // 운영 현황(운영자만, 아니면 42501)
@@ -1709,7 +1710,7 @@
     };
     const ago = (d) => new Date(Date.now() - d * 86400000 - 3600000).toISOString();
     const mine = (o) => ({ participation_id: 'sample', state: 'todo', days: 0, is_repay: false, became_tester_at: null, installed_at: null, comment: null, ...o });
-    let J = { request_id: A.request_id, package_name: 'kr.sample.lunch', owe: false, their: null, mine: null };
+    let J = { request_id: A.request_id, package_name: 'kr.sample.lunch', owe: false, their: null, mine: null, stop: 6, applied_at: null, decided_at: null, launched_at: null };
     let group = true;
     let out = false;
     if (demo === 'out') out = true;
@@ -1718,7 +1719,11 @@
     else if (demo === 'tester') J.mine = mine({});
     else if (demo === 'install') J.mine = mine({ became_tester_at: ago(0) });
     else if (demo === 'days') J.mine = mine({ state: 'keeping', days: 5, became_tester_at: ago(5), installed_at: ago(5) });
-    else if (demo === 'done') J.mine = mine({ state: 'done', days: 14, became_tester_at: ago(15), installed_at: ago(15), comment: '룰렛이 빨라서 좋아요' });
+    else if (demo === 'done') { // 14일 다 채우고 심사도 통과(이제 지워도 돼요)
+      J.mine = mine({ state: 'done', days: 14, became_tester_at: ago(15), installed_at: ago(15), comment: '룰렛이 빨라서 좋아요' });
+      Object.assign(J, { stop: 10, applied_at: ago(6), decided_at: ago(1) });
+      A.open = false;
+    }
     else if (demo === 'quit') J.mine = mine({ state: 'quit', days: 3, became_tester_at: ago(6), installed_at: ago(6) });
     else if (demo === 'full') A.testers = A.seats;
     else if (demo === 'closed') A.open = false;
@@ -1748,6 +1753,7 @@
       return '<div class="label">모집 현황</div>'
         + `<div class="dstat"><span class="mono">${A.testers}<span>/${A.seats}</span></span><b>${tr(!A.open ? (A.started_at ? '모집 끝' : '시작 전') : left > 0 ? tr('{n}자리 남음', { n: left }) : '다 찼어요')}</b></div>`
         + `<div style="margin-top:14px">${seatBar(A.seats, A.testers, { big: true, dims: true })}</div>`
+        + routeHtml()
         + '<div class="kvs">'
         + `<div class="kv"><span class="label">구글 기준 12명까지</span><span>${toGoogle ? tr('<span class="mono">{n}</span>명 더', { n: toGoogle }) : tr('다 모였어요')}</span></div>`
         + `<div class="kv"><span class="label">${tr('{owner}님 약속 기록', { owner: own(A.owner) })}</span><span>${tr('14일 채움 <span class="mono">{k}</span> · 그만둠 <span class="mono">{q}</span>', { k: A.kept, q: A.quit })}</span></div>`
@@ -1758,6 +1764,74 @@
             + `<span>${tr('받은 테스트 <span class="mono">{r}</span> · 갚은 테스트 <span class="mono">{p}</span>', { r: A.received, p: A.repaid })}</span></div>`
             + `<p class="qpop kv-span" id="swap-help" hidden>${tr('받은 테스트는 다른 사람이 먼저 14일 채워 준 수예요(갚을 앱이 있는 사람만). 갚은 테스트는 갚으러 가서 14일 채운 수예요.')}</p>`)
         + '</div>';
+    }
+    // 테스터가 보는 '이 앱은 지금'(2026-12-03 캔버스 quitroute 'A로 만들어', 폰 RoutePanel과 같은 셈):
+    // 설치를 확인한 뒤부터(그만두면 안 보임) 모집 현황 판 가운데에 노선 열 칸 · 지금 정거장 · 지워도 되는지 한 줄
+    function routeHtml() {
+      const M = J && J.mine;
+      if (!M || !M.installed_at || M.state === 'quit' || J.stop == null) return '';
+      const k = Math.min(Math.max(J.stop, 1), 10);
+      const launched = k >= 10 && !!J.launched_at;
+      let date = '';
+      let line = '14일 동안 지우지 말아 주세요';
+      if (launched) { date = `${mdDot(new Date(J.launched_at))} ✓`; line = '스토어에 나왔어요 · 이제 지워도 돼요'; }
+      else if (k >= 10) { date = tr('출시 {d}', { d: soon(addDays(new Date(J.decided_at || Date.now()), PROD_DAYS)) }); line = '심사를 통과했어요 · 이제 지워도 돼요'; }
+      else if (k === 9) { date = tr('결과 {d}', { d: soon(addDays(new Date(J.applied_at || Date.now()), REVIEW_DAYS)) }); line = '결과가 나올 때까지 지우지 말아 주세요'; }
+      else if (k === 8) line = '곧 출시 신청을 해요 · 지우지 말아 주세요';
+      return '<div class="aroute"><div class="aroute-h"><span class="label">이 앱은 지금</span>'
+        + (date ? `<span class="mono">${date}</span>` : '') + '</div>'
+        + `<div class="aroute-r">${rtHtml(k)}<b class="lime"><span class="mono">${two(k)}</span>${tr(STOP_SHORT[k])}${launched ? ' ✓' : ''}</b></div>`
+        + `<p class="ptext">${tr(line)}</p>`
+        + (launched ? `<a href="${playStore(J.package_name)}" target="_blank" rel="noopener" class="tlink">${tr('스토어에서 보기 ↗')}</a>` : '')
+        + '</div>';
+    }
+    // 그만두기(폰 앱과 같이 참여 중·14일 전이면 오른쪽 판 맨 아래 작은 글 → 확인 창)
+    const quitRow = '<i class="qspace" aria-hidden="true"></i><div class="quitrow"><button type="button" class="tlink" data-do="quit" id="quit-open">그만두기</button></div>';
+    function openQuit() {
+      const M = J && J.mine;
+      if (!M || $('.dim-bg')) return;
+      const days = Math.min(M.days || 0, 14);
+      const lines = [
+        tr('14일 전에 그만두면 해 준 테스트로 세지 않아요. 약속 기록에 <b>중간에 그만둔 테스트</b>로 남아요.'),
+        tr(M.is_repay ? '{owner}님에게 갚을 품앗이는 그대로 남아요.' : '{owner}님이 내 앱을 해 줄 차례(받을 품앗이)도 없어져요.', { owner: own(A.owner) }),
+        tr('앱을 지워도 그만둔 걸로 세요.') + (M.installed_at ? ' ' + tr('<b class="mono">{n}</b>일만 더 두면 끝나요.', { n: 14 - days }) : ''),
+      ];
+      const bg = document.createElement('div');
+      bg.className = 'dim-bg';
+      bg.innerHTML = '<section class="panel dialog" role="dialog" aria-modal="true" aria-labelledby="quit-title">'
+        + '<div class="today"><span class="dot" aria-hidden="true"></span>그만두기</div>'
+        + `<h2 id="quit-title" style="margin-top:12px;font-size:28px;line-height:38px;font-weight:800;letter-spacing:-0.03em">${tr('{app} 테스트를 그만둘까요?', { app: own(A.app) })}</h2>`
+        + `<div class="qcells"><div class="sg" aria-hidden="true" style="grid-template-columns:repeat(14,minmax(0,1fr))">${'<i class="f"></i>'.repeat(days)}${'<i></i>'.repeat(14 - days)}</div>`
+        + `<span class="mono">${days}/14${unit(14, '일')}</span></div>`
+        + `<ul>${lines.map((l) => `<li>${l}</li>`).join('')}</ul>`
+        + '<div style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:12px">'
+        + '<button type="button" class="btn" data-quit="keep">계속 테스트하기</button><button type="button" class="btn2" data-quit="go">그만두기</button></div></section>';
+      document.body.appendChild(bg);
+      bg.querySelector('[data-quit="keep"]').focus();
+      const close = () => { bg.remove(); document.removeEventListener('keydown', onKey); const o = $('#quit-open'); if (o) o.focus(); };
+      const onKey = (e) => { if (e.key === 'Escape') close(); };
+      document.addEventListener('keydown', onKey);
+      let going = false;
+      bg.addEventListener('click', async (e) => {
+        if (e.target === bg) { close(); return; }
+        const b = e.target.closest('[data-quit]');
+        if (!b) return;
+        if (b.dataset.quit === 'keep') { close(); return; }
+        if (!live) { toast(tr('예시 화면이에요')); close(); return; }
+        if (going) return;
+        going = true;
+        b.textContent = tr('그만두는 중…');
+        try {
+          await api.quit(M.participation_id);
+          toast(tr('그만뒀어요 · 약속 기록에 남아요'));
+        } catch (err) {
+          console.warn('그만두지 못했어요', err);
+          toast(tr('그만두지 못했어요 · 잠시 뒤 다시 해 주세요'));
+        }
+        close();
+        try { await load(); } catch (err) { console.warn('앱을 다시 불러오지 못했어요', err); }
+        drawAll();
+      });
     }
     // 신청 전: 버튼 아래 한 줄과 신청 뒤 단계 막대(2026-12-02 글 줄이기, 번호 목록 네 줄과 '참여하면' 판 대신)
     const valueLine = () => `<p class="ptext vline" style="margin-top:12px;font-size:14px;line-height:21px">${tr('14일 두면 {owner}님이 내 앱을 테스트해 줄 차례가 돼요.', { owner: own(A.owner) })}</p>`;
@@ -1883,8 +1957,9 @@
       $('#status').innerHTML = statusHtml();
       $('#status').hidden = false;
       const [html, now, wide] = sideHtml();
+      const M = !A.mine && J && J.mine;
       $('#side').classList.toggle('now', now);
-      $('#side').innerHTML = html;
+      $('#side').innerHTML = html + (M && M.state !== 'quit' && M.state !== 'done' ? quitRow : '');
       sideWide = !!wide;
       fitDetail();
     }
@@ -1950,6 +2025,7 @@
         drawAll();
         return;
       }
+      if (b && b.dataset.do === 'quit') { openQuit(); return; }
       if (b) act(b.dataset.do, b);
     });
     $('#side').addEventListener('change', (e) => {
