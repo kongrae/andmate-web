@@ -460,7 +460,11 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '모집 중인 앱': 'Recruiting apps',
   '참여하는 법': 'How to join',
   '폰 앱': 'Phone app',
-  '설치 확인은 폰 앱이 해요': 'The phone app checks installs',
+  '앱마다 테스트 페이지에서': "On each app's test page",
+  '폰에 설치': 'Install on phone',
+  '폰 앱이 14일 세요': 'Phone app counts 14 days',
+  '됐어요 · 모든 앱 열림': 'Done · every app opens',
+  '앱 골라서 테스트 페이지에서': "On the app's test page",
   '모집 중인 앱을 불러오지 못했어요': "Couldn't load recruiting apps",
   '지금 테스터를 모으는 앱이 없어요. 내 앱을 올리면 여기에 보여요.': 'No apps are looking for testers right now. Add yours and it shows up here.',
 

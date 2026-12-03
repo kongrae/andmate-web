@@ -1684,6 +1684,16 @@
       if (b) { sort = b.dataset.sort; draw(); }
     });
     $('#phone-qr').innerHTML = `${QR}<p>${groupLine('{group} 가입 뒤<br>카메라로 비춰 받아요')}</p>`;
+    // 그룹에 가입했다고 적은 사람: 01 그룹 가입은 끝(✓), 지금 할 것은 02(예시 모드는 ?demo=joined)
+    if (live ? !!(me && me.group_joined_at) : new URLSearchParams(location.search).get('demo') === 'joined') {
+      const s1 = $('#how-1');
+      const s2 = $('#how-2');
+      s1.className = 'jstop done';
+      s1.querySelector('.jnode').textContent = '✓';
+      s1.querySelector('.jsub').textContent = tr('됐어요 · 모든 앱 열림');
+      s2.className = 'jstop key';
+      s2.querySelector('.jsub').textContent = tr('앱 골라서 테스트 페이지에서');
+    }
     if (live && user) { // 로그인했으면 시작하기 대신 내 앱으로
       const go = $('#phone-go');
       go.removeAttribute('data-action');

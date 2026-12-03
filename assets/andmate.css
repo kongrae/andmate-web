@@ -755,10 +755,15 @@ details.g-st .g-body ul { margin-top: 0; }
 /* 둘러보기: 폰 앱은 카드 위 가로 띠, 카드는 네 칸 */
 .phone-strip { display: grid; grid-template-columns: minmax(0, 1fr) auto 260px; align-items: center; gap: 20px 36px; padding: 22px 28px; }
 .phone-strip .qr { margin-top: 0; }
+/* 띠 안 '참여하는 법' 세 정거장(2026-12-03 캔버스 browsehow 'A로 만들어', 시작하기 노선도와 같은 모양). 그룹 가입한 사람은 01이 ✓, 02가 지금 */
+.phone-strip .jtrack { margin-top: 18px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.phone-strip .jstop b { margin-top: 10px; font-size: 17px; line-height: 24px; }
+.phone-strip .jstop.done .jnode { background: var(--text-2); border-color: var(--text-2); color: var(--bg); }
+.phone-strip .jstop.done b, .phone-strip .jstop.done .jsub { color: var(--muted); }
 .phone-strip .btn { width: 100%; }
 @media (min-width: 1081px) { .cards.four { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 1080px) { .phone-strip { grid-template-columns: minmax(0, 1fr) auto; } .phone-strip .btn { grid-column: 1 / -1; } }
-@media (max-width: 760px) { .phone-strip { display: block; padding: 24px 22px; } .phone-strip .qr { margin-top: 16px; } .phone-strip .btn { margin-top: 20px; } }
+@media (max-width: 760px) { .phone-strip .jtrack { grid-template-columns: minmax(0, 1fr); } .phone-strip .jstop b { margin-top: 5px; } .phone-strip { display: block; padding: 24px 22px; } .phone-strip .qr { margin-top: 16px; } .phone-strip .btn { margin-top: 20px; } }
 /* 앱 등록: 미리보기 판은 01 판 높이만큼, 테스터 막대는 바닥에 */
 .pv-side { display: flex; flex-direction: column; }
 .pv-side .pv { flex: 1; display: flex; flex-direction: column; }
