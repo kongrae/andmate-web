@@ -16,3 +16,13 @@ ul,ol{padding-left:22px}
 nav{margin:40px 0 0;display:flex;flex-wrap:wrap;gap:8px}
 nav a{border:1px solid var(--line);padding:6px 14px;text-decoration:none;font-size:14px}
 footer{margin-top:48px;color:var(--sub);font-size:13px}
+/* 두 언어(2026-12-03): 본문은 data-lang="ko"·"en" 두 벌이고 i18n.js가 하나만 보인다. 스크립트가 없어도 한국어만 보이게 */
+html:not(.lang-en) [data-lang="en"]{display:none}
+.langs{margin:0 0 28px;text-align:right;font-size:14px;color:var(--sub)}
+.langs a{color:var(--sub);text-decoration:none}
+.langs a:hover{color:var(--ink);text-decoration:underline}
+.lang-ko .langs a[hreflang="ko"],.lang-en .langs a[hreflang="en"]{color:var(--ink);font-weight:600}
+.note{margin:0 0 24px;padding:2px 0 2px 12px;border-left:2px solid var(--accent);color:var(--sub);font-size:14px;line-height:1.6}
+/* 영어 표는 폰 폭에서 긴 낱말이 넘치지 않게 하이픈으로 끊는다 */
+[data-lang="en"] table{-webkit-hyphens:auto;hyphens:auto}
+@media (max-width:480px){[data-lang="en"] th,[data-lang="en"] td{padding:9px 5px}}

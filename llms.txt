@@ -20,7 +20,7 @@
 
 - 웹(https://andmate.app/): 내 앱 등록, 테스터 모으기(모집 인원 12~50명), 참여자 진행판, 프로덕션 신청서 답 초안, 다른 앱의 소개를 보고 테스터 신청.
 - 안드로이드 폰 앱: 다른 앱 테스트 참여, 설치 확인과 14일 세기, 한 줄 의견, 알림.
-- 화면은 지금 한국어예요. 무료이고, 개인이 운영하며, 구글과 관련이 없어요.
+- 웹은 한국어와 영어로 볼 수 있어요(영어는 주소 뒤에 ?lang=en). 무료이고, 개인이 운영하며, 구글과 관련이 없어요.
 
 ## How it works (English)
 
@@ -30,9 +30,21 @@
 4. Keep it installed for 14 days. AndMate counts the days and checks the install on your phone.
 5. When someone joins your app's test, you owe them one 14-day test in return.
 
-A step-by-step release guide (Korean) covers the whole path from creating a developer account to the production release: https://andmate.app/guide.html
+A step-by-step release guide covers the whole path from creating a developer account to the production release, in ten stops: https://andmate.app/guide.html?lang=en
 
-The web app is for your own app (register it, recruit 12 to 50 testers, track progress, draft the production access answers), and you can also read other apps' descriptions and sign up as a tester there. The Android app confirms installs and counts the 14 days. The interface is currently in Korean.
+The web app is for your own app (register it, recruit 12 to 50 testers, track progress, draft the production access answers), and you can also read other apps' descriptions and sign up as a tester there. The Android app confirms installs and counts the 14 days.
+
+The website is in Korean by default and in English at the same address with ?lang=en (for example https://andmate.app/?lang=en). AndMate is free, run by an individual, and not affiliated with Google.
+
+## Pages (English)
+
+- [About](https://andmate.app/?lang=en): what AndMate is and how it works
+- [Release guide](https://andmate.app/guide.html?lang=en): from your first Google Play app to production launch in ten stops (developer account, app content, closed testing track, first review, 12 testers, 14 days, applying for production access, review, production launch), with what to do and where people get stuck at each stop
+- [Apps recruiting testers now](https://andmate.app/browse.html?lang=en): apps looking for testers (visible without signing in)
+- [Help and FAQ](https://andmate.app/help.html?lang=en): accounts, Become a tester, installing, how the 14 days are counted, swap backs, quitting a test
+- [Terms of service](https://andmate.app/terms.html?lang=en)
+- [Privacy policy](https://andmate.app/privacy.html?lang=en)
+- [Account deletion](https://andmate.app/delete-account.html?lang=en)
 
 ## 페이지
 

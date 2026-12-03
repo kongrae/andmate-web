@@ -5,10 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AndMate · 구글 플레이 비공개 테스트 12명·14일, 개발자끼리 품앗이</title>
 <meta name="description" content="구글 플레이 개인 개발자 계정은 프로덕션 출시 전에 테스터 12명이 14일 동안 비공개 테스트에 참여해야 해요. AndMate는 개발자끼리 서로의 앱을 테스트해 주는 무료 품앗이 서비스예요. 크레딧도 점수도 없이, 내 앱을 해 준 사람의 앱을 내가 해 줘요.">
+<!-- 언어별 주소: 한국어가 기본, 영어는 ?lang=en. 대표 주소(canonical)는 한국어 주소로 적어 두고, ?lang=en으로 열면 i18n.js가 영어 주소로 바꾼다. -->
+<link rel="alternate" hreflang="ko" href="https://andmate.app/">
+<link rel="alternate" hreflang="en" href="https://andmate.app/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://andmate.app/">
 <link rel="canonical" href="https://andmate.app/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AndMate">
 <meta property="og:locale" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
 <meta property="og:url" content="https://andmate.app/">
 <meta property="og:title" content="AndMate · 구글 플레이 비공개 테스트 12명·14일, 개발자끼리 품앗이">
 <meta property="og:description" content="구글 플레이 개인 개발자 계정은 프로덕션 출시 전에 테스터 12명이 14일 동안 비공개 테스트에 참여해야 해요. AndMate는 개발자끼리 서로의 앱을 테스트해 주는 무료 품앗이 서비스예요. 크레딧도 점수도 없이, 내 앱을 해 준 사람의 앱을 내가 해 줘요.">
@@ -57,6 +62,9 @@
 </script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="assets/andmate.css">
+<script src="assets/en-app.js"></script>
+<script src="assets/en-pages.js"></script>
+<script src="assets/i18n.js"></script>
 <script src="assets/ga.js"></script>
 </head>
 <body data-page="start">
@@ -65,18 +73,18 @@
 <section class="hero" aria-label="소개">
 <div class="rise">
 <div class="today"><span class="sq blink" aria-hidden="true"></span>구글 플레이 비공개 테스트 품앗이</div>
-<h1>테스터 <span class="lime">12명</span>, <span class="lime">14일</span>.<br>개발자끼리<br>주고받아요.</h1>
+<h1 data-i18n>테스터 <span class="lime">12명</span>, <span class="lime">14일</span>.<br>개발자끼리<br>주고받아요.</h1>
 <p class="deck">구글 플레이 비공개 테스트를 서로 해 주는 곳이에요. 크레딧도 점수도 없이, 내 앱을 해 준 사람의 앱을 내가 해 줘요.</p>
 <div style="margin-top:34px;display:flex;flex-wrap:wrap;gap:14px"><a href="my-apps.html" class="btn" data-action="signin">구글로 시작하기<span aria-hidden="true">→</span></a><a href="#steps" class="btn2">이용 순서 보기</a></div>
 <p class="hint" style="margin-top:18px;font-size:14px">가입하면 서비스 구글 그룹에 한 번만 들어가요</p>
 </div>
 <div class="dialbox rise" id="dial" style="animation-delay:.15s">
-<div class="callout" style="right:-10px;top:18px;text-align:right"><small>하루도 안 빠지고</small>14일 연속</div>
-<div class="callout" style="left:-6px;top:412px"><small>기준</small>테스터 12명</div>
+<div class="callout" style="right:-10px;top:18px;text-align:right" data-i18n><small>하루도 안 빠지고</small>14일 연속</div>
+<div class="callout" style="left:-6px;top:412px" data-i18n><small>기준</small>테스터 12명</div>
 <div class="dialc" style="top:154px">
 <div class="label">채우면 신청 가능</div>
-<div style="margin-top:8px;display:flex;justify-content:center;align-items:baseline;gap:4px"><span id="dial-num"></span><span style="font-size:20px;color:var(--muted)">명</span></div>
-<div style="margin-top:10px;display:flex;justify-content:center"><span class="chip lime" style="height:28px;padding:0 12px">신청 가능</span></div>
+<div style="margin-top:8px;display:flex;justify-content:center;align-items:baseline;gap:4px"><span id="dial-num"></span><span style="font-size:20px;color:var(--muted)"><span data-lang="ko">명</span><span data-lang="en">testers</span></span></div>
+<div style="margin-top:10px;display:flex;justify-content:center" data-i18n><span class="chip lime" style="height:28px;padding:0 12px">신청 가능</span></div>
 </div>
 </div>
 </section>

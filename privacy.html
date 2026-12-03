@@ -4,10 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>개인정보처리방침 · AndMate</title>
+<!-- 언어별 주소: 한국어가 기본, 영어는 ?lang=en. 본문은 두 언어를 나란히 두고 data-lang으로 하나만 보인다. -->
+<link rel="alternate" hreflang="ko" href="https://andmate.app/privacy.html">
+<link rel="alternate" hreflang="en" href="https://andmate.app/privacy.html?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://andmate.app/privacy.html">
 <link rel="stylesheet" href="assets/doc.css">
+<script src="assets/en-app.js"></script>
+<script src="assets/en-pages.js"></script>
+<script src="assets/i18n.js"></script>
 <script src="assets/ga.js"></script>
 </head>
 <body><main>
+<!-- 언어 바꾸기: 고른 언어는 i18n.js가 이 브라우저에 기억한다 -->
+<p class="langs" translate="no"><a href="?lang=ko" hreflang="ko" lang="ko">한국어</a><span aria-hidden="true"> · </span><a href="?lang=en" hreflang="en" lang="en">English</a></p>
+<div data-lang="ko">
 <h1><span class="mark"></span>개인정보처리방침</h1>
 <p class="sub">AndMate · 시행일 2026년 12월 1일 · 고친 날 2026년 12월 2일</p>
 
@@ -132,5 +142,134 @@
 
 <nav><a href="index.html">AndMate</a><a href="terms.html">이용 약관</a><a href="delete-account.html">계정 삭제 안내</a></nav>
 <footer>운영 MOONGRAE · 문의 <a href="mailto:sky7700sky@naver.com">sky7700sky@naver.com</a></footer>
+</div>
+
+<div data-lang="en" lang="en">
+<p class="note">This English version is a translation for convenience. If it differs from the Korean version, the Korean version applies.</p>
+<h1><span class="mark"></span>Privacy policy</h1>
+<p class="sub">AndMate · Effective December 1, 2026 · Last updated December 2, 2026</p>
+
+<p>MOONGRAE (the "operator"), who runs AndMate (the "service"), has this privacy policy to protect users' personal information under the Personal Information Protection Act of Korea and to handle related complaints quickly. The service consists of the web (work on your own apps) and an Android phone app (testing other people's apps).</p>
+
+<h2>1. Purposes of processing</h2>
+<ul>
+<li>Member verification and account management: we verify who you are through Google sign-in.</li>
+<li>Providing the service: we provide app registration, finding testers, joining tests, becoming a tester and the install check, counting the 14 days, the swap-back count, one-line feedback, and draft answers for the application.</li>
+<li>Notifications: we send notifications to your phone, such as your turn to test back, reminders before you install, and the date you can apply.</li>
+<li>Handling inquiries: we read messages sent with "Contact us" in Help and reply by email.</li>
+<li>Visit statistics: we count which web pages are viewed and how much, to improve the service (Google Analytics).</li>
+</ul>
+
+<h2>2. Items we process</h2>
+<table>
+<tr><th>Category</th><th>Items</th></tr>
+<tr><td>Required</td><td>Google account identifier, Google account name, Google account email address (sent by Google along with the sign-in information)</td></tr>
+<tr><td>Required (created as you use the service)</td><td>Names and package names of registered apps, app introduction (if written), test requests (number of testers, message, status and dates), answers you write yourself in the application, participation records (when you joined, when you became a tester, when the install was checked, when you quit), when you checked that you joined the service's Google Group, notification records</td></tr>
+<tr><td>Optional</td><td>One-line feedback (only from people who leave it)</td></tr>
+<tr><td>When you turn on notifications</td><td>Your phone's push token</td></tr>
+<tr><td>When you contact us</td><td>What you were stuck on, your message, screenshot (only if you attach one), email address for the reply (the signed-in account)</td></tr>
+<tr><td>When you view the web (collected automatically)</td><td>Pages visited and time spent, how you arrived, device and browser type, approximate region (country and city), Google Analytics cookie identifier. Names and email addresses are not sent.</td></tr>
+</table>
+<ul>
+<li>The install check only looks at whether that one test app is installed on your phone. We do not look at or send the list of other apps installed on your phone. Only the time of the check is sent to the server.</li>
+<li>We do not collect phone numbers, location, contacts, or profile photos.</li>
+</ul>
+
+<h2>3. What other people can see</h2>
+<ul>
+<li>Browse and app pages (visible without signing in): app name and app introduction, the requester's Google account name, the message written by the requester, number of testers and spots left, date posted, and the requester's track record (number of other apps' tests completed for 14 days and number they quit themselves). Email addresses are not shown.</li>
+<li>People who may join (signed-in users): the above and the package name.</li>
+<li>Requesters (about testers who joined their app): the tester's Google account name, date joined, status and day count, one-line feedback, and track record (number of completed tests and quit tests).</li>
+<li>The requester may copy one-line feedback into their Google Play production access application.</li>
+</ul>
+
+<h2>4. Processing and retention periods</h2>
+<table>
+<tr><th>Item</th><th>Period</th></tr>
+<tr><td>Account information (Google account identifier, name, email)</td><td>Until the account is deleted</td></tr>
+<tr><td>Apps, test requests, participation records, one-line feedback, notification records</td><td>Until the account is deleted. Even if an app is deleted, its name and participation records are kept to protect other testers' 14-day records and test swaps, and are hidden from other people. In that case, the message and application answers are deleted.</td></tr>
+<tr><td>Push token</td><td>Until you sign out, delete your account, or the token becomes invalid</td></tr>
+<tr><td>Inquiries and screenshots</td><td>1 year from the date sent. Deleted together when the account is deleted.</td></tr>
+<tr><td>Visit statistics (Google Analytics)</td><td>Visit records for 2 months, and user information linked to the cookie identifier for 14 months from the last visit (Google Analytics data retention setting). After that, only aggregated numbers remain.</td></tr>
+</table>
+
+<h2>5. Destruction procedure and method</h2>
+<ul>
+<li>When the retention period ends or the account is deleted, we destroy the information without delay. Records are deleted from the database and screenshots from storage. Deleted data cannot be recovered.</li>
+<li>We do not keep separate backups.</li>
+<li>You can disconnect the service from your Google account yourself under "Connected apps" in your Google Account settings.</li>
+</ul>
+
+<h2>6. Provision to third parties</h2>
+<p>We do not provide users' personal information to third parties. The exceptions are when there is a basis in law, or when an investigative agency requests it through a procedure under the law. What other users can see, as in section 3, is part of the service itself.</p>
+
+<h2>7. Outsourcing of processing and transfer abroad</h2>
+<table>
+<tr><th>Recipient</th><th>Task</th><th>Items</th><th>Location</th></tr>
+<tr><td>Supabase Inc.</td><td>Database, sign-in, screenshot storage, server functions</td><td>All items in section 2</td><td>Data is stored in Seoul (AWS Asia Pacific (Seoul) region). The company is a US corporation and may access it for operations and incident response.</td></tr>
+<tr><td>Google LLC (Google Sign-In, Firebase Cloud Messaging)</td><td>Sign-in, sending phone notifications</td><td>Google account information, push token and notification content</td><td>Google's servers in the US and elsewhere</td></tr>
+<tr><td>GitHub, Inc. (GitHub Pages)</td><td>Serving web pages</td><td>Your device's IP address when you open the web</td><td>GitHub's servers in the US and elsewhere</td></tr>
+<tr><td>jsDelivr (font delivery network)</td><td>Serving the web font (Pretendard)</td><td>Your device's IP address when the font is downloaded</td><td>Global delivery network</td></tr>
+<tr><td>Google LLC (Google Analytics)</td><td>Web visit statistics</td><td>The "When you view the web" items in section 2</td><td>Google's servers in the US and elsewhere</td></tr>
+</table>
+<ul>
+<li>When and how: transmitted over the network with encryption while you use the service.</li>
+<li>Purpose: running the service (Supabase), sign-in and notifications (Google), visit statistics (Google Analytics), displaying the web and fonts (GitHub, jsDelivr)</li>
+<li>Retention period: for Supabase, the periods in section 4 above; for the others, according to each company's policy.</li>
+<li>If you do not want notifications, turn off AndMate notifications in your phone settings. You can still use the other features.</li>
+</ul>
+
+<h2>8. The service's Google Group</h2>
+<p>To join tests, you join the service's Google Group once. Joining and running the group take place on Google Groups and follow Google's policies. As the group manager, the operator can see the email addresses of group members and uses them only to manage the group.</p>
+
+<h2>9. Your rights and how to exercise them</h2>
+<ul>
+<li>You can do these directly in the service: edit and delete app information, edit and delete one-line feedback, quit a test, sign out</li>
+<li>You can request account deletion and any other access, correction, deletion, or suspension of processing by email to the address below (<a href="delete-account.html?lang=en">Account deletion</a>). We handle it within 10 days after verifying your identity.</li>
+<li>A representative can also make a request; in that case we verify the delegation.</li>
+</ul>
+
+<h2>10. Children under 14</h2>
+<p>Children under 14 cannot sign up. We do not collect personal information of children under 14 and delete it if we become aware of it.</p>
+
+<h2>11. Security measures</h2>
+<ul>
+<li>All communication between the service and the server is encrypted (HTTPS).</li>
+<li>With row-level permissions in the database, each person can read and write only their own records, and other people are shown only what is listed in section 3.</li>
+<li>Screenshots are kept in private storage, and only the operator can see them.</li>
+<li>Server secrets are kept only in the server settings.</li>
+<li>We collect only what is needed.</li>
+</ul>
+
+<h2>12. Automatic collection tools</h2>
+<ul>
+<li>On the web, we use Google Analytics cookies (names starting with _ga) for visit statistics. They count pages visited, time spent, how you arrived, device and browser type, and approximate region, without names or email addresses. They are not used for advertising.</li>
+<li>To refuse, block cookies in your browser settings or use Google's Google Analytics Opt-out Browser Add-on (<a href="https://tools.google.com/dlpage/gaoptout">tools.google.com/dlpage/gaoptout</a>). You can still use the service if you block them.</li>
+<li>Your sign-in status is kept in browser and phone storage, not in cookies.</li>
+<li>The phone app does not use analytics tools or advertising identifiers.</li>
+</ul>
+
+<h2>13. Privacy officer</h2>
+<ul>
+<li>Name: MOONGRAE (as this is a one-person operation, the operator also serves as the officer)</li>
+<li>Contact: <a href="mailto:sky7700sky@naver.com">sky7700sky@naver.com</a></li>
+</ul>
+
+<h2>14. Remedies for infringement</h2>
+<p>You can apply for dispute mediation or counseling at the organizations below.</p>
+<ul>
+<li>Personal Information Dispute Mediation Committee: 1833-6972, www.kopico.go.kr</li>
+<li>Personal Information Infringement Report Center: (no area code) 118, privacy.kisa.or.kr</li>
+<li>Supreme Prosecutors' Office: (no area code) 1301, www.spo.go.kr</li>
+<li>Korean National Police Agency: (no area code) 182, ecrm.police.go.kr</li>
+</ul>
+
+<h2>15. Changes to this policy</h2>
+<p>This policy applies from December 1, 2026. If it changes, we announce it in the service and on this page 7 days in advance. If it changes to users' disadvantage, we announce it 30 days in advance.</p>
+<p>Changes: On December 2, 2026, we added the items shown on app pages that are visible without signing in (app introduction, message, track record), applying as a tester on the web, and Google Analytics visit statistics.</p>
+
+<nav><a href="index.html?lang=en">AndMate</a><a href="terms.html?lang=en">Terms of service</a><a href="delete-account.html?lang=en">Account deletion</a></nav>
+<footer>Operated by MOONGRAE · Contact <a href="mailto:sky7700sky@naver.com">sky7700sky@naver.com</a></footer>
+</div>
 </main></body>
 </html>

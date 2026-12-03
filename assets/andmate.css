@@ -51,6 +51,10 @@ h1, h2, p { margin: 0; }
 .who { display: flex; align-items: center; gap: 18px; font-size: 15px; color: var(--muted); white-space: nowrap; }
 .who .mono { font-size: 13px; }
 .foot { margin-top: 56px; padding: 20px 0 32px; border-top: 1px solid var(--line-soft); display: flex; justify-content: space-between; font-size: 13px; line-height: 20px; color: var(--dim); }
+/* 꼬리의 언어 바꾸기(2026-12-03 다국어): 지금 언어는 밝게, 링크 묶음과 조금 띄운다 */
+.foot .langs { margin-left: 28px; white-space: nowrap; }
+.foot .langs b { font-weight: 600; color: var(--text-2); }
+.foot .langs a:hover { color: var(--text); }
 
 /* 판 — 모서리 꺾쇠 */
 .panel { position: relative; border: 1px solid var(--line); background: var(--panel); }
@@ -153,6 +157,8 @@ h1, h2, p { margin: 0; }
 /* 좁은 화면 */
 @media (max-width: 1080px) {
   .two { grid-template-columns: minmax(0, 1fr); }
+  /* 둘러보기·도움말처럼 HTML에서 오른쪽 칸 폭을 직접 적은 곳도 좁은 화면에선 한 칸(2026-12-03, 390px에서 겹쳤다) */
+  .two[style*="grid-template-columns"] { grid-template-columns: minmax(0, 1fr) !important; }
   .menu { gap: 20px; }
 }
 @media (max-width: 760px) {
@@ -162,6 +168,10 @@ h1, h2, p { margin: 0; }
   .navi { height: 48px; }
   .who .mono { display: none; }
   .ttl { font-size: 32px; line-height: 40px; }
+  /* 언어 바꾸기는 좁은 화면에선 링크 아래 줄로(390px에서 7px 넘쳤다) */
+  .foot .langs { display: block; margin: 8px 0 0; }
+  /* 영어 메뉴 이름이 길어 390px에서 '도움말'이 잘렸다: 영어만 간격을 좁힌다 */
+  .lang-en .menu { gap: 14px; }
 }
 
 /* ---------- 화면별 ---------- */
@@ -578,6 +588,7 @@ details.g-st .g-body ul { margin-top: 0; }
 @media (max-width: 760px) {
   details.g-st > summary { flex-wrap: wrap; padding: 16px 18px; }
   details.g-st > summary .zone { width: 100%; order: 5; margin: 0; }
+  details.g-st > summary h2 { flex: 1 1 0; min-width: 0; } /* 제목이 길어도 시간 칩과 + 가 한 줄에 남게 */
   details.g-st .g-body { padding: 0 18px 18px; }
 }
 
@@ -612,3 +623,10 @@ details.g-st .g-body ul { margin-top: 0; }
   .spark { gap: 2px; }
   .spark i { width: 8px; }
 }
+
+/* 영어 화면(2026-12-03 다국어, html.lang-en): 영어 글이 길어 깨지는 곳만 고친다. 한국어 모양은 그대로 */
+.lang-en .est .k { width: auto; min-width: 28px; }
+.lang-en .est div { gap: 8px; }
+.lang-en #start-month { margin-right: 12px; }
+/* 참여 단계 막대 이름('Become a tester')이 옆 칸과 붙지 않게 줄바꿈 */
+.lang-en .jbar span { white-space: normal; padding-right: 4px; }

@@ -7,16 +7,19 @@
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="assets/andmate.css">
+<script src="assets/en-app.js"></script>
+<script src="assets/en-pages.js"></script>
+<script src="assets/i18n.js"></script>
 <script src="assets/ga.js"></script>
 </head>
 <body data-page="progress">
 <header class="top" id="top" style="min-height:72px"></header>
 <main class="wrap" style="padding-top:36px">
-<nav class="crumb rise" aria-label="위치"><a href="my-apps.html">내 앱</a><i aria-hidden="true">›</i><b id="crumb-app"></b></nav>
+<nav class="crumb rise" aria-label="위치"><a href="my-apps.html">내 앱</a><i aria-hidden="true">›</i><b id="crumb-app" translate="no"></b></nav>
 <div class="rise" style="margin-top:14px;display:flex;align-items:center;gap:18px;flex-wrap:wrap">
 <span class="tile" id="app-tile" aria-hidden="true" style="width:56px;height:56px;border-radius:14px;font-size:26px"></span>
-<h1 id="app-name" style="font-size:40px;line-height:50px;font-weight:800;letter-spacing:-0.035em"></h1>
-<span class="mono" id="app-pkg" style="font-size:14px;color:var(--dim)"></span>
+<h1 id="app-name" translate="no" style="font-size:40px;line-height:50px;font-weight:800;letter-spacing:-0.035em"></h1>
+<span class="mono" id="app-pkg" translate="no" style="font-size:14px;color:var(--dim)"></span>
 <span class="chip" id="app-chip"></span>
 <span id="app-actions" style="margin-left:auto;display:flex;gap:12px;flex-wrap:wrap"></span>
 </div>
@@ -28,7 +31,7 @@
 <div class="two" style="margin-top:16px">
 <section class="panel rise" aria-label="참여자" style="animation-delay:.12s;padding:26px 28px 14px">
 <div class="phead"><h2 class="ptitle">참여자<span class="mono dim" id="p-count" style="margin-left:10px;font-size:14px;font-weight:500"></span></h2><button type="button" class="qi" aria-expanded="false" aria-controls="p-help" aria-label="참여자 자세히">?</button></div>
-<p class="qpop" id="p-help" hidden><b class="lime">챙길 사람</b>은 참여하고 사흘이 지나도 설치 전인 테스터예요. AndMate가 알림을 저절로 보내요. 약속 기록은 그 사람이 다른 앱 테스트를 14일 채운 수예요. 요청자는 테스터를 내보내지 않아요.</p>
+<p class="qpop" id="p-help" hidden data-i18n><b class="lime">챙길 사람</b>은 참여하고 사흘이 지나도 설치 전인 테스터예요. AndMate가 알림을 저절로 보내요. 약속 기록은 그 사람이 다른 앱 테스트를 14일 채운 수예요. 요청자는 테스터를 내보내지 않아요.</p>
 <div role="table" aria-label="참여자" style="margin-top:18px">
 <div class="ptr head" role="row" style="padding-bottom:12px;border-bottom:1px solid var(--line)"><span role="columnheader" class="th">이름</span><span role="columnheader" class="th">참여한 날</span><span role="columnheader" class="th">상태</span><span role="columnheader" class="th">며칠째</span><span role="columnheader" class="th">의견</span><span role="columnheader" class="th">14일 채움</span></div>
 <div id="p-rows"></div>
@@ -48,7 +51,7 @@
 <section class="panel rise" id="share" aria-label="모집 알리기" style="animation-delay:.26s;padding:24px">
 <h2 class="ptitle">모집 알리기</h2>
 <p class="pdesc">링크를 누르면 앱 소개와 신청 화면이 열려요.</p>
-<div class="sharebox" id="share-text"></div>
+<div class="sharebox" id="share-text" translate="no"></div>
 <button type="button" class="btn2" id="share-copy" style="margin-top:10px;height:44px;font-size:14px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 2H2v9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>문구와 링크 복사</button>
 <div style="margin-top:18px;display:flex;gap:14px;align-items:center">
 <div class="scard" id="share-card" aria-label="공유 카드 미리보기"></div>

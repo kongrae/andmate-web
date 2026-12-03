@@ -7,6 +7,9 @@
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="assets/andmate.css">
+<script src="assets/en-app.js"></script>
+<script src="assets/en-pages.js"></script>
+<script src="assets/i18n.js"></script>
 <script src="assets/ga.js"></script>
 </head>
 <body data-page="register">
@@ -42,7 +45,7 @@
 <div class="phead"><span class="stepno mono">02</span><h2 class="ptitle">플레이 콘솔에 그룹 주소 넣기</h2><span id="st2" class="st auto"></span></div>
 <div class="path" style="margin-top:20px"><span>플레이 콘솔</span><i aria-hidden="true">›</i><span>테스트 및 출시</span><i aria-hidden="true">›</i><span>비공개 테스트</span><i aria-hidden="true">›</i><span>테스터</span><i aria-hidden="true">›</i><span class="last">Google 그룹스</span></div>
 <div style="margin-top:14px;display:flex;gap:10px">
-<div class="field mono" id="group-email" style="margin-top:0;flex:1;display:flex;align-items:center;font-size:17px;overflow:hidden;white-space:nowrap"></div>
+<div class="field mono" id="group-email" translate="no" style="margin-top:0;flex:1;display:flex;align-items:center;font-size:17px;overflow:hidden;white-space:nowrap"></div>
 <button type="button" class="btn2" id="copy-group" style="height:52px;padding:0 20px;font-size:15px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 2H2v9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>복사</button>
 </div>
 <details class="warn1"><summary>이미 이메일 목록으로 테스트 중이면 먼저 확인하세요<b>자세히 ›</b></summary><p>플레이 콘솔은 이메일 목록과 구글 그룹 중 하나만 고를 수 있어요. 그룹으로 바꾸는 순간 지금 테스터가 빠지고, 채우던 14일이 끊길 수 있어요.</p></details>
@@ -51,8 +54,8 @@
 <section class="panel rise" aria-label="자동으로 만든 링크" style="animation-delay:.16s;padding:26px 32px 14px">
 <div class="phead"><span class="stepno mono">03</span><h2 class="ptitle">자동으로 만든 링크</h2><span id="st3" class="st auto">자동</span></div>
 <div style="margin-top:16px;border-top:1px solid var(--line)">
-<div class="linkrow"><span class="label">테스트 참여 링크</span><span class="mono" id="link-test"></span></div>
-<div class="linkrow"><span class="label">플레이 스토어 링크</span><span class="mono" id="link-store"></span></div>
+<div class="linkrow"><span class="label">테스트 참여 링크</span><span class="mono" id="link-test" translate="no"></span></div>
+<div class="linkrow"><span class="label">플레이 스토어 링크</span><span class="mono" id="link-store" translate="no"></span></div>
 </div>
 </section>
 <div class="rise" style="animation-delay:.24s;margin-top:8px;display:flex;gap:12px"><a href="#" class="btn" id="finish">등록 끝내기<span aria-hidden="true">→</span></a><a href="my-apps.html" class="btn2">취소</a></div>
@@ -60,8 +63,8 @@
 <aside class="panel rise" aria-label="테스터에게 보이는 모습" style="animation-delay:.1s;padding:26px 28px 20px">
 <div class="label">테스터에게 이렇게 보여요</div>
 <div class="pv">
-<div style="display:flex;align-items:center;gap:14px"><svg width="52" height="52" viewBox="0 0 48 48" aria-hidden="true" style="flex-shrink:0"><rect width="48" height="48" rx="12" fill="#3D7BFF"/><path d="M12 15h4l3.2 13.5h13.6L36 19H17.4" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="21" cy="33.5" r="2.2" fill="#FFFFFF"/><circle cx="31" cy="33.5" r="2.2" fill="#FFFFFF"/></svg><div><div id="pv-name" style="font-size:18px;line-height:26px;font-weight:700"></div><div class="muted" id="pv-owner" style="font-size:14px;line-height:20px">하늘님 앱</div></div></div>
-<p id="pv-intro" hidden style="margin-top:16px;font-size:15px;line-height:24px;color:var(--text-2);white-space:pre-line;overflow-wrap:anywhere"></p>
+<div style="display:flex;align-items:center;gap:14px"><svg width="52" height="52" viewBox="0 0 48 48" aria-hidden="true" style="flex-shrink:0"><rect width="48" height="48" rx="12" fill="#3D7BFF"/><path d="M12 15h4l3.2 13.5h13.6L36 19H17.4" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="21" cy="33.5" r="2.2" fill="#FFFFFF"/><circle cx="31" cy="33.5" r="2.2" fill="#FFFFFF"/></svg><div><div id="pv-name" translate="no" style="font-size:18px;line-height:26px;font-weight:700"></div><div class="muted" id="pv-owner" style="font-size:14px;line-height:20px">하늘님 앱</div></div></div>
+<p id="pv-intro" hidden translate="no" style="margin-top:16px;font-size:15px;line-height:24px;color:var(--text-2);white-space:pre-line;overflow-wrap:anywhere"></p>
 <div style="margin-top:20px;display:flex;align-items:baseline;justify-content:space-between"><span class="label">테스터</span><span class="mono" style="font-size:15px">0<span class="dim">/20</span></span></div>
 <div id="pv-bar" style="margin-top:8px"></div>
 </div>
