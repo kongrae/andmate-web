@@ -24,7 +24,7 @@
 <div class="rise progs" aria-label="등록 진행" style="animation-delay:.08s;display:flex;gap:8px">
 <div class="prog"><div class="t"><span class="mono lime">01</span>&nbsp;앱 정보</div><div class="b"><i id="bar1"></i></div></div>
 <div class="prog"><div class="t"><span class="mono lime">02</span>&nbsp;그룹 주소</div><div class="b"><i id="bar2"></i></div></div>
-<div class="prog"><div class="t"><span class="mono dim">03</span>&nbsp;링크 확인</div><div class="b"><i id="bar3"></i></div></div>
+<div class="prog"><div class="t"><span class="mono dim">03</span>&nbsp;열리는지 확인</div><div class="b"><i id="bar3"></i></div></div>
 </div>
 </div>
 <div class="two" style="margin-top:28px">
@@ -55,12 +55,10 @@
 <details class="warn1"><summary>이미 이메일 목록으로 테스트 중이면 먼저 확인하세요<b>자세히 ›</b></summary><p>플레이 콘솔은 이메일 목록과 구글 그룹 중 하나만 고를 수 있어요. 그룹으로 바꾸는 순간 지금 테스터가 빠지고, 채우던 14일이 끊길 수 있어요.</p></details>
 <div style="margin-top:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><label class="check"><input type="checkbox" id="saved">넣고 ‘검토를 위해 변경사항 전송’까지 했어요</label><span class="dim" style="font-size:13px;line-height:20px">검토 보통 하루 · 길면 7일</span></div>
 </section>
-<section class="panel rise" aria-label="자동으로 만든 링크" style="animation-delay:.16s;padding:26px 32px 14px">
-<div class="phead"><span class="stepno mono">03</span><h2 class="ptitle">자동으로 만든 링크</h2><span id="st3" class="st auto">자동</span></div>
-<div style="margin-top:16px;border-top:1px solid var(--line)">
-<div class="linkrow"><span class="label">테스트 참여 링크</span><span class="mono" id="link-test" translate="no"></span></div>
-<div class="linkrow"><span class="label">플레이 스토어 링크</span><span class="mono" id="link-store" translate="no"></span></div>
-</div>
+<section class="panel rise verify" id="step3" aria-label="내 테스트 페이지 확인" style="animation-delay:.16s;padding:26px 32px 26px">
+<div class="phead"><span class="stepno mono">03</span><h2 class="ptitle">내 테스트 페이지 확인</h2><span id="st3" class="st auto"></span></div>
+<ol class="steps4" id="verify"></ol>
+<p class="hint" id="verify-hint">안 보이면 플레이 검토 중이에요 · 등록은 끝내고 나중에 확인해도 돼요</p>
 </section>
 <div class="rise" style="animation-delay:.24s;margin-top:8px;display:flex;gap:12px"><a href="#" class="btn" id="finish">등록 끝내기<span aria-hidden="true">→</span></a><a href="my-apps.html" class="btn2">취소</a></div>
 </div>

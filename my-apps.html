@@ -24,28 +24,10 @@
 <div class="panel rise" id="today-main" style="padding:34px 40px 38px"></div>
 <div class="panel rise" id="today-side" style="animation-delay:.1s;padding:28px 28px 24px;display:flex;flex-direction:column"></div>
 </section>
-<!-- 앱이 하나도 없을 때: 어디서 시작할까요 -->
-<section class="two" id="start" aria-label="시작하기" hidden>
-<div class="panel rise" style="padding:34px 40px 38px">
-<div style="display:flex;align-items:center;justify-content:space-between"><div class="today"><span class="sq blink" aria-hidden="true"></span>처음이에요</div><span class="dim" id="start-date" style="font-size:13px"></span></div>
-<h1 style="margin-top:22px;font-size:40px;line-height:52px;font-weight:800;letter-spacing:-0.04em">어디서 시작할까요?</h1>
-<div class="begin2">
-<div class="on">
-<div style="display:flex;align-items:baseline;justify-content:space-between"><span class="mono lime" style="font-size:13px">01–05</span><span class="dim" style="font-size:13px">2~5일</span></div>
-<div class="h3" style="margin-top:8px">내 앱 출시 준비</div>
-<div id="prep" style="margin-top:14px" aria-label="준비한 것 표시"></div>
-<div style="margin-top:auto;padding-top:22px;display:flex;align-items:center;flex-wrap:wrap;gap:16px"><a href="register.html" class="btn">앱 올리기<span aria-hidden="true">→</span></a><a href="guide.html#s01" style="font-size:14px;font-weight:600;color:var(--text-2)">가이드 01–04</a></div>
-</div>
-<div>
-<div style="display:flex;align-items:baseline;justify-content:space-between"><span class="dim" style="font-size:13px">품앗이</span><span class="dim" id="start-count" style="font-size:13px"></span></div>
-<div class="h3" style="margin-top:8px">먼저 테스트해 주기</div>
-<p class="ptext" style="margin-top:6px;color:var(--muted)">해 준 사람이 내 앱을 갚으러 와요</p>
-<div id="start-apps" style="margin-top:8px"></div>
-<div style="margin-top:auto;padding-top:22px"><a href="browse.html" class="btn2">둘러보기<span aria-hidden="true">→</span></a></div>
-</div>
-</div>
-</div>
-<aside class="panel rise" id="start-side" aria-label="폰 앱과 품앗이" style="animation-delay:.1s;padding:28px 28px 26px;display:flex;flex-direction:column"></aside>
+<!-- 앱이 하나도 없을 때: 오늘 할 일 하나(그룹 가입 → 내 앱 올리기)와 출시까지 네 단계 (2026-12-03 캔버스 '처음 온 사람' C) -->
+<section class="two stretch" id="start" aria-label="시작하기" hidden>
+<div class="panel now rise" id="start-main" style="padding:34px 40px 38px"></div>
+<aside class="panel rise" id="start-side" aria-label="출시까지" style="animation-delay:.1s;padding:28px 28px 24px;display:flex;flex-direction:column"></aside>
 </section>
 <section class="two stretch" id="apps-sec" style="margin-top:16px">
 <div class="panel rise" style="animation-delay:.2s;padding:26px 28px 22px;display:flex;flex-direction:column">

@@ -39,8 +39,12 @@
 <div style="margin-top:10px;display:flex;justify-content:space-between;gap:16px;font-size:13px;line-height:20px;color:var(--dim)"><span>앱 화면에 누구나 보이게 올라가요</span><span class="mono" id="note-count"></span></div>
 <div style="margin-top:14px;display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap"><span class="label" id="ex-label">예시</span><div class="exchips" id="examples" role="group" aria-labelledby="ex-label"></div></div>
 </section>
+<section class="panel now rise verify" id="verify-panel" hidden aria-label="내 테스트 페이지 확인" style="animation-delay:.16s;padding:26px 32px 26px">
+<div class="phead"><span class="stepno mono">03</span><h2 class="ptitle">내 테스트 페이지 확인</h2><span class="st now"><span class="sq blink" aria-hidden="true"></span>할 차례</span></div>
+<div id="verify-body"></div>
+</section>
 <section class="panel now rise" id="owe-panel" aria-label="먼저 갚을 품앗이" style="animation-delay:.16s;padding:26px 32px 26px">
-<div class="phead"><span class="stepno mono">03</span><h2 class="ptitle">먼저 갚을 품앗이</h2><span class="st now" id="owe-st"><span class="sq blink" aria-hidden="true"></span>할 차례</span></div>
+<div class="phead"><span class="stepno mono" id="owe-no">03</span><h2 class="ptitle">먼저 갚을 품앗이</h2><span class="st now" id="owe-st"><span class="sq blink" aria-hidden="true"></span>할 차례</span></div>
 <div style="margin-top:16px;display:flex;align-items:center;gap:24px;flex-wrap:wrap">
 <div style="flex:1;min-width:260px"><p id="owe-text" style="font-size:17px;line-height:26px;font-weight:600"></p><div id="owe-bar" style="margin-top:12px;display:flex;align-items:center;gap:14px"></div></div>
 <a href="https://play.google.com/apps/testing/kr.hongrae.andmate" target="_blank" rel="noopener" class="btn2" id="phone">폰 앱에서 참여하기<span aria-hidden="true">↗</span></a>
@@ -52,7 +56,8 @@
 <div class="label">이렇게 올라가요</div>
 <div style="margin-top:16px;padding:20px;border:1px solid #2A2E35;background:var(--bg)">
 <div class="dim" id="start-label" style="font-size:13px;line-height:18px">시작 예상</div>
-<div style="margin-top:6px;display:flex;align-items:baseline;gap:4px"><span class="mono" id="start-month" style="font-size:44px;line-height:50px;font-weight:600;letter-spacing:-0.03em"></span><span class="muted" style="margin-right:10px;font-size:18px" data-lang="ko">월</span><span class="mono" id="start-day" style="font-size:44px;line-height:50px;font-weight:600;letter-spacing:-0.03em"></span><span class="muted" style="font-size:18px" data-lang="ko">일</span></div>
+<div id="start-word" hidden style="margin-top:6px;font-size:28px;line-height:50px;font-weight:700;letter-spacing:-0.02em"></div>
+<div id="start-date" style="margin-top:6px;display:flex;align-items:baseline;gap:4px"><span class="mono" id="start-month" style="font-size:44px;line-height:50px;font-weight:600;letter-spacing:-0.03em"></span><span class="muted" style="margin-right:10px;font-size:18px" data-lang="ko">월</span><span class="mono" id="start-day" style="font-size:44px;line-height:50px;font-weight:600;letter-spacing:-0.03em"></span><span class="muted" style="font-size:18px" data-lang="ko">일</span></div>
 <div class="muted" id="start-note" style="margin-top:8px;font-size:14px;line-height:20px"></div>
 </div>
 <div style="margin-top:12px">
