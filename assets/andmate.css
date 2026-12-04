@@ -626,7 +626,8 @@ h1, h2, p { margin: 0; }
 .aroute .ptext { margin-top: 10px; }
 .aroute .tlink { display: inline-block; margin-top: 6px; font-size: 14px; color: var(--lime); }
 .qspace { display: block; height: 20px; flex: 1 0 20px; }
-.quitrow { padding-top: 14px; border-top: 1px solid var(--line-soft); display: flex; justify-content: flex-end; }
+.quitrow { padding-top: 14px; border-top: 1px solid var(--line-soft); display: flex; align-items: baseline; justify-content: flex-end; gap: 12px; }
+.qwhen { margin-right: auto; display: flex; align-items: baseline; gap: 10px; font-size: 14px; }
 .quitrow .tlink { font-size: 14px; color: var(--dim); padding: 8px 0; margin: -8px 0; } /* 누르는 곳만 키운다 */
 .qcells { margin-top: 18px; display: flex; align-items: center; gap: 12px; }
 .qcells .sg { flex: 1; }
@@ -649,21 +650,47 @@ h1, h2, p { margin: 0; }
 .jbar .n b { background: var(--lime); }
 .jbar .n span { color: var(--lime); }
 .todo { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line-soft); }
-/* 앱 상세 참여 순서(2026-12-04): 네 단계를 다 보이고 단계마다 어디서·몇 번, 참여 뒤엔 테스트 페이지·스토어 링크 */
-.jsteps { margin-top: 16px; }
-.jsteps .st4 { padding-bottom: 22px; }
-.jsteps .st4 > div { flex: 1; min-width: 0; }
-.jsteps .stitle { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; }
-.swhere { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--dim); }
-.jsteps .st4.cur .swhere { color: var(--lime); }
-.jsteps .vact { margin-top: 12px; }
-.jsteps .vact .btn:not(.sm) { width: 100%; justify-content: center; }
-.jlink { margin-top: 6px; font-size: 14px; line-height: 20px; }
+/* 앱 상세 참여 순서(2026-12-04): 네 단계 줄을 다 보이고 단계마다 어디서·몇 번, 참여 뒤엔 테스트 페이지·스토어 링크.
+   같은 날 '앱 상세도 바꿔': 앱 등록처럼 지금 단계만 펼치고 끝난 단계는 ✓ 한 줄, 펼친 단계 안에 밖의 화면 그림(같은 번호) */
+.jhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 24px; }
+.jprog { display: flex; align-items: center; }
+.jprog .rg-no { font-size: 15px; line-height: 20px; }
+.jprog .rg-of { font-size: 15px; line-height: 20px; margin-right: 10px; }
+.jprog .rg-segs { gap: 4px; }
+.jprog .rg-segs i { width: 26px; height: 3px; }
+.jflow { margin: 14px 0 0; padding: 0; list-style: none; }
+.jf { border-top: 1px solid var(--line-soft); }
+.jf:first-child { border-top: 0; }
+.jf-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; padding: 11px 0; }
+.jf-row b { font-size: 15px; line-height: 22px; font-weight: 700; }
+.jf .stepno.dim { color: var(--dim); }
+.jf.wait .jf-row b { color: var(--muted); }
+.jf.cur .jf-row { padding: 16px 0 12px; }
+.jf.cur .jf-row b { font-size: 18px; line-height: 26px; letter-spacing: -0.02em; }
+.jf.cur .swhere { color: var(--lime); }
+.jf-sum { margin-left: auto; font-size: 13px; line-height: 20px; color: var(--muted); }
+.jf-sum .tlink { font-size: 13px; }
+.jf-body { padding: 0 0 18px; }
+.jf-body > .vact { margin-top: 0; }
+.jf-body .vact .btn:not(.sm) { width: 100%; justify-content: center; margin-top: 0; }
+.side .jf-ol .btn { width: auto; margin-top: 0; }
+.side .jf-ol .check { margin-top: 2px; }
+.jf-ol li { padding: 10px 0; }
+.jf-ol .s .mono { font-size: 12px; }
+.jqr { display: flex; align-items: flex-start; gap: 14px; }
+.jqr p { margin-top: 8px; font-size: 13px; line-height: 20px; color: var(--muted); }
+.jqr svg { width: 72px; height: 72px; }
+.jf-body > .hint { margin-top: 2px; }
+.jpic { margin-top: 10px; }
+.jpic .pc-url { display: block; height: 30px; line-height: 30px; padding: 0 12px; font-size: 11px; }
+.jpic .pc-page { flex-direction: row; align-items: center; justify-content: space-between; padding: 12px 14px; gap: 12px; }
+.jpic .pc-tname { flex: 1; min-width: 0; font-size: 14px; line-height: 20px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.jpic .pc-btn { height: 32px; padding: 0 14px; font-size: 13px; }
+@media (max-width: 760px) { .jpic .pc-page { flex-direction: column; align-items: flex-start; } .jpic .pc-tname { white-space: normal; overflow-wrap: anywhere; } }
 @media (min-width: 1081px) {
   .detail > #side.fill { align-self: stretch; display: flex; flex-direction: column; }
   .detail > #side.fill > .vline { margin-top: auto; padding-top: 16px; }
 }
-.jsteps .qr { margin-top: 14px; padding-top: 0; border-top: 0; }
 .h3 { margin-top: 10px; font-size: 20px; line-height: 28px; font-weight: 800; letter-spacing: -0.02em; }
 .ptext { margin-top: 8px; font-size: 15px; line-height: 23px; color: var(--text-2); }
 .cmt { margin-top: 8px; display: flex; gap: 8px; }

@@ -1976,7 +1976,10 @@
         + '</div>';
     }
     // 그만두기(폰 앱과 같이 참여 중·14일 전이면 오른쪽 판 맨 아래 작은 글 → 확인 창)
-    const quitRow = '<i class="qspace" aria-hidden="true"></i><div class="quitrow"><button type="button" class="tlink" data-do="quit" id="quit-open">그만두기</button></div>';
+    // 설치 전이면 왼쪽에 '테스터 된 날'을 같이 둔다(오른쪽 판을 한 줄 줄인다)
+    const quitRow = (when) => '<i class="qspace" aria-hidden="true"></i><div class="quitrow">'
+      + (when ? `<span class="qwhen"><span class="label">테스터 된 날</span><span class="mono">${mdDot(when)}</span></span>` : '')
+      + '<button type="button" class="tlink" data-do="quit" id="quit-open">그만두기</button></div>';
     function openQuit() {
       const M = J && J.mine;
       if (!M || $('.dim-bg')) return;
@@ -2026,40 +2029,64 @@
     // 신청 전: 버튼 아래 한 줄과 신청 뒤 단계 막대(2026-12-02 글 줄이기, 번호 목록 네 줄과 '참여하면' 판 대신)
     const valueLine = () => `<p class="ptext vline" style="margin-top:12px;font-size:14px;line-height:21px">${tr('14일 두면 {owner}님이 내 앱을 테스트해 줄 차례가 돼요.', { owner: own(A.owner) })}</p>`;
     // 참여 순서(2026-12-04 사용자 '신청이 그룹 가입인지, 다운은 어디서 받는지 알 수 없다 · 적어도 설치 앱 링크는 있어야'):
-    // 네 단계를 늘 다 보이고, 단계마다 어디서·몇 번 하는지 적는다. 참여한 뒤에는 테스트 페이지와 플레이 스토어 링크가 늘 보인다.
-    // cur: 0 참여하기 · 1 그룹 가입 · 2 테스터 되기 · 3 폰에 설치. joined: 참여했는지. act0: 참여하기 줄의 버튼.
-    function joinSteps(cur, joined, act0) {
+    // 네 단계 줄을 늘 다 보이고 어디서·몇 번 하는지 적는다. 참여한 뒤에는 테스트 페이지와 플레이 스토어 링크가 늘 보인다.
+    // 2026-12-04 사용자 '앱 상세도 바꿔'(앱 등록과 같은 방식): 지금 단계만 펼치고 끝난 단계는 ✓ 한 줄, 위에 01/04 막대.
+    // 펼친 단계는 할 일을 번호 순서로 적고(1 열기 → 2 밖의 화면에서 누를 곳 → 3 체크), 2번 그림의 단추에 같은 번호를 단다.
+    // cur: 0 참여하기 · 1 그룹 가입 · 2 테스터 되기 · 3 폰에 설치. joined: 참여했는지. act0: 참여하기 단계의 버튼. label: 판 이름(없으면 막대만).
+    function joinSteps(cur, joined, act0, label) {
       const pkg = (J && J.package_name) || '';
       const state = [cur > 0 ? 'done' : 'cur', cur === 1 ? 'cur' : group || cur > 1 ? 'done' : 'wait', cur === 2 ? 'cur' : cur > 2 ? 'done' : 'wait', cur === 3 ? 'cur' : 'wait'];
-      const row = (i, title, where, desc, act) => `<li class="st4 ${state[i]}"><span class="node mono">${state[i] === 'done' ? '✓' : i + 1}</span><div>`
-        + `<div class="stitle">${tr(title)}<span class="swhere">${tr(where)}</span></div>${desc ? `<div class="sdesc">${desc}</div>` : ''}${act || ''}</div></li>`;
-      const testLink = `<a href="${playTest(pkg)}" target="_blank" rel="noopener" class="tlink">${tr('테스트 페이지')}<span aria-hidden="true"> ↗</span></a>`;
-      const storeBtn = `<a href="${playStore(pkg)}" target="_blank" rel="noopener" class="btn">플레이 스토어에서 받기<span aria-hidden="true">↗</span></a>`;
-      const storeLink = `<a href="${playStore(pkg)}" target="_blank" rel="noopener" class="tlink">${tr('플레이 스토어에서 받기')}<span aria-hidden="true"> ↗</span></a>`;
+      const TITLE = ['참여하기', '그룹 가입', '테스터 되기', '폰에 설치'];
+      const WHERE = ['여기 · 앱마다', '구글 그룹 · 처음 한 번', '구글 플레이 · 앱마다', '플레이 스토어 · 앱마다'];
+      const link = (href, text) => `<a href="${href}" target="_blank" rel="noopener" class="tlink">${tr(text)}<span aria-hidden="true"> ↗</span></a>`;
+      // 접힌 줄 오른쪽: 끝났으면 한 줄 요약, 참여 뒤엔 테스트 페이지·스토어 링크
+      const side = (i) => {
+        if (joined && pkg && i === 2) return link(playTest(pkg), '테스트 페이지');
+        if (joined && pkg && i === 3) return link(playStore(pkg), '플레이 스토어');
+        return state[i] === 'done' ? tr(['참여함', '가입함', '됐어요', ''][i]) : '';
+      };
+      // 밖의 화면 그림: 주소 줄과 누를 단추(왼쪽 2번과 같은 핀)
+      const pic = (url, name, btn) => `<div class="pc pc-win jpic" aria-hidden="true"><div class="pc-url mono" translate="no">${esc(url)}</div>`
+        + `<div class="pc-page"><div class="pc-tname" translate="no">${esc(name)}</div><div class="pc-row"><span class="pc-btn hl">${tr(btn)}</span><span class="pin mono">2</span></div></div></div>`;
+      const li = (n, html) => `<li><span class="mk mono">${n}</span><div class="grow">${html}</div></li>`;
+      const t = (x) => `<div class="t">${tr(x)}</div>`;
       const opened = sessionStorage.getItem(GROUP_OPENED) === '1';
-      const r0 = row(0, '참여하기', '여기 · 앱마다', state[0] === 'done' ? tr('참여했어요') : '', state[0] === 'cur' ? act0 : '');
-      const r1 = row(1, '그룹 가입', '구글 그룹 · 처음 한 번',
-        state[1] === 'done' ? tr('가입함 · 모든 앱 열림') : state[1] === 'cur' ? tr("그룹 페이지에서 '그룹 가입'을 눌러야 테스트 페이지가 열려요.") : tr('한 번이면 모든 앱이 열려요'),
-        state[1] === 'cur' ? `<div class="vact"><a href="${GROUP_PAGE}" target="_blank" rel="noopener" class="btn sm" data-open="group">그룹 페이지 열기<span aria-hidden="true">↗</span></a>`
-          + `<label class="check${opened ? '' : ' off'}"><input type="checkbox" data-do="group"${opened ? '' : ' disabled'}>'그룹 가입'을 눌렀어요</label></div>`
-          + `<p class="hint">${tr('그룹에서 나가면 참여 중인 테스트에서 한꺼번에 빠져요')}</p>` : '');
-      const r2 = row(2, '테스터 되기', '구글 플레이 · 앱마다',
-        state[2] === 'cur' ? `${tr('플레이 스토어에 쓰는 계정으로 열어야 해요')}${email ? ` · <span class="mono" translate="no" style="font-size:13px">${esc(email)}</span>` : ''}`
-          : state[2] === 'done' ? tr('됐어요') : tr('테스트 페이지에서 한 번 눌러요'),
-        state[2] === 'cur' ? `<div class="vact"><a href="${playTest(pkg)}" target="_blank" rel="noopener" class="btn sm">테스트 페이지 열기<span aria-hidden="true">↗</span></a>`
-          + '<label class="check"><input type="checkbox" data-do="became">테스터 되기를 했어요</label></div>'
-          + `<p class="hint"><button type="button" class="tlink" data-do="regroup">${tr('페이지가 안 열리면 그룹 가입부터')}</button></p>`
-          : joined && pkg ? `<div class="jlink">${testLink}</div>` : '');
-      const r3 = row(3, '폰에 설치', '플레이 스토어 · 앱마다',
-        state[3] === 'cur' ? tr('받으면 안드메이트 폰 앱이 설치를 확인해요. 확인돼야 14일이 시작돼요.')
-          : joined ? tr('테스터 되기를 하면 스토어에 보여요') : tr('참여하면 받는 링크가 여기 생겨요'),
-        state[3] === 'cur' ? `<div class="vact">${storeBtn}</div>`
-          + `<div class="qr">${QR}<p>안드메이트 폰 앱이 아직 없으면<br>폰 카메라로 비춰서 받아요.</p></div>`
-          + `<p class="hint">${tr('스토어 페이지가 안 열리면')} <a href="${GROUP_PAGE}" target="_blank" rel="noopener" class="tlink">${tr('그룹 가입부터')}<span aria-hidden="true"> ↗</span></a></p>`
-          : joined && pkg ? `<div class="jlink">${storeLink}</div>` : '');
-      return `<ol class="steps4 jsteps">${r0}${r1}${r2}${r3}</ol>`;
+      const body = (i) => {
+        if (i === 0) return act0;
+        if (i === 1) {
+          return '<ol class="rg-ol jf-ol">'
+            + li(1, `<a href="${GROUP_PAGE}" target="_blank" rel="noopener" class="btn sm" data-open="group">그룹 페이지 열기<span aria-hidden="true">↗</span></a>`)
+            + li(2, t('‘그룹 가입’ 누르기') + pic(GROUP_PAGE.replace(/^https:\/\//, ''), 'andmate-testers', '그룹 가입'))
+            + li(3, `<label class="check${opened ? '' : ' off'}"><input type="checkbox" data-do="group"${opened ? '' : ' disabled'}>'그룹 가입'을 눌렀어요</label>`)
+            + `</ol><p class="hint">${tr('그룹에서 나가면 참여 중인 테스트에서 한꺼번에 빠져요')}</p>`;
+        }
+        if (i === 2) {
+          return '<ol class="rg-ol jf-ol">'
+            + li(1, `<a href="${playTest(pkg)}" target="_blank" rel="noopener" class="btn sm">테스트 페이지 열기<span aria-hidden="true">↗</span></a>`
+              + `<div class="s">${tr('플레이 스토어에 쓰는 계정으로 열어야 해요')}${email ? ` · <span class="mono" translate="no">${esc(email)}</span>` : ''}</div>`)
+            + li(2, t('‘테스터 되기’ 누르기') + pic(`play.google.com/apps/testing/${pkg || 'kr.sample.app'}`, A.app, '테스터 되기'))
+            + li(3, '<label class="check"><input type="checkbox" data-do="became">테스터 되기를 했어요</label>')
+            + `</ol><p class="hint"><button type="button" class="tlink" data-do="regroup">${tr('페이지가 안 열리면 그룹 가입부터')}</button></p>`;
+        }
+        return '<ol class="rg-ol jf-ol">'
+          + li(1, `<a href="${playStore(pkg)}" target="_blank" rel="noopener" class="btn sm">플레이 스토어에서 받기<span aria-hidden="true">↗</span></a>`)
+          + li(2, t('‘설치’ 누르기') + pic(`play.google.com/store/apps/details?id=${pkg || 'kr.sample.app'}`, A.app, '설치'))
+          + li(3, `<div class="jqr"><div class="grow">${t('안드메이트 폰 앱이 설치를 확인해요')}<div class="s">${tr('확인되면 14일이 시작돼요')}</div>`
+            + `<p>안드메이트 폰 앱이 아직 없으면<br>폰 카메라로 비춰서 받아요.</p></div>${QR}</div>`)
+          + `</ol><p class="hint">${tr('스토어 페이지가 안 열리면')} <a href="${GROUP_PAGE}" target="_blank" rel="noopener" class="tlink">${tr('그룹 가입부터')}<span aria-hidden="true"> ↗</span></a></p>`;
+      };
+      const rows = TITLE.map((title, i) => {
+        const st = state[i];
+        const right = st === 'cur' ? '' : side(i);
+        return `<li class="jf ${st}"><div class="jf-row"><span class="stepno mono${st === 'wait' ? ' dim' : ''}">${st === 'done' ? '✓ ' : ''}0${i + 1}</span>`
+          + `<b>${tr(title)}</b>${st === 'done' ? '' : `<span class="swhere">${tr(WHERE[i])}</span>`}${right ? `<span class="jf-sum">${right}</span>` : ''}</div>`
+          + (st === 'cur' ? `<div class="jf-body">${body(i)}</div>` : '') + '</li>';
+      }).join('');
+      const at = state.indexOf('cur');
+      const prog = `<div class="jprog" role="img" aria-label="${esc(tr('참여 진행'))} ${at + 1}/4"><span class="mono rg-no">0${at + 1}</span><span class="mono dim rg-of">/04</span>`
+        + `<div class="rg-segs" aria-hidden="true">${state.map((x) => `<i class="${x === 'done' ? 'on' : x === 'cur' ? 'half' : ''}"></i>`).join('')}</div></div>`;
+      return `<div class="jhead">${label ? `<div class="label">${tr(label)}</div>` : '<span></span>'}${prog}</div><ol class="jflow">${rows}</ol>`;
     }
-    const joinLabel = (t) => `<div class="label">${tr(t)}</div>`;
     const browseBtn = '<a href="browse" class="btn2">다른 앱 둘러보기<span aria-hidden="true">→</span></a>';
     // 14일 세는 중이거나 다 채움: 날 막대, 끝나는 날, 한 줄 의견(선택)
     function dayHtml(M, done) {
@@ -2090,8 +2117,7 @@
       }
       if (out) {
         if (!A.open) return [askLabel + '<p class="ptext" style="margin-top:12px">지금은 테스터를 모으지 않아요.</p>' + browseBtn, false, true];
-        return [joinLabel('참여 순서')
-          + joinSteps(0, false, `<div class="vact"><a href="my-apps" class="btn" data-action="signin" data-after="app?r=${esc(A.request_id)}">구글로 시작하고 참여하기<span aria-hidden="true">→</span></a></div>`)
+        return [joinSteps(0, false, `<div class="vact"><a href="my-apps" class="btn" data-action="signin" data-after="app?r=${esc(A.request_id)}">구글로 시작하고 참여하기<span aria-hidden="true">→</span></a></div>`, '참여 순서')
           + valueLine(), false, false, true];
       }
       const M = J && J.mine;
@@ -2105,11 +2131,10 @@
           return ['<div class="today"><span class="dot" aria-hidden="true"></span>할 차례 · 갚을 품앗이</div>'
             + `<h2 class="h3">${title}</h2>`
             + '<p class="ptext">갚으러 가는 참여는 자리가 다 차도 들어가요.</p>'
-            + joinSteps(0, false, '<div class="vact"><button type="button" class="btn" data-do="join">갚으러 참여하기<span aria-hidden="true">→</span></button></div>'), true, false, true];
+            + joinSteps(0, false, '<div class="vact"><button type="button" class="btn" data-do="join">갚으러 참여하기<span aria-hidden="true">→</span></button></div>', ''), true, false, true];
         }
         if (A.testers >= A.seats) return [askLabel + '<p class="ptext" style="margin-top:12px">자리가 다 찼어요. 누가 그만두면 자리가 다시 열려요.</p>' + browseBtn, false, true];
-        return [joinLabel('참여 순서')
-          + joinSteps(0, false, '<div class="vact"><button type="button" class="btn" data-do="join">참여하기<span aria-hidden="true">→</span></button></div>')
+        return [joinSteps(0, false, '<div class="vact"><button type="button" class="btn" data-do="join">참여하기<span aria-hidden="true">→</span></button></div>', '참여 순서')
           + valueLine(), false, false, true];
       }
       if (M.state === 'quit') {
@@ -2120,8 +2145,7 @@
       // 참여 뒤: 그룹 가입 → 테스터 되기 → 폰에 설치(설치가 확인되면 14일 판)
       if (!M.installed_at) {
         const cur = M.became_tester_at ? 3 : group ? 2 : 1;
-        return [joinLabel('내 참여') + joinSteps(cur, true, '')
-          + (M.became_tester_at ? `<div class="kv" style="margin-top:18px;border-top:1px solid var(--line-soft);border-bottom:0"><span class="label">테스터 된 날</span><span class="mono">${mdDot(new Date(M.became_tester_at))}</span></div>` : ''), true];
+        return [joinSteps(cur, true, '', '내 참여'), true];
       }
       return [dayHtml(M, false), false];
     }
@@ -2157,7 +2181,8 @@
       const M = !A.mine && J && J.mine;
       $('#side').classList.toggle('now', now);
       $('#side').classList.toggle('fill', !!fill); // 참여 순서(참여 전): 넓게로 바꾸지 않고 왼쪽 높이까지 늘린다(2026-12-04)
-      $('#side').innerHTML = html + (M && M.state !== 'quit' && M.state !== 'done' ? quitRow : '');
+      $('#side').innerHTML = html + (M && M.state !== 'quit' && M.state !== 'done'
+        ? quitRow(!M.installed_at && M.became_tester_at ? new Date(M.became_tester_at) : null) : '');
       sideWide = !!wide;
       fitDetail();
     }
