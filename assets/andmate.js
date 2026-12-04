@@ -20,6 +20,8 @@
   // 사람이 쓴 글(앱 이름, 이름, 소개, 의견): 사전이 건드리지 않게 translate="no"로 감싼다.
   // span이 아니라 bdi인 까닭: '.q span'처럼 span을 블록으로 만드는 규칙에 걸리면 줄이 바뀐다
   const own = (s) => `<bdi translate="no">${esc(s)}</bdi>`;
+  // 내 이름. 보이는 이름을 바꾸면 화면을 다시 읽지 않고 data-me만 바꾼다(2026-12-05 실제 계정 점검: 바꾼 뒤에도 인사말에 옛 이름이 남았다)
+  const ownMe = () => `<bdi translate="no" data-me>${esc(myName())}</bdi>`;
   // 큰 숫자 뒤 작은 단위: 한국어는 그대로('일'·'명'·'개'), 영어는 날만 ' day(s)'이고 사람·개수는 이름표가 말해 주니 뺀다
   const unit = (n, ko) => (!EN ? ko : ko === '일' ? (Number(n) === 1 ? ' day' : ' days') : '');
 
@@ -211,6 +213,7 @@
           if (me) me.name = saved;
         } else D.me.name = v; // 예시 모드는 이 화면에서만 바뀐다
         b.firstElementChild.textContent = myName();
+        document.querySelectorAll('bdi[data-me]').forEach((e) => { e.textContent = myName(); });
         close();
         toast(tr('이름을 바꿨어요'));
         if (live && user) drawLoginNotice();
@@ -739,7 +742,7 @@
     const next = (label) => `<a href="progress${q}" class="btn rg-next">${tr(label)}<span aria-hidden="true">→</span></a>`;
     // 테스터에게 보이는 카드(모집 인원·참여한 사람)
     const card = (pin) => `<div class="as-pv" aria-hidden="true"><div style="display:flex;align-items:center;gap:14px"><span class="tile" style="width:44px;height:44px;border-radius:12px;font-size:22px">${tileOf(a.name)}</span>`
-      + `<div style="min-width:0"><div translate="no" style="font-size:17px;line-height:24px;font-weight:700">${esc(a.name)}</div><div class="muted" style="font-size:13px">${tr('{owner}님 앱', { owner: own(myName()) })}</div></div></div>`
+      + `<div style="min-width:0"><div translate="no" style="font-size:17px;line-height:24px;font-weight:700">${esc(a.name)}</div><div class="muted" style="font-size:13px">${tr('{owner}님 앱', { owner: ownMe() })}</div></div></div>`
       + `<div class="r"><span class="label">${tr('테스터')}</span><span class="mono cnt">${a.joined || 0}<span class="dim">/${a.seats || 20}</span></span>${pinOf(pin)}</div>`
       + `<div style="margin-top:8px">${seatBar(a.seats || 20, a.joined || 0)}</div></div>`;
     switch (a.status) {
@@ -839,7 +842,7 @@
     $('#td').hidden = false;
     $('#td-date').textContent = ctx.today;
     $('#td-title').innerHTML = todo.length
-      ? tr('{name}님, 오늘 할 일 <span class="lime">{n}개</span>', { name: own(myName()), n: todo.length })
+      ? tr('{name}님, 오늘 할 일 <span class="lime">{n}개</span>', { name: ownMe(), n: todo.length })
       : tr('오늘 할 일은 없어요');
     $('#td-prog').hidden = !todo.length;
     if (todo.length) {
@@ -1211,7 +1214,7 @@
     let heldPkg = null; // 저장 전에 확인한 패키지명
     let cur = 1;
     let gate = null; // 새 요청을 멈추게 하는 갚을 품앗이(04)
-    $('#pv-owner').innerHTML = tr('{owner}님 앱', { owner: own(live ? ownerName() : D.me.name) });
+    $('#pv-owner').innerHTML = tr('{owner}님 앱', { owner: ownMe() });
     if (live) {
       const id = appParam();
       if (id) {
@@ -2111,7 +2114,7 @@
 
     // 테스터에게 보이는 카드(둘러보기 · 앱 상세 모집 현황). pinNo가 있으면 모집 인원에 할 일 번호
     const pvCard = (pinNo) => `<div class="as-pv" aria-hidden="true"><div style="display:flex;align-items:center;gap:14px"><span class="tile" style="width:44px;height:44px;border-radius:12px;font-size:22px">${tileOf(app.name)}</span>`
-      + `<div style="min-width:0"><div translate="no" style="font-size:17px;line-height:24px;font-weight:700">${esc(app.name)}</div><div class="muted" style="font-size:13px">${tr('{owner}님 앱', { owner: own(myName()) })}</div></div></div>`
+      + `<div style="min-width:0"><div translate="no" style="font-size:17px;line-height:24px;font-weight:700">${esc(app.name)}</div><div class="muted" style="font-size:13px">${tr('{owner}님 앱', { owner: ownMe() })}</div></div></div>`
       + `<div class="r"><span class="label">${tr('테스터')}</span><span class="mono cnt"><span id="pv-n">${r ? r.testers : 0}</span><span class="dim">/<span id="pv-seats">${seats}</span></span></span>${pinNo ? `<span class="pin mono">${pinNo}</span>` : ''}</div>`
       + `<div style="margin-top:8px">${seatBar(seats, r ? r.testers : 0)}</div></div>`;
     // ---- 정거장마다: [할 일 html, 오른쪽 그림 html] ----
@@ -2547,10 +2550,10 @@
         + `<div style="margin-top:14px">${seatBar(A.seats, A.testers, { big: true, dims: true })}</div>`
         + '<div class="kvs">'
         + `<div class="kv"><span class="label">구글 기준 12명까지</span><span>${toGoogle ? tr('<span class="mono">{n}</span>명 더', { n: toGoogle }) : tr('다 모였어요')}</span></div>`
-        + `<div class="kv"><span class="label">${tr('{owner}님 약속 기록', { owner: own(A.owner) })}</span><span>${tr('14일 채움 <span class="mono">{k}</span> · 그만둠 <span class="mono">{q}</span>', { k: A.kept, q: A.quit })}</span></div>`
+        + `<div class="kv"><span class="label">${tr('{owner}님 약속 기록', { owner: A.mine ? ownMe() : own(A.owner) })}</span><span>${tr('14일 채움 <span class="mono">{k}</span> · 그만둠 <span class="mono">{q}</span>', { k: A.kept, q: A.quit })}</span></div>`
         // 받은 만큼 갚는 사람인지(2026-12-03 사용자 '그렇게 추가해줘'). 옛 서버라 칸이 없으면 줄을 뺀다.
         + (A.received === undefined ? ''
-          : `<div class="kv kv-span"><span class="label">${tr('{owner}님 품앗이', { owner: own(A.owner) })}`
+          : `<div class="kv kv-span"><span class="label">${tr('{owner}님 품앗이', { owner: A.mine ? ownMe() : own(A.owner) })}`
             + `<button type="button" class="qi" aria-expanded="false" aria-controls="swap-help" aria-label="${esc(tr('품앗이 기록 자세히'))}" style="margin-left:8px;width:18px;height:18px;font-size:11px;vertical-align:1px">?</button></span>`
             + `<span>${tr('받은 테스트 <span class="mono">{r}</span> · 갚은 테스트 <span class="mono">{p}</span>', { r: A.received, p: A.repaid })}</span></div>`
             + `<p class="qpop kv-span" id="swap-help" hidden>${tr('받은 테스트는 다른 사람이 먼저 14일 채워 준 수예요(갚을 앱이 있는 사람만). 갚은 테스트는 갚으러 가서 14일 채운 수예요.')}</p>`)
@@ -2712,7 +2715,8 @@
         + li(2, `<label class="t" for="cmt">${tr('한 줄 의견')} <span class="ot-opt">${tr('(선택)')}</span></label>`
           + `<div class="s">${tr('{owner}님 출시 신청서에 쓰여요.', { owner: own(A.owner) })}</div>`
           + `<div class="cmt"><input class="field" id="cmt" maxlength="100" placeholder="${esc(tr('써 보고 느낀 점 한 줄'))}" value="${esc(M.comment || '')}">`
-          + `<button type="button" class="btn2" data-do="comment">${tr('남기기')}</button></div>`)
+          // 바꾼 게 없으면 흐리게(빈 칸에서 누르면 '의견을 지웠어요'가 떴다, 2026-12-05 실제 계정 점검). 폰 앱 FB3와 같은 모양
+          + `<button type="button" class="btn2" data-do="comment" disabled>${tr('남기기')}</button></div>`)
         + li(3, tt(tr(free ? '이제 지워도 돼요' : "'지워도 돼요' 알림 기다리기"),
           tr(free ? (launched ? '스토어에 나왔어요' : '심사를 통과했어요') : '심사를 통과하면 폰 앱이 알려요')), free)
         + '</ol>' + (done ? '' : quitRow(null));
@@ -2837,8 +2841,8 @@
       const chip = !A.open ? (A.started_at ? '모집 끝' : '시작 전') : A.testers >= A.seats ? '다 찼어요' : '모집 중';
       $('#head').innerHTML = `<span class="tile" aria-hidden="true">${tileOf(A.app)}</span>`
         + `<div style="min-width:0"><h1 translate="no">${esc(A.app)}</h1><div class="sub">${A.started_at
-          ? tr('{owner}님 앱 · {d}부터 모집', { owner: own(A.owner), d: md(new Date(A.started_at)) })
-          : tr('{owner}님 앱', { owner: own(A.owner) })}</div>${flowAt() ? headIntro() : ''}</div>`
+          ? tr('{owner}님 앱 · {d}부터 모집', { owner: A.mine ? ownMe() : own(A.owner), d: md(new Date(A.started_at)) })
+          : tr('{owner}님 앱', { owner: A.mine ? ownMe() : own(A.owner) })}</div>${flowAt() ? headIntro() : ''}</div>`
         + `<span class="chip">${tr(chip)}</span>`;
       $('#main').innerHTML = '<section class="panel rise" aria-label="앱 소개" style="padding:26px 30px 28px">'
         + `<div class="intro-top"><div class="label">앱 소개</div>${introTr()}</div>`
@@ -2925,6 +2929,11 @@
     $('main').addEventListener('change', (e) => {
       const c = e.target.closest('input[type="checkbox"][data-do]');
       if (c && c.checked) act(c.dataset.do, c);
+    });
+    $('main').addEventListener('input', (e) => {
+      if (e.target.id !== 'cmt') return;
+      const b = $('main button[data-do="comment"]');
+      if (b) b.disabled = e.target.value.trim() === ((J && J.mine && J.mine.comment) || '');
     });
     try { await load(); } catch (err) { console.warn('앱을 불러오지 못했어요', err); toast(tr('앱을 불러오지 못했어요')); A = null; }
     drawAll();
