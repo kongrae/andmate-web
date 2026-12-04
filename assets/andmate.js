@@ -2370,9 +2370,24 @@
     const openOnly = (n) => stops.forEach((el, i) => { el.open = i + 1 === n; });
     const fromHash = () => { const m = /^#s(\d\d)$/.exec(location.hash); return m ? Number(m[1]) : 0; };
     openOnly(fromHash() || 1);
+    // 앱 등록처럼 한 번에 한 정거장만 펼친다(2026-12-04 '출시 가이드도 바꿔'). details name이 없는 브라우저도 같게
+    stops.forEach((el) => el.addEventListener('toggle', () => {
+      if (el.open) stops.forEach((o) => { if (o !== el) o.open = false; });
+    }));
     document.querySelectorAll('.g-stop a[href^="#s"]').forEach((a) => a.addEventListener('click', () => {
       const el = stops[Number(a.getAttribute('href').slice(2)) - 1];
       if (el) el.open = true;
+    }));
+    // 같은 쪽에서 주소의 #s05만 바뀌어도 그 정거장을 펼친다
+    window.addEventListener('hashchange', () => { const n = fromHash(); if (n) openOnly(n); });
+    // 다음 정거장: 지금 것을 접고 다음 것을 펼쳐 그 머리로
+    document.querySelectorAll('.g-next').forEach((a) => a.addEventListener('click', (e) => {
+      const el = stops[Number(a.dataset.next) - 1];
+      if (!el) return;
+      e.preventDefault();
+      openOnly(Number(a.dataset.next));
+      history.replaceState(null, '', `#${el.id}`);
+      el.scrollIntoView({ block: 'start' });
     }));
     if (!signedIn()) return; // 로그인 전: HTML에 적힌 안내 그대로
     let app = null;
@@ -2394,7 +2409,7 @@
       li.classList.toggle('done', i + 1 < k);
       li.classList.toggle('cur', i + 1 === k);
     });
-    document.querySelectorAll('.g-st').forEach((el, i) => el.classList.toggle('now', i + 1 === k));
+    document.querySelectorAll('.g-st').forEach((el, i) => { el.classList.toggle('now', i + 1 === k); el.classList.toggle('done', i + 1 < k); });
     if (!fromHash()) openOnly(k);
     const q = app.id ? `?app=${encodeURIComponent(app.id)}` : '';
     const detail = {
