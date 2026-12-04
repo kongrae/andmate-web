@@ -852,13 +852,17 @@
     const finish = $('#finish');
     const intro = $('#app-intro'); // 앱 소개(선택, 300자). 앱 상세에 보인다
     let editId = null; // ?app=… 이면 그 앱 정보를 고친다
-    // 03 내 테스트 페이지 확인. 새 앱이나 패키지명을 바꾼 앱은 '등록 끝내기'를 누를 때 확인을 같이 적는다.
-    // 예시 모드: register.html?demo=page(그룹 가입 뒤) · done(다 끝)
-    const demo = live ? null : new URLSearchParams(location.search).get('demo');
+    // 2026-12-04 사용자 'C로 만들어': 네 단계 중 지금 단계(cur)만 펼치고, 오른쪽 그림도 그 단계 것을 보인다.
+    // 01 앱 정보 → 02 플레이 콘솔에 그룹 주소 → 03 내 테스트 페이지 확인(건너뛸 수 있음) → 04 모집 시작(테스터 모으기 화면으로)
+    // 03 내 테스트 페이지 확인. 새 앱이나 패키지명을 바꾼 앱은 '등록하고 테스터 모으기'를 누를 때 확인을 같이 적는다.
+    // 예시 모드: register.html?step=2 · demo=page(그룹 가입 뒤, 03) · done(다 끝, 04)
+    const params = new URLSearchParams(location.search);
+    const demo = live ? null : params.get('demo');
     let group = live ? !!(me && me.group_joined_at) : demo === 'page' || demo === 'done';
     let savedPkg = null; // 고치는 앱의 저장된 패키지명
     let okPkg = demo === 'done' ? D.newApp.pkg : null; // 서버에 확인이 적힌 패키지명
     let heldPkg = null; // 저장 전에 확인한 패키지명
+    let cur = 1;
     $('#pv-owner').innerHTML = tr('{owner}님 앱', { owner: own(live ? ownerName() : D.me.name) });
     if (live) {
       const id = appParam();
@@ -875,63 +879,123 @@
           saved.checked = true;
           $('.ttl').textContent = tr('앱 정보 고치기');
           document.title = tr('안드메이트 · 앱 정보 고치기');
-          finish.firstChild.textContent = tr('고친 내용 저장');
+          // 고칠 때는 01에서 바로 저장한다. 04(모집)와 진행 막대는 숨긴다
+          $('#next1').firstChild.textContent = tr('고친 내용 저장');
+          $('#s4').hidden = true;
+          $('#rg-prog').hidden = true;
           $('#del-row').hidden = false;
           $('#del-open').addEventListener('click', () => openDelete(a));
         } else {
           toast(tr('앱을 찾지 못했어요 · 새로 등록해요'));
         }
-      } else if (new URLSearchParams(location.search).get('from') === 'recruit') {
+      } else if (params.get('from') === 'recruit') {
         toast(tr('테스터를 모으려면 먼저 앱을 등록해 주세요'));
       }
     } else {
       name.value = D.newApp.name;
       pkg.value = D.newApp.pkg;
       intro.value = D.newApp.intro || '';
+      if (demo === 'page' || demo === 'done') saved.checked = true;
+      cur = demo === 'done' ? 4 : demo === 'page' ? 3 : Math.min(4, Math.max(1, Number(params.get('step')) || 1));
+      if (cur > 2) saved.checked = true;
     }
+    if (intro.value.trim()) $('#intro-box').open = true;
     $('#group-email').textContent = D.groupEmail;
+    $('#pc-group').textContent = D.groupEmail;
+    $('#pc-gurl').textContent = GROUP_PAGE.replace(/^https:\/\//, '');
     $('#pv-bar').innerHTML = seatBar(20, 0); // 새 요청은 20명으로 시작한다
     $('#copy-group').addEventListener('click', () => copyText(D.groupEmail));
-    const setSt = (el, kind, text) => {
-      el.className = 'st ' + kind;
-      el.innerHTML = kind === 'now' ? `<span class="sq blink" aria-hidden="true"></span>${tr(text)}` : tr(text);
-    };
-    const bar = (id, pct, blink) => {
-      const i = $(id);
-      i.style.width = pct + '%';
-      i.classList.toggle('blink', !!blink);
-    };
+    const PIC = { 1: ['#pic1', '테스터에게 이렇게 보여요'], 2: ['#pic2', '플레이 콘솔에서는 여기예요'], 3: ['#pic3', '이렇게 보이면 돼요'], 4: ['#pic1', '테스터에게 이렇게 보여요'] };
+    const ok1Now = () => name.value.trim().length > 0 && PKG.test(pkg.value.trim());
+    // 갈 수 있는 가장 먼 단계: 01이 덜 됐으면 01, 02 체크 전이면 02, 그다음은 04까지(03은 건너뛸 수 있다)
+    const maxStep = () => (!ok1Now() ? 1 : !saved.checked ? 2 : 4);
     function update() {
       const n = name.value.trim();
       const p = pkg.value.trim();
       const pkgOk = PKG.test(p);
       const ok1 = n.length > 0 && pkgOk;
-      setSt($('#st1'), ok1 ? 'done' : 'auto', ok1 ? '✓ 입력 끝' : '입력 중');
+      const max = maxStep();
+      if (cur > max) cur = max; // 이름·패키지명을 지우거나 02 체크를 풀면 그 단계로 돌아간다
       $('#pkg-hint').textContent = p && !pkgOk ? tr('점으로 나눈 영어 이름이에요. 플레이 콘솔의 패키지명과 똑같이 적어요') : ''; // 틀렸을 때만 보인다
       $('#pkg-hint').style.color = p && !pkgOk ? 'var(--lime)' : '';
       $('#pv-name').textContent = n || tr('앱 이름');
+      $('#pc-app').textContent = n || tr('앱 이름');
+      $('#pc-tname').textContent = n || tr('앱 이름');
+      $('#pc-turl').textContent = `play.google.com/apps/testing/${pkgOk ? p : 'kr.sample.app'}`;
       const say = intro.value.trim();
       $('#intro-count').textContent = `${intro.value.length}/300`;
       $('#pv-intro').textContent = say;
       $('#pv-intro').hidden = !say;
-      const done2 = saved.checked;
-      setSt($('#st2'), done2 ? 'done' : ok1 ? 'now' : 'auto', done2 ? '✓ 넣음' : ok1 ? '할 차례' : '기다리는 중');
-      $('#step2').classList.toggle('now', ok1 && !done2);
-      // 03은 확인 안 해도 등록은 끝낼 수 있다(확인 전엔 모집 시작만 멈춘다)
       const okPage = pkgOk && (p === okPkg || p === heldPkg);
-      const ready3 = ok1 && done2 && !okPage;
+      const done = [null, ok1, saved.checked, okPage, false];
+      for (let i = 1; i <= 4; i++) {
+        const s = $('#s' + i);
+        const open = i === cur;
+        s.classList.toggle('now', open);
+        s.classList.toggle('ahead', !open && i > max);
+        const row = s.querySelector('.rg-row');
+        row.disabled = open || i > max;
+        row.setAttribute('aria-expanded', String(open));
+        s.querySelector('.rg-body').hidden = !open;
+        const no = $('#no' + i);
+        no.textContent = (done[i] && !open ? '✓ ' : '') + '0' + i;
+        no.classList.toggle('dim', !open && !done[i]);
+        const seg = $('#seg' + i);
+        seg.className = done[i] ? 'on' : open ? 'half' : '';
+      }
+      $('#sum1').innerHTML = cur !== 1 && ok1 ? own(n) : '';
+      $('#sum2').textContent = cur !== 2 && saved.checked ? tr('넣음') : '';
+      $('#sum3').textContent = cur === 3 ? '' : okPage ? tr('열림 확인') : cur === 4 ? tr('나중에') : '';
+      $('#rg-no').textContent = '0' + cur;
+      // 03: 그룹 가입 → 테스트 페이지 열기. 확인 전이면 '나중에 할게요'로 넘어갈 수 있다
       $('#verify').innerHTML = verifyRows({ group, pageOk: okPage, pkg: p });
-      setSt($('#st3'), okPage ? 'done' : ready3 ? 'now' : 'auto', okPage ? '✓ 열림 확인' : ready3 ? '할 차례' : '기다리는 중');
-      $('#step3').classList.toggle('now', ready3);
       $('#verify-hint').hidden = okPage;
-      bar('#bar1', ok1 ? 100 : 50, !ok1);
-      bar('#bar2', done2 ? 100 : ok1 ? 50 : 0, ok1 && !done2);
-      bar('#bar3', okPage ? 100 : ok1 && done2 ? 50 : 0, ready3);
-      finish.setAttribute('aria-disabled', String(!(ok1 && done2)));
+      const n3 = $('#next3');
+      n3.className = (okPage || editId ? 'btn' : 'btn2') + ' rg-next';
+      n3.firstChild.textContent = tr(editId ? '고친 내용 저장' : okPage ? '다음' : '나중에 할게요');
+      // 오른쪽 그림
+      const [pic, title] = PIC[cur];
+      ['#pic1', '#pic2', '#pic3'].forEach((q) => { $(q).hidden = q !== pic; });
+      $('#pic-title').textContent = tr(title);
+      $('#pic-link').hidden = cur !== 2;
+      finish.setAttribute('aria-disabled', String(!(ok1 && saved.checked)));
+    }
+    function go(n) {
+      if (n === cur) return;
+      if (n > maxStep()) {
+        toast(tr(maxStep() === 1 ? '앱 이름과 패키지명을 먼저 적어 주세요' : '플레이 콘솔에 그룹 주소를 넣고 체크해 주세요'));
+        return;
+      }
+      cur = n;
+      update();
+      // 펼친 단계가 화면 밖이면 그 단계 머리로(폰에서 '다음'을 누르면 아래 단계가 열린다)
+      const r = $('#s' + n).getBoundingClientRect();
+      if (r.top < 0 || r.top > innerHeight - 160) $('#s' + n).scrollIntoView({ block: 'start' });
+      if (n === 1 && !name.value.trim()) name.focus({ preventScroll: true });
     }
     [name, pkg, intro].forEach((el) => el.addEventListener('input', update));
+    [name, pkg].forEach((el) => el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('#next1').click(); }
+    }));
     saved.addEventListener('change', update);
-    const step3 = $('#step3');
+    document.querySelectorAll('.rg-row').forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.go))));
+    $('#next1').addEventListener('click', (e) => {
+      e.preventDefault();
+      if (editId) { save(); return; }
+      if (!ok1Now()) {
+        toast(tr('앱 이름과 패키지명을 먼저 적어 주세요'));
+        (name.value.trim() ? pkg : name).focus();
+        return;
+      }
+      go(2);
+    });
+    $('#next2').addEventListener('click', (e) => {
+      e.preventDefault();
+      if (!saved.checked) { toast(tr('넣고 나서 ‘셋 다 했어요’를 체크해 주세요')); return; }
+      go(3);
+    });
+    $('#next3').addEventListener('click', (e) => { e.preventDefault(); if (editId) save(); else go(4); });
+    const step3 = $('#s3');
     step3.addEventListener('click', (e) => verifyOpen(e, step3, pkg.value.trim()));
     step3.addEventListener('change', async (e) => {
       const c = e.target.closest('input[type="checkbox"][data-do]');
@@ -965,10 +1029,9 @@
       try { await api.markPageOk(id); } catch (err) { console.warn('테스트 페이지 확인을 적지 못했어요', err); }
     };
     let busy = false;
-    finish.addEventListener('click', async (e) => {
-      e.preventDefault();
-      if (finish.getAttribute('aria-disabled') === 'true') {
-        toast(tr(PKG.test(pkg.value.trim()) && name.value.trim() ? '플레이 콘솔에 그룹 주소를 넣고 체크해 주세요' : '앱 이름과 패키지명을 먼저 적어 주세요'));
+    async function save() {
+      if (!(ok1Now() && saved.checked)) {
+        toast(tr(ok1Now() ? '플레이 콘솔에 그룹 주소를 넣고 체크해 주세요' : '앱 이름과 패키지명을 먼저 적어 주세요'));
         return;
       }
       if (!live) {
@@ -995,7 +1058,8 @@
         toast(saveError(err, editId ? '저장' : '등록', '이미 등록된 패키지명이에요'));
         busy = false;
       }
-    });
+    }
+    finish.addEventListener('click', (e) => { e.preventDefault(); save(); });
     update();
   }
 
