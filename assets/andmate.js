@@ -1125,7 +1125,8 @@
           ? `<a class="lime" href="${swapHref(o.request_id, 'owe')}" style="font-weight:700"><span translate="no">${esc(o.app)}</span> →</a>`
           : `<b class="lime" translate="no">${esc(o.app)}</b>`) + '</div>').join('')
       + (P.owe.some((o) => !o.app)
-        ? `<div class="prow"><span class="muted">${tr('그 밖에 {n}명 · 모집 중인 앱이 생기면 알려 줘요', { n: P.owe.filter((o) => !o.app).length })}</span></div>` : '')
+        // 위에 지금 갚을 수 있는 사람이 없으면 '그 밖에' 없이(2026-12-05 실제 계정 점검: 이름 없이 '그 밖에 6명'만 보였다)
+        ? `<div class="prow"><span class="muted">${tr(P.owe.some((o) => o.app) ? '그 밖에 {n}명 · 모집 중인 앱이 생기면 알려 줘요' : '{n}명 · 모집 중인 앱이 생기면 알려 줘요', { n: P.owe.filter((o) => !o.app).length })}</span></div>` : '')
       + group('받을 품앗이', P.receive.length)
       + P.receive.map((r) => `<div class="prow"><b translate="no">${esc(r.who)}</b><span class="muted">내 다음 앱을 해 줄 차례</span></div>`).join('')
       + group('갚는 중', P.repaying.length)
@@ -2188,7 +2189,7 @@
         + li(2, t(tr('밖에 알리기'), tr('이 주소를 보내면 바로 참여 화면이 열려요')) + addr())
         + li(3, t(tr('설치 전인 사람 챙기기'), todo ? tr('{n}명 · 알림은 저절로 가요', { n: todo }) : tr('설치 전인 사람이 없어요')))
         + '</ol>'
-        + `<p class="hint" style="margin-top:14px">${tr('12명이 모이면 07 14일로 넘어가요')} · <a href="recruit${q}" class="tlink">${tr('모집 인원·할 말 고치기')}</a></p>`;
+        + `<p class="hint" style="margin-top:14px">${tr('12명이 모이면 07 14일 테스트로 넘어가요')} · <a href="recruit${q}" class="tlink">${tr('모집 인원·할 말 고치기')}</a></p>`;
       return [body, gatherPic(2, 3, todo, '설치 전')];
     }
     function stop7() {
@@ -2837,7 +2838,7 @@
       $('#head').innerHTML = `<span class="tile" aria-hidden="true">${tileOf(A.app)}</span>`
         + `<div style="min-width:0"><h1 translate="no">${esc(A.app)}</h1><div class="sub">${A.started_at
           ? tr('{owner}님 앱 · {d}부터 모집', { owner: own(A.owner), d: md(new Date(A.started_at)) })
-          : tr('{owner}님 앱', { owner: own(A.owner) })}</div>${headIntro()}</div>`
+          : tr('{owner}님 앱', { owner: own(A.owner) })}</div>${flowAt() ? headIntro() : ''}</div>`
         + `<span class="chip">${tr(chip)}</span>`;
       $('#main').innerHTML = '<section class="panel rise" aria-label="앱 소개" style="padding:26px 30px 28px">'
         + `<div class="intro-top"><div class="label">앱 소개</div>${introTr()}</div>`
@@ -2858,7 +2859,8 @@
       $('#side').classList.toggle('now', now);
       $('#side').innerHTML = html;
     }
-    // 앱 이름 아래 소개 첫 줄(2026-12-04 점검 8번: 무슨 앱인지 모른 채 참여 단계부터 봤다). 전체 소개는 아래 판 그대로
+    // 앱 이름 아래 소개 첫 줄(2026-12-04 점검 8번: 무슨 앱인지 모른 채 참여 단계부터 봤다). 전체 소개는 아래 판 그대로.
+    // 참여 흐름이 아닐 때(내 앱 · 다 참 · 모집 끝 · 그만둠)는 앱 소개 판이 바로 아래라 겹쳐서 뺀다(2026-12-05 실제 계정 점검)
     function headIntro() {
       const first = (A.intro || '').split('\n').map((l) => l.trim()).find(Boolean);
       return first ? `<p class="head-intro" translate="no">${esc(first)}</p>` : '';
@@ -2928,7 +2930,8 @@
     drawAll();
     // 다른 앱 셋(모자란 순)
     try {
-      const rows = live ? await api.browse() : D.browse;
+      // 내 앱 카드는 출시 진행으로 가게 내 앱 목록도 같이 읽는다(2026-12-05 실제 계정 점검: 앱 상세에서는 내 앱이 남의 앱처럼 보였다)
+      const [rows] = await Promise.all([live ? api.browse() : D.browse, loadMine()]);
       const list = rows.filter((b) => !A || b.request_id !== A.request_id).slice(0, 3);
       if (list.length) {
         $('#other-cards').innerHTML = list.map((b, k) => appCard(b, k)).join('');
