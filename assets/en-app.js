@@ -19,7 +19,9 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '위치': 'Breadcrumb',
   '로그인을 시작하지 못했어요': "Couldn't start sign-in",
   '로그인하지 못했어요 · 다시 해 주세요': "Couldn't sign in · Please try again",
-  'AndMate 회원': 'AndMate member', // 서버가 이름 없는 사람에게 붙이는 기본 이름
+  '안드메이트 회원': 'AndMate member', // 서버가 이름 없는 사람에게 붙이는 기본 이름
+  '안드메이트': 'AndMate', // 한국어 화면 이름(동적 제목 앞머리)
+  '안드메이트 폰 앱 QR': 'AndMate phone app QR',
   '나': 'Me',
 
   // 개발용 안내 줄(맥 안 서버에 붙었을 때만)
@@ -59,13 +61,13 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '이미 요청을 올린 앱이에요': 'You already posted a request for this app',
 
   // 폰 앱 받기(QR)
-  'AndMate 테스트 참여 페이지 열기': 'Open the AndMate test page',
+  '안드메이트 테스트 참여 페이지 열기': 'Open the AndMate test page',
   '서비스 그룹': 'AndMate group',
   '{group} 가입 뒤 카메라로 비춰요': 'Join the {group}, then scan with your camera',
   '{group} 가입 뒤<br>카메라로 비춰 받아요': 'Join the {group},<br>then scan to get it',
   '폰 앱 받기': 'Get the phone app',
   '테스트는 폰 앱에서': 'Testing happens in the phone app',
-  'AndMate 폰 앱이 아직 없으면': 'No AndMate phone app yet?',
+  '안드메이트 폰 앱이 아직 없으면': 'No AndMate phone app yet?',
   '폰 카메라로 비춰서 받아요.': 'Scan with your phone camera.',
 
   // 자리 막대·앱 카드
@@ -109,7 +111,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '앱 만들기': 'Create app',
   '비공개 트랙': 'Closed track',
   '첫 검토': 'First review',
-  'AndMate 등록': 'Add to AndMate',
+  '안드메이트 등록': 'Add to AndMate',
   '테스터 12명': '12 testers',
   '출시 신청': 'Apply for production',
   '심사 결과': 'Review result',
@@ -121,13 +123,13 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '~7일': '~7 days',
 
   // ---------- 내 앱 ----------
-  'AndMate · 내 앱': 'AndMate · My apps',
+  '안드메이트 · 내 앱': 'AndMate · My apps',
   '오늘 할 일': 'To do today',
   '시작하기': 'Get started',
   '2~5일': '2–5 days',
   '앱 올리기': 'Add an app',
   // 처음 온 사람 오늘 할 일(2026-12-03 캔버스 '처음 온 사람' C)
-  '먼저, AndMate 그룹에<br><span class="lime">한 번</span> 가입해요': 'First, join the AndMate group <span class="lime">once</span>',
+  '먼저, 안드메이트 그룹에<br><span class="lime">한 번</span> 가입해요': 'First, join the AndMate group <span class="lime">once</span>',
   '가입하면 모든 앱 테스트가 열려요': 'Joining opens testing for every app',
   '이제 <span class="lime">내 앱</span>을 올려요': 'Now list <span class="lime">your app</span>',
   '플레이 콘솔에 비공개 테스트가 있으면 바로 돼요': 'Ready now if your closed test is set up in Play Console',
@@ -212,7 +214,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '14일 채운 테스터': 'Completed 14 days',
 
   // ---------- 앱 등록 ----------
-  'AndMate · 앱 등록': 'AndMate · Register app',
+  '안드메이트 · 앱 등록': 'AndMate · Register app',
   '앱 등록': 'Register app',
   '등록 진행': 'Registration progress',
   '앱 정보': 'App info',
@@ -241,7 +243,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '테스터에게 보이는 모습': 'What testers see',
   '테스터에게 이렇게 보여요': 'Testers see this',
   '앱 정보 고치기': 'Edit app info',
-  'AndMate · 앱 정보 고치기': 'AndMate · Edit app info',
+  '안드메이트 · 앱 정보 고치기': 'AndMate · Edit app info',
   '고친 내용 저장': 'Save changes',
   '고친 내용을 저장했어요': 'Changes saved',
   '앱을 찾지 못했어요 · 새로 등록해요': "Couldn't find the app · Register it as new",
@@ -292,7 +294,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '지우지 못했어요 · 잠시 뒤 다시 해 주세요': "Couldn't delete · Try again in a moment",
 
   // ---------- 테스터 모으기 ----------
-  'AndMate · 테스터 모으기': 'AndMate · Find testers',
+  '안드메이트 · 테스터 모으기': 'AndMate · Find testers',
   '테스터 모으기': 'Find testers',
   '모집 인원': 'Tester spots',
   '모집 인원 자세히': 'About tester spots',
@@ -341,7 +343,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '요청을 올렸어요 · 오늘부터 모집해요': 'Request posted · Recruiting starts today',
 
   // ---------- 출시 신청(신청서 답 초안) ----------
-  'AndMate · 출시 신청': 'AndMate · Apply for production',
+  '안드메이트 · 출시 신청': 'AndMate · Apply for production',
   '신청서 답 초안': 'Answer drafts',
   '답 언어': 'Answer language',
   '신청 순서': 'Steps to apply',
@@ -378,11 +380,11 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '떨어진 것을 적었어요 · 오늘부터 14일 더 테스트하고 다시 신청해요. 테스터들에게 부탁 알림을 보냈어요': 'Marked as not approved · Test 14 more days from today, then apply again. We asked your testers to keep it',
 
   // ---------- 내 앱 진행판 ----------
-  'AndMate · 내 앱 진행판': 'AndMate · App progress',
+  '안드메이트 · 내 앱 진행판': 'AndMate · App progress',
   '한 줄 결론': 'Summary',
   '참여자': 'Testers',
   '참여자 자세히': 'About testers',
-  '<b class="lime">챙길 사람</b>은 참여하고 사흘이 지나도 설치 전인 테스터예요. AndMate가 알림을 저절로 보내요. 약속 기록은 그 사람이 다른 앱 테스트를 14일 채운 수예요. 요청자는 테스터를 내보내지 않아요.':
+  '<b class="lime">챙길 사람</b>은 참여하고 사흘이 지나도 설치 전인 테스터예요. 안드메이트가 알림을 저절로 보내요. 약속 기록은 그 사람이 다른 앱 테스트를 14일 채운 수예요. 요청자는 테스터를 내보내지 않아요.':
     "<b class=\"lime\">Need a nudge</b> means joined 3+ days ago and still not installed. AndMate reminds them for you. Track record is how many other app tests they completed for 14 days. You can't remove testers.",
   '이름': 'Name',
   '참여한 날': 'Joined',
@@ -394,7 +396,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '한 줄 의견': 'One-line feedback',
   '신청서에서 보기 ›': 'View in application ›',
   '받을 품앗이 자세히': 'About swaps to receive',
-  '내가 먼저 해 줬는데 아직 내 앱을 시작하지 않은 사람이에요. 내 앱을 올리면 이분들이 테스트해 줄 차례예요. AndMate가 알림을 보내요.': "People you tested for who haven't tested your app yet. Post your app and it's their turn. AndMate lets them know.",
+  '내가 먼저 해 줬는데 아직 내 앱을 시작하지 않은 사람이에요. 내 앱을 올리면 이분들이 테스트해 줄 차례예요. 안드메이트가 알림을 보내요.': "People you tested for who haven't tested your app yet. Post your app and it's their turn. AndMate lets them know.",
   '밖에서 테스터 모으기': 'Find testers outside AndMate',
   '카톡·커뮤니티에 올릴 글이에요': 'A post to share in chats and communities',
   '문구와 링크 복사': 'Copy text and link',
@@ -443,10 +445,10 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '진행판을 불러오지 못했어요': "Couldn't load progress",
 
   // ---------- 둘러보기 ----------
-  'AndMate · 지금 테스터를 모으는 앱': 'AndMate · Apps looking for testers',
+  '안드메이트 · 지금 테스터를 모으는 앱': 'AndMate · Apps looking for testers',
   '구글 플레이 비공개 테스트 테스터를 모으는 앱 목록이에요. 앱을 누르면 소개를 보고 바로 테스터 신청을 할 수 있어요. 먼저 테스트해 주면, 그 개발자가 내 앱을 테스트해 줄 차례가 돼요.':
     'Apps looking for Google Play closed testing testers. Tap one to read about it and join as a tester. Test first, and that developer takes a turn testing your app.',
-  'AndMate · 구글 플레이 비공개 테스트 품앗이 · 테스터 12명, 14일': 'AndMate · Google Play closed testing swap · 12 testers, 14 days',
+  '안드메이트 · 구글 플레이 비공개 테스트 품앗이 · 테스터 12명, 14일': 'AndMate · Google Play closed testing swap · 12 testers, 14 days',
   '지금 테스터를 모으는 앱': 'Apps looking for testers',
   '앱을 누르면 소개를 보고 바로 신청해요.': 'Tap an app to read about it and join.',
   '정렬': 'Sort',
@@ -464,10 +466,10 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '지금 테스터를 모으는 앱이 없어요. 내 앱을 올리면 여기에 보여요.': 'No apps are looking for testers right now. Add yours and it shows up here.',
 
   // ---------- 앱 상세 ----------
-  'AndMate · 앱': 'AndMate · App',
+  '안드메이트 · 앱': 'AndMate · App',
   '구글 플레이 비공개 테스트 테스터를 모으는 앱이에요. 앱 소개를 보고 바로 테스터 신청을 할 수 있어요. 먼저 테스트해 주면, 그 개발자가 내 앱을 테스트해 줄 차례가 돼요.':
     'An app looking for Google Play closed testing testers. Read about it and join as a tester. Test first, and that developer takes a turn testing your app.',
-  'AndMate · 테스터를 모으는 앱': 'AndMate · App looking for testers',
+  '안드메이트 · 테스터를 모으는 앱': 'AndMate · App looking for testers',
   '앱 소개를 보고 바로 테스터 신청을 할 수 있어요. 먼저 테스트해 주면, 그 개발자가 내 앱을 테스트해 줄 차례가 돼요.': 'Read about the app and join as a tester. Test first, and that developer takes a turn testing your app.',
   '모집 현황': 'Recruiting',
   '테스터 신청': 'Join as a tester',
@@ -526,7 +528,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '한 번이면 모든 앱이 열려요': 'Once, and every app opens',
   '테스트 페이지에서 한 번 눌러요': 'One tap on the testing page',
   '플레이 스토어에서 받기': 'Get it on Google Play',
-  '받으면 AndMate 폰 앱이 설치를 확인해요. 확인돼야 14일이 시작돼요.': 'Once installed, the AndMate phone app confirms it. The 14 days start after that.',
+  '받으면 안드메이트 폰 앱이 설치를 확인해요. 확인돼야 14일이 시작돼요.': 'Once installed, the AndMate phone app confirms it. The 14 days start after that.',
   '테스터 되기를 하면 스토어에 보여요': 'It shows up on the store after you become a tester',
   '참여하면 받는 링크가 여기 생겨요': 'The download link shows up here once you join',
   '구글로 시작하고 참여하기': 'Sign in with Google and join',
@@ -565,11 +567,11 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '테스트 페이지 열기': 'Open test page',
   '테스터 되기를 했어요': 'I became a tester',
   '폰에서': 'On your phone',
-  '폰에 설치하고, AndMate 폰 앱에서 확인해요': 'Install it, then check in the AndMate phone app',
+  '폰에 설치하고, 안드메이트 폰 앱에서 확인해요': 'Install it, then check in the AndMate phone app',
   '폰 앱 홈에서 이 앱을 누르면 설치를 바로 확인해요. 확인돼야 14일이 인정돼요.': 'Tap this app on the phone app home to check the install. The 14 days count only after that.',
   '플레이에서 설치하기': 'Install from Play',
   '테스터 된 날': 'Became a tester',
-  'AndMate · 앱을 찾지 못했어요': 'AndMate · App not found',
+  '안드메이트 · 앱을 찾지 못했어요': 'AndMate · App not found',
   '찾지 못한 앱': 'App not found',
   '앱을 찾지 못했어요': 'App not found',
   '모집이 끝났거나 지운 앱일 수 있어요.': 'Recruiting may have ended, or the app was deleted.',

@@ -48,7 +48,7 @@ window.ANDMATE = {
     ],
     questions: [
       {
-        ko: { q: '테스터는 어떻게 모았나요?', a: '안드로이드 개발자들이 서로의 앱을 테스트해 주는 서비스(AndMate)에서 테스터 14명을 모았어요. 14일 동안 이어서 비공개 테스트를 했어요.', src: '기록에서 가져온 내용이에요 · 테스터 수, 참여 기간' },
+        ko: { q: '테스터는 어떻게 모았나요?', a: '안드로이드 개발자들이 서로의 앱을 테스트해 주는 서비스(안드메이트)에서 테스터 14명을 모았어요. 14일 동안 이어서 비공개 테스트를 했어요.', src: '기록에서 가져온 내용이에요 · 테스터 수, 참여 기간' },
         en: { q: 'How did you recruit testers?', a: 'We recruited 14 testers through AndMate, a service where Android developers test each other\'s apps. The closed test ran for 14 days in a row.', src: 'From your records · tester count, test period' },
       },
       {
@@ -66,7 +66,7 @@ window.ANDMATE = {
       },
       {
         more: true,
-        ko: { q: '테스터를 모으기는 얼마나 쉬웠나요?', a: 'AndMate에 요청을 올린 뒤 9일 만에 12명이 모였어요. 개발자끼리 서로 테스트해 주는 방식이라 어렵지 않았어요.', src: '기록에서 가져온 내용이에요 · 모집 기간' },
+        ko: { q: '테스터를 모으기는 얼마나 쉬웠나요?', a: '안드메이트에 요청을 올린 뒤 9일 만에 12명이 모였어요. 개발자끼리 서로 테스트해 주는 방식이라 어렵지 않았어요.', src: '기록에서 가져온 내용이에요 · 모집 기간' },
         en: { q: 'How easy was it to recruit testers?', a: 'After posting the request on AndMate, 12 testers joined within 9 days. Developers test each other\'s apps there, so it was not hard.', src: 'From your records · recruiting period' },
       },
       { more: true, write: true, ko: { q: '누구를 위한 앱인가요?', ph: '직접 써 주세요', src: '' }, en: { q: 'Who is the app for?', ph: 'Write this yourself', src: '' } },

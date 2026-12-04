@@ -83,7 +83,7 @@
   }
 
   var ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
-  var META = /^(description|og:title|og:description|og:image:alt|twitter:title|twitter:description)$/;
+  var META = /^(description|og:site_name|og:title|og:description|og:image:alt|twitter:title|twitter:description)$/;
   var SKIP = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, CODE: 1, PRE: 1, TEXTAREA: 1 };
   var HAN = /[가-힣]/;
   function skipEl(el) {

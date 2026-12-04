@@ -5,11 +5,11 @@
 // 한국어 HTML을 고치면 여기 열쇠도 같이 고친다(헤드리스 크롬 ?lang=en&i18n-debug로 빠진 글을 찾는다).
 window.AM_EN = Object.assign(window.AM_EN || {}, {
   // ---------- 공통(글 페이지 머리) ----------
-  'AndMate · 구글 플레이 비공개 테스트 품앗이 · 테스터 12명, 14일': 'AndMate · Google Play closed testing swap · 12 testers, 14 days',
+  '안드메이트 · 구글 플레이 비공개 테스트 품앗이 · 테스터 12명, 14일': 'AndMate · Google Play closed testing swap · 12 testers, 14 days',
 
   // ---------- 소개(index) ----------
-  'AndMate · 구글 플레이 비공개 테스트 12명·14일, 개발자끼리 품앗이': 'AndMate · Google Play closed testing: 12 testers, 14 days, swapped between developers',
-  '구글 플레이 개인 개발자 계정은 프로덕션 출시 전에 테스터 12명이 14일 동안 비공개 테스트에 참여해야 해요. AndMate는 개발자끼리 서로의 앱을 테스트해 주는 무료 품앗이 서비스예요. 크레딧도 점수도 없이, 내 앱을 해 준 사람의 앱을 내가 해 줘요.':
+  '안드메이트 · 구글 플레이 비공개 테스트 12명·14일, 개발자끼리 품앗이': 'AndMate · Google Play closed testing: 12 testers, 14 days, swapped between developers',
+  '구글 플레이 개인 개발자 계정은 프로덕션 출시 전에 테스터 12명이 14일 동안 비공개 테스트에 참여해야 해요. 안드메이트는 개발자끼리 서로의 앱을 테스트해 주는 무료 품앗이 서비스예요. 크레딧도 점수도 없이, 내 앱을 해 준 사람의 앱을 내가 해 줘요.':
     "New Google Play personal developer accounts need 12 testers in closed testing for 14 days before going to production. AndMate is a free test swap where developers test each other's apps. No credits, no points: you test the app of whoever tested yours.",
   '구글 플레이 비공개 테스트 품앗이': 'Google Play closed testing swap',
   '테스터 <span class="lime">12명</span>, <span class="lime">14일</span>.<br>개발자끼리<br>주고받아요.':
@@ -36,7 +36,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '해 준 만큼 받아요': 'Get back what you give',
   '12명 · 14일 채우면': 'Once 12 testers reach 14 days',
   '앱마다 따로 가입하지 않아요': 'No separate sign-up for each app',
-  'AndMate 테스터 그룹': 'AndMate testers group',
+  '안드메이트 테스터 그룹': 'AndMate testers group',
   '처음 <b>1</b>번만 가입하면': 'Just <b>1</b> sign-up',
   '이 앱들 모두<br><span class="lime">테스터 명단에 등록</span>': 'All these apps<br><span class="lime">list you as a tester</span>',
   '+ 앞으로 올라올 앱도': '+ every app added later',
@@ -57,7 +57,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
 
   // ---------- 출시 가이드(guide) ----------
   '구글 플레이 첫 앱부터 정식 출시까지': 'From your first Google Play app to production launch', // 구조화 데이터(HowTo) 이름
-  'AndMate · 출시 가이드 · 구글 플레이 첫 앱부터 정식 출시까지': 'AndMate · Release guide · From your first Google Play app to production launch',
+  '안드메이트 · 출시 가이드 · 구글 플레이 첫 앱부터 정식 출시까지': 'AndMate · Release guide · From your first Google Play app to production launch',
   '구글 플레이 개인 개발자 계정으로 첫 앱을 정식 출시하는 길을 열 정거장으로 정리했어요. 개발자 계정, 앱 콘텐츠, 비공개 테스트 트랙, 테스터 12명과 14일, 프로덕션 액세스 신청, 심사, 정식 출시까지 할 일과 막히는 곳을 알려 드려요.':
     'The path to launching your first app on a Google Play personal developer account, in ten stops. Developer account, app content, closed testing track, 12 testers and 14 days, applying for production access, review and production launch: what to do at each stop and where people get stuck.',
   '출시 가이드': 'Release guide',
@@ -69,13 +69,13 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '열 정거장 노선도': 'Route map of ten stops',
   // 노선도 구간과 정거장(짧은 글이라 감싼 요소 통째로)
   '준비 · 플레이 콘솔<span class="mono">2~5일</span>': 'Prep · Play Console<span class="mono">2–5 days</span>',
-  '함께 · AndMate<span class="mono">3주쯤</span>': 'Together · AndMate<span class="mono">~3 weeks</span>',
+  '함께 · 안드메이트<span class="mono">3주쯤</span>': 'Together · AndMate<span class="mono">~3 weeks</span>',
   '출시<span class="mono">1~2주</span>': 'Launch<span class="mono">1–2 weeks</span>',
   '<span class="g-node mono">01</span><b>개발자 계정</b><span class="g-time mono">1~3일</span>': '<span class="g-node mono">01</span><b>Developer account</b><span class="g-time mono">1–3 days</span>',
   '<span class="g-node mono">02</span><b>앱 만들기</b><span class="g-time mono">하루</span>': '<span class="g-node mono">02</span><b>Create app</b><span class="g-time mono">1 day</span>',
   '<span class="g-node mono">03</span><b>비공개 트랙</b><span class="g-time mono">1시간</span>': '<span class="g-node mono">03</span><b>Closed track</b><span class="g-time mono">1 hour</span>',
   '<span class="g-node mono">04</span><b>첫 검토</b><span class="g-time mono">몇 시간~7일</span>': '<span class="g-node mono">04</span><b>First review</b><span class="g-time mono">Hours to 7 days</span>',
-  '<span class="g-node mono">05</span><b>AndMate 등록</b><span class="g-time mono">5분</span>': '<span class="g-node mono">05</span><b>Add to AndMate</b><span class="g-time mono">5 min</span>',
+  '<span class="g-node mono">05</span><b>안드메이트 등록</b><span class="g-time mono">5분</span>': '<span class="g-node mono">05</span><b>Add to AndMate</b><span class="g-time mono">5 min</span>',
   '<span class="g-node mono">06</span><b>테스터 12명</b><span class="g-time mono">며칠</span>': '<span class="g-node mono">06</span><b>12 testers</b><span class="g-time mono">A few days</span>',
   '<span class="g-node mono">07</span><b>14일</b><span class="g-time mono">14일</span>': '<span class="g-node mono">07</span><b>14 days</b><span class="g-time mono">14 days</span>',
   '<span class="g-node mono">08</span><b>출시 신청</b><span class="g-time mono">30분</span>': '<span class="g-node mono">08</span><b>Apply for production</b><span class="g-time mono">30 min</span>',
@@ -121,7 +121,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '<span class="last">게시 개요</span>': '<span class="last">Publishing overview</span>',
   '· 대시보드에 남은 할 일이 있으면 전송 버튼이 잠겨요.': '· If the dashboard still has tasks left, the send button stays locked.',
   // 05
-  '<span class="mono stepno">05</span><h2>AndMate에 앱 올리기</h2><span class="zone">함께 · AndMate</span><span class="chip">5분</span><i class="g-arr" aria-hidden="true"></i>':
+  '<span class="mono stepno">05</span><h2>안드메이트에 앱 올리기</h2><span class="zone">함께 · 안드메이트</span><span class="chip">5분</span><i class="g-arr" aria-hidden="true"></i>':
     '<span class="mono stepno">05</span><h2>Add your app to AndMate</h2><span class="zone">Together · AndMate</span><span class="chip">5 min</span><i class="g-arr" aria-hidden="true"></i>',
   '내 앱 › 새 앱 올리기(이름 · 패키지명)': 'My apps › Add a new app (name · package name)',
   '그룹 주소를 넣고 검토까지 보냈는지 체크': 'Check that you added the group address and sent it for review',
@@ -131,7 +131,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '· 갚을 품앗이가 남아 있으면 갚은 뒤에 모집이 시작돼요.': '· If you still owe a swap back, recruiting starts after you test back.',
   '앱 올리기 →': 'Add an app\u00a0→',
   // 06
-  '<span class="mono stepno">06</span><h2>테스터 12명 모으기</h2><span class="zone">함께 · AndMate</span><span class="chip">며칠</span><i class="g-arr" aria-hidden="true"></i>':
+  '<span class="mono stepno">06</span><h2>테스터 12명 모으기</h2><span class="zone">함께 · 안드메이트</span><span class="chip">며칠</span><i class="g-arr" aria-hidden="true"></i>':
     '<span class="mono stepno">06</span><h2>Find 12 testers</h2><span class="zone">Together · AndMate</span><span class="chip">A few days</span><i class="g-arr" aria-hidden="true"></i>',
   '먼저 남의 앱을 테스트하면 그 사람이 내 앱을 해 줘요': "Test someone's app first, and they test yours",
   '진행판 ‘밖에서 테스터 모으기’의 글로 알리기': 'Spread the word with the post in “Find testers outside AndMate” on the progress board',
@@ -139,10 +139,10 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '<span>내 앱</span><i aria-hidden="true">›</i><span class="last">진행판</span>': '<span>My apps</span><i aria-hidden="true">›</i><span class="last">Progress</span>',
   '· 중간에 빠지는 사람이 있어서 12명보다 두세 명 더 모으는 게 안전해요.': "· Some people drop out midway, so it's safer to get two or three more than 12.",
   // 07
-  '<span class="mono stepno">07</span><h2>14일 이어서 채우기</h2><span class="zone">함께 · AndMate</span><span class="chip">14일</span><i class="g-arr" aria-hidden="true"></i>':
+  '<span class="mono stepno">07</span><h2>14일 이어서 채우기</h2><span class="zone">함께 · 안드메이트</span><span class="chip">14일</span><i class="g-arr" aria-hidden="true"></i>':
     '<span class="mono stepno">07</span><h2>Complete 14 days in a row</h2><span class="zone">Together · AndMate</span><span class="chip">14 days</span><i class="g-arr" aria-hidden="true"></i>',
   '12명 이상이 14일 동안 이어서 참여': '12 or more testers stay opted in for 14 days in a row',
-  'AndMate 폰 앱이 설치를 확인하고 날을 세요': 'The AndMate phone app checks installs and counts the days',
+  '안드메이트 폰 앱이 설치를 확인하고 날을 세요': 'The AndMate phone app checks installs and counts the days',
   '공식 숫자는 플레이 콘솔 대시보드에서 봐요': 'The official numbers are on the Play Console dashboard',
   '<span>대시보드</span><i aria-hidden="true">›</i><span class="last">프로덕션 액세스 신청</span>': '<span>Dashboard</span><i aria-hidden="true">›</i><span class="last">Apply for production</span>',
   '· 12명 아래로 떨어지면 플레이 콘솔의 날 수가 다시 시작될 수 있어요.': '· If you drop below 12 testers, the day count in Play Console may start over.',
@@ -150,9 +150,9 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '<span class="mono stepno">08</span><h2>프로덕션 액세스 신청</h2><span class="zone">출시</span><span class="chip">30분</span><i class="g-arr" aria-hidden="true"></i>':
     '<span class="mono stepno">08</span><h2>Apply for production access</h2><span class="zone">Launch</span><span class="chip">30 min</span><i class="g-arr" aria-hidden="true"></i>',
   '플레이 콘솔의 신청 질문에 답하기': 'Answer the application questions in Play Console',
-  'AndMate 출시 신청 화면의 답 초안 복사': "Copy the draft answers from AndMate's Apply for production screen",
+  '안드메이트 출시 신청 화면의 답 초안 복사': "Copy the draft answers from AndMate's Apply for production screen",
   "'신청했어요'를 누르면 테스터에게 결과까지 두세요 알림": "Tap 'I applied' and your testers are asked to keep the app until the result",
-  '· 고친 점은 AndMate가 알 수 없어요. 한 줄 의견을 보고 직접 적어요.': "· AndMate can't know what you changed. Read the one-line feedback and write it yourself.",
+  '· 고친 점은 안드메이트가 알 수 없어요. 한 줄 의견을 보고 직접 적어요.': "· AndMate can't know what you changed. Read the one-line feedback and write it yourself.",
   '출시 신청 →': 'Apply for production\u00a0→',
   // 09
   '<span class="mono stepno">09</span><h2>심사 결과</h2><span class="zone">출시</span><span class="chip">보통 7일 안</span><i class="g-arr" aria-hidden="true"></i>':
@@ -160,7 +160,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '통과하면 10 정식 출시로': 'If approved, go on to 10 Production launch',
   '추가 테스트가 필요하면 검토일부터 14일 더 하고 다시 신청': 'If more testing is needed, test 14 more days from the review date and apply again',
   '<span class="last">대시보드</span>': '<span class="last">Dashboard</span>',
-  '· 떨어져도 처음부터가 아니에요. AndMate가 검토일부터 다시 세고 테스터에게 14일 더 부탁해요.': "· Not approved doesn't mean starting over. AndMate counts again from the review date and asks your testers for 14 more days.",
+  '· 떨어져도 처음부터가 아니에요. 안드메이트가 검토일부터 다시 세고 테스터에게 14일 더 부탁해요.': "· Not approved doesn't mean starting over. AndMate counts again from the review date and asks your testers for 14 more days.",
   // 10
   '<span class="mono stepno">10</span><h2>정식 출시</h2><span class="zone">출시</span><span class="chip">몇 시간~7일</span><i class="g-arr" aria-hidden="true"></i>':
     '<span class="mono stepno">10</span><h2>Production launch</h2><span class="zone">Launch</span><span class="chip">Hours to 7 days</span><i class="g-arr" aria-hidden="true"></i>',
@@ -171,29 +171,29 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '· 프로덕션 버전도 한 번 더 검토를 받아요. 관리형 게시가 꺼져 있으면 통과 즉시 공개돼요.': "· The production release is reviewed once more. If managed publishing is off, it goes live as soon as it's approved.",
 
   // ---------- 도움말(help) ----------
-  'AndMate · 도움말 · 자주 묻는 질문': 'AndMate · Help · FAQ',
-  'AndMate 비공개 테스트 품앗이 도움말이에요. 구글 계정이 다를 때, 테스터 되기 페이지가 안 열릴 때, 설치 버튼이 안 보일 때, 14일을 세는 법, 갚을 품앗이, 테스트를 그만두면 어떻게 되는지 답해요.':
+  '안드메이트 · 도움말 · 자주 묻는 질문': 'AndMate · Help · FAQ',
+  '안드메이트 비공개 테스트 품앗이 도움말이에요. 구글 계정이 다를 때, 테스터 되기 페이지가 안 열릴 때, 설치 버튼이 안 보일 때, 14일을 세는 법, 갚을 품앗이, 테스트를 그만두면 어떻게 되는지 답해요.':
     "Help for AndMate, the closed testing swap. What to do when your Google accounts don't match, the Become a tester page won't open or there's no install button, plus how the 14 days are counted, swap backs, and what happens if you quit a test.",
   '도움말': 'Help',
   '자주 막히는 것부터 모았어요. 답이 없으면 오른쪽에서 문의를 남겨 주세요.': "The most common snags come first. If your answer isn't here, send us a message on the right.",
   '자주 막히는 것': 'Common snags',
   '구글 계정이 다를 때': "When your Google accounts don't match",
-  'AndMate, 서비스 구글 그룹, 플레이 스토어가 모두 같은 구글 계정이어야 테스트가 이어져요.': 'AndMate, the AndMate group and the Play Store must all use the same Google account for your test to count.',
+  '안드메이트, 서비스 구글 그룹, 플레이 스토어가 모두 같은 구글 계정이어야 테스트가 이어져요.': 'AndMate, the AndMate group and the Play Store must all use the same Google account for your test to count.',
   '폰 플레이 스토어 오른쪽 위 사진을 눌러 지금 계정을 봐요': 'On your phone, tap your photo at the top right of the Play Store to see the current account',
-  "AndMate 폰 앱 '내 기록'에서 로그인한 계정과 같은지 봐요": "Check that it's the same account you signed in with, shown in 'My record' in the AndMate phone app",
+  "안드메이트 폰 앱 '내 기록'에서 로그인한 계정과 같은지 봐요": "Check that it's the same account you signed in with, shown in 'My record' in the AndMate phone app",
   '다르면 내 기록 › 설정에서 로그아웃하고 플레이 스토어 계정으로 다시 들어와요': 'If not, sign out in My record › Settings and sign back in with your Play Store account',
   "'테스터 되기' 페이지가 안 열릴 때": "When the 'Become a tester' page won't open",
   '서비스 구글 그룹에 가입한 계정이어야 테스트 페이지가 열려요.': 'The test page only opens for an account that has joined the AndMate group.',
-  'AndMate 폰 앱 시작하기에서 그룹 가입을 마쳤는지 봐요': 'Check that you finished joining the group during setup in the AndMate phone app',
+  '안드메이트 폰 앱 시작하기에서 그룹 가입을 마쳤는지 봐요': 'Check that you finished joining the group during setup in the AndMate phone app',
   '그룹 가입과 플레이 스토어가 같은 계정인지 봐요': 'Check that you joined the group with the same account as your Play Store',
   "그래도 '앱을 찾을 수 없음'이 뜨면 요청자가 그룹 주소를 아직 넣지 않은 거예요. 아래 문의로 알려 주세요": "If it still says the app can't be found, the app owner hasn't added the group address yet. Let us know with the contact form",
   '설치 버튼이 안 보일 때': "When there's no install button",
   "테스트 페이지에서 '테스터 되기'를 먼저 눌러야 플레이 스토어에 설치 버튼이 생겨요.": "The Play Store shows the install button only after you tap 'Become a tester' on the test page.",
   "테스트 페이지에서 '테스터 되기'를 눌렀는지 봐요": "Check that you tapped 'Become a tester' on the test page",
   '누른 뒤 플레이 스토어에 반영되기까지 몇 분 걸릴 수 있어요': 'After you tap it, it can take a few minutes to show up in the Play Store',
-  "AndMate 참여 화면에서 '플레이 스토어에서 설치하기'를 다시 눌러요": "Tap 'Install from Play Store' again on the join screen in AndMate",
+  "안드메이트 참여 화면에서 '플레이 스토어에서 설치하기'를 다시 눌러요": "Tap 'Install from Play Store' again on the join screen in AndMate",
   '14일은 언제부터 세나요?': 'When do the 14 days start?',
-  "테스터 되기를 한 때부터 꼭 14×24시간을 세요. 설치는 AndMate 폰 앱이 확인해요. 14일을 채운 뒤에 지운 것은 그만둔 것으로 치지 않지만, '지워도 돼요' 알림이 올 때까지 두면 요청자에게 큰 도움이 돼요.":
+  "테스터 되기를 한 때부터 꼭 14×24시간을 세요. 설치는 안드메이트 폰 앱이 확인해요. 14일을 채운 뒤에 지운 것은 그만둔 것으로 치지 않지만, '지워도 돼요' 알림이 올 때까지 두면 요청자에게 큰 도움이 돼요.":
     "We count exactly 14×24 hours from when you became a tester. The AndMate phone app checks the install. Uninstalling after 14 days doesn't count as quitting, but keeping the app until the 'You can uninstall now' notification really helps the app owner.",
   '갚을 품앗이가 뭐예요?': 'What is a swap back?',
   '누가 내 앱에 참여하면, 나도 그 사람 앱 하나를 14일 테스트해 줄 차례가 돼요. 이게 갚을 품앗이예요. 갚을 품앗이가 남았고 그 사람에게 모집 중인 앱이 있으면, 내 새 요청은 갚을 때까지 멈춰 있다가 다 갚으면 바로 시작돼요. 그 사람이 14일 전에 그만두면 갚지 않아도 돼요.':
@@ -203,7 +203,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
     "If you uninstall the app or tap 'Quit' before 14 days, you've quit. The days you did don't count as a test given, and one 'quit test' stays on your track record. If the test ended because the app owner deleted the app, it doesn't count as quitting.",
   '서비스 그룹에서 나가면 참여 중인 테스트에서 한꺼번에 빠져요.': "Leaving the service group drops you from every test you're in.",
   '심사에서 떨어지면 어떻게 되나요?': "What if my app isn't approved?",
-  "플레이가 테스트를 더 해 달라고 하면 검토일부터 14일을 더 테스트한 뒤 다시 신청해요. 출시 신청 화면에서 '떨어졌어요'를 누르면 AndMate가 그날부터 다시 세고, 테스터들에게 14일 더 둬 달라는 부탁 알림을 보내요. 꼭 지켜야 하는 건 아니라서 품앗이 셈은 바뀌지 않아요. 남아 있는 테스터가 12명보다 적으면 모집이 다시 열려 새 테스터를 받아요.":
+  "플레이가 테스트를 더 해 달라고 하면 검토일부터 14일을 더 테스트한 뒤 다시 신청해요. 출시 신청 화면에서 '떨어졌어요'를 누르면 안드메이트가 그날부터 다시 세고, 테스터들에게 14일 더 둬 달라는 부탁 알림을 보내요. 꼭 지켜야 하는 건 아니라서 품앗이 셈은 바뀌지 않아요. 남아 있는 테스터가 12명보다 적으면 모집이 다시 열려 새 테스터를 받아요.":
     "If Play asks for more testing, test 14 more days from the review date, then apply again. Tap 'Not approved' on the Apply for production screen, and AndMate starts counting again from that day and asks your testers to keep the app 14 more days. It's a request, not a must, so the swap count doesn't change. If fewer than 12 testers remain, recruiting reopens for new testers.",
   '문의 남기기': 'Contact us',
   '공개 게시판은 없어요. 남긴 문의는 운영자만 봐요.': "There's no public board. Only the operator reads your message.",
@@ -225,12 +225,12 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '보통 하루 안에 이메일로 답해요': 'We usually reply by email within a day',
 
   // ---------- 문서 쪽 제목(본문은 각 페이지에 두 언어를 나란히) ----------
-  '개인정보처리방침 · AndMate': 'Privacy policy · AndMate',
-  '이용 약관 · AndMate': 'Terms of service · AndMate',
-  '계정 삭제 안내 · AndMate': 'Account deletion · AndMate',
+  '개인정보처리방침 · 안드메이트': 'Privacy policy · AndMate',
+  '이용 약관 · 안드메이트': 'Terms of service · AndMate',
+  '계정 삭제 안내 · 안드메이트': 'Account deletion · AndMate',
 
   // ---------- 없는 주소(404.html) ----------
-  'AndMate · 페이지를 찾을 수 없어요': 'AndMate · Page not found',
+  '안드메이트 · 페이지를 찾을 수 없어요': 'AndMate · Page not found',
   '페이지를 찾을 수 없어요': 'Page not found',
   '주소가 바뀌었거나 지워진 페이지예요.': 'The address may have changed, or the page was removed.',
   '소개로': 'Go to About',

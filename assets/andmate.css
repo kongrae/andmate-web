@@ -297,6 +297,7 @@ h1, h2, p { margin: 0; }
 .prow .muted { font-size: 14px; }
 .qr { margin-top: 14px; display: flex; gap: 14px; align-items: center; }
 .qr p { font-size: 14px; line-height: 22px; color: var(--muted); }
+.qr .qr-what { color: var(--text); font-weight: 600; }
 /* 출시 노선(2026-12-02 캔버스 '출시 노선 후속' 가) — 작은 노선 열 칸: 끝낸 곳 흰 칸, 지금 라임, 남은 곳 테두리. 01–04 · 05–07 · 08–10 사이를 띄운다 */
 .rt { display: flex; align-items: center; gap: 3px; }
 .rt i { display: block; width: 12px; height: 12px; box-sizing: border-box; border: 1px solid #4A505A; }

@@ -30,7 +30,7 @@
   const GROUP_PAGE = 'https://groups.google.com/g/andmate-testers';
   const GROUP_OPENED = 'andmate-group-opened'; // 앱 상세에서 그룹 페이지를 열었는지(열어야 '그룹 가입'을 눌렀어요 체크가 풀린다)
   // QR 내용은 PLAY_TEST다(2026-12-02 만듦, 버전 4·오류 정정 M, macOS CoreImage로 읽힘 확인). 주소를 바꾸면 QR도 다시 만든다.
-  const QR = '<a href="' + PLAY_TEST + '" target="_blank" rel="noopener" aria-label="AndMate 테스트 참여 페이지 열기" style="flex-shrink:0;display:block"><svg aria-hidden="true" width="84" height="84" viewBox="-2 -2 37 37" shape-rendering="crispEdges" style="display:block;background:#F2F3F5"><path fill="#0B0C0E" d="M0 0h7v1h-7zM9 0h2v1h-2zM12 0h1v1h-1zM14 0h1v1h-1zM16 0h1v1h-1zM18 0h4v1h-4zM23 0h1v1h-1zM26 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM15 1h2v1h-2zM18 1h1v1h-1zM20 1h1v1h-1zM24 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h1v1h-1zM10 2h3v1h-3zM14 2h1v1h-1zM16 2h1v1h-1zM19 2h1v1h-1zM21 2h1v1h-1zM23 2h1v1h-1zM26 2h1v1h-1zM28 2h3v1h-3zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h5v1h-5zM17 3h1v1h-1zM22 3h2v1h-2zM26 3h1v1h-1zM28 3h3v1h-3zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h1v1h-1zM12 4h1v1h-1zM14 4h4v1h-4zM19 4h3v1h-3zM23 4h1v1h-1zM26 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM14 5h1v1h-1zM17 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h7v1h-7zM8 7h1v1h-1zM16 7h1v1h-1zM20 7h4v1h-4zM0 8h1v1h-1zM2 8h5v1h-5zM11 8h1v1h-1zM13 8h2v1h-2zM17 8h1v1h-1zM19 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h5v1h-5zM1 9h1v1h-1zM4 9h1v1h-1zM7 9h2v1h-2zM11 9h3v1h-3zM18 9h4v1h-4zM23 9h2v1h-2zM26 9h2v1h-2zM29 9h2v1h-2zM32 9h1v1h-1zM0 10h1v1h-1zM2 10h1v1h-1zM6 10h2v1h-2zM10 10h7v1h-7zM21 10h1v1h-1zM28 10h1v1h-1zM30 10h2v1h-2zM0 11h2v1h-2zM5 11h1v1h-1zM8 11h1v1h-1zM10 11h4v1h-4zM18 11h5v1h-5zM24 11h1v1h-1zM26 11h1v1h-1zM28 11h3v1h-3zM2 12h2v1h-2zM5 12h3v1h-3zM10 12h2v1h-2zM14 12h4v1h-4zM19 12h1v1h-1zM22 12h3v1h-3zM28 12h2v1h-2zM31 12h1v1h-1zM0 13h2v1h-2zM3 13h1v1h-1zM5 13h1v1h-1zM10 13h1v1h-1zM15 13h1v1h-1zM17 13h4v1h-4zM23 13h1v1h-1zM26 13h1v1h-1zM31 13h2v1h-2zM1 14h2v1h-2zM4 14h1v1h-1zM6 14h1v1h-1zM8 14h5v1h-5zM14 14h3v1h-3zM22 14h1v1h-1zM24 14h3v1h-3zM28 14h4v1h-4zM2 15h1v1h-1zM4 15h1v1h-1zM7 15h1v1h-1zM10 15h3v1h-3zM15 15h1v1h-1zM20 15h4v1h-4zM25 15h6v1h-6zM0 16h4v1h-4zM5 16h4v1h-4zM13 16h1v1h-1zM15 16h4v1h-4zM22 16h2v1h-2zM25 16h1v1h-1zM27 16h2v1h-2zM32 16h1v1h-1zM0 17h1v1h-1zM3 17h2v1h-2zM7 17h1v1h-1zM10 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM18 17h2v1h-2zM21 17h1v1h-1zM23 17h1v1h-1zM25 17h3v1h-3zM29 17h4v1h-4zM1 18h6v1h-6zM10 18h4v1h-4zM15 18h1v1h-1zM20 18h3v1h-3zM25 18h4v1h-4zM30 18h2v1h-2zM1 19h2v1h-2zM4 19h2v1h-2zM12 19h2v1h-2zM15 19h1v1h-1zM20 19h3v1h-3zM24 19h1v1h-1zM26 19h7v1h-7zM1 20h1v1h-1zM6 20h5v1h-5zM13 20h3v1h-3zM18 20h1v1h-1zM24 20h2v1h-2zM27 20h3v1h-3zM0 21h1v1h-1zM5 21h1v1h-1zM7 21h1v1h-1zM10 21h1v1h-1zM12 21h1v1h-1zM14 21h7v1h-7zM23 21h1v1h-1zM26 21h1v1h-1zM29 21h1v1h-1zM32 21h1v1h-1zM0 22h1v1h-1zM3 22h1v1h-1zM6 22h3v1h-3zM11 22h4v1h-4zM17 22h1v1h-1zM22 22h1v1h-1zM28 22h1v1h-1zM31 22h1v1h-1zM0 23h1v1h-1zM5 23h1v1h-1zM10 23h1v1h-1zM12 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM19 23h5v1h-5zM28 23h5v1h-5zM0 24h1v1h-1zM2 24h2v1h-2zM6 24h1v1h-1zM10 24h2v1h-2zM13 24h2v1h-2zM16 24h2v1h-2zM19 24h1v1h-1zM22 24h7v1h-7zM31 24h1v1h-1zM8 25h1v1h-1zM11 25h4v1h-4zM16 25h5v1h-5zM24 25h1v1h-1zM28 25h1v1h-1zM30 25h3v1h-3zM0 26h7v1h-7zM10 26h1v1h-1zM12 26h1v1h-1zM15 26h1v1h-1zM17 26h1v1h-1zM22 26h3v1h-3zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h2v1h-2zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h2v1h-2zM11 27h5v1h-5zM17 27h2v1h-2zM20 27h2v1h-2zM23 27h2v1h-2zM28 27h4v1h-4zM0 28h1v1h-1zM2 28h3v1h-3zM6 28h1v1h-1zM8 28h1v1h-1zM12 28h5v1h-5zM19 28h1v1h-1zM22 28h1v1h-1zM24 28h6v1h-6zM31 28h1v1h-1zM0 29h1v1h-1zM2 29h3v1h-3zM6 29h1v1h-1zM8 29h1v1h-1zM10 29h3v1h-3zM14 29h2v1h-2zM18 29h4v1h-4zM24 29h2v1h-2zM28 29h5v1h-5zM0 30h1v1h-1zM2 30h3v1h-3zM6 30h1v1h-1zM8 30h1v1h-1zM11 30h2v1h-2zM14 30h3v1h-3zM18 30h1v1h-1zM20 30h1v1h-1zM22 30h2v1h-2zM26 30h2v1h-2zM29 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM9 31h1v1h-1zM11 31h2v1h-2zM15 31h1v1h-1zM21 31h2v1h-2zM26 31h1v1h-1zM28 31h1v1h-1zM30 31h1v1h-1zM0 32h7v1h-7zM8 32h1v1h-1zM10 32h2v1h-2zM15 32h3v1h-3zM22 32h3v1h-3zM27 32h1v1h-1zM31 32h1v1h-1z"/></svg></a>';
+  const QR = '<a href="' + PLAY_TEST + '" target="_blank" rel="noopener" aria-label="안드메이트 테스트 참여 페이지 열기" style="flex-shrink:0;display:block"><svg aria-hidden="true" width="84" height="84" viewBox="-2 -2 37 37" shape-rendering="crispEdges" style="display:block;background:#F2F3F5"><path fill="#0B0C0E" d="M0 0h7v1h-7zM9 0h2v1h-2zM12 0h1v1h-1zM14 0h1v1h-1zM16 0h1v1h-1zM18 0h4v1h-4zM23 0h1v1h-1zM26 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM15 1h2v1h-2zM18 1h1v1h-1zM20 1h1v1h-1zM24 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h1v1h-1zM10 2h3v1h-3zM14 2h1v1h-1zM16 2h1v1h-1zM19 2h1v1h-1zM21 2h1v1h-1zM23 2h1v1h-1zM26 2h1v1h-1zM28 2h3v1h-3zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h5v1h-5zM17 3h1v1h-1zM22 3h2v1h-2zM26 3h1v1h-1zM28 3h3v1h-3zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h1v1h-1zM12 4h1v1h-1zM14 4h4v1h-4zM19 4h3v1h-3zM23 4h1v1h-1zM26 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM14 5h1v1h-1zM17 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h7v1h-7zM8 7h1v1h-1zM16 7h1v1h-1zM20 7h4v1h-4zM0 8h1v1h-1zM2 8h5v1h-5zM11 8h1v1h-1zM13 8h2v1h-2zM17 8h1v1h-1zM19 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h5v1h-5zM1 9h1v1h-1zM4 9h1v1h-1zM7 9h2v1h-2zM11 9h3v1h-3zM18 9h4v1h-4zM23 9h2v1h-2zM26 9h2v1h-2zM29 9h2v1h-2zM32 9h1v1h-1zM0 10h1v1h-1zM2 10h1v1h-1zM6 10h2v1h-2zM10 10h7v1h-7zM21 10h1v1h-1zM28 10h1v1h-1zM30 10h2v1h-2zM0 11h2v1h-2zM5 11h1v1h-1zM8 11h1v1h-1zM10 11h4v1h-4zM18 11h5v1h-5zM24 11h1v1h-1zM26 11h1v1h-1zM28 11h3v1h-3zM2 12h2v1h-2zM5 12h3v1h-3zM10 12h2v1h-2zM14 12h4v1h-4zM19 12h1v1h-1zM22 12h3v1h-3zM28 12h2v1h-2zM31 12h1v1h-1zM0 13h2v1h-2zM3 13h1v1h-1zM5 13h1v1h-1zM10 13h1v1h-1zM15 13h1v1h-1zM17 13h4v1h-4zM23 13h1v1h-1zM26 13h1v1h-1zM31 13h2v1h-2zM1 14h2v1h-2zM4 14h1v1h-1zM6 14h1v1h-1zM8 14h5v1h-5zM14 14h3v1h-3zM22 14h1v1h-1zM24 14h3v1h-3zM28 14h4v1h-4zM2 15h1v1h-1zM4 15h1v1h-1zM7 15h1v1h-1zM10 15h3v1h-3zM15 15h1v1h-1zM20 15h4v1h-4zM25 15h6v1h-6zM0 16h4v1h-4zM5 16h4v1h-4zM13 16h1v1h-1zM15 16h4v1h-4zM22 16h2v1h-2zM25 16h1v1h-1zM27 16h2v1h-2zM32 16h1v1h-1zM0 17h1v1h-1zM3 17h2v1h-2zM7 17h1v1h-1zM10 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM18 17h2v1h-2zM21 17h1v1h-1zM23 17h1v1h-1zM25 17h3v1h-3zM29 17h4v1h-4zM1 18h6v1h-6zM10 18h4v1h-4zM15 18h1v1h-1zM20 18h3v1h-3zM25 18h4v1h-4zM30 18h2v1h-2zM1 19h2v1h-2zM4 19h2v1h-2zM12 19h2v1h-2zM15 19h1v1h-1zM20 19h3v1h-3zM24 19h1v1h-1zM26 19h7v1h-7zM1 20h1v1h-1zM6 20h5v1h-5zM13 20h3v1h-3zM18 20h1v1h-1zM24 20h2v1h-2zM27 20h3v1h-3zM0 21h1v1h-1zM5 21h1v1h-1zM7 21h1v1h-1zM10 21h1v1h-1zM12 21h1v1h-1zM14 21h7v1h-7zM23 21h1v1h-1zM26 21h1v1h-1zM29 21h1v1h-1zM32 21h1v1h-1zM0 22h1v1h-1zM3 22h1v1h-1zM6 22h3v1h-3zM11 22h4v1h-4zM17 22h1v1h-1zM22 22h1v1h-1zM28 22h1v1h-1zM31 22h1v1h-1zM0 23h1v1h-1zM5 23h1v1h-1zM10 23h1v1h-1zM12 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM19 23h5v1h-5zM28 23h5v1h-5zM0 24h1v1h-1zM2 24h2v1h-2zM6 24h1v1h-1zM10 24h2v1h-2zM13 24h2v1h-2zM16 24h2v1h-2zM19 24h1v1h-1zM22 24h7v1h-7zM31 24h1v1h-1zM8 25h1v1h-1zM11 25h4v1h-4zM16 25h5v1h-5zM24 25h1v1h-1zM28 25h1v1h-1zM30 25h3v1h-3zM0 26h7v1h-7zM10 26h1v1h-1zM12 26h1v1h-1zM15 26h1v1h-1zM17 26h1v1h-1zM22 26h3v1h-3zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h2v1h-2zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h2v1h-2zM11 27h5v1h-5zM17 27h2v1h-2zM20 27h2v1h-2zM23 27h2v1h-2zM28 27h4v1h-4zM0 28h1v1h-1zM2 28h3v1h-3zM6 28h1v1h-1zM8 28h1v1h-1zM12 28h5v1h-5zM19 28h1v1h-1zM22 28h1v1h-1zM24 28h6v1h-6zM31 28h1v1h-1zM0 29h1v1h-1zM2 29h3v1h-3zM6 29h1v1h-1zM8 29h1v1h-1zM10 29h3v1h-3zM14 29h2v1h-2zM18 29h4v1h-4zM24 29h2v1h-2zM28 29h5v1h-5zM0 30h1v1h-1zM2 30h3v1h-3zM6 30h1v1h-1zM8 30h1v1h-1zM11 30h2v1h-2zM14 30h3v1h-3zM18 30h1v1h-1zM20 30h1v1h-1zM22 30h2v1h-2zM26 30h2v1h-2zM29 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM9 31h1v1h-1zM11 31h2v1h-2zM15 31h1v1h-1zM21 31h2v1h-2zM26 31h1v1h-1zM28 31h1v1h-1zM30 31h1v1h-1zM0 32h7v1h-7zM8 32h1v1h-1zM10 32h2v1h-2zM15 32h3v1h-3zM22 32h3v1h-3zM27 32h1v1h-1zM31 32h1v1h-1z"/></svg></a>';
   const GROUP_LINK = '<a href="' + GROUP_PAGE + '" target="_blank" rel="noopener" style="color:var(--text);font-weight:600;border-bottom:1px solid var(--faint)">' + tr('서비스 그룹') + '</a>';
   // 'OO 가입 뒤 카메라로 비춰요'처럼 그룹 링크가 낀 글(영어는 어순이 달라 통째로 바꾼다)
   const groupLine = (ko) => tr(ko, { group: GROUP_LINK });
@@ -667,7 +667,7 @@
       + `<div style="margin-top:6px">${list}</div></div>`;
     if (!group) {
       main.innerHTML = kick
-        + title(tr('먼저, AndMate 그룹에<br><span class="lime">한 번</span> 가입해요'))
+        + title(tr('먼저, 안드메이트 그룹에<br><span class="lime">한 번</span> 가입해요'))
         + sub('가입하면 모든 앱 테스트가 열려요')
         + `<div class="start-row"><a href="${GROUP_PAGE}" target="_blank" rel="noopener" class="btn" data-open="group">그룹 페이지 열기<span aria-hidden="true">↗</span></a>`
         + lockedCheck(sessionStorage.getItem(GROUP_OPENED) === '1', 'vgroup', "'그룹 가입'을 눌렀어요") + '</div>'
@@ -874,7 +874,7 @@
           intro.value = a.intro || '';
           saved.checked = true;
           $('.ttl').textContent = tr('앱 정보 고치기');
-          document.title = tr('AndMate · 앱 정보 고치기');
+          document.title = tr('안드메이트 · 앱 정보 고치기');
           finish.firstChild.textContent = tr('고친 내용 저장');
           $('#del-row').hidden = false;
           $('#del-open').addEventListener('click', () => openDelete(a));
@@ -1329,7 +1329,7 @@
     const questions = [
       {
         key: 'recruit',
-        ko: { q: '테스터는 어떻게 모았나요?', a: `안드로이드 개발자들이 서로의 앱을 테스트해 주는 서비스(AndMate)에서 테스터 ${n}명을 모았어요. ${d}일 동안 이어서 비공개 테스트를 했어요.`, src: s1.ko },
+        ko: { q: '테스터는 어떻게 모았나요?', a: `안드로이드 개발자들이 서로의 앱을 테스트해 주는 서비스(안드메이트)에서 테스터 ${n}명을 모았어요. ${d}일 동안 이어서 비공개 테스트를 했어요.`, src: s1.ko },
         en: { q: 'How did you recruit testers?', a: `We recruited ${n} testers through AndMate, a service where Android developers test each other's apps. The closed test ran for ${d} days in a row.`, src: s1.en },
       },
       {
@@ -1346,7 +1346,7 @@
       g != null ? {
         key: 'ease',
         more: true,
-        ko: { q: '테스터를 모으기는 얼마나 쉬웠나요?', a: `AndMate에 요청을 올린 뒤 ${g === 0 ? '하루 안에' : `${g}일 만에`} 테스터 12명이 모였어요.`, src: s5.ko },
+        ko: { q: '테스터를 모으기는 얼마나 쉬웠나요?', a: `안드메이트에 요청을 올린 뒤 ${g === 0 ? '하루 안에' : `${g}일 만에`} 테스터 12명이 모였어요.`, src: s5.ko },
         en: { q: 'How easy was it to recruit testers?', a: `After posting the request on AndMate, 12 testers joined ${g === 0 ? 'within a day' : `within ${g} days`}.`, src: s5.en },
       } : { key: 'ease', more: true, ...writeQ('테스터를 모으기는 얼마나 쉬웠나요?', 'How easy was it to recruit testers?') },
       { key: 'who', more: true, ...writeQ('누구를 위한 앱인가요?', 'Who is the app for?') },
@@ -1538,7 +1538,7 @@
     const app = P.app;
     const r = P.request;
     const q = live ? `?app=${encodeURIComponent(app.id)}` : '';
-    document.title = `AndMate · ${app.name}`;
+    document.title = `${tr('안드메이트')} · ${app.name}`;
     $('#crumb-app').textContent = app.name;
     $('#app-tile').innerHTML = tileOf(app.name);
     $('#app-name').textContent = app.name;
@@ -1660,7 +1660,7 @@
       const b = e.target.closest('button[data-sort]');
       if (b) { sort = b.dataset.sort; draw(); }
     });
-    $('#phone-qr').innerHTML = `${QR}<p>${groupLine('{group} 가입 뒤<br>카메라로 비춰 받아요')}</p>`;
+    $('#phone-qr').innerHTML = `${QR}<p><b class="qr-what">${tr('안드메이트 폰 앱 QR')}</b><br>${groupLine('{group} 가입 뒤<br>카메라로 비춰 받아요')}</p>`;
     // 그룹에 가입했다고 적은 사람: 01 그룹 가입은 끝(✓), 지금 할 것은 02(예시 모드는 ?demo=joined)
     if (live ? !!(me && me.group_joined_at) : new URLSearchParams(location.search).get('demo') === 'joined') {
       const s1 = $('#how-1');
@@ -1848,10 +1848,10 @@
           + `<p class="hint"><button type="button" class="tlink" data-do="regroup">${tr('페이지가 안 열리면 그룹 가입부터')}</button></p>`
           : joined && pkg ? `<div class="jlink">${testLink}</div>` : '');
       const r3 = row(3, '폰에 설치', '플레이 스토어 · 앱마다',
-        state[3] === 'cur' ? tr('받으면 AndMate 폰 앱이 설치를 확인해요. 확인돼야 14일이 시작돼요.')
+        state[3] === 'cur' ? tr('받으면 안드메이트 폰 앱이 설치를 확인해요. 확인돼야 14일이 시작돼요.')
           : joined ? tr('테스터 되기를 하면 스토어에 보여요') : tr('참여하면 받는 링크가 여기 생겨요'),
         state[3] === 'cur' ? `<div class="vact">${storeBtn}</div>`
-          + `<div class="qr">${QR}<p>AndMate 폰 앱이 아직 없으면<br>폰 카메라로 비춰서 받아요.</p></div>`
+          + `<div class="qr">${QR}<p>안드메이트 폰 앱이 아직 없으면<br>폰 카메라로 비춰서 받아요.</p></div>`
           + `<p class="hint">${tr('스토어 페이지가 안 열리면')} <a href="${GROUP_PAGE}" target="_blank" rel="noopener" class="tlink">${tr('그룹 가입부터')}<span aria-hidden="true"> ↗</span></a></p>`
           : joined && pkg ? `<div class="jlink">${storeLink}</div>` : '');
       return `<ol class="steps4 jsteps">${r0}${r1}${r2}${r3}</ol>`;
@@ -1924,7 +1924,7 @@
     }
     function drawAll() {
       if (!A) {
-        document.title = tr('AndMate · 앱을 찾지 못했어요');
+        document.title = tr('안드메이트 · 앱을 찾지 못했어요');
         $('#crumb-app').textContent = tr('찾지 못한 앱');
         $('#head').innerHTML = '<div><h1>앱을 찾지 못했어요</h1><div class="sub">모집이 끝났거나 지운 앱일 수 있어요.</div></div>';
         $('#main').innerHTML = '';
@@ -1935,7 +1935,7 @@
           + '<a href="browse" class="btn">둘러보기로 가기<span aria-hidden="true">→</span></a>';
         return;
       }
-      document.title = `AndMate · ${A.app}`;
+      document.title = `${tr('안드메이트')} · ${A.app}`;
       $('#crumb-app').innerHTML = own(A.app);
       const chip = !A.open ? (A.started_at ? '모집 끝' : '시작 전') : A.testers >= A.seats ? '다 찼어요' : '모집 중';
       $('#head').innerHTML = `<span class="tile" aria-hidden="true">${tileOf(A.app)}</span>`
@@ -2112,7 +2112,7 @@
   // ---------- 출시 가이드 ----------
   // 열 정거장 글은 guide.html에 직접 적혀 있다(검색·AI용). 여기서는 로그인했으면 내 앱이 지금 어느 정거장인지만 표시한다.
   // 앱이 여럿이면 아직 끝나지 않은 가장 최근 앱을 본다.
-  const STOP_SHORT = ['', '개발자 계정', '앱 만들기', '비공개 트랙', '첫 검토', 'AndMate 등록', '테스터 12명', '14일', '출시 신청', '심사 결과', '정식 출시'];
+  const STOP_SHORT = ['', '개발자 계정', '앱 만들기', '비공개 트랙', '첫 검토', '안드메이트 등록', '테스터 12명', '14일', '출시 신청', '심사 결과', '정식 출시'];
   function stopOf(a) {
     if (a.status === 'done' && a.launched_at) return 11; // 정식 출시까지 다 끝남
     if (a.status === 'registered' || (a.status === 'recruiting' && !a.started_at)) return 5;
