@@ -28,12 +28,16 @@
 <a class="tlink" id="app-public" target="_blank" rel="noopener" hidden style="font-size:14px">테스터에게 보이는 화면 ↗</a>
 <span id="app-actions" style="margin-left:auto;display:flex;gap:12px;flex-wrap:wrap"></span>
 </div>
-<section class="panel now rise" aria-label="한 줄 결론" style="animation-delay:.06s;margin-top:24px;padding:26px 32px">
-<div class="today"><span class="dot blink" aria-hidden="true"></span><span id="sum-label"></span></div>
-<p id="sum-title" style="margin-top:10px;font-size:28px;line-height:38px;font-weight:800;letter-spacing:-0.03em"></p>
-<div class="pstats" id="sum-stats"></div>
-</section>
-<section class="panel rise" aria-label="참여자" style="animation-delay:.12s;margin-top:16px;padding:26px 28px 14px">
+<!-- 출시 비서(2026-12-04 사용자 'C로 만들어'): 앱 등록처럼 지금 정거장만 펼쳐 할 일 번호, 오른쪽은 지금 볼 화면 그림(같은 번호) -->
+<div class="rg-head as-head rise" style="animation-delay:.04s">
+<div><div class="label">출시까지</div><h2 class="as-title" id="as-title"></h2></div>
+<div class="rg-prog" aria-label="출시까지 진행"><span class="mono rg-no" id="as-no"></span><span class="mono dim rg-of">/10</span><div class="as-route mono" id="as-route" aria-hidden="true"></div></div>
+</div>
+<div class="rg-grid rg-wide">
+<div class="rg-rail as-rail" id="as-rail"></div>
+<section class="panel rg-pic rise" id="as-pic" aria-label="화면 그림" style="animation-delay:.1s"></section>
+</div>
+<section class="panel rise" id="people" aria-label="참여자" style="animation-delay:.12s;margin-top:16px;padding:26px 28px 14px">
 <div class="phead"><h2 class="ptitle">참여자<span class="mono dim" id="p-count" style="margin-left:10px;font-size:14px;font-weight:500"></span></h2><button type="button" class="qi" aria-expanded="false" aria-controls="p-help" aria-label="참여자 자세히">?</button></div>
 <p class="qpop" id="p-help" hidden data-i18n><b class="lime">챙길 사람</b>은 참여하고 사흘이 지나도 설치 전인 테스터예요. 안드메이트가 알림을 저절로 보내요. 약속 기록은 그 사람이 다른 앱 테스트를 14일 채운 수예요. 요청자는 테스터를 내보내지 않아요.</p>
 <div role="table" aria-label="참여자" style="margin-top:18px">
@@ -53,15 +57,6 @@
 <div id="r-list" style="margin-top:8px"></div>
 </section>
 </div>
-<section class="panel rise" id="share" aria-label="밖에서 테스터 모으기" style="animation-delay:.26s;margin-top:16px;padding:24px 28px">
-<div class="share-main">
-<!-- 2026-12-04 사용자 '네, 바꿔': 제목만 봐서는 뭐 하는 곳인지 안 보여서(예전 '모집 알리기'). 공유 카드(그림)는 같은 날 사용자 '있으나 마나, 안 쓸 것 같다'로 뺌 -->
-<h2 class="ptitle">밖에서 테스터 모으기</h2>
-<p class="pdesc">카톡·커뮤니티에 올릴 글이에요</p>
-<div class="sharebox" id="share-text" translate="no"></div>
-<button type="button" class="btn2" id="share-copy" style="margin-top:10px;height:44px;font-size:14px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 2H2v9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>문구와 링크 복사</button>
-</div>
-</section>
 </main>
 <footer class="wrap foot" id="foot"></footer>
 <script src="vendor/supabase.js"></script>
