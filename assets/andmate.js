@@ -1482,7 +1482,7 @@
   }
 
   // ---------- 내 앱 진행판 ----------
-  // 한 줄 결론 → 숫자 네 칸 → 참여자 표(처음 9명) → 오른쪽에 한 줄 의견, 받을 품앗이, 모집 알리기
+  // 한 줄 결론 → 숫자 네 칸 → 참여자 표(처음 9명) → 오른쪽에 한 줄 의견, 받을 품앗이, 아래 밖에서 테스터 모으기
   const P_STATE = {
     todo: { label: '할 일', color: 'var(--lime)' },
     keeping: { label: '유지 중', color: 'var(--text)' },
@@ -1653,7 +1653,7 @@
           + `<span role="cell" style="font-size:14px;color:${p.commented ? 'var(--lime)' : 'var(--faint)'}"><span class="ml">${tr('의견')}</span>${p.commented ? '✓' : '—'}</span>`
           + `<span role="cell" class="rec"><span class="ml">${tr('약속 기록')}</span><span class="mono" style="color:var(--text-2)">${p.kept}</span>${p.quits ? ` <span class="dim">${tr('· 그만둠 {n}', { n: p.quits })}</span>` : ''}</span></div>`;
       }).join('')
-        : `<div class="ptr row" role="row"><span role="cell" class="muted" style="grid-column:1/-1">${tr(r && r.status !== 'waiting' ? '아직 참여한 테스터가 없어요. 오른쪽 모집 알리기로 알려 보세요.' : '모집을 시작하면 참여한 테스터가 여기에 보여요.')}</span></div>`;
+        : `<div class="ptr row" role="row"><span role="cell" class="muted" style="grid-column:1/-1">${tr(r && r.status !== 'waiting' ? '아직 참여한 테스터가 없어요. 아래 ‘밖에서 테스터 모으기’로 알려 보세요.' : '모집을 시작하면 참여한 테스터가 여기에 보여요.')}</span></div>`;
       const more = $('#p-more');
       more.hidden = ps.length <= SHOW;
       more.innerHTML = all ? `${tr('접기')} <span aria-hidden="true">↑</span>` : `${tr('나머지 {n}명 보기', { n: ps.length - SHOW })} <span aria-hidden="true">↓</span>`;
@@ -1676,7 +1676,7 @@
           : tr('{app} · {n}/14일', { app: own(x.app), n: x.days });
       return `<div class="kv"><b translate="no">${esc(x.who)}</b><span class="muted" style="font-size:14px;text-align:right">${what}</span></div>`;
     }).join('') : `<p class="muted" style="padding:10px 0 0;font-size:14px">${tr('지금은 없어요')}</p>`;
-    // 모집 알리기: 모집 중이고 자리가 남았을 때만. 링크는 앱 상세(앱 소개와 신청 버튼)로 간다.
+    // 밖에서 테스터 모으기(예전 '모집 알리기'): 모집 중이고 자리가 남았을 때만. 링크는 앱 상세(앱 소개와 신청 버튼)로 간다.
     const sharing = r && r.status === 'recruiting' && r.testers < r.seats;
     $('#share').hidden = !sharing;
     if (sharing) {
