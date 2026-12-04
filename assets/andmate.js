@@ -380,6 +380,93 @@
     }
     return out;
   }
+  // 모집 인원(12~50명)과 테스터에게 할 말 칸. 테스터 모으기와 앱 등록 04가 같이 쓴다(2026-12-04 '04에 넣어').
+  // 칸: #dec #count #inc #picks #note #note-count #examples. 바뀔 때마다 onDraw(인원)를 부른다.
+  function seatNote(start, onDraw) {
+    const MIN = 12;
+    const MAX = 50;
+    const note = $('#note');
+    let count = start;
+    // [이름표, 칸에 넣는 문장] (2026-12-02 글 줄이기: 예시는 짧은 이름표로, 누르면 문장이 칸에 들어간다)
+    // 구글이 요구하지 않는 일(매일 열기 같은 것)을 시키는 예시는 넣지 않는다.
+    const EXAMPLES = [
+      ['둘러보기만', '첫 화면만 둘러봐도 괜찮아요. 불편한 점이 있으면 한 줄 남겨 주세요.'],
+      ['가입 없이', '회원가입 없이 바로 써 볼 수 있어요. 버튼이 잘 눌리는지 봐 주세요.'],
+      ['알림 확인', '알림을 켜 두고, 제때 오는지 봐 주세요.'],
+      ['지우지만 말기', '14일 동안 지우지만 말아 주세요. 고마워요!'],
+    ].map(([label, text]) => [tr(label), tr(text)]); // 영어 화면이면 영어 문장이 칸에 들어간다
+    function draw(typing) {
+      if (!typing) $('#count').value = count;
+      document.querySelectorAll('#picks button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.n) === count)));
+      $('#dec').disabled = count <= MIN;
+      $('#inc').disabled = count >= MAX;
+      $('#note-count').textContent = `${note.value.length}/200`;
+      document.querySelectorAll('#examples .exc').forEach((b) => {
+        const on = note.value.includes(EXAMPLES[Number(b.dataset.ex)][1]);
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', String(on));
+        b.querySelector('b').textContent = on ? '✓' : '+';
+      });
+      onDraw(count);
+    }
+    const setCount = (n) => { count = Math.min(MAX, Math.max(MIN, n)); draw(); };
+    $('#dec').addEventListener('click', () => setCount(count - 1));
+    $('#inc').addEventListener('click', () => setCount(count + 1));
+    $('#picks').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-n]');
+      if (b) setCount(Number(b.dataset.n));
+    });
+    // 숫자를 바로 쓸 때: 12~50 안이면 바로 반영하고, 칸을 떠날 때 범위 밖이면 가까운 끝으로 맞춘다
+    $('#count').addEventListener('input', (e) => {
+      const n = parseInt(e.target.value, 10);
+      if (n >= MIN && n <= MAX) { count = n; draw(true); }
+    });
+    $('#count').addEventListener('change', (e) => {
+      const n = parseInt(e.target.value, 10);
+      setCount(Number.isNaN(n) ? count : n);
+    });
+    note.addEventListener('input', () => draw());
+    // 예시(2026-12-02 '넣고 올려'): 누르면 칸에 넣는다. 이미 쓴 말이 있으면 지우지 않고 뒤에 이어 붙인다(200자까지).
+    $('#examples').innerHTML = EXAMPLES.map(([label, t], i) => `<button type="button" class="exc" data-ex="${i}" aria-pressed="false" title="${esc(t)}"><b aria-hidden="true">+</b>${esc(label)}</button>`).join('');
+    $('#examples').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-ex]');
+      if (!b) return;
+      const t = EXAMPLES[Number(b.dataset.ex)][1];
+      const cur = note.value.trim();
+      if (cur.includes(t)) return;
+      const next = cur ? `${cur} ${t}` : t;
+      if (next.length > 200) { toast(tr('200자를 넘어 넣지 못했어요 · 조금 지우고 다시 눌러 주세요')); return; }
+      note.value = next;
+      draw();
+      note.focus();
+    });
+    draw();
+    return { count: () => count, note: () => note.value.trim() };
+  }
+  // 시작 예상 칸(#start-label #start-word #start-date #start-month #start-day #start-note). 테스터 모으기와 앱 등록 04가 같이 쓴다.
+  function showStart(d, label, text) {
+    $('#start-word').hidden = true;
+    $('#start-date').hidden = false;
+    $('#start-label').textContent = label;
+    $('#start-month').textContent = EN ? MON[d.getMonth()] : d.getMonth() + 1; // 영어는 'Dec 14'(월·일 글자는 HTML에서 숨김)
+    $('#start-day').textContent = d.getDate();
+    $('#start-note').textContent = text;
+  }
+  // 아직 시작 전인 요청: 갚을 품앗이(끝나는 날) → 내 테스트 페이지 확인 → 오늘 바로
+  function startWhen(gateEnds, pageOk) {
+    if (gateEnds) {
+      showStart(gateEnds, tr('시작 예상'), pageOk ? weekday(gateEnds) : `${weekday(gateEnds)} · ${tr('내 테스트 페이지 확인 뒤')}`);
+    } else if (!pageOk) {
+      $('#start-label').textContent = tr('시작');
+      $('#start-word').textContent = tr('확인하면 바로');
+      $('#start-word').hidden = false;
+      $('#start-date').hidden = true;
+      $('#start-note').textContent = tr('내 테스트 페이지 확인 뒤');
+    } else {
+      const d = new Date();
+      showStart(d, tr('시작 예상'), tr('{w} · 오늘 바로', { w: weekday(d) }));
+    }
+  }
   const since = (iso) => {
     const d = new Date(iso);
     const days = Math.floor((new Date(new Date().toDateString()) - new Date(d.toDateString())) / 86400000);
@@ -853,9 +940,10 @@
     const intro = $('#app-intro'); // 앱 소개(선택, 300자). 앱 상세에 보인다
     let editId = null; // ?app=… 이면 그 앱 정보를 고친다
     // 2026-12-04 사용자 'C로 만들어': 네 단계 중 지금 단계(cur)만 펼치고, 오른쪽 그림도 그 단계 것을 보인다.
-    // 01 앱 정보 → 02 플레이 콘솔에 그룹 주소 → 03 내 테스트 페이지 확인(건너뛸 수 있음) → 04 모집 시작(테스터 모으기 화면으로)
-    // 03 내 테스트 페이지 확인. 새 앱이나 패키지명을 바꾼 앱은 '등록하고 테스터 모으기'를 누를 때 확인을 같이 적는다.
-    // 예시 모드: register.html?step=2 · demo=page(그룹 가입 뒤, 03) · done(다 끝, 04)
+    // 01 앱 정보 → 02 플레이 콘솔에 그룹 주소 → 03 내 테스트 페이지 확인(건너뛸 수 있음) → 04 모집 시작
+    // 04에서 모집 인원·할 말을 정하고 누르면 앱 등록과 요청 올리기를 한 번에 한다(2026-12-04 '04에 넣어'). 테스터 모으기 화면은 요청을 고칠 때 쓴다.
+    // 03 내 테스트 페이지 확인. 새 앱이나 패키지명을 바꾼 앱은 04 '등록하고 모집 시작'을 누를 때 확인을 같이 적는다.
+    // 예시 모드: register.html?step=2 · demo=page(그룹 가입 뒤, 03) · done(다 끝, 04). 04의 갚을 품앗이는 &gate=0이면 없음
     const params = new URLSearchParams(location.search);
     const demo = live ? null : params.get('demo');
     let group = live ? !!(me && me.group_joined_at) : demo === 'page' || demo === 'done';
@@ -863,6 +951,7 @@
     let okPkg = demo === 'done' ? D.newApp.pkg : null; // 서버에 확인이 적힌 패키지명
     let heldPkg = null; // 저장 전에 확인한 패키지명
     let cur = 1;
+    let gate = null; // 새 요청을 멈추게 하는 갚을 품앗이(04)
     $('#pv-owner').innerHTML = tr('{owner}님 앱', { owner: own(live ? ownerName() : D.me.name) });
     if (live) {
       const id = appParam();
@@ -891,7 +980,12 @@
       } else if (params.get('from') === 'recruit') {
         toast(tr('테스터를 모으려면 먼저 앱을 등록해 주세요'));
       }
+      if (!editId) {
+        try { gate = await api.gate(); } catch (err) { console.warn('갚을 품앗이를 불러오지 못했어요', err); }
+      }
     } else {
+      const o = D.recruit.owe;
+      if (params.get('gate') !== '0') gate = [{ who: o.who, app_name: o.app, days: o.days, request_id: o.request_id, ends_at: null }];
       name.value = D.newApp.name;
       pkg.value = D.newApp.pkg;
       intro.value = D.newApp.intro || '';
@@ -903,9 +997,29 @@
     $('#group-email').textContent = D.groupEmail;
     $('#pc-group').textContent = D.groupEmail;
     $('#pc-gurl').textContent = GROUP_PAGE.replace(/^https:\/\//, '');
-    $('#pv-bar').innerHTML = seatBar(20, 0); // 새 요청은 20명으로 시작한다
     $('#copy-group').addEventListener('click', () => copyText(D.groupEmail));
-    const PIC = { 1: ['#pic1', '테스터에게 이렇게 보여요'], 2: ['#pic2', '플레이 콘솔에서는 여기예요'], 3: ['#pic3', '이렇게 보이면 돼요'], 4: ['#pic1', '테스터에게 이렇게 보여요'] };
+    // 04 먼저 갚을 품앗이: 있으면 그 14일을 채운 뒤 모집이 시작된다. 맨 앞은 아직 갚으러 가지 않은 것(지금 할 일)
+    let gateEnds = null;
+    if (gate && gate.length) {
+      const g = gate[0];
+      const todo = !g.ends_at;
+      gateEnds = todo ? in14() : new Date(g.ends_at);
+      $('#owe').hidden = false;
+      $('#owe-st').lastChild.textContent = tr(todo ? '할 차례' : '갚는 중');
+      $('#owe-text').innerHTML = gate.length > 1
+        ? tr('{who}님 ‘{app}’ 외 {n}개 14일 채우면 시작돼요', { who: own(g.who), app: own(g.app_name), n: gate.length - 1 })
+        : tr('{who}님 ‘{app}’ 14일 채우면 시작돼요', { who: own(g.who), app: own(g.app_name) });
+      $('#owe-bar').innerHTML = cells(14, g.days) + `<span class="mono muted" style="font-size:13px">${g.days}/14</span>`;
+      const go2 = $('#owe-go'); // 등록 중인 글이 날아가지 않게 새 탭으로 연다
+      go2.href = swapHref(g.request_id, todo ? 'owe' : 'days');
+      go2.firstChild.textContent = tr(todo ? '갚으러 가기' : '그 앱 보기');
+    }
+    // 04 모집 인원·할 말. 오른쪽 카드의 자리 막대도 같이 바뀐다(새 요청은 20명)
+    const seats = seatNote(20, (n) => {
+      $('#pv-seats').textContent = n;
+      $('#pv-bar').innerHTML = seatBar(n, 0, { dims: cur === 4 });
+    });
+    const PIC = { 1: ['#pic1', '테스터에게 이렇게 보여요'], 2: ['#pic2', '플레이 콘솔에서는 여기예요'], 3: ['#pic3', '이렇게 보이면 돼요'], 4: ['#pic1', '이렇게 올라가요'] };
     const ok1Now = () => name.value.trim().length > 0 && PKG.test(pkg.value.trim());
     // 갈 수 있는 가장 먼 단계: 01이 덜 됐으면 01, 02 체크 전이면 02, 그다음은 04까지(03은 건너뛸 수 있다)
     const maxStep = () => (!ok1Now() ? 1 : !saved.checked ? 2 : 4);
@@ -958,6 +1072,11 @@
       ['#pic1', '#pic2', '#pic3'].forEach((q) => { $(q).hidden = q !== pic; });
       $('#pic-title').textContent = tr(title);
       $('#pic-link').hidden = cur !== 2;
+      $('#pic-when').hidden = cur !== 4;
+      $('#pv-bar').innerHTML = seatBar(seats.count(), 0, { dims: cur === 4 }); // 04에서만 '기준 12명' 눈금
+      // 04: 갚을 품앗이가 있거나 03을 미뤘으면 요청만 올려 두고, 아니면 바로 모집
+      startWhen(gateEnds, okPage);
+      finish.firstChild.textContent = tr(gateEnds || !okPage ? '등록하고 요청 올려 두기' : '등록하고 모집 시작');
       finish.setAttribute('aria-disabled', String(!(ok1 && saved.checked)));
     }
     function go(n) {
@@ -1023,11 +1142,14 @@
       }
       update();
     });
-    // 저장 전에 확인한 것을 적는다. 못 적어도 등록은 그대로(테스터 모으기에서 다시 확인할 수 있다)
+    // 저장 전에 확인한 것을 적는다. 못 적어도 등록은 그대로(테스터 모으기에서 다시 확인할 수 있다). 적었으면 true
     const markHeld = async (id, p) => {
-      if (heldPkg !== p) return;
-      try { await api.markPageOk(id); } catch (err) { console.warn('테스트 페이지 확인을 적지 못했어요', err); }
+      if (heldPkg !== p) return false;
+      try { await api.markPageOk(id); return true; } catch (err) { console.warn('테스트 페이지 확인을 적지 못했어요', err); return false; }
     };
+    // 요청을 올린 뒤 알림: 갚을 품앗이 → 테스트 페이지 확인 → 오늘부터
+    const postedSay = (pageOk) => tr(gateEnds ? '요청을 올려 뒀어요 · 갚을 품앗이를 14일 채우면 시작돼요'
+      : !pageOk ? '요청을 올려 뒀어요 · 테스트 페이지를 확인하면 시작돼요' : '요청을 올렸어요 · 오늘부터 모집해요');
     let busy = false;
     async function save() {
       if (!(ok1Now() && saved.checked)) {
@@ -1035,8 +1157,8 @@
         return;
       }
       if (!live) {
-        toast(tr('등록했어요 · 이어서 테스터를 모아요'));
-        setTimeout(() => { location.href = 'recruit'; }, 900);
+        toast(postedSay(heldPkg === pkg.value.trim() || okPkg === pkg.value.trim()));
+        setTimeout(() => { location.href = 'my-apps'; }, 900);
         return;
       }
       if (busy) return;
@@ -1050,9 +1172,18 @@
           setTimeout(() => { location.href = 'my-apps'; }, 900);
         } else {
           const made = await api.createApp(row);
-          await markHeld(made.id, row.package_name);
-          toast(tr('등록했어요 · 이어서 테스터를 모아요'));
-          setTimeout(() => { location.href = `recruit?app=${encodeURIComponent(made.id)}`; }, 900);
+          const pageOk = await markHeld(made.id, row.package_name);
+          // 앱은 등록됐는데 요청을 못 올렸으면 테스터 모으기에서 다시 올린다
+          try {
+            await api.createRequest({ app_id: made.id, seats: seats.count(), note: seats.note() });
+          } catch (err) {
+            console.warn('요청을 올리지 못했어요', err);
+            toast(tr('등록했어요 · 요청은 테스터 모으기에서 다시 올려 주세요'));
+            setTimeout(() => { location.href = `recruit?app=${encodeURIComponent(made.id)}`; }, 1400);
+            return;
+          }
+          toast(postedSay(pageOk));
+          setTimeout(() => { location.href = 'my-apps'; }, 900);
         }
       } catch (err) {
         toast(saveError(err, editId ? '저장' : '등록', '이미 등록된 패키지명이에요'));
@@ -1119,18 +1250,9 @@
   async function initRecruit() {
     const R = D.recruit;
     // 모집 인원은 12~50명, 새 요청은 20명(추천). '다 차도 계속 받기'는 뺐다(2026-12-02 '이대로 만들어').
-    const MIN = 12;
-    const MAX = 50;
     const note = $('#note');
     let count;
     let testers = null; // 이미 모집 중이면 지금 참여한 사람 수
-    // [이름표, 칸에 넣는 문장] (2026-12-02 글 줄이기: 예시는 짧은 이름표로, 누르면 문장이 칸에 들어간다)
-    const EXAMPLES = [
-      ['둘러보기만', '첫 화면만 둘러봐도 괜찮아요. 불편한 점이 있으면 한 줄 남겨 주세요.'],
-      ['가입 없이', '회원가입 없이 바로 써 볼 수 있어요. 버튼이 잘 눌리는지 봐 주세요.'],
-      ['알림 확인', '알림을 켜 두고, 제때 오는지 봐 주세요.'],
-      ['지우지만 말기', '14일 동안 지우지만 말아 주세요. 고마워요!'],
-    ].map(([label, text]) => [tr(label), tr(text)]); // 영어 화면이면 영어 문장이 칸에 들어간다
     let app = { name: D.newApp.name, package_name: D.newApp.pkg };
     let req = null; // 이미 올린 요청이 있으면 고친다
     let gate = null; // 새 요청을 멈추게 하는 갚을 품앗이
@@ -1139,14 +1261,6 @@
     const demo = live ? null : new URLSearchParams(location.search).get('demo');
     let pageOk = demo !== 'verify';
     let group = live ? !!(me && me.group_joined_at) : true;
-    const showStart = (d, label, text) => {
-      $('#start-word').hidden = true;
-      $('#start-date').hidden = false;
-      $('#start-label').textContent = label;
-      $('#start-month').textContent = EN ? MON[d.getMonth()] : d.getMonth() + 1; // 영어는 'Dec 14'(월·일 글자는 HTML에서 숨김)
-      $('#start-day').textContent = d.getDate();
-      $('#start-note').textContent = text;
-    };
     if (live) {
       const id = appParam();
       try { app = id ? await api.app(id) : await api.latestApp(); } catch (err) { console.warn('앱을 불러오지 못했어요', err); app = null; }
@@ -1213,18 +1327,7 @@
     // 시작 예상 칸: 갚을 품앗이 → 내 테스트 페이지 확인 → 오늘 바로
     function drawStart() {
       if (started || !live && demo !== 'verify') return; // 이미 모집 중이거나 예시(위에서 채움)
-      if (gateEnds) {
-        showStart(gateEnds, tr('시작 예상'), pageOk ? weekday(gateEnds) : `${weekday(gateEnds)} · ${tr('내 테스트 페이지 확인 뒤')}`);
-      } else if (!pageOk) {
-        $('#start-label').textContent = tr('시작');
-        $('#start-word').textContent = tr('확인하면 바로');
-        $('#start-word').hidden = false;
-        $('#start-date').hidden = true;
-        $('#start-note').textContent = tr('내 테스트 페이지 확인 뒤');
-      } else if (!req) {
-        const d = new Date();
-        showStart(d, tr('시작 예상'), tr('{w} · 오늘 바로', { w: weekday(d) }));
-      }
+      if (gateEnds || !pageOk || !req) startWhen(gateEnds, pageOk);
     }
     function drawVerify() {
       const show = !pageOk && !started;
@@ -1282,62 +1385,20 @@
     });
     drawVerify();
     drawStart();
-    function render(typing) {
-      if (!typing) $('#count').value = count;
-      document.querySelectorAll('#picks button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.n) === count)));
-      $('#gauge').innerHTML = seatBar(count, testers || 0, { big: true, dims: true });
+    // 모집 인원·할 말 칸(seatNote)이 바뀔 때마다 게이지와 오른쪽 요약을 다시 그린다
+    seatNote(count, (n) => {
+      count = n;
+      $('#gauge').innerHTML = seatBar(n, testers || 0, { big: true, dims: true });
       const fill = $('#fill');
       fill.hidden = testers === null;
       if (testers !== null) {
-        const left = count - testers;
+        const left = n - testers;
         fill.innerHTML = `<span>${tr('<span class="mono">{n}</span>명 참여 중', { n: testers })}</span><b>${left > 0 ? tr('{n}자리 남음', { n: left }) : tr('다 찼어요 · 둘러보기에서 빠져요')}</b>`;
       }
-      $('#dec').disabled = count <= MIN;
-      $('#inc').disabled = count >= MAX;
-      $('#sum-count').textContent = count;
+      $('#sum-count').textContent = n;
       $('#sum-testers-row').hidden = testers === null;
       if (testers !== null) $('#sum-testers').textContent = testers;
-      const len = note.value.length;
-      $('#note-count').textContent = `${len}/200`;
-      document.querySelectorAll('#examples .exc').forEach((b) => {
-        const on = note.value.includes(EXAMPLES[Number(b.dataset.ex)][1]);
-        b.classList.toggle('on', on);
-        b.setAttribute('aria-pressed', String(on));
-        b.querySelector('b').textContent = on ? '✓' : '+';
-      });
       $('#sum-note').textContent = tr(note.value.trim() ? '있음' : '없음');
-    }
-    const setCount = (n) => { count = Math.min(MAX, Math.max(MIN, n)); render(); };
-    $('#dec').addEventListener('click', () => setCount(count - 1));
-    $('#inc').addEventListener('click', () => setCount(count + 1));
-    $('#picks').addEventListener('click', (e) => {
-      const b = e.target.closest('button[data-n]');
-      if (b) setCount(Number(b.dataset.n));
-    });
-    // 숫자를 바로 쓸 때: 12~50 안이면 바로 반영하고, 칸을 떠날 때 범위 밖이면 가까운 끝으로 맞춘다
-    $('#count').addEventListener('input', (e) => {
-      const n = parseInt(e.target.value, 10);
-      if (n >= MIN && n <= MAX) { count = n; render(true); }
-    });
-    $('#count').addEventListener('change', (e) => {
-      const n = parseInt(e.target.value, 10);
-      setCount(Number.isNaN(n) ? count : n);
-    });
-    note.addEventListener('input', () => render());
-    // 테스터에게 할 말 예시(2026-12-02 '넣고 올려'): 누르면 칸에 넣는다. 이미 쓴 말이 있으면 지우지 않고 뒤에 이어 붙인다(200자까지).
-    // 구글이 요구하지 않는 일(매일 열기 같은 것)을 시키는 예시는 넣지 않는다.
-    $('#examples').innerHTML = EXAMPLES.map(([label, t], i) => `<button type="button" class="exc" data-ex="${i}" aria-pressed="false" title="${esc(t)}"><b aria-hidden="true">+</b>${esc(label)}</button>`).join('');
-    $('#examples').addEventListener('click', (e) => {
-      const b = e.target.closest('button[data-ex]');
-      if (!b) return;
-      const t = EXAMPLES[Number(b.dataset.ex)][1];
-      const cur = note.value.trim();
-      if (cur.includes(t)) return;
-      const next = cur ? `${cur} ${t}` : t;
-      if (next.length > 200) { toast(tr('200자를 넘어 넣지 못했어요 · 조금 지우고 다시 눌러 주세요')); return; }
-      note.value = next;
-      render();
-      note.focus();
     });
     let busy = false;
     $('#post').addEventListener('click', async (e) => {
@@ -1362,7 +1423,6 @@
         busy = false;
       }
     });
-    render();
   }
 
   // ---------- 신청서 ----------

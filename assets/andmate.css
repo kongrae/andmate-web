@@ -900,7 +900,18 @@ details.g-st .g-body ul { margin-top: 0; }
 .rg-addr .btn2 { width: 44px; height: 44px; padding: 0; font-size: 14px; gap: 6px; flex-shrink: 0; }
 .rg-addr .btn2 span { display: none; } /* 넓은 화면은 복사 그림만(주소가 한 줄에 들어가게), 폰은 아래 줄에 글과 함께 */
 .rg-check { margin-top: 18px; font-size: 15px; }
-.rg-say { font-size: 15px; line-height: 23px; color: var(--text-2); }
+/* 04 모집 시작(2026-12-04 '04에 넣어'): 모집 인원 · 할 말(접힘) · 먼저 갚을 품앗이(있을 때만) */
+.rg-sub { display: flex; align-items: center; gap: 10px; min-height: 28px; }
+.rg-sub .st { margin-left: auto; }
+.rg-seats { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.rg-cnt { margin-top: 6px; display: flex; justify-content: space-between; gap: 16px; font-size: 13px; line-height: 20px; color: var(--dim); }
+.rg-owe { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line-soft); }
+.rg-owe p { margin-top: 8px; font-size: 15px; line-height: 23px; font-weight: 600; }
+.rg-owe-bar { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; }
+.rg-owe-bar > span { display: flex; align-items: center; gap: 14px; }
+.rg-owe-bar a { font-size: 14px; font-weight: 700; }
+.rg-pic .rg-when { flex: none; margin-top: 18px; padding: 18px 0 0; border: 0; border-top: 1px solid var(--line-soft); background: transparent; } /* 테두리는 누르는 것에만: 칸 대신 위 줄 하나 */
+@media (max-width: 760px) { .rg-step .seg2 { gap: 6px; } .rg-step .seg2 button { padding: 0 11px; } } /* 폰에서 15·20·25·30이 한 줄에 */
 .rg-cancel { align-self: flex-start; padding: 4px 0; font-size: 14px; line-height: 20px; color: var(--muted); }
 .rg-cancel:hover { color: var(--text); }
 .rg-pic { padding: 22px 24px 24px; display: flex; flex-direction: column; }

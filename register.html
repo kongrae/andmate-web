@@ -66,20 +66,41 @@
 <section class="panel rg-step rise" id="s4" aria-label="모집 시작" style="animation-delay:.15s">
 <button type="button" class="rg-row" data-go="4"><span class="stepno mono" id="no4">04</span><b class="rg-t">모집 시작</b><span class="rg-sum" id="sum4"></span></button>
 <div class="rg-body">
-<p class="rg-say">다음 화면에서 모집 인원과 테스터에게 할 말을 정해요</p>
-<a href="#" class="btn rg-next" id="finish">등록하고 테스터 모으기<span aria-hidden="true">→</span></a>
+<!-- 2026-12-04 사용자 '04에 넣어': 모집 인원·할 말·갚을 품앗이까지 여기서 정하고, 한 번에 등록하고 요청을 올린다 -->
+<div class="rg-sub"><span class="flabel">모집 인원</span><button type="button" class="qi" aria-expanded="false" aria-controls="seat-help" aria-label="모집 인원 자세히">?</button></div>
+<p class="qpop" id="seat-help" hidden>다 차면 둘러보기에서 빠지고, 누가 그만두면 자리가 다시 열려요. 들어온 사람마다 갚을 품앗이가 하나씩 생겨요.</p>
+<div class="rg-seats"><div style="display:flex;align-items:center"><button type="button" class="stp" id="dec" aria-label="한 명 줄이기">−</button><input class="count" id="count" type="number" inputmode="numeric" min="12" max="50" step="1" aria-label="모집 인원(12~50명)"><button type="button" class="stp" id="inc" aria-label="한 명 늘리기">+</button></div><span class="mono dim" style="font-size:13px" aria-hidden="true">12–50</span></div>
+<div class="seg2" id="picks" role="group" aria-label="모집 인원 빠르게 고르기" style="margin-top:14px"><button type="button" data-n="15">15명</button><button type="button" data-n="20">20명 · 추천</button><button type="button" data-n="25">25명</button><button type="button" data-n="30">30명</button></div>
+<details class="rg-more" id="note-box" style="margin-top:20px"><summary><span aria-hidden="true">+</span>테스터에게 할 말 <span class="dim">(선택)</span></summary>
+<textarea class="area" id="note" maxlength="200" aria-label="테스터에게 할 말" placeholder="참여한 사람에게 부탁하고 싶은 것을 한두 줄로 써 주세요" style="margin-top:10px"></textarea>
+<div class="rg-cnt"><span>앱 화면에 누구나 보이게 올라가요</span><span class="mono" id="note-count"></span></div>
+<div class="exchips" id="examples" role="group" aria-label="예시" style="margin-top:12px"></div>
+</details>
+<div class="rg-owe" id="owe" hidden>
+<div class="rg-sub"><span class="flabel">먼저 갚을 품앗이</span><span class="st now" id="owe-st"><span class="sq blink" aria-hidden="true"></span>할 차례</span></div>
+<p id="owe-text"></p>
+<div class="rg-owe-bar"><span id="owe-bar"></span><a href="#" target="_blank" rel="noopener" class="lime" id="owe-go">갚으러 가기<span aria-hidden="true"> ↗</span></a></div>
+</div>
+<a href="#" class="btn rg-next" id="finish">등록하고 모집 시작<span aria-hidden="true">→</span></a>
 </div>
 </section>
 <a href="my-apps" class="rg-cancel">취소</a>
 </div>
 <section class="panel rg-pic rise" aria-label="단계 그림" style="animation-delay:.1s">
 <div class="rg-pic-h"><span class="label" id="pic-title">테스터에게 이렇게 보여요</span><a href="https://play.google.com/console" target="_blank" rel="noopener" class="lime" id="pic-link" hidden>플레이 콘솔 열기<span aria-hidden="true"> ↗</span></a></div>
-<!-- 01·04: 테스터에게 보일 카드 -->
+<!-- 01·04: 테스터에게 보일 카드(04에서는 고른 모집 인원으로) -->
 <div class="pv rg-pv" id="pic1">
 <div style="display:flex;align-items:center;gap:14px"><svg width="52" height="52" viewBox="0 0 48 48" aria-hidden="true" style="flex-shrink:0"><rect width="48" height="48" rx="12" fill="#3D7BFF"/><path d="M12 15h4l3.2 13.5h13.6L36 19H17.4" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="21" cy="33.5" r="2.2" fill="#FFFFFF"/><circle cx="31" cy="33.5" r="2.2" fill="#FFFFFF"/></svg><div><div id="pv-name" translate="no" style="font-size:18px;line-height:26px;font-weight:700"></div><div class="muted" id="pv-owner" style="font-size:14px;line-height:20px">하늘님 앱</div></div></div>
 <p id="pv-intro" hidden translate="no" style="margin-top:16px;font-size:15px;line-height:24px;color:var(--text-2);white-space:pre-line;overflow-wrap:anywhere"></p>
-<div class="pv-foot"><div style="display:flex;align-items:baseline;justify-content:space-between"><span class="label">테스터</span><span class="mono" style="font-size:15px">0<span class="dim">/20</span></span></div>
+<div class="pv-foot"><div style="display:flex;align-items:baseline;justify-content:space-between"><span class="label">테스터</span><span class="mono" style="font-size:15px">0<span class="dim">/<span id="pv-seats">20</span></span></span></div>
 <div id="pv-bar" style="margin-top:8px"></div><div class="pv-pick" aria-hidden="true">자세히 보기 →</div></div>
+</div>
+<!-- 04: 언제 시작되는지(갚을 품앗이 → 내 테스트 페이지 확인 → 오늘 바로) -->
+<div class="sum-when rg-when" id="pic-when" hidden>
+<div class="dim" id="start-label" style="font-size:13px;line-height:18px">시작 예상</div>
+<div id="start-word" hidden style="margin-top:6px;font-size:28px;line-height:50px;font-weight:700;letter-spacing:-0.02em"></div>
+<div id="start-date" style="margin-top:6px;display:flex;align-items:baseline;gap:4px"><span class="mono" id="start-month" style="font-size:44px;line-height:50px;font-weight:600;letter-spacing:-0.03em"></span><span class="muted" style="margin-right:10px;font-size:18px" data-lang="ko">월</span><span class="mono" id="start-day" style="font-size:44px;line-height:50px;font-weight:600;letter-spacing:-0.03em"></span><span class="muted" style="font-size:18px" data-lang="ko">일</span></div>
+<div class="muted" id="start-note" style="margin-top:8px;font-size:14px;line-height:20px"></div>
 </div>
 <!-- 02: 플레이 콘솔 그림(실제 화면을 줄인 그림, 누르는 곳에 왼쪽과 같은 번호) -->
 <div class="pc" id="pic2" hidden aria-hidden="true">
