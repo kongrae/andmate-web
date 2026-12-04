@@ -335,7 +335,6 @@ h1, h2, p { margin: 0; }
 .ostat span { display: block; margin-top: 4px; font-size: 12px; line-height: 16px; color: var(--dim); }
 /* 앱이 없을 때 시작점 두 갈래 */
 /* 처음 온 사람(앱이 없을 때) 오늘 할 일 (2026-12-03 캔버스 '처음 온 사람' C) */
-.start-row { margin-top: 30px; display: flex; align-items: center; flex-wrap: wrap; gap: 14px 24px; }
 .start-wait { margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--line-soft); }
 .start-wait-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
 .mapp { display: grid; grid-template-columns: minmax(0, 1fr) 96px 44px; gap: 12px; align-items: center; height: 44px; border-bottom: 1px solid var(--line-soft); font-size: 15px; }
@@ -807,9 +806,19 @@ details.g-st .g-body ul { margin-top: 0; }
 #poomasi { display: flex; flex-direction: column; }
 #poomasi > .pend { margin-top: auto; padding-top: 24px; }
 #poomasi > .pend .qr { margin-top: 0; padding-top: 18px; border-top: 1px solid var(--line); }
-#start-main { display: flex; flex-direction: column; }
-#start-main .start-row { margin-bottom: 30px; }
-#start-main .start-wait { margin-top: auto; }
+/* 내 앱 첫 화면(앱이 없을 때, 2026-12-04 앱 등록 방식): 오른쪽 그림 아래 모으는 앱, 바닥에 폰 앱 받기 */
+#st-pic > .pc { flex: 1 0 auto; display: flex; flex-direction: column; } /* 왼쪽 단계 칸이 더 길면 그림이 늘어나 판 끝을 맞춘다 */
+#st-pic .start-wait { margin: 22px 0 0; padding-top: 18px; }
+.st-qr { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line-soft); }
+.st-qr .qr { margin-top: 0; }
+.st-qr svg { width: 72px; height: 72px; }
+.st-win .pc-page { padding: 22px 24px; gap: 14px; }
+#st-rail .rg-sum { max-width: 50%; white-space: normal; text-align: right; }
+@media (max-width: 760px) { .st-aname, .st-pc .pc-dot, .st-pc .pc-ic { display: none; } .st-pc .pc-bar { white-space: nowrap; } } /* 폰: 패키지명이 잘리지 않게 */
+.st-pkg { font-size: 12px; font-weight: 500; color: #3C4149; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.st-track { display: flex; align-items: center; gap: 12px; }
+.st-track b { margin-right: auto; }
+.st-on { color: #1E7B34; font-weight: 700; }
 /* 앱이 없을 때는 판이 짧아 꼬리 위가 비었다 → 화면 높이만큼(너무 큰 화면에선 760px까지) */
 @media (min-width: 1081px) { #start:not([hidden]) { min-height: min(calc(100vh - 242px), 760px); } }
 /* 둘러보기: 폰 앱은 카드 위 가로 띠, 카드는 네 칸 */
@@ -879,7 +888,7 @@ details.g-st .g-body ul { margin-top: 0; }
 .rg-rail { display: flex; flex-direction: column; gap: 16px; }
 .rg-row { width: 100%; min-height: 64px; padding: 18px 24px; display: flex; align-items: center; gap: 14px; border: 0; background: none; text-align: left; font: inherit; color: inherit; }
 .rg-row:disabled { cursor: default; }
-.rg-row:not(:disabled):hover .rg-t { color: var(--lime); }
+button.rg-row:not(:disabled):hover .rg-t { color: var(--lime); } /* 누르는 줄만(내 앱 첫 화면의 줄은 div) */
 .rg-row .rg-t { min-width: 0; font-size: 16px; line-height: 22px; font-weight: 700; }
 .rg-sum { margin-left: auto; flex-shrink: 0; min-width: 0; max-width: 45%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; line-height: 20px; color: var(--text-2); }
 .rg-step.now .rg-row { padding: 24px 26px 0; min-height: 0; }

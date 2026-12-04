@@ -734,45 +734,62 @@
     });
   }
 
-  // 앱이 하나도 없을 때(2026-12-03 캔버스 '처음 온 사람' C, 사용자 'C로 만들어'): 오늘 할 일 하나와 출시까지 네 단계.
-  // 그룹 가입 전이면 그룹 가입, 가입했으면 내 앱 올리기(아직이면 출시 가이드, 기다리는 동안 먼저 테스트해 주기).
+  // 앱이 하나도 없을 때(2026-12-03 캔버스 '처음 온 사람' C → 2026-12-04 사용자 '내 앱도 바꿔'): 앱 등록처럼 출시까지 네 단계 중
+  // 지금 단계만 펼치고, 오른쪽은 그 단계에서 볼 화면 그림(왼쪽과 같은 번호) + 모으는 앱 + 폰 앱 받기.
+  // 01 그룹 가입(딱 한 번) → 02 내 앱 올리기 → 03 서로 테스트 → 04 14일 · 출시 신청. 03·04는 앱을 올리면 내 앱 표에서 이어진다.
   // 예시 모드: my-apps.html?demo=empty(그룹 가입 전) · joined(가입 뒤)
   function drawStart(rows, today, joined) {
     const group = joined || (live ? !!(me && me.group_joined_at) : new URLSearchParams(location.search).get('demo') === 'joined');
-    const main = $('#start-main');
+    const cur = group ? 2 : 1;
     $('#start').hidden = false;
-    const step = (n, cls, t, sub) => `<div class="vst ${cls}"><b>${n}</b><div><div class="t">${tr(t)}</div><div class="s">${tr(sub)}</div></div></div>`;
-    const title = (html) => `<h1 style="margin-top:26px;font-size:44px;line-height:58px;font-weight:800;letter-spacing:-0.04em">${html}</h1>`;
-    const sub = (t) => `<p style="margin-top:18px;max-width:600px;font-size:18px;line-height:30px;color:var(--muted)">${tr(t)}</p>`;
-    const kick = `<div style="display:flex;align-items:center;justify-content:space-between"><div class="today"><span class="sq blink" aria-hidden="true"></span>${tr('오늘 할 일')}</div><span class="dim" style="font-size:13px">${today}</span></div>`;
+    $('#st-date').textContent = today;
+    $('#st-title').innerHTML = group ? tr('이제 <span class="lime">내 앱</span>을 올려요') : tr('먼저, 안드메이트 그룹에<br><span class="lime">한 번</span> 가입해요');
+    $('#st-no').textContent = `0${cur}`;
+    $('#st-segs').innerHTML = [1, 2, 3, 4].map((n) => `<i class="${n < cur ? 'on' : n === cur ? 'half' : ''}"></i>`).join('');
+    const li = (n, html) => `<li><span class="mk mono">${n}</span><div class="grow">${html}</div></li>`;
+    const t = (x, sub) => `<div class="t">${tr(x)}</div>${sub ? `<div class="s">${tr(sub)}</div>` : ''}`;
+    const body = cur === 1
+      ? '<ol class="rg-ol">'
+        + li(1, `<a href="${GROUP_PAGE}" target="_blank" rel="noopener" class="btn sm" data-open="group">그룹 페이지 열기<span aria-hidden="true">↗</span></a>`)
+        + li(2, t('‘그룹 가입’ 누르기', '가입하면 모든 앱 테스트가 열려요'))
+        + li(3, lockedCheck(sessionStorage.getItem(GROUP_OPENED) === '1', 'vgroup', "'그룹 가입'을 눌렀어요"))
+        + '</ol>'
+      : '<ol class="rg-ol">'
+        + li(1, t('비공개 테스트가 있는지 보기', '테스트 및 출시 › 비공개 테스트'))
+        + li(2, t('패키지명 보기', '앱 이름 옆 · 등록할 때 적어요'))
+        + '</ol>'
+        + '<a href="register" class="btn rg-next">앱 올리기<span aria-hidden="true">→</span></a>'
+        + `<p class="hint">${tr('아직 비공개 테스트가 없으면')} <a href="guide#s01" class="tlink">${tr('출시 가이드')}<span aria-hidden="true"> →</span></a></p>`;
+    // [이름, 아직·지금일 때, 끝났을 때]
+    const STEPS = [['그룹 가입', '딱 한 번', '가입함'], ['내 앱 올리기', '비공개 테스트가 있으면'], ['서로 테스트', '온 사람만큼 나도 해 줘요'], ['14일 · 출시 신청', '테스터 12명']];
+    $('#st-rail').innerHTML = STEPS.map(([title, sub, doneSub], i) => {
+      const n = i + 1;
+      const st = n < cur ? 'done' : n === cur ? 'now' : 'ahead';
+      return `<section class="panel rg-step ${st} rise" aria-label="${esc(tr(title))}" style="animation-delay:${(i * 0.05).toFixed(2)}s">`
+        + `<div class="rg-row"><span class="stepno mono${st === 'ahead' ? ' dim' : ''}">${st === 'done' ? '✓ ' : ''}0${n}</span><b class="rg-t">${tr(title)}</b>`
+        + `<span class="rg-sum">${tr(st === 'done' ? doneSub : sub)}</span></div>`
+        + (st === 'now' ? `<div class="rg-body">${body}</div>` : '') + '</section>';
+    }).join('');
+    // 오른쪽: 01은 그룹 페이지, 02는 플레이 콘솔 비공개 테스트(누를 곳·볼 곳에 왼쪽과 같은 번호)
+    const pic = cur === 1
+      ? `<div class="pc pc-win st-win" aria-hidden="true"><div class="pc-url mono" translate="no">${esc(GROUP_PAGE.replace(/^https:\/\//, ''))}</div>`
+        + '<div class="pc-page"><div class="pc-gname" translate="no">andmate-testers</div><div class="pc-row"><span class="pc-btn fill hl">그룹 가입</span><span class="pin mono">2</span></div></div></div>'
+      : '<div class="pc st-pc" aria-hidden="true"><div class="pc-bar"><span class="pc-dot"></span>Play Console<span class="pc-app"><span class="pc-ic"></span>'
+        + `<span class="st-aname" translate="no">${tr('앱 이름')}</span><span class="mono hl st-pkg" translate="no">kr.sample.app</span><span class="pin mono">2</span></span></div>`
+        + '<div class="pc-body"><div class="pc-nav"><div>대시보드</div><div class="g">테스트 및 출시</div><div class="s1">테스트</div><div class="on">비공개 테스트</div><div class="s2">내부 테스트</div></div>'
+        + '<div class="pc-main"><div class="pc-h">비공개 테스트</div>'
+        + '<div class="pc-sec st-track"><b translate="no">Alpha</b><span class="hl st-on">활성</span><span class="pin mono">1</span></div></div></div></div>';
     const list = rows.length
-      ? rows.slice(0, 3).map((b) => `<a href="app?r=${encodeURIComponent(b.request_id)}" class="mapp"><b translate="no">${esc(b.app)}</b>`
-        + `<span class="minibar" aria-hidden="true"><i style="width:${(Math.min(b.testers, b.seats) / b.seats * 100).toFixed(1)}%"></i></span>`
-        + `<span class="mono dim">${b.testers}/${b.seats}</span></a>`).join('')
+      ? rows.slice(0, 2).map((r) => `<a href="app?r=${encodeURIComponent(r.request_id)}" class="mapp"><b translate="no">${esc(r.app)}</b>`
+        + `<span class="minibar" aria-hidden="true"><i style="width:${(Math.min(r.testers, r.seats) / r.seats * 100).toFixed(1)}%"></i></span>`
+        + `<span class="mono dim">${r.testers}/${r.seats}</span></a>`).join('')
       : `<p class="muted" style="padding:10px 0;font-size:14px">${tr('지금 모으는 앱이 없어요')}</p>`;
-    const wait = (label) => `<div class="start-wait"><div class="start-wait-head"><span class="label">${tr(label)}</span><a href="browse" class="tlink" style="font-weight:600">둘러보기 →</a></div>`
-      + `<div style="margin-top:6px">${list}</div></div>`;
-    if (!group) {
-      main.innerHTML = kick
-        + title(tr('먼저, 안드메이트 그룹에<br><span class="lime">한 번</span> 가입해요'))
-        + sub('가입하면 모든 앱 테스트가 열려요')
-        + `<div class="start-row"><a href="${GROUP_PAGE}" target="_blank" rel="noopener" class="btn" data-open="group">그룹 페이지 열기<span aria-hidden="true">↗</span></a>`
-        + lockedCheck(sessionStorage.getItem(GROUP_OPENED) === '1', 'vgroup', "'그룹 가입'을 눌렀어요") + '</div>'
-        + wait('가입하면 열리는 앱'); // 2026-12-03 빈 곳 없이: 판 아래가 비었다
-    } else {
-      main.innerHTML = kick
-        + title(tr('이제 <span class="lime">내 앱</span>을 올려요'))
-        + sub('플레이 콘솔에 비공개 테스트가 있으면 바로 돼요')
-        + '<div class="start-row"><a href="register" class="btn">앱 올리기<span aria-hidden="true">→</span></a><a href="guide#s01" class="btn2">아직이면 출시 가이드</a></div>'
-        + wait('기다리는 동안 먼저 테스트해 주기');
-    }
-    $('#start-side').innerHTML = '<span class="label">출시까지</span><div style="margin-top:18px">'
-      + (group ? step('01', 'd', '그룹 가입 ✓', '가입함') : step('01', 'n', '그룹 가입', '딱 한 번'))
-      + step('02', group ? 'n' : '', '내 앱 올리기', '비공개 테스트가 있으면')
-      + step('03', '', '서로 테스트', '온 사람만큼 나도 해 줘요')
-      + step('04', '', '14일 · 출시 신청', '테스터 12명')
-      + '</div>'
-      + `<div style="margin-top:auto;padding-top:18px;border-top:1px solid var(--line)"><span class="label">폰 앱 받기</span><div class="qr" style="margin-top:14px">${QR}<p><b style="color:var(--text)">테스트는 폰 앱에서</b><br>카메라로 비춰서 받아요</p></div></div>`;
+    $('#st-pic').innerHTML = `<div class="rg-pic-h"><span class="label">${tr(cur === 1 ? '그룹 페이지에서는 여기예요' : '플레이 콘솔에서는 여기예요')}</span>`
+      + (cur === 2 ? '<a href="https://play.google.com/console" target="_blank" rel="noopener" class="lime">플레이 콘솔 열기<span aria-hidden="true"> ↗</span></a>' : '') + '</div>'
+      + pic
+      + `<div class="start-wait"><div class="start-wait-head"><span class="label">${tr(cur === 1 ? '가입하면 열리는 앱' : '기다리는 동안 먼저 테스트해 주기')}</span><a href="browse" class="tlink" style="font-weight:600">둘러보기 →</a></div>`
+      + `<div style="margin-top:6px">${list}</div></div>`
+      + `<div class="st-qr"><div class="qr">${QR}<p><b style="color:var(--text)">테스트는 폰 앱에서</b><br>카메라로 비춰서 받아요</p></div></div>`;
   }
 
   // 예시 모드에서 맨 위 판 상태를 바꿔 보기: my-apps.html?demo=passed · launched · empty
@@ -820,8 +837,8 @@
       $('#today').hidden = true;
       $('#apps-sec').hidden = true;
       drawStart(browseRows, today);
-      // 그룹 페이지를 열면 체크가 풀리고, 체크하면 내 정보에 적은 뒤 '내 앱 올리기'로 바뀐다
-      const sm = $('#start-main');
+      // 그룹 페이지를 열면 체크가 풀리고, 체크하면 내 정보에 적은 뒤 02 '내 앱 올리기'로 넘어간다
+      const sm = $('#st-rail');
       sm.addEventListener('click', (e) => verifyOpen(e, sm, ''));
       sm.addEventListener('change', async (e) => {
         const c = e.target.closest('input[type="checkbox"][data-do="vgroup"]');
