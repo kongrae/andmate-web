@@ -2136,24 +2136,22 @@
       }
       return [body, pic];
     }
-    // 참여자 목록 그림(06·07): 처음 아홉 명, 챙길 사람에 할 일 번호
-    function peoplePic(pinNo, days) {
-      const todo = people.filter((p) => p.state === 'todo').length;
-      // 06(모으는 중)은 12자리까지 빈 자리를 흐리게 채워, 사람이 들어오면 채워지는 모습으로
-      const cap = days ? 9 : 12;
-      const rows = people.slice(0, cap).map((p) => {
-        const care = days ? (p.care || p.install === 'missing') : p.state === 'todo';
-        let st;
-        if (p.state === 'todo') st = `<span class="st${care ? ' l' : ''}">${tr('설치 전')}</span>`;
-        else if (p.install === 'missing') st = `<span class="st${care ? ' l' : ''}">${tr('폰에서 안 보임')}</span>`;
-        else if (p.state === 'done') st = `<span class="st">${tr('14일 ✓')}</span>`;
-        else st = `<span class="st">${d14(Math.min(p.days, 14))}<span class="mono">${p.days}/14</span></span>`;
-        return `<div class="as-p"><span class="av" aria-hidden="true" translate="no">${esc(Array.from(String(p.who))[0] || '?')}</span><span class="nm">${own(p.who)}</span>${st}${care ? `<span class="pin mono">${pinNo}</span>` : '<span></span>'}</div>`;
-      }).join('') + (days ? '' : Array.from({ length: Math.max(0, cap - people.length) }, (_, i) => `<div class="as-p slot" aria-hidden="true"><span class="av mono">${people.length + i + 1}</span><span></span><span></span><span></span></div>`).join(''));
-      return picHead(tr('참여자 {n}명', { n: people.length }), people.length ? `<a href="#people">${tr('참여자 표')} ↓</a>` : '')
-        + (people.length ? '' : `<p class="as-empty">${tr(days ? '아직 참여한 사람이 없어요' : '아직 참여한 사람이 없어요 · 2번 주소를 보내 보세요')}</p>`)
-        + `<div class="as-ppl">${rows}</div>`
-        + `<div class="as-pfoot"><span>${tr('설치 전 {n}명', { n: todo })}${people.length > cap ? ` · ${tr('나머지 {n}명은 아래 표에', { n: people.length - cap })}` : ''}</span></div>`;
+    // 06·07 그림(2026-12-04 사용자 '응, 합쳐': 참여자가 오른쪽 그림과 아래 표에 두 번 나와서, 사람 목록은 아래 표 하나로).
+    // 오른쪽은 할 일에 필요한 것만: 테스터에게 보이는 카드와 주소를 열면 보이는 참여 화면(참여하기에 pinOpen),
+    // 맨 아래 챙길 사람 수(pinCare)와 참여자 표로 가는 링크
+    function gatherPic(pinOpen, pinCare, careN, careLabel) {
+      const rid = r && r.id ? String(r.id).slice(0, 8) : '';
+      return picHead(tr('테스터에게 이렇게 보여요')) + pvCard(0)
+        + `<div class="pc pc-win as-win" aria-hidden="true"><div class="pc-url mono" translate="no">andmate.app/app?r=${esc(rid)}</div>`
+        + `<div class="pc-page"><div class="pc-tname" translate="no">${esc(app.name)}</div><div class="as-sk"><i style="width:78%"></i><i style="width:56%"></i></div>`
+        + `<div class="pc-row" style="margin-top:26px"><span class="pc-btn fill hl">${tr('참여하기')}</span>${pinOf(pinOpen)}</div>`
+        + '<div class="as-sk" style="margin-top:30px;padding-top:20px;border-top:1px solid #DADDE2"><i style="width:48%"></i><i style="width:62%"></i></div></div></div>'
+        + '<div class="as-care">'
+        + (people.length
+          ? `<span class="label">${tr(careLabel)}</span><b class="mono${careN ? ' lime' : ''}">${careN}</b><span>${tr('참여 {n}명 중', { n: people.length })}</span>`
+            + `<a href="#people">${tr('참여자 표')} ↓</a>${careN ? pinOf(pinCare) : ''}`
+          : `<span>${tr('아직 참여한 사람이 없어요')}</span>`)
+        + '</div>';
     }
     function stop6() {
       const todo = people.filter((p) => p.state === 'todo').length;
@@ -2164,7 +2162,7 @@
         + li(3, t(tr('설치 전인 사람 챙기기'), todo ? tr('{n}명 · 알림은 저절로 가요', { n: todo }) : tr('설치 전인 사람이 없어요')))
         + '</ol>'
         + `<p class="hint" style="margin-top:14px">${tr('12명이 모이면 07 14일로 넘어가요')} · <a href="recruit${q}" class="tlink">${tr('모집 인원·할 말 고치기')}</a></p>`;
-      return [body, peoplePic(3, false)];
+      return [body, gatherPic(2, 3, todo, '설치 전')];
     }
     function stop7() {
       const care = people.filter((p) => p.care || p.install === 'missing').length;
@@ -2178,7 +2176,7 @@
         + li(3, t(tr('12명 아래로 줄지 않게'), tr('빠지는 사람이 있으면 더 모아요')) + (r.testers < r.seats ? addr() : ''))
         + '</ol>'
         + `<p class="hint" style="margin-top:14px">${tr('14일을 채우면 08 출시 신청이 열려요')}</p>`;
-      return [body, peoplePic(2, true)];
+      return [body, gatherPic(3, 2, care, '챙길 사람')];
     }
     function stop8() {
       const num = (v, label) => `<div><b class="mono">${v}</b><span>${tr(label)}</span></div>`;

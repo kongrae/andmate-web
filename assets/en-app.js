@@ -819,5 +819,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '앱마다': 'Each app',
   '처음 한 번': 'Once',
   '알림이 올 때까지 그대로 두면 좋아요': 'Best to keep it until the alert comes',
+  // 출시 비서 06·07 그림(2026-12-04 '응, 합쳐')
+  '참여 {n}명 중': 'of {n} {n|tester|testers}',
   '{owner}님 출시 신청서': "{owner}'s launch application",
 });
