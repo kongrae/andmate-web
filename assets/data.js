@@ -48,30 +48,36 @@ window.ANDMATE = {
     ],
     questions: [
       {
+        key: 'recruit',
         ko: { q: '테스터는 어떻게 모았나요?', a: '안드로이드 개발자들이 서로의 앱을 테스트해 주는 서비스(안드메이트)에서 테스터 14명을 모았어요. 14일 동안 이어서 비공개 테스트를 했어요.', src: '기록에서 가져온 내용이에요 · 테스터 수, 참여 기간' },
         en: { q: 'How did you recruit testers?', a: 'We recruited 14 testers through AndMate, a service where Android developers test each other\'s apps. The closed test ran for 14 days in a row.', src: 'From your records · tester count, test period' },
       },
       {
+        key: 'took_part',
         ko: { q: '테스터들은 어떻게 참여했나요?', a: '14명 가운데 13명은 14일 내내 앱을 설치해 두었고, 9명은 써 본 뒤 한 줄 의견을 남겼어요.', src: '기록에서 가져온 내용이에요 · 설치 기록, 한 줄 의견' },
         en: { q: 'How did testers take part?', a: '13 of the 14 testers kept the app installed for all 14 days, and 9 left a one-line comment after trying it.', src: 'From your records · installs, one-line comments' },
       },
       {
+        key: 'feedback',
         ko: { q: '테스터에게서 어떤 의견을 받았나요?', a: '한 줄 의견 9개를 받았어요. 도착 시간이 1분씩 늦게 보인다는 의견과, 자주 가는 정류장을 맨 위에 두고 싶다는 의견이 많았어요.', src: '테스터가 남긴 한 줄 의견 9개를 모았어요' },
         en: { q: 'What feedback did you receive?', a: 'We received 9 one-line comments. Many said arrival times showed about one minute late, and that they wanted their usual stops at the top.', src: 'Collected from 9 one-line comments' },
       },
       {
+        key: 'fix',
         write: true,
         ko: { q: '테스트 뒤에 무엇을 고쳤나요?', ph: '직접 써 주세요', src: '한 줄 의견을 보고 고친 점을 직접 써 주세요' },
         en: { q: 'What did you change after the test?', ph: 'Write this yourself', src: 'AndMate can\'t know what you changed, so this is left blank. Use the one-line comments as a guide.' },
       },
       {
-        more: true,
-        ko: { q: '테스터를 모으기는 얼마나 쉬웠나요?', a: '안드메이트에 요청을 올린 뒤 9일 만에 12명이 모였어요. 개발자끼리 서로 테스트해 주는 방식이라 어렵지 않았어요.', src: '기록에서 가져온 내용이에요 · 모집 기간' },
-        en: { q: 'How easy was it to recruit testers?', a: 'After posting the request on AndMate, 12 testers joined within 9 days. Developers test each other\'s apps there, so it was not hard.', src: 'From your records · recruiting period' },
+        key: 'ease',
+        choice: true,
+        ko: { q: '테스터를 모으기는 얼마나 쉬웠나요?', a: '요청을 올린 뒤 9일 만에 테스터 12명이 모였어요', src: '기록에서 가져온 내용이에요 · 모집 기간' },
+        en: { q: 'How easy was it to recruit testers?', a: '12 testers joined within 9 days of posting the request', src: 'From your records · recruiting period' },
       },
-      { more: true, write: true, ko: { q: '누구를 위한 앱인가요?', ph: '직접 써 주세요', src: '' }, en: { q: 'Who is the app for?', ph: 'Write this yourself', src: '' } },
-      { more: true, write: true, ko: { q: '사람들에게 어떤 도움이 되나요?', ph: '직접 써 주세요', src: '' }, en: { q: 'How does it help people?', ph: 'Write this yourself', src: '' } },
-      { more: true, write: true, ko: { q: '출시할 준비가 됐다고 어떻게 판단했나요?', ph: '직접 써 주세요', src: '' }, en: { q: 'How did you decide it is ready to launch?', ph: 'Write this yourself', src: '' } },
+      { key: 'who', write: true, ko: { q: '누구를 위한 앱인가요?', ph: '직접 써 주세요', src: '' }, en: { q: 'Who is the app for?', ph: 'Write this yourself', src: '' } },
+      { key: 'help', write: true, ko: { q: '사람들에게 어떤 도움이 되나요?', ph: '직접 써 주세요', src: '' }, en: { q: 'How does it help people?', ph: 'Write this yourself', src: '' } },
+      { key: 'installs', choice: true, ko: { q: '첫해에 설치가 몇 번쯤 될까요?', a: '' }, en: { q: 'How many installs do you expect in the first year?', a: '' } },
+      { key: 'ready', write: true, ko: { q: '출시할 준비가 됐다고 어떻게 판단했나요?', ph: '직접 써 주세요', src: '' }, en: { q: 'How did you decide it is ready to launch?', ph: 'Write this yourself', src: '' } },
     ],
   },
 

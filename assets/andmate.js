@@ -1467,15 +1467,17 @@
         en: { q: 'What feedback did you receive?', a: `We received ${k} one-line comments, for example ${quotes.map((c) => `"${c}"`).join(' and ')}.`, src: `Quoted from the latest ${quotes.length} of ${k} one-line comments` },
       } : { key: 'feedback', ...writeQ('테스터에게서 어떤 의견을 받았나요?', 'What feedback did you receive?', '아직 받은 한 줄 의견이 없어요', 'No one-line comments yet') },
       { key: 'fix', ...writeQ('테스트 뒤에 무엇을 고쳤나요?', 'What did you change after the test?', '한 줄 의견을 보고 고친 점을 직접 써 주세요', "AndMate can't know what you changed, so this is left blank. Use the one-line comments as a guide.") },
-      g != null ? {
+      // 콘솔에서 고르는 칸(복사할 답 없음). 모집 기간은 고를 때 참고로만 보인다
+      {
         key: 'ease',
-        more: true,
-        ko: { q: '테스터를 모으기는 얼마나 쉬웠나요?', a: `안드메이트에 요청을 올린 뒤 ${g === 0 ? '하루 안에' : `${g}일 만에`} 테스터 12명이 모였어요.`, src: s5.ko },
-        en: { q: 'How easy was it to recruit testers?', a: `After posting the request on AndMate, 12 testers joined ${g === 0 ? 'within a day' : `within ${g} days`}.`, src: s5.en },
-      } : { key: 'ease', more: true, ...writeQ('테스터를 모으기는 얼마나 쉬웠나요?', 'How easy was it to recruit testers?') },
-      { key: 'who', more: true, ...writeQ('누구를 위한 앱인가요?', 'Who is the app for?') },
-      { key: 'help', more: true, ...writeQ('사람들에게 어떤 도움이 되나요?', 'How does it help people?') },
-      { key: 'ready', more: true, ...writeQ('출시할 준비가 됐다고 어떻게 판단했나요?', 'How did you decide it is ready to launch?') },
+        choice: true,
+        ko: { q: '테스터를 모으기는 얼마나 쉬웠나요?', a: g != null ? `요청을 올린 뒤 ${g === 0 ? '하루 안에' : `${g}일 만에`} 테스터 12명이 모였어요` : '', src: s5.ko },
+        en: { q: 'How easy was it to recruit testers?', a: g != null ? `12 testers joined ${g === 0 ? 'within a day' : `within ${g} days`} of posting the request` : '', src: s5.en },
+      },
+      { key: 'who', ...writeQ('누구를 위한 앱인가요?', 'Who is the app for?') },
+      { key: 'help', ...writeQ('사람들에게 어떤 도움이 되나요?', 'How does it help people?') },
+      { key: 'installs', choice: true, ko: { q: '첫해에 설치가 몇 번쯤 될까요?', a: '' }, en: { q: 'How many installs do you expect in the first year?', a: '' } },
+      { key: 'ready', ...writeQ('출시할 준비가 됐다고 어떻게 판단했나요?', 'How did you decide it is ready to launch?') },
     ];
     const stats = [
       { label: { ko: '테스터', en: 'Testers' }, num: n, unit: { ko: '명', en: '' } },
@@ -1486,13 +1488,20 @@
     return { app: rec.app, stats, questions };
   }
 
+  // 출시 신청(2026-12-04 사용자 '출시 신청부터'): 앱 등록처럼 지금 단계만 펼치고, 오른쪽은 그 단계의 콘솔 신청서 그림.
+  // 01~03은 콘솔 신청서 세 쪽(테스트 정보 · 앱 정보 · 출시할 준비, 구글 도움말 기준)과 같은 순서로 질문을 나누고 그림 칸에 같은 번호를 단다.
+  // 04는 '신청했어요'와 심사 결과. 예시 모드: apply?demo=review(심사 중) · done(통과) · recruiting(신청 가능 전) · retest(추가 테스트)
+  const AP_PAGES = [['recruit', 'ease', 'took_part', 'feedback'], ['who', 'help', 'installs'], ['fix', 'ready']];
+  // 콘솔 그림의 칸 이름(짧게)
+  const AP_FIELD = { recruit: '테스터 모집 방법', ease: '모집 난이도', took_part: '테스터 참여', feedback: '받은 의견', who: '대상 사용자', help: '앱이 주는 가치', installs: '첫해 예상 설치 수', fix: '테스트 뒤 고친 점', ready: '출시 준비 판단' };
   async function initApply() {
     let A = D.apply;
     let rec = null; // 실제 기록(my_apply)
     let lang = EN ? 'en' : 'ko'; // 답 초안 언어. 영어 화면이면 영어 초안부터
-    let more = false;
     let typed = {}; // 직접 쓴 답. 실제 로그인이면 요청에 저장한다
     let saveTimer;
+    const copied = new Set(); // 이번에 복사한 답(key). 콘솔은 '신청' 전에 나가면 답이 지워져서 한 번에 넣는다
+    const demo = live ? null : new URLSearchParams(location.search).get('demo');
     if (live) {
       const appId = appParam();
       let rid = null;
@@ -1504,73 +1513,144 @@
       A = applyFromRecord(rec);
       typed = { ...(rec.answers || {}) };
     }
-    const keyOf = (q, i) => q.key || String(i);
-    // 지금 상태에 맞춰 머리 글과 신청 순서를 바꾼다(실제 로그인일 때)
-    function drawState() {
-      if (!rec) return;
-      const st = APPLY_STATE[rec.status] || APPLY_STATE.recruiting;
+    const status = () => (rec ? rec.status : APPLY_STATE[demo] ? demo : 'ready');
+    const sent = () => ['review', 'done'].includes(status()); // 콘솔에 이미 신청함
+    const items = (p) => AP_PAGES[p - 1].map((k) => A.questions.find((q) => q.key === k)).filter(Boolean);
+    const copyable = (p) => items(p).filter((q) => !q.choice);
+    const pageDone = (p) => sent() || copyable(p).every((q) => copied.has(q.key));
+    let cur = sent() ? 4 : 1;
+    // 머리: 앱 · 지금 상태 한 줄과 제목
+    function drawHead() {
+      const stv = status();
+      const st = APPLY_STATE[stv] || APPLY_STATE.recruiting;
       let line = tr(st.line);
-      if (rec.status === 'ready' && rec.ready_on && sameDay(new Date(rec.ready_on), new Date())) line = tr('오늘 신청 가능');
-      if (rec.status === 'review' && rec.applied_at) line = tr('심사 중 · {d} 신청함', { d: dayLabel(new Date(rec.applied_at)) });
-      if (rec.status === 'retest' && rec.ready_on) line = tr('추가 테스트 중 · {d} 다시 신청 가능(예상)', { d: dayLabel(new Date(rec.ready_on)) });
+      if (rec) {
+        if (stv === 'ready' && rec.ready_on && sameDay(new Date(rec.ready_on), new Date())) line = tr('오늘 신청 가능');
+        if (stv === 'review' && rec.applied_at) line = tr('심사 중 · {d} 신청함', { d: dayLabel(new Date(rec.applied_at)) });
+        if (stv === 'retest' && rec.ready_on) line = tr('추가 테스트 중 · {d} 다시 신청 가능(예상)', { d: dayLabel(new Date(rec.ready_on)) });
+      } else if (stv === 'ready') line = tr('오늘 신청 가능');
       $('#apply-state').textContent = line;
       $('#apply-title').textContent = tr(st.title);
-      const cur = { ready: 0, review: 3 }[rec.status];
-      document.querySelectorAll('.st4').forEach((li, i) => {
-        const done = rec.status === 'done' || (rec.status === 'review' && i < 3);
-        li.classList.toggle('cur', i === cur);
-        li.classList.toggle('done', done);
-        li.querySelector('.node').textContent = done ? '✓' : String(i + 1);
-      });
-      $('#applied').hidden = rec.status === 'review' || rec.status === 'done';
-      $('#applied').disabled = rec.status !== 'ready';
-      $('#applied-desc').textContent = tr(rec.status === 'recruiting'
-        ? '12명이 14일을 채우면 눌러요'
-        : rec.status === 'retest'
-        ? '14일을 더 채우면 다시 눌러요'
-        : '누르면 테스터에게 알림이 가요');
-      $('#result').hidden = rec.status !== 'review';
     }
-    function render() {
-      // 숫자 칸과 '기록에서'·'복사' 같은 이름표는 화면 언어를 따른다(한국어 화면은 예전처럼 답 언어를 따른다).
-      // 질문과 답은 고른 답 언어 그대로라 translate="no"로 둔다.
-      const ui = EN ? 'en' : lang;
-      $('#stats').innerHTML = A.stats.map((s) => `<div class="stat"><div class="label">${esc(s.label[ui])}</div>`
-        + `<div class="statv"><span class="mono">${s.num}</span><span class="muted">${esc(s.unit[ui])}</span></div></div>`).join('');
-      const list = A.questions.map((q, i) => ({ q, i })).filter(({ q }) => !q.more || more);
-      const firstWrite = list.findIndex(({ q }) => q.write);
-      $('#questions').innerHTML = list.map(({ q, i }, k) => {
-        const t = q[lang];
-        const no = `Q${k + 1}`;
-        if (q.write) {
-          const key = keyOf(q, i);
-          return `<section class="panel${k === firstWrite ? ' now' : ''}" style="padding:24px 28px">`
-            + `<div class="qhead"><span class="stepno mono">${no}</span><h2 class="qtitle" translate="no" lang="${lang}">${esc(t.q)}</h2><span class="st now"><span class="sq blink" aria-hidden="true"></span>${tr('직접 쓰기')}</span></div>`
-            + `<textarea class="area" data-q="${esc(key)}" maxlength="2000" translate="no" lang="${lang}" style="margin-top:16px;min-height:96px" placeholder="${esc(t.src || t.ph)}">${esc(typed[key] || '')}</textarea>`
-            + '</section>';
-        }
-        return '<section class="panel" style="padding:24px 28px 22px">'
-          + `<div class="qhead"><span class="stepno mono">${no}</span><h2 class="qtitle" translate="no" lang="${lang}">${esc(t.q)}</h2><span class="srctag" title="${esc(q[ui].src)}">${ui === 'ko' ? '기록에서' : 'From records'}</span><button type="button" class="btn2 sm" data-copy="${i}">${COPY}${ui === 'ko' ? '복사' : 'Copy'}</button></div>`
-          + `<p class="answer" translate="no" lang="${lang}">${esc(t.a)}</p></section>`;
-      }).join('');
-      const hidden = A.questions.filter((q) => q.more).length;
-      $('#more').innerHTML = more ? `${tr('질문 접기')} <span aria-hidden="true">↑</span>` : `${tr('나머지 질문 {n}개 보기', { n: hidden })} <span aria-hidden="true">↓</span>`;
+    const copyBtn = (q) => (copied.has(q.key)
+      ? `<button type="button" class="btn2 sm on" data-copy="${esc(q.key)}">✓ ${tr('복사함')}</button>`
+      : `<button type="button" class="btn2 sm" data-copy="${esc(q.key)}">${COPY}${tr('복사')}</button>`);
+    // 왼쪽 질문 한 줄: 번호(그림과 같음) · 질문 · 답(기록에서 / 직접 쓰기 / 콘솔에서 고르기)
+    function itemHtml(q, i) {
+      const t = q[lang];
+      const ui = EN ? 'en' : 'ko';
+      let body;
+      if (q.choice) {
+        body = `<div class="ap-pick"><span class="st auto">${tr('콘솔에서 골라요')}</span>${t.a ? `<span translate="no" lang="${lang}">${esc(t.a)}</span>` : ''}</div>`;
+      } else if (q.write) {
+        body = `<textarea class="area" data-q="${esc(q.key)}" maxlength="2000" translate="no" lang="${lang}" placeholder="${esc(t.src || t.ph)}">${esc(typed[q.key] || '')}</textarea>`
+          + `<div class="ap-act"><span class="st now"><span class="sq" aria-hidden="true"></span>${tr('직접 쓰기')}</span>${copyBtn(q)}</div>`;
+      } else {
+        body = `<p class="answer" translate="no" lang="${lang}">${esc(t.a)}</p>`
+          + `<div class="ap-act"><span class="srctag" title="${esc(q[ui].src || '')}">${tr('기록에서')}</span>${copyBtn(q)}</div>`;
+      }
+      return `<li><span class="mk mono">${i + 1}</span><div class="grow"><div class="t" translate="no" lang="${lang}">${esc(t.q)}</div>${body}</div></li>`;
+    }
+    // 오른쪽 콘솔 그림의 칸
+    function fieldHtml(q, i) {
+      const dots = (n) => `<div class="ap-dots">${'<span class="r"></span>'.repeat(n)}</div>`;
+      const ctl = q.key === 'ease' ? dots(5) : q.key === 'installs' ? dots(4) : '<div class="ap-box"></div>';
+      return `<div class="ap-f"><div class="ap-fl"><span class="pin mono">${i + 1}</span>${esc(tr(AP_FIELD[q.key]))}</div><div class="hl">${ctl}</div></div>`;
+    }
+    function update() {
+      const stv = status();
+      drawHead();
+      const done = [null, pageDone(1), pageDone(2), pageDone(3), sent()];
+      for (let i = 1; i <= 4; i++) {
+        const sec = $('#s' + i);
+        const open = i === cur;
+        sec.classList.toggle('now', open);
+        const row = sec.querySelector('.rg-row');
+        row.disabled = open;
+        row.setAttribute('aria-expanded', String(open));
+        sec.querySelector('.rg-body').hidden = !open;
+        const no = $('#no' + i);
+        no.textContent = (done[i] && !open ? '✓ ' : '') + '0' + i;
+        no.classList.toggle('dim', !open && !done[i]);
+        $('#seg' + i).className = done[i] ? 'on' : open ? 'half' : '';
+      }
+      // 접힌 단계 오른쪽 한 줄: 복사한 수 → 다 복사함 / 이미 신청했으면 신청함
+      for (let p = 1; p <= 3; p++) {
+        const all = copyable(p);
+        const c = all.filter((q) => copied.has(q.key)).length;
+        $('#sum' + p).textContent = p === cur ? '' : sent() ? tr('신청함') : !c ? '' : c === all.length ? tr('다 복사함') : tr('{c}/{t} 복사', { c, t: all.length });
+      }
+      $('#sum4').textContent = cur === 4 ? '' : tr({ review: '심사 중', done: '통과', retest: '추가 테스트', recruiting: '신청 가능 전' }[stv] || '');
+      $('#rg-no').textContent = '0' + cur;
+      for (let p = 1; p <= 3; p++) $('#qs' + p).innerHTML = items(p).map(itemHtml).join('');
+      // 04: 상태마다 한 줄과 단추
+      const say = {
+        ready: '콘솔에서 ‘신청’을 눌렀으면 여기서도 눌러 주세요',
+        recruiting: '12명이 14일을 채우면 눌러요',
+        retest: '14일을 더 채우면 다시 눌러요',
+        review: '심사 결과가 나오면 골라 주세요',
+        done: '심사를 통과했어요 · 테스터에게 ‘지워도 돼요’ 알림이 갔어요',
+      }[stv];
+      $('#say4').textContent = say ? tr(say) : '';
+      $('#applied').hidden = sent();
+      $('#applied').setAttribute('aria-disabled', String(stv !== 'ready'));
+      $('#applied-desc').hidden = stv !== 'ready';
+      $('#result').hidden = stv !== 'review';
+      // 04 그림의 지금 자리: 신청 전 1 · 심사 중 2 · 통과면 다 ✓
+      const at = { ready: 1, review: 2, done: 4 }[stv] || 0;
+      document.querySelectorAll('#pic-after li').forEach((li, i) => {
+        li.classList.toggle('done', i + 1 < at);
+        li.classList.toggle('cur', i + 1 === at);
+        li.querySelector('.mk').textContent = i + 1 < at ? '✓' : String(i + 1);
+      });
+      // 오른쪽 그림: 01~03 콘솔 신청서 그 쪽, 04 신청 뒤에 일어나는 일
+      const form = cur <= 3;
+      $('#pic-form').hidden = !form;
+      $('#pic-after').hidden = form;
+      $('#pic-link').hidden = !form;
+      $('#pic-title').textContent = form ? tr('플레이 콘솔 신청서 {p}/3쪽', { p: cur }) : tr('신청 뒤에는');
+      if (form) {
+        document.querySelectorAll('#pc-tabs span').forEach((t) => t.classList.toggle('on', Number(t.dataset.p) === cur));
+        $('#pc-fields').innerHTML = items(cur).map(fieldHtml).join('');
+        $('#pc-btn').textContent = tr(cur === 3 ? '신청' : '다음');
+        $('#pc-warn').hidden = cur !== 3;
+      }
+      const ui = EN ? 'en' : 'ko';
+      $('#stats').innerHTML = A.stats.map((x) => `<div><div class="label">${esc(x.label[ui])}</div>`
+        + `<div class="statv"><span class="mono">${x.num}</span><span class="muted">${esc(x.unit[ui])}</span></div></div>`).join('');
       document.querySelectorAll('#lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.alang === lang)));
       $('#apply-app').textContent = A.app;
       $('#crumb-app').textContent = A.app;
+      $('#pc-app').textContent = A.app;
+    }
+    function go(n) {
+      if (n === cur) return;
+      cur = n;
+      update();
+      const r = $('#s' + n).getBoundingClientRect();
+      if (r.top < 0 || r.top > innerHeight - 160) $('#s' + n).scrollIntoView({ block: 'start' });
     }
     async function reload(msg) {
       rec = await api.apply(rec.request_id);
       A = applyFromRecord(rec);
-      drawState();
-      render();
+      if (sent()) cur = 4;
+      update();
       toast(msg);
     }
-    $('#questions').addEventListener('click', (e) => {
+    document.querySelectorAll('.rg-row').forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.go))));
+    document.querySelectorAll('[data-next]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); go(Number(b.dataset.next)); }));
+    const rail = $('.rg-rail');
+    rail.addEventListener('click', (e) => {
       const b = e.target.closest('[data-copy]');
-      if (b) copyText(A.questions[Number(b.dataset.copy)][lang].a);
+      if (!b) return;
+      const q = A.questions.find((x) => x.key === b.dataset.copy);
+      const text = q.write ? (typed[q.key] || '').trim() : q[lang].a;
+      if (!text) { toast(tr('먼저 써 주세요')); return; }
+      copyText(text);
+      copied.add(q.key);
+      update();
     });
-    $('#questions').addEventListener('input', (e) => {
+    rail.addEventListener('input', (e) => {
       const key = e.target.dataset.q;
       if (!key) return;
       typed[key] = e.target.value;
@@ -1580,13 +1660,13 @@
         api.saveAnswers(rec.request_id, typed).catch((err) => toast(saveError(err, '직접 쓴 답을 저장')));
       }, 800);
     });
-    $('#more').addEventListener('click', () => { more = !more; render(); });
     $('#lang').addEventListener('click', (e) => {
       const b = e.target.closest('button[data-alang]');
-      if (b) { lang = b.dataset.alang; render(); }
+      if (b) { lang = b.dataset.alang; update(); }
     });
     if (EN) $('#lang').prepend($('#lang [data-alang="en"]')); // 영어 화면은 English 단추가 앞
     $('#applied').addEventListener('click', async () => {
+      if (status() !== 'ready') return;
       if (!live) { toast(tr('예시 화면이라 아직 알림을 보내지 않아요')); return; }
       try {
         await api.markApplied(rec.request_id);
@@ -1602,8 +1682,7 @@
         await reload(tr(passed ? '심사 통과를 적었어요' : '떨어진 것을 적었어요 · 오늘부터 14일 더 테스트하고 다시 신청해요. 테스터들에게 부탁 알림을 보냈어요'));
       } catch (err) { toast(saveError(err, '저장')); }
     });
-    drawState();
-    render();
+    update();
   }
 
   // ---------- 내 앱 진행판 ----------

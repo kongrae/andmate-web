@@ -365,9 +365,6 @@ h1, h2, p { margin: 0; }
 .caret { display: inline-block; width: 2px; height: 20px; margin-left: 2px; vertical-align: -4px; background: var(--lime); }
 
 /* 신청서 */
-.stats4 { margin: 28px -40px 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
-.stat { padding: 22px 40px 26px; }
-.stat + .stat { border-left: 1px solid var(--line); }
 .statv { margin-top: 8px; display: flex; align-items: baseline; gap: 4px; }
 .statv .mono { font-size: 44px; line-height: 50px; font-weight: 600; letter-spacing: -0.03em; }
 .statv .muted { font-size: 16px; }
@@ -399,8 +396,6 @@ h1, h2, p { margin: 0; }
 @media (max-width: 1080px) {
   .hero { grid-template-columns: minmax(0, 1fr); }
   .dialbox { margin: 0 auto; }
-  .stats4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .stat:nth-child(3) { border-left: 0; }
   /* 2026-12-04 그룹 상자 글이 길어져(폭 300) 태블릿부터는 상자를 위에 두고 앱 줄을 넓게 쓴다(폰도 이 규칙) */
   .fan { grid-template-columns: minmax(0, 1fr); }
   .gbox { margin: 0 0 22px; max-width: 340px; }
@@ -435,8 +430,6 @@ h1, h2, p { margin: 0; }
   .thead { display: none; }
   .trow { grid-template-columns: 1fr 1fr; height: auto; padding: 14px 0; row-gap: 10px; }
   .jbar.j3 span { white-space: normal; }
-  .stats4 { margin: 20px -20px 0; }
-  .stat { padding: 16px 20px; }
 }
 
 /* 앱 아이콘 자리(실제 앱은 이름 첫 글자) */
@@ -818,19 +811,6 @@ details.g-st .g-body ul { margin-top: 0; }
   #c-list > .q { border-bottom: 0; border-top: 1px solid var(--line-soft); }
   #c-list > p { grid-column: 1 / -1; }
 }
-/* 출시 신청: 신청 순서 네 단계 가로(번호 위, 이름 아래, 번호끼리 선으로 잇는다) */
-.steps4.across { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 28px; margin-top: 20px; }
-.steps4.across .st4 { flex-direction: column; gap: 12px; padding-bottom: 0; }
-.steps4.across .st4::before { left: 41px; right: -16px; top: 14px; bottom: auto; border-left: 0; border-top: 1px solid #2A2E35; }
-@media (max-width: 1080px) { .steps4.across { grid-template-columns: repeat(2, minmax(0, 1fr)); } .steps4.across .st4:nth-child(2)::before { display: none; } }
-@media (max-width: 760px) {
-  .steps4.across { display: block; }
-  .steps4.across .st4 { flex-direction: row; gap: 16px; padding-bottom: 26px; }
-  .steps4.across .st4:last-child { padding-bottom: 0; }
-  .steps4.across .st4::before { left: 14px; right: auto; top: 35px; bottom: 6px; border-top: 0; border-left: 1px solid #2A2E35; }
-  .steps4.across .st4:nth-child(2)::before { display: block; }
-  .steps4.across .st4:last-child::before { display: none; }
-}
 /* 앱 상세: 두 칸 아래 끝을 맞춘다. 오른쪽 판이 짧으면 스크립트가 '넓게'(소개 위, 아래 줄 두 판)로 바꾼다 */
 @media (min-width: 1081px) {
   .detail { align-items: stretch; }
@@ -912,6 +892,39 @@ details.g-st .g-body ul { margin-top: 0; }
 .rg-owe-bar a { font-size: 14px; font-weight: 700; }
 .rg-pic .rg-when { flex: none; margin-top: 18px; padding: 18px 0 0; border: 0; border-top: 1px solid var(--line-soft); background: transparent; } /* 테두리는 누르는 것에만: 칸 대신 위 줄 하나 */
 @media (max-width: 760px) { .rg-step .seg2 { gap: 6px; } .rg-step .seg2 button { padding: 0 11px; } } /* 폰에서 15·20·25·30이 한 줄에 */
+/* 출시 신청(2026-12-04 '출시 신청부터'): 앱 등록과 같은 단계 틀(rg-*)에 답 칸, 오른쪽은 콘솔 신청서 그림과 내 기록 숫자 */
+.rg-grid.rg-wide { grid-template-columns: 560px minmax(0, 1fr); }
+.ap-head { display: flex; align-items: center; gap: 16px 28px; flex-wrap: wrap; }
+.ap-qs .t { font-size: 16px; line-height: 24px; }
+.ap-qs .answer { margin-top: 10px; padding: 14px 16px; font-size: 15px; line-height: 25px; }
+.ap-qs .area { margin-top: 10px; min-height: 96px; }
+.ap-act { margin-top: 10px; display: flex; align-items: center; gap: 12px; }
+.ap-act .st, .ap-act .srctag { margin-left: 0; }
+.ap-act .btn2 { margin-left: auto; }
+.ap-act .btn2.on { border-color: var(--lime); color: var(--lime); }
+.ap-pick { margin-top: 6px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 14px; line-height: 21px; color: var(--muted); }
+.ap-pick .st { margin-left: 0; height: auto; }
+.ap-say { font-size: 15px; line-height: 23px; color: var(--text-2); }
+.ap-result { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ap-form { flex: 1; display: flex; flex-direction: column; }
+.ap-fields { margin-top: 18px; display: flex; flex-direction: column; gap: 18px; }
+.ap-fl { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.ap-f .hl { margin-top: 10px; }
+.ap-box { height: 44px; border: 1px solid #8A9099; background: #FFFFFF; }
+.ap-dots { display: flex; gap: 18px; padding: 4px 2px; }
+.ap-dots .r { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #8A9099; }
+.ap-after { flex: 1; margin-top: 18px; }
+.ap-after .mk { background: transparent; box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--muted); }
+.ap-after li.cur .mk { background: var(--lime); box-shadow: none; color: var(--bg); }
+.ap-after li.done .mk { box-shadow: inset 0 0 0 1px var(--lime); color: var(--lime); }
+.ap-after li:not(.cur):not(.done) .t { color: var(--text-2); }
+.ap-stats { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line-soft); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 16px; }
+.ap-stats .label { font-size: 12px; line-height: 16px; }
+.ap-stats .statv { margin-top: 4px; }
+.ap-stats .statv .mono { font-size: 28px; line-height: 34px; }
+.ap-stats .statv .muted { font-size: 13px; }
+@media (max-width: 1080px) { .rg-grid.rg-wide { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) { .ap-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ap-result { grid-template-columns: minmax(0, 1fr); } }
 .rg-cancel { align-self: flex-start; padding: 4px 0; font-size: 14px; line-height: 20px; color: var(--muted); }
 .rg-cancel:hover { color: var(--text); }
 .rg-pic { padding: 22px 24px 24px; display: flex; flex-direction: column; }
