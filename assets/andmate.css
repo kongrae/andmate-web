@@ -662,6 +662,21 @@ h1, h2, p { margin: 0; }
 .jbar .n b { background: var(--lime); }
 .jbar .n span { color: var(--lime); }
 .todo { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line-soft); }
+/* 앱 상세 참여 순서(2026-12-04): 네 단계를 다 보이고 단계마다 어디서·몇 번, 참여 뒤엔 테스트 페이지·스토어 링크 */
+.jsteps { margin-top: 16px; }
+.jsteps .st4 { padding-bottom: 22px; }
+.jsteps .st4 > div { flex: 1; min-width: 0; }
+.jsteps .stitle { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; }
+.swhere { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--dim); }
+.jsteps .st4.cur .swhere { color: var(--lime); }
+.jsteps .vact { margin-top: 12px; }
+.jsteps .vact .btn:not(.sm) { width: 100%; justify-content: center; }
+.jlink { margin-top: 6px; font-size: 14px; line-height: 20px; }
+@media (min-width: 1081px) {
+  .detail > #side.fill { align-self: stretch; display: flex; flex-direction: column; }
+  .detail > #side.fill > .vline { margin-top: auto; padding-top: 16px; }
+}
+.jsteps .qr { margin-top: 14px; padding-top: 0; border-top: 0; }
 .h3 { margin-top: 10px; font-size: 20px; line-height: 28px; font-weight: 800; letter-spacing: -0.02em; }
 .ptext { margin-top: 8px; font-size: 15px; line-height: 23px; color: var(--text-2); }
 .cmt { margin-top: 8px; display: flex; gap: 8px; }
