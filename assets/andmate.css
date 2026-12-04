@@ -601,7 +601,6 @@ h1, h2, p { margin: 0; }
 .detail.wide { grid-template-areas: 'main main' 'status side'; grid-template-rows: auto auto; align-items: stretch; }
 .detail.wide > #side { display: flex; flex-direction: column; }
 .detail.wide > #side .nx { margin-top: auto; }
-.detail.wide > #side .vline { margin-bottom: 20px; }
 .app-head { margin-top: 18px; display: flex; align-items: center; gap: 20px; }
 .app-head .tile { width: 64px; height: 64px; border-radius: 16px; font-size: 28px; }
 .app-head h1 { font-size: 40px; line-height: 50px; font-weight: 800; letter-spacing: -0.035em; overflow-wrap: anywhere; }
@@ -649,58 +648,71 @@ h1, h2, p { margin: 0; }
 .jbar .n b { background: var(--lime); }
 .jbar .n span { color: var(--lime); }
 .todo { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line-soft); }
-/* 앱 상세 참여 순서(2026-12-04): 네 단계 줄을 다 보이고 단계마다 어디서·몇 번, 참여 뒤엔 테스트 페이지·스토어 링크.
-   같은 날 '앱 상세도 바꿔': 앱 등록처럼 지금 단계만 펼치고 끝난 단계는 ✓ 한 줄, 펼친 단계 안에 밖의 화면 그림(같은 번호) */
-.jhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 24px; }
-.jprog { display: flex; align-items: center; }
-.jprog .rg-no { font-size: 15px; line-height: 20px; }
-.jprog .rg-of { font-size: 15px; line-height: 20px; margin-right: 10px; }
-.jprog .rg-segs { gap: 4px; }
-.jprog .rg-segs i { width: 26px; height: 3px; }
-.jflow { margin: 14px 0 0; padding: 0; list-style: none; }
-.jf { border-top: 1px solid var(--line-soft); }
-.jf:first-child { border-top: 0; }
-.jf-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; padding: 11px 0; }
-.jf-row b { font-size: 15px; line-height: 22px; font-weight: 700; }
-.jf .stepno.dim { color: var(--dim); }
-.jf.wait .jf-row b { color: var(--muted); }
-.jf.cur .jf-row { padding: 16px 0 12px; }
-.jf.cur .jf-row b { font-size: 18px; line-height: 26px; letter-spacing: -0.02em; }
-.jf.cur .swhere { color: var(--lime); }
-.jf-sum { margin-left: auto; font-size: 13px; line-height: 20px; color: var(--muted); }
-.jf-sum .tlink { font-size: 13px; }
-.jf-body { padding: 0 0 18px; }
-.jf-body > .vact { margin-top: 0; }
-.jf-body .vact .btn:not(.sm) { width: 100%; justify-content: center; margin-top: 0; }
-.side .jf-ol .btn { width: auto; margin-top: 0; }
-.side .jf-ol .check { margin-top: 2px; }
-.jf-ol li { padding: 10px 0; }
-.jf-ol .s .mono { font-size: 12px; }
-.jqr { display: flex; align-items: flex-start; gap: 14px; }
-.jqr p { margin-top: 8px; font-size: 13px; line-height: 20px; color: var(--muted); }
-.jqr svg { width: 72px; height: 72px; }
-.jf-body > .hint { margin-top: 2px; }
+/* 앱 상세 내 차례(2026-12-04 사용자 '남의 앱 한 쪽도 C로 만들어'): 출시 비서와 같은 틀(rg-grid · as-rail · rg-pic)에 여섯 단계.
+   지금 단계만 할 일 번호로 펼치고 오른쪽은 같은 번호가 달린 밖의 화면 그림, 그 아래 앱 소개 · 모집 현황 둘 */
+.detail { margin-top: 28px; }
+.detail.info { margin-top: 16px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'main status'; grid-template-rows: auto; align-items: stretch; }
+.detail.info > #main > .panel { height: 100%; }
+.detail.info .astat .kv > span:last-child { flex-shrink: 0; text-align: right; } /* 모집 현황이 반 폭: 값은 한 줄, 이름이 줄바꿈 */
+.ot-route div { width: 64px; }
+.ot-rail .rg-step.now { display: flex; flex-direction: column; }
+.ot-rail .rg-body { flex: 1; display: flex; flex-direction: column; }
+.ot-rail .rg-ol .grow > :first-child { margin-top: 0; }
+.ot-rail .rg-step.ahead .rg-sum { color: var(--dim); }
+.ot-rail .rg-sum { max-width: none; overflow: visible; } /* 짧은 한 줄 · 링크 밑줄이 잘리지 않게 */
+.ot-rail .rg-sum .tlink { font-size: 14px; }
+.ot-rail label.t { display: block; }
+.ot-rail .cmt { margin-top: 10px; }
+.ot-rail .cmt .btn2 { height: 44px; padding: 0 16px; font-size: 14px; }
+.ot-opt { font-weight: 500; color: var(--dim); }
+.ot-lead { font-size: 16px; line-height: 25px; font-weight: 600; }
+.ot-lead + .hint { margin-top: 6px; }
+.ot-hint { margin-top: 2px; }
+.ot-mini { margin-top: 18px; }
+.ot-mini-h { display: flex; align-items: baseline; gap: 10px; font-size: 14px; line-height: 20px; }
+.ot-mini-h span:last-child { margin-left: auto; font-size: 13px; color: var(--muted); }
+.ot-mini.ok .jpic { opacity: .5; }
 .jpic { margin-top: 10px; }
 .jpic .pc-url { display: block; height: 30px; line-height: 30px; padding: 0 12px; font-size: 11px; }
 .jpic .pc-page { flex-direction: row; align-items: center; justify-content: space-between; padding: 12px 14px; gap: 12px; }
 .jpic .pc-tname { flex: 1; min-width: 0; font-size: 14px; line-height: 20px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .jpic .pc-btn { height: 32px; padding: 0 14px; font-size: 13px; }
 @media (max-width: 760px) { .jpic .pc-page { flex-direction: column; align-items: flex-start; } .jpic .pc-tname { white-space: normal; overflow-wrap: anywhere; } }
-@media (min-width: 1081px) {
-  .detail > #side.fill { align-self: stretch; display: flex; flex-direction: column; }
-  .detail > #side.fill > .vline { margin-top: auto; padding-top: 16px; }
-}
+.ot-store { display: flex; align-items: center; gap: 14px; }
+.ot-store .pc-ic { width: 48px; height: 48px; border-radius: 12px; }
+.ot-calh { display: inline-flex; align-items: center; gap: 12px; }
+.ot-calh > .mono { font-size: 15px; }
+.ot-cal { margin-top: 14px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.ot-cal i { height: 40px; display: grid; place-content: center; background: var(--line-soft); font-style: normal; }
+.ot-cal i span { font-size: 12px; color: var(--dim); }
+.ot-cal i.f { background: var(--text-2); }
+.ot-cal i.f span { color: var(--bg); }
+.ot-cal i.n { background: var(--lime); }
+.ot-cal i.n span { color: var(--bg); font-weight: 700; }
+.ot-form { flex: 1; margin-top: 12px; display: flex; flex-direction: column; }
+.ot-form .pc-page { justify-content: flex-start; gap: 0; padding: 18px 20px 20px; }
+.ot-form .pc-h { font-size: 16px; line-height: 22px; }
+.ot-form-b { display: block; margin-top: 16px; }
+.ot-form .pc-tabs { margin-top: 12px; }
+.ot-form .pc-in { font-family: inherit; font-size: 14px; }
+.ot-date { font-size: 13px; line-height: 20px; color: var(--dim); }
+.ot-now { margin-top: auto; padding-top: 18px; border-top: 1px solid var(--line-soft); }
+.ot-rt { margin-top: 14px; gap: 4px; }
+.ot-rt div { width: auto; flex: 1; }
+.ot-now-l { margin-top: 12px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; line-height: 20px; color: var(--text-2); }
+.ot-now-l b { font-size: 16px; line-height: 22px; color: var(--text); }
+.ot-now-l .pin { margin-left: auto; }
+.ot-golink { display: inline-block; margin-top: 8px; font-size: 14px; color: var(--lime); }
+@media (max-width: 1080px) { .detail.info { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'main' 'status'; } }
 .h3 { margin-top: 10px; font-size: 20px; line-height: 28px; font-weight: 800; letter-spacing: -0.02em; }
 .ptext { margin-top: 8px; font-size: 15px; line-height: 23px; color: var(--text-2); }
 .cmt { margin-top: 8px; display: flex; gap: 8px; }
 .cmt .field { margin-top: 0; flex: 1; min-width: 0; height: 44px; font-size: 15px; }
-.side .cmt .btn2 { width: auto; margin-top: 0; height: 44px; padding: 0 16px; font-size: 14px; }
 @media (max-width: 1080px) {
-  /* 한 줄로 쌓기: 참여 중이면 할 일을 모집 현황보다 먼저 */
+  /* 한 줄로 쌓기 */
   .detail { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'main' 'side' 'status'; grid-template-rows: auto; }
   .detail.wide { grid-template-areas: 'main' 'status' 'side'; }
   .detail.wide > #side .nx { margin-top: 20px; }
-  .detail.wide > #side .vline { margin-bottom: 0; }
 }
 @media (max-width: 760px) {
   .astat { padding: 26px 26px 28px; }

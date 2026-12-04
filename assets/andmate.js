@@ -1925,9 +1925,9 @@
   const pathHtml = (parts) => `<div class="path as-path">${parts.map((p, i) => (i ? '<i aria-hidden="true">›</i>' : '') + `<span${i === parts.length - 1 ? ' class="last"' : ''}>${tr(p)}</span>`).join('')}</div>`;
   const pcBarOf = (name) => `<div class="pc-bar"><span class="pc-dot"></span>Play Console<span class="pc-app"><span class="pc-ic"></span><span translate="no">${esc(name)}</span></span></div>`;
   const consoleHead = () => picHead(tr('플레이 콘솔에서는 여기예요'), extA(CONSOLE, '플레이 콘솔 열기', 'lime'));
-  // 그룹 페이지('그룹 가입'에 pin)
-  const picGroup = (pin) => picHead(tr('그룹 페이지에서는 여기예요'), extA(GROUP_PAGE, '그룹 페이지 열기', 'lime', 'group'))
-    + `<div class="pc pc-win as-win" aria-hidden="true"><div class="pc-url mono" translate="no">${esc(GROUP_PAGE.replace(/^https:\/\//, ''))}</div>`
+  // 그룹 페이지('그룹 가입'에 pin, 주소 줄에 pinOpen)
+  const picGroup = (pin, pinOpen) => picHead(tr('그룹 페이지에서는 여기예요'), extA(GROUP_PAGE, '그룹 페이지 열기', 'lime', 'group'))
+    + `<div class="pc pc-win as-win" aria-hidden="true"><div class="pc-url mono" style="gap:10px"><span class="${pinOpen ? 'hl' : ''}" translate="no">${esc(GROUP_PAGE.replace(/^https:\/\//, ''))}</span>${pinOf(pinOpen)}</div>`
     + '<div class="pc-page"><div class="pc-gname" translate="no">andmate-testers</div><div class="as-sk"><i style="width:70%"></i><i style="width:52%"></i></div>'
     + `<div class="pc-row" style="margin-top:26px"><span class="pc-btn fill hl">그룹 가입</span>${pinOf(pin)}</div></div></div>`;
   // 내 테스트 페이지(주소 줄에 pinOpen, '테스터 되기'에 pinCheck)
@@ -2520,7 +2520,6 @@
       return '<div class="label">모집 현황</div>'
         + `<div class="dstat"><span class="mono">${A.testers}<span>/${A.seats}</span></span><b>${tr(!A.open ? (A.started_at ? '모집 끝' : '시작 전') : left > 0 ? tr('{n}자리 남음', { n: left }) : '다 찼어요')}</b></div>`
         + `<div style="margin-top:14px">${seatBar(A.seats, A.testers, { big: true, dims: true })}</div>`
-        + routeHtml()
         + '<div class="kvs">'
         + `<div class="kv"><span class="label">구글 기준 12명까지</span><span>${toGoogle ? tr('<span class="mono">{n}</span>명 더', { n: toGoogle }) : tr('다 모였어요')}</span></div>`
         + `<div class="kv"><span class="label">${tr('{owner}님 약속 기록', { owner: own(A.owner) })}</span><span>${tr('14일 채움 <span class="mono">{k}</span> · 그만둠 <span class="mono">{q}</span>', { k: A.kept, q: A.quit })}</span></div>`
@@ -2533,8 +2532,8 @@
         + '</div>';
     }
     // 테스터가 보는 '이 앱은 지금'(2026-12-03 캔버스 quitroute 'A로 만들어', 폰 RoutePanel과 같은 셈):
-    // 설치를 확인한 뒤부터(그만두면 안 보임) 모집 현황 판 가운데에 노선 열 칸 · 지금 정거장 · 지워도 되는지 한 줄
-    function routeHtml() {
+    // 설치를 확인한 뒤부터(그만두면 안 보임) 05 14일 유지 · 06 지워도 돼요 그림 맨 아래에 노선 열 칸 · 지금 정거장 · 지워도 되는지 한 줄
+    function appNowHtml(pin) {
       const M = J && J.mine;
       if (!M || !M.installed_at || M.state === 'quit' || J.stop == null) return '';
       const k = Math.min(Math.max(J.stop, 1), 10);
@@ -2545,15 +2544,20 @@
       else if (k >= 10) { date = tr('출시 {d}', { d: soon(addDays(new Date(J.decided_at || Date.now()), PROD_DAYS)) }); line = '심사를 통과했어요 · 이제 지워도 돼요'; }
       else if (k === 9) { date = tr('결과 {d}', { d: soon(addDays(new Date(J.applied_at || Date.now()), REVIEW_DAYS)) }); line = '결과가 나올 때까지 지우지 말아 주세요'; }
       else if (k === 8) line = '곧 출시 신청을 해요 · 지우지 말아 주세요';
-      return '<div class="aroute"><div class="aroute-h"><span class="label">이 앱은 지금</span>'
-        + (date ? `<span class="mono">${date}</span>` : '') + '</div>'
-        + `<div class="aroute-r">${rtHtml(k)}<b class="lime"><span class="mono">${two(k)}</span>${tr(STOP_SHORT[k])}${launched ? ' ✓' : ''}</b></div>`
-        + `<p class="ptext">${tr(line)}</p>`
-        + (launched ? `<a href="${playStore(J.package_name)}" target="_blank" rel="noopener" class="tlink">${tr('스토어에서 보기 ↗')}</a>` : '')
+      else if (M.state === 'done') line = '알림이 올 때까지 그대로 두면 좋아요'; // 14일은 채웠고 앱은 아직 모으는 중
+      const cells = Array.from({ length: 10 }, (_, i) => {
+        const n = i + 1;
+        return `<div class="${n < k ? 'd' : n === k ? 'cur' : ''}"><i class="${n < k || launched ? 'on' : n === k ? 'half' : ''}"></i><span>${two(n)}</span></div>`;
+      }).join('');
+      return '<div class="td-sp"></div><div class="ot-now">'
+        + `<div class="rg-pic-h"><span class="label">${tr('이 앱은 지금')}</span>${date ? `<span class="ot-date">${date}</span>` : ''}</div>`
+        + `<div class="as-route mono ot-rt" aria-hidden="true">${cells}</div>`
+        + `<div class="ot-now-l"><b><span class="mono lime">${two(k)}</span> ${tr(STOP_SHORT[k])}${launched ? ' ✓' : ''}</b><span>${tr(line)}</span>${pinOf(pin)}</div>`
+        + (launched ? extA(playStore(J.package_name), '스토어에서 보기', 'tlink ot-golink') : '')
         + '</div>';
     }
-    // 그만두기(폰 앱과 같이 참여 중·14일 전이면 오른쪽 판 맨 아래 작은 글 → 확인 창)
-    // 설치 전이면 왼쪽에 '테스터 된 날'을 같이 둔다(오른쪽 판을 한 줄 줄인다)
+    // 그만두기(폰 앱과 같이 참여 중·14일 전이면 지금 단계 판 맨 아래 작은 글 → 확인 창)
+    // 설치 전이면 왼쪽에 '테스터 된 날'을 같이 둔다
     const quitRow = (when) => '<i class="qspace" aria-hidden="true"></i><div class="quitrow">'
       + (when ? `<span class="qwhen"><span class="label">테스터 된 날</span><span class="mono">${mdDot(when)}</span></span>` : '')
       + '<button type="button" class="tlink" data-do="quit" id="quit-open">그만두기</button></div>';
@@ -2603,86 +2607,172 @@
         drawAll();
       });
     }
-    // 신청 전: 버튼 아래 한 줄과 신청 뒤 단계 막대(2026-12-02 글 줄이기, 번호 목록 네 줄과 '참여하면' 판 대신)
-    const valueLine = () => `<p class="ptext vline" style="margin-top:12px;font-size:14px;line-height:21px">${tr('14일 두면 {owner}님이 내 앱을 테스트해 줄 차례가 돼요.', { owner: own(A.owner) })}</p>`;
-    // 참여 순서(2026-12-04 사용자 '신청이 그룹 가입인지, 다운은 어디서 받는지 알 수 없다 · 적어도 설치 앱 링크는 있어야'):
-    // 네 단계 줄을 늘 다 보이고 어디서·몇 번 하는지 적는다. 참여한 뒤에는 테스트 페이지와 플레이 스토어 링크가 늘 보인다.
-    // 2026-12-04 사용자 '앱 상세도 바꿔'(앱 등록과 같은 방식): 지금 단계만 펼치고 끝난 단계는 ✓ 한 줄, 위에 01/04 막대.
-    // 펼친 단계는 할 일을 번호 순서로 적고(1 열기 → 2 밖의 화면에서 누를 곳 → 3 체크), 2번 그림의 단추에 같은 번호를 단다.
-    // cur: 0 참여하기 · 1 그룹 가입 · 2 테스터 되기 · 3 폰에 설치. joined: 참여했는지. act0: 참여하기 단계의 버튼. label: 판 이름(없으면 막대만).
-    function joinSteps(cur, joined, act0, label) {
+    // ---- 내 차례(2026-12-04 사용자 '남의 앱 한 쪽도 C로 만들어', 출시 비서 · 오늘과 같은 틀) ----
+    // 위에 '내 차례 0n/06'과 여섯 칸, 왼쪽은 끝난 단계 ✓ 묶음 · 지금 단계만 할 일 번호(1·2·3) · 남은 단계는 어디서 하는지,
+    // 오른쪽은 같은 번호가 달린 밖의 화면 그림. 앱 소개 · 모집 현황은 그 아래에 나란히.
+    // 참여 흐름이 아닌 때(내 앱 · 다 참 · 모집 끝 · 그만둠)는 예전처럼 모집 현황 옆 판에 한 줄.
+    // 01 참여하기(여기) · 02 그룹 가입(처음 한 번) · 03 테스터 되기 · 04 폰에 설치(설치 확인은 폰 앱만) · 05 14일 유지 · 06 지워도 돼요(심사 통과 뒤)
+    const STEP = ['', '참여하기', '그룹 가입', '테스터 되기', '폰에 설치', '14일 유지', '지워도 돼요'];
+    const STEP_WHERE = ['', '여기 · 앱마다', '구글 그룹 · 처음 한 번', '구글 플레이 · 앱마다', '플레이 스토어 · 앱마다', '폰 · 14일', '출시 심사 통과 뒤'];
+    const groupOk = () => !out && group;
+    const endOf = (M) => new Date(new Date(M.became_tester_at).getTime() + 14 * 86400000);
+    const freeNow = () => !!(J && J.stop != null && J.stop >= 10); // 심사 통과: 이제 지워도 돼요
+    // 지금 단계(1~6). 참여 흐름이 아니면 0
+    function flowAt() {
+      if (A.mine) return 0;
+      if (out) return A.open ? 1 : 0;
+      const M = J && J.mine;
+      if (!M) return J && A.open && (J.owe || A.testers < A.seats) ? 1 : 0;
+      if (M.state === 'quit') return 0;
+      if (M.state === 'done') return 6;
+      if (M.installed_at) return 5;
+      return M.became_tester_at ? 4 : group ? 3 : 2;
+    }
+    const li = (n, html, ok) => `<li${ok ? ' class="ok"' : ''}><span class="mk mono">${ok ? '✓' : n}</span><div class="grow">${html}</div></li>`;
+    const tt = (x, sub) => `<div class="t">${x}</div>${sub ? `<div class="s">${sub}</div>` : ''}`;
+    // 지금 단계 판: [할 일, 머리 오른쪽 한 줄]
+    function stepBody(cur) {
+      const M = J && J.mine;
       const pkg = (J && J.package_name) || '';
-      const state = [cur > 0 ? 'done' : 'cur', cur === 1 ? 'cur' : group || cur > 1 ? 'done' : 'wait', cur === 2 ? 'cur' : cur > 2 ? 'done' : 'wait', cur === 3 ? 'cur' : 'wait'];
-      const TITLE = ['참여하기', '그룹 가입', '테스터 되기', '폰에 설치'];
-      const WHERE = ['여기 · 앱마다', '구글 그룹 · 처음 한 번', '구글 플레이 · 앱마다', '플레이 스토어 · 앱마다'];
-      const link = (href, text) => `<a href="${href}" target="_blank" rel="noopener" class="tlink">${tr(text)}<span aria-hidden="true"> ↗</span></a>`;
-      // 접힌 줄 오른쪽: 끝났으면 한 줄 요약, 참여 뒤엔 테스트 페이지·스토어 링크
-      const side = (i) => {
-        if (joined && pkg && i === 2) return link(playTest(pkg), '테스트 페이지');
-        if (joined && pkg && i === 3) return link(playStore(pkg), '플레이 스토어');
-        return state[i] === 'done' ? tr(['참여함', '가입함', '됐어요', ''][i]) : '';
-      };
-      // 밖의 화면 그림: 주소 줄과 누를 단추(왼쪽 2번과 같은 핀)
-      const pic = (url, name, btn) => `<div class="pc pc-win jpic" aria-hidden="true"><div class="pc-url mono" translate="no">${esc(url)}</div>`
-        + `<div class="pc-page"><div class="pc-tname" translate="no">${esc(name)}</div><div class="pc-row"><span class="pc-btn hl">${tr(btn)}</span><span class="pin mono">2</span></div></div></div>`;
-      const li = (n, html) => `<li><span class="mk mono">${n}</span><div class="grow">${html}</div></li>`;
-      const t = (x) => `<div class="t">${tr(x)}</div>`;
-      const opened = sessionStorage.getItem(GROUP_OPENED) === '1';
-      const body = (i) => {
-        if (i === 0) return act0;
-        if (i === 1) {
-          return '<ol class="rg-ol jf-ol">'
-            + li(1, `<a href="${GROUP_PAGE}" target="_blank" rel="noopener" class="btn sm" data-open="group">그룹 페이지 열기<span aria-hidden="true">↗</span></a>`)
-            + li(2, t('‘그룹 가입’ 누르기') + pic(GROUP_PAGE.replace(/^https:\/\//, ''), 'andmate-testers', '그룹 가입'))
-            + li(3, `<label class="check${opened ? '' : ' off'}"><input type="checkbox" data-do="group"${opened ? '' : ' disabled'}>'그룹 가입'을 눌렀어요</label>`)
-            + `</ol><p class="hint">${tr('그룹에서 나가면 참여 중인 테스트에서 한꺼번에 빠져요')}</p>`;
-        }
-        if (i === 2) {
-          return '<ol class="rg-ol jf-ol">'
-            + li(1, `<a href="${playTest(pkg)}" target="_blank" rel="noopener" class="btn sm">테스트 페이지 열기<span aria-hidden="true">↗</span></a>`
-              + `<div class="s">${tr('플레이 스토어에 쓰는 계정으로 열어야 해요')}${email ? ` · <span class="mono" translate="no">${esc(email)}</span>` : ''}</div>`)
-            + li(2, t('‘테스터 되기’ 누르기') + pic(`play.google.com/apps/testing/${pkg || 'kr.sample.app'}`, A.app, '테스터 되기'))
-            + li(3, '<label class="check"><input type="checkbox" data-do="became">테스터 되기를 했어요</label>')
-            + `</ol><p class="hint"><button type="button" class="tlink" data-do="regroup">${tr('페이지가 안 열리면 그룹 가입부터')}</button></p>`;
-        }
-        return '<ol class="rg-ol jf-ol">'
-          + li(1, `<a href="${playStore(pkg)}" target="_blank" rel="noopener" class="btn sm">플레이 스토어에서 받기<span aria-hidden="true">↗</span></a>`)
-          + li(2, t('‘설치’ 누르기') + pic(`play.google.com/store/apps/details?id=${pkg || 'kr.sample.app'}`, A.app, '설치'))
-          + li(3, `<div class="jqr"><div class="grow">${t('안드메이트 폰 앱이 설치를 확인해요')}<div class="s">${tr('확인되면 14일이 시작돼요')}</div>`
-            + `<p>안드메이트 폰 앱이 아직 없으면<br>폰 카메라로 비춰서 받아요.</p></div>${QR}</div>`)
-          + `</ol><p class="hint">${tr('스토어 페이지가 안 열리면')} <a href="${GROUP_PAGE}" target="_blank" rel="noopener" class="tlink">${tr('그룹 가입부터')}<span aria-hidden="true"> ↗</span></a></p>`;
-      };
-      const rows = TITLE.map((title, i) => {
-        const st = state[i];
-        const right = st === 'cur' ? '' : side(i);
-        return `<li class="jf ${st}"><div class="jf-row"><span class="stepno mono${st === 'wait' ? ' dim' : ''}">${st === 'done' ? '✓ ' : ''}0${i + 1}</span>`
-          + `<b>${tr(title)}</b>${st === 'done' ? '' : `<span class="swhere">${tr(WHERE[i])}</span>`}${right ? `<span class="jf-sum">${right}</span>` : ''}</div>`
-          + (st === 'cur' ? `<div class="jf-body">${body(i)}</div>` : '') + '</li>';
+      if (cur === 1) {
+        const owe = !out && J && J.owe;
+        let lead;
+        if (owe) {
+          const t = J.their;
+          lead = `<p class="ot-lead">${!t ? tr('{owner}님이 내 앱을 테스트해 줬어요', { owner: own(A.owner) })
+            : tr(t.days >= 14 ? '{owner}님이 내 앱 ‘{app}’{p} 14일 테스트해 줬어요' : '{owner}님이 내 앱 ‘{app}’{p} 테스트해 주고 있어요',
+              { owner: own(A.owner), app: own(t.app), p: particle(t.app, '을', '를') })}</p>`
+            + `<p class="hint">${tr('갚으러 가는 참여는 자리가 다 차도 들어가요.')}</p>`;
+        } else lead = `<p class="ot-lead">${tr('14일 두면 {owner}님이 내 앱을 테스트해 줄 차례가 돼요.', { owner: own(A.owner) })}</p>`;
+        const btn = out
+          ? `<a href="my-apps" class="btn rg-next" data-action="signin" data-after="app?r=${esc(A.request_id)}">${tr('구글로 시작하고 참여하기')}<span aria-hidden="true">→</span></a>`
+          : `<button type="button" class="btn rg-next" data-do="join">${tr(owe ? '갚으러 참여하기' : '참여하기')}<span aria-hidden="true">→</span></button>`;
+        return [lead + '<i class="qspace" aria-hidden="true"></i>' + btn, tr(owe ? '갚을 차례' : STEP_WHERE[1])];
+      }
+      if (cur === 2) {
+        const opened = sessionStorage.getItem(GROUP_OPENED) === '1';
+        return ['<ol class="rg-ol">'
+          + li(1, extA(GROUP_PAGE, '그룹 페이지 열기', 'btn sm', 'group'))
+          + li(2, tt(tr('‘그룹 가입’ 누르기'), tr('그룹에서 나가면 참여 중인 테스트에서 한꺼번에 빠져요')))
+          + li(3, lockedCheck(opened, 'group', tr("'그룹 가입'을 눌렀어요")))
+          + '</ol>' + quitRow(null), tr(STEP_WHERE[2])];
+      }
+      if (cur === 3) {
+        return ['<ol class="rg-ol">'
+          + li(1, extA(playTest(pkg), '테스트 페이지 열기', 'btn sm')
+            + `<div class="s">${tr('플레이 스토어에 쓰는 계정으로 열어야 해요')}${email ? ` · <span class="mono" translate="no">${esc(email)}</span>` : ''}</div>`)
+          + li(2, tt(tr('‘테스터 되기’ 누르기')))
+          + li(3, `<label class="check"><input type="checkbox" data-do="became">${tr('테스터 되기를 했어요')}</label>`)
+          + '</ol>'
+          + `<p class="hint ot-hint"><button type="button" class="tlink" data-do="regroup">${tr('페이지가 안 열리면 그룹 가입부터')}</button></p>`
+          + quitRow(null), tr(STEP_WHERE[3])];
+      }
+      if (cur === 4) {
+        return ['<ol class="rg-ol">'
+          + li(1, extA(playStore(pkg), '플레이 스토어에서 받기', 'btn sm'))
+          + li(2, tt(tr('‘설치’ 누르기')))
+          + li(3, tt(tr('안드메이트 폰 앱이 설치를 확인해요'), tr('확인되면 14일이 시작돼요')))
+          + '</ol>'
+          + `<p class="hint ot-hint">${tr('스토어 페이지가 안 열리면')} ${extA(GROUP_PAGE, '그룹 가입부터', 'tlink')}</p>`
+          + quitRow(M.became_tester_at ? new Date(M.became_tester_at) : null), tr(STEP_WHERE[4])];
+      }
+      // 05 14일 유지 · 06 지워도 돼요: 그대로 두기 · 한 줄 의견(선택) · '지워도 돼요' 기다리기
+      const done = cur === 6;
+      const days = done ? 14 : Math.min(M.days || 0, 14);
+      const end = mdDot(endOf(M));
+      const free = done && freeNow();
+      const launched = free && !!J.launched_at;
+      const body = '<ol class="rg-ol">'
+        + li(1, tt(tr(done ? '14일 다 채웠어요' : '폰에 그대로 두기'), done ? tr('{d} 끝', { d: end }) : tr('{n}일 남음 · {d} 끝', { n: 14 - days, d: end })), done)
+        + li(2, `<label class="t" for="cmt">${tr('한 줄 의견')} <span class="ot-opt">${tr('(선택)')}</span></label>`
+          + `<div class="s">${tr('{owner}님 출시 신청서에 쓰여요.', { owner: own(A.owner) })}</div>`
+          + `<div class="cmt"><input class="field" id="cmt" maxlength="100" placeholder="${esc(tr('써 보고 느낀 점 한 줄'))}" value="${esc(M.comment || '')}">`
+          + `<button type="button" class="btn2" data-do="comment">${tr('남기기')}</button></div>`)
+        + li(3, tt(tr(free ? '이제 지워도 돼요' : "'지워도 돼요' 알림 기다리기"),
+          tr(free ? (launched ? '스토어에 나왔어요' : '심사를 통과했어요') : '심사를 통과하면 폰 앱이 알려요')), free)
+        + '</ol>' + (done ? '' : quitRow(null));
+      const sum = done ? tr(free ? '이제 지워도 돼요' : STEP_WHERE[6])
+        : `<span class="mono">${days}/14</span> · ${tr('{d} 끝', { d: end })}`;
+      return [body, sum];
+    }
+    // 오른쪽 그림: 지금 단계에서 볼 밖의 화면(왼쪽 할 일과 같은 번호)
+    function picHtml(cur) {
+      const M = J && J.mine;
+      const pkg = (J && J.package_name) || '';
+      const pk = pkg || '…';
+      const qrFoot = (pin) => `<div class="td-sp"></div><div class="td-qr"><div class="qr">${QR}<p><b style="color:var(--text)">${tr('안드메이트 폰 앱')}</b><br>${tr('설치를 확인하고 14일을 세요')}</p></div>${pinOf(pin)}</div>`;
+      if (cur === 1) { // 참여하면 열 밖의 화면 셋(단계 번호)
+        const mini = (n, where, url, name, btn) => `<div class="ot-mini${n === 2 && groupOk() ? ' ok' : ''}"><div class="ot-mini-h"><span class="stepno mono">${two(n)}</span><b>${tr(STEP[n])}</b><span>${tr(where)}</span></div>`
+          + `<div class="pc pc-win jpic" aria-hidden="true"><div class="pc-url mono" translate="no">${esc(url)}</div>`
+          + `<div class="pc-page"><div class="pc-tname" translate="no">${esc(name)}</div><span class="pc-btn hl">${tr(btn)}</span></div></div></div>`;
+        return picHead(tr('참여하면 이 화면들을 열어요'))
+          + mini(2, groupOk() ? '가입함' : '처음 한 번', GROUP_PAGE.replace(/^https:\/\//, ''), 'andmate-testers', '그룹 가입')
+          + mini(3, '앱마다', `play.google.com/apps/testing/${pk}`, A.app, '테스터 되기')
+          + mini(4, '앱마다', `play.google.com/store/apps/details?id=${pk}`, A.app, '설치')
+          + qrFoot(0);
+      }
+      if (cur === 2) return picGroup(2, 1);
+      if (cur === 3) return picHead(tr('테스트 페이지에서는 여기예요'), extA(playTest(pkg), '테스트 페이지 열기', 'lime')) + picTestPage(A.app, pkg, 1, 2);
+      if (cur === 4) {
+        return picHead(tr('플레이 스토어에서는 여기예요'), extA(playStore(pkg), '플레이 스토어 열기', 'lime'))
+          + `<div class="pc pc-win as-win" aria-hidden="true"><div class="pc-url mono" style="gap:10px"><span class="hl" translate="no" style="overflow:hidden;text-overflow:ellipsis">play.google.com/store/apps/details?id=${esc(pkg)}</span>${pinOf(1)}</div>`
+          + `<div class="pc-page"><div class="ot-store"><span class="pc-ic" aria-hidden="true"></span><div class="pc-tname" translate="no">${esc(A.app)}</div></div>`
+          + '<div class="as-sk"><i style="width:58%"></i><i style="width:42%"></i></div>'
+          + `<div class="pc-row" style="margin-top:26px"><span class="pc-btn fill hl">${tr('설치')}</span>${pinOf(2)}</div>`
+          + '<div class="as-sk" style="margin-top:30px;padding-top:20px;border-top:1px solid #DADDE2"><i style="width:64%"></i><i style="width:50%"></i></div></div></div>'
+          + qrFoot(3);
+      }
+      // 05 · 06: 14일 칸(1) · 앱 주인 출시 신청서의 받은 의견(2) · 이 앱은 지금(3)
+      const days = cur === 6 ? 14 : Math.min(M.days || 0, 14);
+      const cells = Array.from({ length: 14 }, (_, i) => `<i class="${i < days ? 'f' : i === days ? 'n' : ''}"><span class="mono">${i + 1}</span></i>`).join('');
+      return picHead(tr('14일'), `<span class="ot-calh"><span class="mono">${days}<span class="dim">/14</span></span>${pinOf(1)}</span>`)
+        + `<div class="ot-cal" aria-hidden="true">${cells}</div>`
+        + `<div class="rg-pic-h as-pic-sub"><span class="label">${tr('{owner}님 출시 신청서', { owner: own(A.owner) })}</span></div>`
+        + '<div class="pc pc-win ot-form" aria-hidden="true"><div class="pc-url mono" translate="no">play.google.com/console</div>'
+        + `<div class="pc-page"><div class="pc-h">${tr('프로덕션 액세스 신청')}</div><div class="pc-tabs"><span class="on">${tr('1 테스트 정보')}</span><span>${tr('2 앱 정보')}</span></div>`
+        + `<b class="ot-form-b">${tr('받은 의견')}</b><div class="pc-inrow"><div class="pc-in hl" translate="no">${M.comment ? `“${esc(M.comment)}”` : '…'}</div>${pinOf(2)}</div>`
+        + '<div class="as-sk" style="margin-top:22px"><i style="width:72%"></i><i style="width:54%"></i></div></div></div>'
+        + appNowHtml(3);
+    }
+    function drawFlow(cur) {
+      const M = J && J.mine;
+      const free = cur === 6 && freeNow();
+      $('#ot-kick').textContent = tr(M ? '내 차례' : !out && J && J.owe ? '갚을 차례' : '참여 순서');
+      $('#ot-title').textContent = `${two(cur)} ${tr(STEP[cur])}${free ? ' ✓' : ''}`;
+      $('#ot-no').textContent = two(cur);
+      $('#ot-prog').setAttribute('aria-label', `${tr(STEP[cur])} ${cur}/6`);
+      $('#ot-route').innerHTML = Array.from({ length: 6 }, (_, i) => {
+        const n = i + 1;
+        const d = n < cur || (n === 2 && cur < 2 && groupOk()) || (n === cur && free);
+        return `<div class="${d ? 'd' : n === cur ? 'cur' : ''}"><i class="${d ? 'on' : n === cur ? 'half' : ''}"></i><span>${two(n)}</span></div>`;
       }).join('');
-      const at = state.indexOf('cur');
-      const prog = `<div class="jprog" role="img" aria-label="${esc(tr('참여 진행'))} ${at + 1}/4"><span class="mono rg-no">0${at + 1}</span><span class="mono dim rg-of">/04</span>`
-        + `<div class="rg-segs" aria-hidden="true">${state.map((x) => `<i class="${x === 'done' ? 'on' : x === 'cur' ? 'half' : ''}"></i>`).join('')}</div></div>`;
-      return `<div class="jhead">${label ? `<div class="label">${tr(label)}</div>` : '<span></span>'}${prog}</div><ol class="jflow">${rows}</ol>`;
+      // 끝난 단계 줄 오른쪽: 참여한 뒤엔 테스트 페이지 · 플레이 스토어 링크를 늘 단다(2026-12-04 '적어도 설치 앱 링크는 있어야')
+      const pkg = (J && J.package_name) || '';
+      const sum = (n, done) => {
+        if (M && pkg && n === 3) return extA(playTest(pkg), '테스트 페이지', 'tlink');
+        if (M && pkg && n === 4) return extA(playStore(pkg), '플레이 스토어', 'tlink');
+        if (done) return n === 5 ? `${tr('다 채움')} · ${mdDot(endOf(M))}` : tr(['', '참여함', '가입함'][n] || '');
+        if (n === 2 && groupOk()) return tr('가입함');
+        return tr(STEP_WHERE[n]);
+      };
+      const grp = (from, to, ahead) => {
+        const rows = [];
+        for (let n = from; n <= to; n += 1) {
+          rows.push(`<div class="rg-row"><span class="stepno mono${ahead ? ' dim' : ''}">${ahead ? '' : '✓ '}${two(n)}</span>`
+            + `<b class="rg-t">${tr(STEP[n])}</b><span class="rg-sum">${sum(n, !ahead)}</span></div>`);
+        }
+        return rows.length ? `<section class="panel rg-step ${ahead ? 'ahead ' : ''}as-grp rise">${rows.join('')}</section>` : '';
+      };
+      const [body, nowSum] = stepBody(cur);
+      $('#ot-rail').innerHTML = grp(1, cur - 1, false)
+        + `<section class="panel rg-step now rise" style="animation-delay:.05s" aria-label="${esc(`${two(cur)} ${tr(STEP[cur])}`)}">`
+        + `<div class="rg-row"><span class="stepno mono">${two(cur)}</span><b class="rg-t">${tr(STEP[cur])}</b><span class="rg-sum">${nowSum}</span></div>`
+        + `<div class="rg-body">${body}</div></section>`
+        + grp(cur + 1, 6, true);
+      $('#ot-pic').innerHTML = picHtml(cur);
     }
     const browseBtn = '<a href="browse" class="btn2">다른 앱 둘러보기<span aria-hidden="true">→</span></a>';
-    // 14일 세는 중이거나 다 채움: 날 막대, 끝나는 날, 한 줄 의견(선택)
-    function dayHtml(M, done) {
-      const days = done ? 14 : Math.min(M.days || 0, 14);
-      const end = new Date(new Date(M.became_tester_at).getTime() + 14 * 86400000);
-      return `<div class="label">${tr(done ? '14일 다 채웠어요' : '테스트하는 중')}</div>`
-        + `<div class="dstat"><span><span class="mono">${days}<span>/14</span></span><span class="dim" style="font-size:18px">${unit(14, '일')}</span></span><b>${done ? tr('다 채움') : tr('{n}일 남음', { n: 14 - days })}</b></div>`
-        + `<div style="margin-top:12px"><div class="sg big" aria-hidden="true" style="grid-template-columns:repeat(14,minmax(0,1fr))">${'<i class="f"></i>'.repeat(days)}${'<i></i>'.repeat(14 - days)}</div></div>`
-        + '<div class="kvs">'
-        + '<div class="kv"><span class="label">설치 확인</span><span>✓ 됐어요</span></div>'
-        + `<div class="kv"><span class="label">${tr(done ? '끝난 날' : '끝나는 날')}</span><span class="mono">${mdDot(end)}</span></div></div>`
-        + `<p class="ptext" style="margin-top:16px">${tr(done ? "고마워요. '지워도 돼요' 알림이 올 때까지 그대로 두면 좋아요." : '할 일은 없어요. 지우지 말고 두면 돼요.')}</p>`
-        + '<div style="margin-top:20px;padding-top:18px;border-top:1px solid var(--line-soft)">'
-        + '<label class="flabel" for="cmt">한 줄 의견 <span style="font-weight:500;color:var(--dim)">(선택)</span></label>'
-        + `<div class="cmt"><input class="field" id="cmt" maxlength="100" placeholder="${esc(tr('써 보고 느낀 점 한 줄'))}" value="${esc(M.comment || '')}">`
-        + '<button type="button" class="btn2" data-do="comment">남기기</button></div>'
-        + `<p class="hint">${tr('{owner}님 출시 신청서에 쓰여요.', { owner: own(A.owner) })}</p></div>`;
-    }
-    // 오른쪽 판: [html, 할 차례인지, 신청 전 배치(소개 넓게 · 아래에 모집 현황과 나란히)인지]. 모집 현황은 #status 판에 따로 그린다.
+    // 참여 흐름이 아닐 때 모집 현황 옆 판: [html, 할 차례인지]
     const askLabel = '<div class="label">테스터 신청</div>';
     function sideHtml() {
       if (A.mine) {
@@ -2690,50 +2780,28 @@
         return [`<div class="label">${trc('내 앱', 'one')}</div>`
           + `<a href="progress?app=${qa}" class="btn">진행판 보기<span aria-hidden="true">→</span></a>`
           + `<a href="recruit?app=${qa}" class="btn2" style="margin-top:10px">모집 인원 · 할 말 고치기</a>`
-          + '<p class="hint">내 앱이에요 · 이 주소를 보내 테스터를 모아요</p>', false, true];
-      }
-      if (out) {
-        if (!A.open) return [askLabel + '<p class="ptext" style="margin-top:12px">지금은 테스터를 모으지 않아요.</p>' + browseBtn, false, true];
-        return [joinSteps(0, false, `<div class="vact"><a href="my-apps" class="btn" data-action="signin" data-after="app?r=${esc(A.request_id)}">구글로 시작하고 참여하기<span aria-hidden="true">→</span></a></div>`, '참여 순서')
-          + valueLine(), false, false, true];
+          + '<p class="hint">내 앱이에요 · 이 주소를 보내 테스터를 모아요</p>', false];
       }
       const M = J && J.mine;
-      if (!M) {
-        if (!J || !A.open) return [askLabel + '<p class="ptext" style="margin-top:12px">지금은 테스터를 모으지 않아요. 모집이 끝났거나 잠시 멈췄어요.</p>' + browseBtn, false, true];
-        if (J.owe) {
-          const t = J.their;
-          const title = !t ? tr('{owner}님이 내 앱을 테스트해 줬어요', { owner: own(A.owner) })
-            : tr(t.days >= 14 ? '{owner}님이 내 앱 ‘{app}’{p} 14일 테스트해 줬어요' : '{owner}님이 내 앱 ‘{app}’{p} 테스트해 주고 있어요',
-              { owner: own(A.owner), app: own(t.app), p: particle(t.app, '을', '를') });
-          return ['<div class="today"><span class="dot" aria-hidden="true"></span>할 차례 · 갚을 품앗이</div>'
-            + `<h2 class="h3">${title}</h2>`
-            + '<p class="ptext">갚으러 가는 참여는 자리가 다 차도 들어가요.</p>'
-            + joinSteps(0, false, '<div class="vact"><button type="button" class="btn" data-do="join">갚으러 참여하기<span aria-hidden="true">→</span></button></div>', ''), true, false, true];
-        }
-        if (A.testers >= A.seats) return [askLabel + '<p class="ptext" style="margin-top:12px">자리가 다 찼어요. 누가 그만두면 자리가 다시 열려요.</p>' + browseBtn, false, true];
-        return [joinSteps(0, false, '<div class="vact"><button type="button" class="btn" data-do="join">참여하기<span aria-hidden="true">→</span></button></div>', '참여 순서')
-          + valueLine(), false, false, true];
-      }
-      if (M.state === 'quit') {
+      if (M && M.state === 'quit') {
         return ['<div class="label">내 참여</div><h2 class="h3">이 앱 테스트는 그만뒀어요</h2>'
-          + '<p class="ptext">그만둔 앱은 다시 신청할 수 없어요. 다른 앱을 둘러봐 주세요.</p>' + browseBtn, false, true];
+          + '<p class="ptext">그만둔 앱은 다시 신청할 수 없어요. 다른 앱을 둘러봐 주세요.</p>' + browseBtn, false];
       }
-      if (M.state === 'done') return [dayHtml(M, true), false];
-      // 참여 뒤: 그룹 가입 → 테스터 되기 → 폰에 설치(설치가 확인되면 14일 판)
-      if (!M.installed_at) {
-        const cur = M.became_tester_at ? 3 : group ? 2 : 1;
-        return [joinSteps(cur, true, '', '내 참여'), true];
-      }
-      return [dayHtml(M, false), false];
+      if (!out && J && A.open && A.testers >= A.seats) return [askLabel + '<p class="ptext" style="margin-top:12px">자리가 다 찼어요. 누가 그만두면 자리가 다시 열려요.</p>' + browseBtn, false];
+      return [askLabel + `<p class="ptext" style="margin-top:12px">${tr(out ? '지금은 테스터를 모으지 않아요.' : '지금은 테스터를 모으지 않아요. 모집이 끝났거나 잠시 멈췄어요.')}</p>` + browseBtn, false];
     }
     function drawAll() {
+      const d = $('#detail');
       if (!A) {
         document.title = tr('안드메이트 · 앱을 찾지 못했어요');
         $('#crumb-app').textContent = tr('찾지 못한 앱');
         $('#head').innerHTML = '<div><h1>앱을 찾지 못했어요</h1><div class="sub">모집이 끝났거나 지운 앱일 수 있어요.</div></div>';
+        $('#ot-head').hidden = true;
+        $('#ot-flow').hidden = true;
         $('#main').innerHTML = '';
         $('#status').hidden = true;
-        $('#detail').classList.remove('wide');
+        d.classList.remove('wide', 'info');
+        $('#side').hidden = false;
         $('#side').classList.remove('now');
         $('#side').innerHTML = '<div class="label">둘러보기</div><p class="ptext">지금 테스터를 모으는 앱은 둘러보기에 있어요.</p>'
           + '<a href="browse" class="btn">둘러보기로 가기<span aria-hidden="true">→</span></a>';
@@ -2754,31 +2822,18 @@
         + '</section>';
       $('#status').innerHTML = statusHtml();
       $('#status').hidden = false;
-      const [html, now, wide, fill] = sideHtml();
-      const M = !A.mine && J && J.mine;
+      // 참여 흐름이면 위에 내 차례, 아래는 앱 소개 · 모집 현황 둘. 아니면 소개를 위 한 줄 전체로, 아래 모집 현황과 옆 판
+      const cur = flowAt();
+      $('#ot-head').hidden = !cur;
+      $('#ot-flow').hidden = !cur;
+      $('#side').hidden = !!cur;
+      d.classList.toggle('info', !!cur);
+      d.classList.toggle('wide', !cur);
+      if (cur) { drawFlow(cur); return; }
+      const [html, now] = sideHtml();
       $('#side').classList.toggle('now', now);
-      $('#side').classList.toggle('fill', !!fill); // 참여 순서(참여 전): 넓게로 바꾸지 않고 왼쪽 높이까지 늘린다(2026-12-04)
-      $('#side').innerHTML = html + (M && M.state !== 'quit' && M.state !== 'done'
-        ? quitRow(!M.installed_at && M.became_tester_at ? new Date(M.became_tester_at) : null) : '');
-      sideWide = !!wide;
-      fitDetail();
+      $('#side').innerHTML = html;
     }
-    // 2026-12-03 빈 곳 없이: 오른쪽 판이 (앱 소개 + 모집 현황)보다 짧으면 오른쪽 아래가 비었다.
-    // 그럴 땐 '넓게'로 바꿔 소개를 위 한 줄 전체로 펴고, 아래 줄 모집 현황과 오른쪽 판 높이를 맞춘다.
-    let sideWide = false;
-    function fitDetail() {
-      const d = $('#detail');
-      d.classList.toggle('wide', sideWide);
-      if (sideWide || innerWidth <= 1080 || $('#status').hidden || $('#side').classList.contains('fill')) return;
-      const side = $('#side');
-      side.style.alignSelf = 'start'; // 늘이기 전 제 높이로 잰다
-      const left = $('#main').offsetHeight + 16 + $('#status').offsetHeight;
-      const short = side.offsetHeight < left - 8;
-      side.style.alignSelf = '';
-      d.classList.toggle('wide', short);
-    }
-    window.addEventListener('resize', () => { if (A) fitDetail(); });
-    if (document.fonts) document.fonts.ready.then(() => { if (A) fitDetail(); });
     async function act(kind, el) {
       if (!live) { toast(tr('예시 화면이에요')); if (el && el.type === 'checkbox') el.checked = false; return; }
       if (busy) return;
@@ -2808,11 +2863,12 @@
       drawAll();
       busy = false;
     }
-    $('#side').addEventListener('click', (e) => {
+    // 누르는 곳은 내 차례(왼쪽 할 일 · 오른쪽 그림 머리 링크)와 옆 판에 있다
+    $('main').addEventListener('click', (e) => {
       // 그룹 페이지를 열면 '그룹 가입'을 눌렀어요 체크를 푼다(링크는 그대로 새 탭에서 열린다)
       if (e.target.closest('a[data-open="group"]')) {
         sessionStorage.setItem(GROUP_OPENED, '1');
-        const c = $('#side input[data-do="group"]');
+        const c = $('main input[data-do="group"]');
         if (c) { c.disabled = false; c.closest('.check').classList.remove('off'); }
         return;
       }
@@ -2828,7 +2884,7 @@
       if (b && b.dataset.do === 'quit') { openQuit(); return; }
       if (b) act(b.dataset.do, b);
     });
-    $('#side').addEventListener('change', (e) => {
+    $('main').addEventListener('change', (e) => {
       const c = e.target.closest('input[type="checkbox"][data-do]');
       if (c && c.checked) act(c.dataset.do, c);
     });

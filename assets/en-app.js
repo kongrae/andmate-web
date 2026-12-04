@@ -801,4 +801,23 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   // 메뉴 셋(2026-12-04)
   '안드메이트 · 오늘': 'AndMate · Today',
   '오늘 할 일 보기': "See today's to-dos",
+  // 앱 상세 내 차례(2026-12-04 '남의 앱 한 쪽도 C로 만들어')
+  '내 차례': 'My turn',
+  '14일 유지': 'Keep 14 days',
+  '지워도 돼요': 'OK to delete',
+  '폰 · 14일': 'Phone · 14 days',
+  '출시 심사 통과 뒤': 'After launch review',
+  '테스트 페이지에서는 여기예요': 'Here it is on the test page',
+  '플레이 스토어에서는 여기예요': 'Here it is on the Play Store',
+  '플레이 스토어 열기': 'Open Play Store',
+  '이제 지워도 돼요': 'You can delete it now',
+  '폰에 그대로 두기': 'Keep it on your phone',
+  '{n}일 남음 · {d} 끝': '{n} {n|day|days} left · ends {d}',
+  "'지워도 돼요' 알림 기다리기": "Wait for the 'OK to delete' alert",
+  '심사를 통과하면 폰 앱이 알려요': 'The phone app tells you when it passes review',
+  '참여하면 이 화면들을 열어요': "After joining, you'll open these",
+  '앱마다': 'Each app',
+  '처음 한 번': 'Once',
+  '알림이 올 때까지 그대로 두면 좋아요': 'Best to keep it until the alert comes',
+  '{owner}님 출시 신청서': "{owner}'s launch application",
 });

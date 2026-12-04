@@ -31,10 +31,19 @@
 <main class="wrap" style="padding-top:36px">
 <nav class="crumb rise" aria-label="위치"><a href="browse">둘러보기</a><i aria-hidden="true">›</i><b id="crumb-app">앱</b></nav>
 <section class="app-head rise" id="head" aria-label="앱"></section>
-<div class="detail" id="detail" style="margin-top:28px">
+<!-- 내 차례(2026-12-04 사용자 '남의 앱 한 쪽도 C로 만들어'): 지금 단계만 할 일 번호로 펼치고, 오른쪽은 같은 번호가 달린 밖의 화면 그림 -->
+<div class="rg-head as-head rise" id="ot-head" style="animation-delay:.04s" hidden>
+<div><div class="label" id="ot-kick">내 차례</div><h2 class="as-title" id="ot-title"></h2></div>
+<div class="rg-prog" id="ot-prog" role="img"><span class="mono rg-no" id="ot-no"></span><span class="mono dim rg-of">/06</span><div class="as-route mono ot-route" id="ot-route" aria-hidden="true"></div></div>
+</div>
+<div class="rg-grid rg-wide" id="ot-flow" hidden>
+<div class="rg-rail as-rail ot-rail" id="ot-rail" aria-live="polite"></div>
+<section class="panel rg-pic rise" id="ot-pic" aria-label="화면 그림" style="animation-delay:.1s"></section>
+</div>
+<div class="detail" id="detail">
 <div class="stack" id="main"></div>
 <section class="panel astat rise" id="status" aria-label="모집 현황" style="animation-delay:.05s" hidden></section>
-<aside class="panel side rise" id="side" aria-label="테스터 신청" style="animation-delay:.1s" aria-live="polite"></aside>
+<aside class="panel side rise" id="side" aria-label="테스터 신청" style="animation-delay:.1s" aria-live="polite" hidden></aside>
 </div>
 <section id="others" aria-label="다른 앱" style="margin-top:56px" hidden>
 <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap">
