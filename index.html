@@ -11,7 +11,7 @@
 <meta name="description" content="구글 플레이 개인 개발자 계정은 프로덕션 출시 전에 테스터 12명이 14일 동안 비공개 테스트에 참여해야 해요. AndMate는 개발자끼리 서로의 앱을 테스트해 주는 무료 품앗이 서비스예요. 크레딧도 점수도 없이, 내 앱을 해 준 사람의 앱을 내가 해 줘요.">
 <!-- 언어별 주소: 한국어가 기본, 영어는 정적 영어판 en.html(scripts/prod/build-en.js가 올릴 때 만든다). ?lang=en으로 열면 i18n.js가 대표 주소를 영어판으로 바꾼다. -->
 <link rel="alternate" hreflang="ko" href="https://andmate.app/">
-<link rel="alternate" hreflang="en" href="https://andmate.app/en.html">
+<link rel="alternate" hreflang="en" href="https://andmate.app/en">
 <link rel="alternate" hreflang="x-default" href="https://andmate.app/">
 <link rel="canonical" href="https://andmate.app/">
 <meta property="og:type" content="website">
@@ -79,7 +79,7 @@
 <div class="today"><span class="sq blink" aria-hidden="true"></span>구글 플레이 비공개 테스트 품앗이</div>
 <h1 data-i18n>테스터 <span class="lime">12명</span>, <span class="lime">14일</span>.<br>개발자끼리<br>주고받아요.</h1>
 <p class="deck">구글 플레이 비공개 테스트를 서로 해 주는 곳이에요. 크레딧도 점수도 없이, 내 앱을 해 준 사람의 앱을 내가 해 줘요.</p>
-<div style="margin-top:34px;display:flex;flex-wrap:wrap;gap:14px"><a href="my-apps.html" class="btn" data-action="signin">구글로 시작하기<span aria-hidden="true">→</span></a><a href="#steps" class="btn2">이용 순서 보기</a></div>
+<div style="margin-top:34px;display:flex;flex-wrap:wrap;gap:14px"><a href="my-apps" class="btn" data-action="signin">구글로 시작하기<span aria-hidden="true">→</span></a><a href="#steps" class="btn2">이용 순서 보기</a></div>
 <p class="hint" style="margin-top:18px;font-size:14px">그룹 한 번 가입이면 모든 앱이 열려요</p>
 </div>
 <div class="dialbox rise" id="dial" style="animation-delay:.15s">
@@ -108,7 +108,7 @@
 <!-- 2026-12-04 캔버스 reg5(사용자 '네, 올려'): 앱 등록이 간단하다는 장점. 세 칸은 실제 등록 화면(register) 세 단계 그대로, 그림이라 안 눌려서 테두리 없이 -->
 <section class="panel rise regp" aria-label="내 앱 등록은 5분" style="animation-delay:.35s">
 <div class="reg-head"><div><h2 class="ptitle reg-t" data-i18n>내 앱 등록, <span class="lime">5분</span>이면 끝나요</h2><p class="reg-sub">앱 이름과 패키지명, 그룹 주소 한 번이면 돼요</p></div>
-<div class="reg-go"><a href="register.html" class="btn">내 앱 올리기<span aria-hidden="true">→</span></a><a href="guide.html" class="reg-guide">비공개 테스트가 처음이면 출시 가이드 →</a></div></div>
+<div class="reg-go"><a href="register" class="btn">내 앱 올리기<span aria-hidden="true">→</span></a><a href="guide" class="reg-guide">비공개 테스트가 처음이면 출시 가이드 →</a></div></div>
 <ol class="reg3">
 <li><span class="jnode">01</span><b>앱 이름·패키지명</b><div class="reg-mock"><span class="mono" translate="no">kr.sample.app</span></div></li>
 <li><span class="jnode">02</span><b>그룹 주소 붙여 넣기</b><div class="reg-mock"><span class="mono" translate="no">andmate-testers@googlegroups.com</span></div></li>
@@ -118,7 +118,7 @@
 <!-- 같은 시안 D: 그룹 한 번 가입에서 모집 중인 앱마다 선이 뻗어 '열림'(줄은 andmate.js initStart가 그린다) -->
 <!-- 2026-12-04 phonefirst: 상자 '처음 1번만 가입하면 / 이 앱들 모두 테스터 명단에 등록'('테스터 되기'는 앱마다 남아서 '명단에'), 제목은 상자와 겹치지 않게 장점 쪽으로 -->
 <section class="panel rise fanp" aria-label="지금 테스터를 모으는 앱" style="animation-delay:.45s">
-<div class="fan-head"><h2 class="ptitle">앱마다 따로 가입하지 않아요</h2><a href="browse.html" class="lime fan-all">둘러보기 →</a></div>
+<div class="fan-head"><h2 class="ptitle">앱마다 따로 가입하지 않아요</h2><a href="browse" class="lime fan-all">둘러보기 →</a></div>
 <div class="fan">
 <div class="gbox"><span class="label">AndMate 테스터 그룹</span>
 <div class="g-once" data-i18n>처음 <b>1</b>번만 가입하면</div>

@@ -20,7 +20,7 @@
 
 - 웹(https://andmate.app/): 내 앱 등록, 테스터 모으기(모집 인원 12~50명), 참여자 진행판, 프로덕션 신청서 답 초안, 다른 앱의 소개를 보고 테스터 신청.
 - 안드로이드 폰 앱: 다른 앱 테스트 참여, 설치 확인과 14일 세기, 한 줄 의견, 알림.
-- 웹은 한국어와 영어로 볼 수 있어요(영어 페이지는 https://andmate.app/en.html 처럼 .en.html). 무료이고, 개인이 운영하며, 구글과 관련이 없어요.
+- 웹은 한국어와 영어로 볼 수 있어요(영어 페이지는 https://andmate.app/en, https://andmate.app/guide.en 처럼 끝에 .en). 무료이고, 개인이 운영하며, 구글과 관련이 없어요.
 
 ## How it works (English)
 
@@ -30,28 +30,28 @@
 4. Keep it installed for 14 days. AndMate counts the days and checks the install on your phone.
 5. When someone joins your app's test, you owe them one 14-day test in return.
 
-A step-by-step release guide covers the whole path from creating a developer account to the production release, in ten stops: https://andmate.app/guide.en.html
+A step-by-step release guide covers the whole path from creating a developer account to the production release, in ten stops: https://andmate.app/guide.en
 
 The web app is for your own app (register it, recruit 12 to 50 testers, track progress, draft the production access answers), and you can also read other apps' descriptions and sign up as a tester there. The Android app confirms installs and counts the 14 days.
 
-The website is in Korean by default. Each public page has an English version at a matching .en.html address (for example https://andmate.app/en.html and https://andmate.app/guide.en.html). AndMate is free, run by an individual, and not affiliated with Google.
+The website is in Korean by default. Each public page has an English version at a matching address ending in .en (for example https://andmate.app/en and https://andmate.app/guide.en). AndMate is free, run by an individual, and not affiliated with Google.
 
 ## Pages (English)
 
-- [About](https://andmate.app/en.html): what AndMate is and how it works
-- [Release guide](https://andmate.app/guide.en.html): from your first Google Play app to production launch in ten stops (developer account, app content, closed testing track, first review, 12 testers, 14 days, applying for production access, review, production launch), with what to do and where people get stuck at each stop
-- [Apps recruiting testers now](https://andmate.app/browse.en.html): apps looking for testers (visible without signing in)
-- [Help and FAQ](https://andmate.app/help.en.html): accounts, Become a tester, installing, how the 14 days are counted, swap backs, quitting a test
-- [Terms of service](https://andmate.app/terms.en.html)
-- [Privacy policy](https://andmate.app/privacy.en.html)
-- [Account deletion](https://andmate.app/delete-account.en.html)
+- [About](https://andmate.app/en): what AndMate is and how it works
+- [Release guide](https://andmate.app/guide.en): from your first Google Play app to production launch in ten stops (developer account, app content, closed testing track, first review, 12 testers, 14 days, applying for production access, review, production launch), with what to do and where people get stuck at each stop
+- [Apps recruiting testers now](https://andmate.app/browse.en): apps looking for testers (visible without signing in)
+- [Help and FAQ](https://andmate.app/help.en): accounts, Become a tester, installing, how the 14 days are counted, swap backs, quitting a test
+- [Terms of service](https://andmate.app/terms.en)
+- [Privacy policy](https://andmate.app/privacy.en)
+- [Account deletion](https://andmate.app/delete-account.en)
 
 ## 페이지
 
 - [소개](https://andmate.app/): 서비스 소개와 이용 순서
-- [출시 가이드](https://andmate.app/guide.html): 구글 플레이 첫 앱부터 정식 출시까지 열 정거장(개발자 계정 · 앱 콘텐츠 · 비공개 테스트 트랙 · 첫 검토 · 테스터 12명 · 14일 · 프로덕션 액세스 신청 · 심사 · 정식 출시), 정거장마다 할 일과 막히는 곳
-- [지금 테스터를 모으는 앱](https://andmate.app/browse.html): 모집 중인 앱 목록(로그인 전에도 볼 수 있음)
-- [도움말 · 자주 묻는 질문](https://andmate.app/help.html): 계정, 테스터 되기, 설치, 14일 세는 법, 갚을 품앗이, 그만두기
-- [이용 약관](https://andmate.app/terms.html)
-- [개인정보처리방침](https://andmate.app/privacy.html)
-- [계정 삭제 안내](https://andmate.app/delete-account.html)
+- [출시 가이드](https://andmate.app/guide): 구글 플레이 첫 앱부터 정식 출시까지 열 정거장(개발자 계정 · 앱 콘텐츠 · 비공개 테스트 트랙 · 첫 검토 · 테스터 12명 · 14일 · 프로덕션 액세스 신청 · 심사 · 정식 출시), 정거장마다 할 일과 막히는 곳
+- [지금 테스터를 모으는 앱](https://andmate.app/browse): 모집 중인 앱 목록(로그인 전에도 볼 수 있음)
+- [도움말 · 자주 묻는 질문](https://andmate.app/help): 계정, 테스터 되기, 설치, 14일 세는 법, 갚을 품앗이, 그만두기
+- [이용 약관](https://andmate.app/terms)
+- [개인정보처리방침](https://andmate.app/privacy)
+- [계정 삭제 안내](https://andmate.app/delete-account)

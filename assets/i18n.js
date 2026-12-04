@@ -21,9 +21,11 @@
   };
   var KO_PAGES = {};
   for (var kf in EN_PAGES) if (Object.prototype.hasOwnProperty.call(EN_PAGES, kf)) KO_PAGES[EN_PAGES[kf]] = kf;
-  // 지금 파일 이름(/ 는 index.html). GitHub Pages는 .html 없이도 열어 준다(/guide → guide.html)
+  // 주소는 .html 없이 쓴다(2026-12-04): 파일 이름 guide.html → 주소 guide, en.html → en, guide.en.html → guide.en
+  var bare = function (f) { return f.replace(/\.html$/, ''); };
+  // 지금 파일 이름(/ 는 index.html). GitHub Pages는 .html 없이도 열어 준다(/guide → guide.html, /guide.en → guide.en.html)
   var here = (location.pathname.split('/').pop() || 'index.html');
-  if (here.indexOf('.') < 0) here += '.html';
+  if (!/\.html$/.test(here)) here += '.html';
   var lang = null;
   var q = null;
   try { q = new URLSearchParams(location.search).get('lang'); } catch (e) { /* 옛 브라우저 */ }
@@ -110,10 +112,13 @@
       if (META.test(name) && c && HAN.test(c)) { var e2 = lookup(c); if (e2 != null) el.setAttribute('content', e2); }
     }
   }
-  // 공개 페이지로 가는 상대 링크는 정적 영어판으로(guide.html → guide.en.html). ?lang=가 붙은 링크(언어 바꾸기)는 그대로
+  // 공개 페이지로 가는 상대 링크는 정적 영어판으로(guide → guide.en, ./ → en). 예전 .html 링크도 받는다. ?lang=가 붙은 링크(언어 바꾸기)는 그대로
   function doHref(el) {
-    var m = /^(?:\.\/)?([\w-]+\.html)([?#].*)?$/.exec(el.getAttribute('href') || '');
-    if (m && EN_PAGES[m[1]] && !/[?&]lang=/.test(m[2] || '')) el.setAttribute('href', EN_PAGES[m[1]] + (m[2] || ''));
+    var h = el.getAttribute('href') || '';
+    var m = /^(\.\/)?([\w-]*)(?:\.html)?([?#].*)?$/.exec(h);
+    if (!m || (!m[1] && !m[2])) return; // 빈 주소·#만 있는 주소는 그대로
+    var f = (m[2] || 'index') + '.html';
+    if (EN_PAGES[f] && !/[?&]lang=/.test(m[3] || '')) el.setAttribute('href', bare(EN_PAGES[f]) + (m[3] || ''));
   }
   function doEl(el) {
     if (el.hasAttribute('data-i18n')) {
@@ -157,7 +162,7 @@
     u.searchParams.delete('lang');
     // 짝이 되는 정적 파일이 있으면 그리로(guide.html ↔ guide.en.html), 없으면 같은 주소에 ?lang=
     var pair = next === 'en' ? EN_PAGES[here] : KO_PAGES[here];
-    if (pair) u.pathname = u.pathname.replace(/[^/]*$/, pair === 'index.html' ? '' : pair);
+    if (pair) u.pathname = u.pathname.replace(/[^/]*$/, pair === 'index.html' ? '' : bare(pair));
     else if (next === 'en') u.searchParams.set('lang', 'en');
     location.href = u.pathname + u.search + u.hash;
   }

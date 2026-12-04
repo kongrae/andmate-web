@@ -37,7 +37,7 @@
 
   // 메뉴는 로그인 전후 하나다(2026-12-02 사용자 '메뉴 하나로'). 앱마다 하는 일(앱 등록·테스터 모으기·진행판·출시 신청)은
   // '내 앱' 표의 '다음 할 일'과 '+ 새 앱 올리기'로 들어가고, 그 화면들에서는 메뉴의 '내 앱'이 켜진다.
-  const MENU = [['start', '소개', 'index.html'], ['guide', '출시 가이드', 'guide.html'], ['browse', '둘러보기', 'browse.html'], ['my-apps', '내 앱', 'my-apps.html'], ['help', '도움말', 'help.html']];
+  const MENU = [['start', '소개', './'], ['guide', '출시 가이드', 'guide'], ['browse', '둘러보기', 'browse'], ['my-apps', '내 앱', 'my-apps'], ['help', '도움말', 'help']];
   const UNDER_MY_APPS = ['progress', 'register', 'recruit', 'apply'];
   const signedIn = () => !live || !!user; // 예시 모드는 로그인한 것처럼 보인다
 
@@ -67,7 +67,8 @@
   // 로그인 뒤 돌아갈 화면(앱 상세의 '구글로 시작하고 신청하기'). 구글은 my-apps.html로만 돌려보내서, 시작할 때 거기서 다시 보낸다.
   const AFTER_KEY = 'andmate-after-login';
   // 도움말 문의 칸·새 앱 등록(2026-12-03), 로그인이 필요해 소개로 돌려보낸 화면(신청서·진행판 등, 2026-12-03 폰 '신청서 초안 열기 ↗')
-  const AFTER_OK = /^(app\.html\?r=[0-9a-f-]{36}|help\.html#ask|register\.html|(apply|progress|recruit|register)\.html\?app=[0-9a-f-]{36}|apply\.html)$/;
+  // 주소는 .html 없이(2026-12-04). 예전 .html 주소로 적어 둔 것도 받는다
+  const AFTER_OK = /^(app(?:\.html)?\?r=[0-9a-f-]{36}|help(?:\.html)?#ask|register(?:\.html)?|(apply|progress|recruit|register)(?:\.html)?\?app=[0-9a-f-]{36}|apply(?:\.html)?)$/;
   // 로그인 안 된 채 신청서 같은 화면을 열면 소개로 보내는데, 그때 열려던 화면을 적어 두고 '구글로 시작하기' 뒤 거기로 간다
   const WANT_KEY = 'andmate-want';
   async function signIn(after) {
@@ -76,9 +77,9 @@
     const go = after || want;
     if (go && AFTER_OK.test(go)) sessionStorage.setItem(AFTER_KEY, go);
     else sessionStorage.removeItem(AFTER_KEY);
-    if (!live) { location.href = 'my-apps.html'; return; }
-    if (user) { location.href = 'my-apps.html'; return; }
-    const back = new URL('my-apps.html', location.href).href;
+    if (!live) { location.href = 'my-apps'; return; }
+    if (user) { location.href = 'my-apps'; return; }
+    const back = new URL('my-apps.html', location.href).href; // 구글 콘솔에 등록된 돌아올 곳이라 .html 그대로(돌아오면 주소창에서 .html을 지운다)
     if (!CFG.googleClientId) {
       const { error } = await sb.auth.signInWithOAuth({
         provider: 'google',
@@ -111,7 +112,7 @@
   }
   async function signOut() {
     if (live) await sb.auth.signOut();
-    location.href = 'index.html';
+    location.href = './';
   }
   document.addEventListener('click', (e) => {
     // ? 단추: 규칙 설명을 판 안에서 열고 닫는다(2026-12-02 글 줄이기, 설명은 눌러야 보인다)
@@ -138,7 +139,7 @@
   });
 
   // 갚을 품앗이·갚는 중에서 그 앱 상세로(2026-12-03 점검: 이름만 있고 누를 수 없었다)
-  const swapHref = (rid, demo) => `app.html?r=${encodeURIComponent(rid)}${live ? '' : `&demo=${demo}`}`;
+  const swapHref = (rid, demo) => `app?r=${encodeURIComponent(rid)}${live ? '' : `&demo=${demo}`}`;
 
   // 테스터 모으기 '먼저 갚을 품앗이' 단추를 그 앱 상세로 바꾼다. todo면 아직 갚으러 가지 않음.
   function oweGo(rid, todo) {
@@ -161,16 +162,16 @@
     const email = live ? (user && user.email) || '' : D.me.email;
     const right = signedIn()
       ? `<button type="button" class="who-btn" id="who-btn" aria-expanded="false" aria-controls="who-pop" aria-label="${tr('보이는 이름')}"><span translate="no">${esc(myName())}</span><i aria-hidden="true">▼</i></button>`
-      : '<a href="my-apps.html" class="btn sm" data-action="signin">구글로 시작하기</a>';
+      : '<a href="my-apps" class="btn sm" data-action="signin">구글로 시작하기</a>';
     // 보이는 이름 창(2026-12-03 캔버스 '웹 · 점검 남은 세 가지' 이름 A): 둘러보기·진행판에 보이는 이름을 바꾸고, 로그인 계정과 로그아웃도 여기
     const pop = signedIn()
       ? '<form class="panel who-pop" id="who-pop" hidden><label class="label" for="who-name">보이는 이름</label>'
         + '<div class="who-row"><input class="field" id="who-name" maxlength="30" autocomplete="nickname" translate="no"><button type="submit" class="btn sm">저장</button></div>'
         + '<p class="hint">둘러보기·진행판에 이 이름이 보여요</p>'
         + `<div class="kv"><span class="label">로그인</span><span class="mono" translate="no">${esc(email)}</span></div>`
-        + '<a href="index.html" class="who-out" data-action="signout">로그아웃</a></form>'
+        + '<a href="./" class="who-out" data-action="signout">로그아웃</a></form>'
       : '';
-    top.innerHTML = `<div class="wrap"><a href="index.html" class="logo">${LOGO}<span>AndMate</span></a>`
+    top.innerHTML = `<div class="wrap"><a href="./" class="logo">${LOGO}<span>AndMate</span></a>`
       + `<nav class="menu" aria-label="주 메뉴">${items}</nav><div class="who">${right}</div>${pop}</div>`;
     wireWho();
   }
@@ -315,7 +316,7 @@
         ? `<b lang="${k}" aria-current="true">${n}</b>`
         : `<a href="?lang=${k}" lang="${k}" hreflang="${k}" data-action="setlang" data-to="${k}">${n}</a>`)).join(sep)}</span>`
       : '';
-    f.innerHTML = `<span class="mono">© 2026 AndMate</span><span><a href="help.html">도움말</a>${sep}<a href="help.html#ask">문의</a>${sep}<a href="terms.html">이용 약관</a>${sep}<a href="privacy.html">개인정보처리방침</a>${langs}</span>`;
+    f.innerHTML = `<span class="mono">© 2026 AndMate</span><span><a href="help">도움말</a>${sep}<a href="help#ask">문의</a>${sep}<a href="terms">이용 약관</a>${sep}<a href="privacy">개인정보처리방침</a>${langs}</span>`;
   }
   const md = (d) => (window.AM_I18N ? window.AM_I18N.md(d) : `${d.getMonth() + 1}월 ${d.getDate()}일`);
   const mdDot = (d) => (EN ? md(d) : `${d.getMonth() + 1}.${two(d.getDate())}`);
@@ -397,8 +398,8 @@
   }
   const isMine = (rid) => mineReq.has(String(rid));
   const appHref = (rid) => (isMine(rid)
-    ? `progress.html${live ? `?app=${encodeURIComponent(mineReq.get(String(rid)))}` : ''}`
-    : `app.html?r=${encodeURIComponent(rid)}`);
+    ? `progress${live ? `?app=${encodeURIComponent(mineReq.get(String(rid)))}` : ''}`
+    : `app?r=${encodeURIComponent(rid)}`);
   // 둘러보기 카드(앱 상세의 '다른 앱'도 같은 카드). 누르면 앱 상세로, 내 앱이면 진행판으로 간다.
   // 막대 칸이 셋 이하로 찬 앱(아직 많이 모자란 앱)은 라임으로 보여 준다.
   function appCard(b, k) {
@@ -488,14 +489,14 @@
   // registered: 등록만 하고 아직 요청을 올리지 않은 앱. waiting: 갚을 품앗이 때문에 멈춘 요청.
   // done: 심사 통과(정식 출시 준비), launched: 정식 출시함(done + launched_at). 나머지는 요청 상태(기능 문서 '상태 이름 정리')
   const STATUS = {
-    registered: { label: '모집 전', color: 'var(--muted)', meter: 'var(--text)', next: '테스터 모으기 →', nextColor: 'var(--lime)', href: 'recruit.html', w: 700 },
-    waiting: { label: '시작 전', color: 'var(--muted)', meter: 'var(--text)', next: '갚을 품앗이 보기 →', nextColor: 'var(--lime)', href: 'recruit.html', w: 700 },
+    registered: { label: '모집 전', color: 'var(--muted)', meter: 'var(--text)', next: '테스터 모으기 →', nextColor: 'var(--lime)', href: 'recruit', w: 700 },
+    waiting: { label: '시작 전', color: 'var(--muted)', meter: 'var(--text)', next: '갚을 품앗이 보기 →', nextColor: 'var(--lime)', href: 'recruit', w: 700 },
     // unchecked: 요청은 올렸지만 내 테스트 페이지를 아직 확인하지 않아 멈춘 요청(2026-12-03)
-    unchecked: { label: '시작 전', color: 'var(--muted)', meter: 'var(--text)', next: '테스트 페이지 확인 →', nextColor: 'var(--lime)', href: 'recruit.html', w: 700 },
-    ready: { label: '신청 가능', color: 'var(--lime)', meter: 'var(--lime)', next: '신청서 보기 →', href: 'apply.html', w: 700 },
-    recruiting: { label: '모집 중', color: 'var(--text)', meter: 'var(--text)', next: '테스터 더 모으기 →', href: 'recruit.html', w: 600 },
-    retest: { label: '추가 테스트', color: 'var(--text)', meter: 'var(--text)', next: '진행판 보기 →', href: 'progress.html', w: 600 },
-    review: { label: '심사 중', color: '#8A9099', meter: '#5A6069', next: '결과 기다리는 중', href: 'apply.html', w: 500 },
+    unchecked: { label: '시작 전', color: 'var(--muted)', meter: 'var(--text)', next: '테스트 페이지 확인 →', nextColor: 'var(--lime)', href: 'recruit', w: 700 },
+    ready: { label: '신청 가능', color: 'var(--lime)', meter: 'var(--lime)', next: '신청서 보기 →', href: 'apply', w: 700 },
+    recruiting: { label: '모집 중', color: 'var(--text)', meter: 'var(--text)', next: '테스터 더 모으기 →', href: 'recruit', w: 600 },
+    retest: { label: '추가 테스트', color: 'var(--text)', meter: 'var(--text)', next: '진행판 보기 →', href: 'progress', w: 600 },
+    review: { label: '심사 중', color: '#8A9099', meter: '#5A6069', next: '결과 기다리는 중', href: 'apply', w: 500 },
     done: { label: '출시 준비', color: '#8A9099', meter: '#5A6069', next: '출시 순서 보기 →', nextColor: 'var(--lime)', href: '#today', w: 700 },
     launched: { label: '출시함', color: '#8A9099', meter: '#5A6069', next: '스토어에서 보기 ↗', nextColor: 'var(--text-2)', href: '', w: 600 },
   };
@@ -582,7 +583,7 @@
       main.innerHTML = kicker(tr('오늘 할 일'), ctx.today)
         + heroTitle(tr('{app},<br><span class="lime">오늘</span> 프로덕션을 신청할 수 있어요', { app: own(a.name) }))
         + `<p style="margin-top:18px;max-width:600px;font-size:18px;line-height:30px;color:var(--muted)">${tr('{n}명이 14일을 채웠어요. 고친 점만 적으면 신청할 수 있어요.', { n: a.testers })}</p>`
-        + `<div style="margin-top:30px;display:flex;flex-wrap:wrap;gap:12px"><a href="apply.html${q}" class="btn">신청서 보기<span aria-hidden="true">→</span></a><a href="apply.html${q}#steps" class="btn2">신청 순서 네 단계</a></div>`;
+        + `<div style="margin-top:30px;display:flex;flex-wrap:wrap;gap:12px"><a href="apply${q}" class="btn">신청서 보기<span aria-hidden="true">→</span></a><a href="apply${q}#steps" class="btn2">신청 순서 네 단계</a></div>`;
       side.innerHTML = '<span class="label">출시까지</span><div style="margin-top:18px">'
         + vst(8, 'n', '오늘 신청할 수 있어요') + vst(9, '', tr('보통 7일 안 · {d}쯤', { d: mdDot(addDays(now, REVIEW_DAYS)) })) + vst(10, '', tr('몇 시간~7일 · {d}', { d: prod }))
         + '</div>' + sideFoot(tr('출시 예상'), prod);
@@ -625,7 +626,7 @@
       + j3(2)
       + `<div class="slink"><span class="mono" translate="no">${esc(url.replace('https://', ''))}</span><button type="button" class="btn2" id="store-copy">복사</button></div>`
       + '<p style="margin-top:14px;font-size:14px;line-height:20px;color:var(--muted)">테스터들에게 출시 소식을 보냈어요 · <button type="button" class="tlink" id="unlaunch">잘못 눌렀어요</button></p>'
-      + `<div style="margin-top:26px;display:flex;flex-wrap:wrap;gap:12px"><a href="${url}" target="_blank" rel="noopener" class="btn">스토어에서 보기<span aria-hidden="true">↗</span></a><a href="register.html" class="btn2">다음 앱 올리기</a></div>`;
+      + `<div style="margin-top:26px;display:flex;flex-wrap:wrap;gap:12px"><a href="${url}" target="_blank" rel="noopener" class="btn">스토어에서 보기<span aria-hidden="true">↗</span></a><a href="register" class="btn2">다음 앱 올리기</a></div>`;
     side.innerHTML = `<span class="label">${tr('{app}의 노선', { app: own(a.name) })}</span><div style="margin-top:22px">${rtHtml(10)}</div>`
       + `<div class="rtl n" style="margin-top:12px"><span class="mono">10</span>${tr('정식 출시 · {d}', { d: mdDot(l) })}</div>`
       + `<div class="ostat"><div><div class="mono">${days}<small>${unit(days, '일')}</small></div><span>${tr('등록부터 출시까지')}</span></div>`
@@ -658,11 +659,11 @@
     const sub = (t) => `<p style="margin-top:18px;max-width:600px;font-size:18px;line-height:30px;color:var(--muted)">${tr(t)}</p>`;
     const kick = `<div style="display:flex;align-items:center;justify-content:space-between"><div class="today"><span class="sq blink" aria-hidden="true"></span>${tr('오늘 할 일')}</div><span class="dim" style="font-size:13px">${today}</span></div>`;
     const list = rows.length
-      ? rows.slice(0, 3).map((b) => `<a href="app.html?r=${encodeURIComponent(b.request_id)}" class="mapp"><b translate="no">${esc(b.app)}</b>`
+      ? rows.slice(0, 3).map((b) => `<a href="app?r=${encodeURIComponent(b.request_id)}" class="mapp"><b translate="no">${esc(b.app)}</b>`
         + `<span class="minibar" aria-hidden="true"><i style="width:${(Math.min(b.testers, b.seats) / b.seats * 100).toFixed(1)}%"></i></span>`
         + `<span class="mono dim">${b.testers}/${b.seats}</span></a>`).join('')
       : `<p class="muted" style="padding:10px 0;font-size:14px">${tr('지금 모으는 앱이 없어요')}</p>`;
-    const wait = (label) => `<div class="start-wait"><div class="start-wait-head"><span class="label">${tr(label)}</span><a href="browse.html" class="tlink" style="font-weight:600">둘러보기 →</a></div>`
+    const wait = (label) => `<div class="start-wait"><div class="start-wait-head"><span class="label">${tr(label)}</span><a href="browse" class="tlink" style="font-weight:600">둘러보기 →</a></div>`
       + `<div style="margin-top:6px">${list}</div></div>`;
     if (!group) {
       main.innerHTML = kick
@@ -675,7 +676,7 @@
       main.innerHTML = kick
         + title(tr('이제 <span class="lime">내 앱</span>을 올려요'))
         + sub('플레이 콘솔에 비공개 테스트가 있으면 바로 돼요')
-        + '<div class="start-row"><a href="register.html" class="btn">앱 올리기<span aria-hidden="true">→</span></a><a href="guide.html#s01" class="btn2">아직이면 출시 가이드</a></div>'
+        + '<div class="start-row"><a href="register" class="btn">앱 올리기<span aria-hidden="true">→</span></a><a href="guide#s01" class="btn2">아직이면 출시 가이드</a></div>'
         + wait('기다리는 동안 먼저 테스트해 주기');
     }
     $('#start-side').innerHTML = '<span class="label">출시까지</span><div style="margin-top:18px">'
@@ -762,7 +763,7 @@
         const label = tr(a.status === 'launched' ? '정식 출시 ✓' : STOP_SHORT[k]);
         const est = estOf(a).map(([n, v, c]) => `<div><span class="k">${tr(n)}</span><span class="v" style="color:${c}">${tr(v)}</span></div>`).join('');
         // 앱 이름을 누르면 진행판(예시 모드는 예시 진행판)
-        const nameHtml = `<a href="progress.html${q}" title="${esc(tr('진행판 보기'))}" translate="no">${esc(a.name)}</a>`;
+        const nameHtml = `<a href="progress${q}" title="${esc(tr('진행판 보기'))}" translate="no">${esc(a.name)}</a>`;
         return `<div class="trow" role="row">`
           + `<div role="cell"><div class="tname">${nameHtml}</div><div class="mono tpkg" translate="no">${esc(a.pkg)}</div></div>`
           + `<div role="cell" aria-label="${esc(tr('노선 {k} {label}', { k: two(k), label }))}">${rtHtml(k)}<div class="rtl${act ? ' n' : ''}"><span class="mono">${two(k)}</span>${label}</div></div>`
@@ -972,7 +973,7 @@
       }
       if (!live) {
         toast(tr('등록했어요 · 이어서 테스터를 모아요'));
-        setTimeout(() => { location.href = 'recruit.html'; }, 900);
+        setTimeout(() => { location.href = 'recruit'; }, 900);
         return;
       }
       if (busy) return;
@@ -983,12 +984,12 @@
           await api.updateApp(editId, row);
           await markHeld(editId, row.package_name);
           toast(tr('고친 내용을 저장했어요'));
-          setTimeout(() => { location.href = 'my-apps.html'; }, 900);
+          setTimeout(() => { location.href = 'my-apps'; }, 900);
         } else {
           const made = await api.createApp(row);
           await markHeld(made.id, row.package_name);
           toast(tr('등록했어요 · 이어서 테스터를 모아요'));
-          setTimeout(() => { location.href = `recruit.html?app=${encodeURIComponent(made.id)}`; }, 900);
+          setTimeout(() => { location.href = `recruit?app=${encodeURIComponent(made.id)}`; }, 900);
         }
       } catch (err) {
         toast(saveError(err, editId ? '저장' : '등록', '이미 등록된 패키지명이에요'));
@@ -1040,7 +1041,7 @@
       try {
         await api.deleteApp(app.id);
         toast(tr('{app}{p} 지웠어요', { app: app.name, p: particle(app.name, '을', '를') }));
-        setTimeout(() => { location.href = 'my-apps.html'; }, 900);
+        setTimeout(() => { location.href = 'my-apps'; }, 900);
       } catch (err) {
         console.warn('지우지 못했어요', err);
         toast(err && err.code === 'P0001' && err.message ? err.message : tr('지우지 못했어요 · 잠시 뒤 다시 해 주세요'));
@@ -1085,7 +1086,7 @@
     if (live) {
       const id = appParam();
       try { app = id ? await api.app(id) : await api.latestApp(); } catch (err) { console.warn('앱을 불러오지 못했어요', err); app = null; }
-      if (!app) { location.replace('register.html?from=recruit'); return; }
+      if (!app) { location.replace('register?from=recruit'); return; }
       // 갚을 품앗이를 먼저 본다(멈춰 있던 요청을 이제 시작할 수 있으면 이때 시작된다). 그다음 요청을 읽는다.
       try { gate = await api.gate(); } catch (err) { console.warn('갚을 품앗이를 불러오지 못했어요', err); }
       try { req = await api.request(app.id); } catch (err) { console.warn('요청을 불러오지 못했어요', err); toast(tr('올린 요청을 불러오지 못했어요')); }
@@ -1290,7 +1291,7 @@
           await api.createRequest({ app_id: app.id, ...row });
           toast(tr(gate && gate.length ? '요청을 올려 뒀어요 · 갚을 품앗이를 14일 채우면 시작돼요'
             : !pageOk ? '요청을 올려 뒀어요 · 테스트 페이지를 확인하면 시작돼요' : '요청을 올렸어요 · 오늘부터 모집해요'));
-          setTimeout(() => { location.href = 'my-apps.html'; }, 900);
+          setTimeout(() => { location.href = 'my-apps'; }, 900);
         }
       } catch (err) {
         toast(saveError(err, '저장', '이미 요청을 올린 앱이에요'));
@@ -1375,7 +1376,7 @@
         try { const r = await api.request(appId); rid = r && r.id; } catch (err) { console.warn('요청을 불러오지 못했어요', err); }
       }
       try { rec = await api.apply(rid); } catch (err) { console.warn('신청서 기록을 불러오지 못했어요', err); }
-      if (!rec) { location.replace('my-apps.html?from=apply'); return; }
+      if (!rec) { location.replace('my-apps?from=apply'); return; }
       A = applyFromRecord(rec);
       typed = { ...(rec.answers || {}) };
     }
@@ -1588,7 +1589,7 @@
         else { console.warn('진행판을 불러오지 못했어요', pr.reason); toast(tr('진행판을 불러오지 못했어요')); }
         if (ar.status === 'fulfilled' && ar.value) pageOk = !!ar.value.page_ok_at;
       }
-      if (!P) { location.replace('my-apps.html'); return; }
+      if (!P) { location.replace('my-apps'); return; }
     }
     const app = P.app;
     const r = P.request;
@@ -1604,13 +1605,13 @@
     // 테스터에게 보이는 화면(앱 상세). 둘러보기에서 내 앱을 누르면 여기로 바로 오니, 남이 보는 모습은 이 링크로 본다(2026-12-04 B)
     const pub = $('#app-public');
     pub.hidden = !(r && r.id && r.started_at);
-    if (!pub.hidden) pub.href = `app.html?r=${encodeURIComponent(r.id)}`;
+    if (!pub.hidden) pub.href = `app?r=${encodeURIComponent(r.id)}`;
     // 오른쪽 위 버튼: 앱 정보 고치기 + 지금 할 일 하나
     const NEXT = {
-      registered: ['테스터 모으기', 'recruit.html'], waiting: pageOk ? ['갚을 품앗이 보기', 'recruit.html'] : ['테스트 페이지 확인', 'recruit.html'], recruiting: ['테스터 더 모으기', 'recruit.html'],
-      ready: ['신청서 보기', 'apply.html'], review: ['신청서 보기', 'apply.html'], retest: ['테스터 더 모으기', 'recruit.html'],
+      registered: ['테스터 모으기', 'recruit'], waiting: pageOk ? ['갚을 품앗이 보기', 'recruit'] : ['테스트 페이지 확인', 'recruit'], recruiting: ['테스터 더 모으기', 'recruit'],
+      ready: ['신청서 보기', 'apply'], review: ['신청서 보기', 'apply'], retest: ['테스터 더 모으기', 'recruit'],
     }[r ? r.status : 'registered'];
-    $('#app-actions').innerHTML = `<a href="register.html${q}" class="btn2">${tr('앱 정보 고치기')}</a>`
+    $('#app-actions').innerHTML = `<a href="register${q}" class="btn2">${tr('앱 정보 고치기')}</a>`
       + (NEXT ? `<a href="${NEXT[1]}${q}" class="btn">${tr(NEXT[0])}<span aria-hidden="true">→</span></a>` : '');
     // 결론과 숫자
     const [label, title] = progressSummary(r, pageOk);
@@ -1663,7 +1664,7 @@
     // 한 줄 의견
     $('#c-count').textContent = P.comment_count || 0;
     $('#c-apply').hidden = !r;
-    $('#c-apply').href = `apply.html${q}`;
+    $('#c-apply').href = `apply${q}`;
     $('#c-list').innerHTML = (P.comments || []).length
       ? P.comments.map((c) => `<div class="q"><p translate="no">“${esc(c.comment)}”</p><span>${own(c.who)} · ${md(new Date(c.at))}</span></div>`).join('')
       : `<p class="muted" style="padding:14px 0;font-size:14px;line-height:22px">${tr('아직 남긴 의견이 없어요. 테스터가 폰 앱에서 남기면 여기에 보여요.')}</p>`;
@@ -1680,7 +1681,7 @@
     const sharing = r && r.status === 'recruiting' && r.testers < r.seats;
     $('#share').hidden = !sharing;
     if (sharing) {
-      const link = new URL(`app.html?r=${encodeURIComponent(r.id)}`, location.href).href;
+      const link = new URL(`app?r=${encodeURIComponent(r.id)}`, location.href).href;
       const text = shareText(app, r, link);
       $('#share-text').innerHTML = esc(text).replace(esc(link), `<span class="mono lime">${esc(link)}</span>`);
       $('#share-copy').addEventListener('click', () => copyText(text));
@@ -1698,7 +1699,7 @@
   async function initBrowse() {
     // 예전 '모집 알리기' 링크(browse.html?app=요청 id)는 앱 상세로 넘긴다
     const shared = new URLSearchParams(location.search).get('app');
-    if (shared) { location.replace(`app.html?r=${encodeURIComponent(shared)}`); return; }
+    if (shared) { location.replace(`app?r=${encodeURIComponent(shared)}`); return; }
     let rows = D.browse;
     const mineLoad = loadMine();
     if (live) {
@@ -1710,7 +1711,7 @@
       const list = [...rows].sort(sort === 'new'
         ? (a, b) => new Date(b.started_at) - new Date(a.started_at)
         : (a, b) => a.testers - b.testers || new Date(a.started_at) - new Date(b.started_at));
-      const add = `<a ${signedIn() ? 'href="register.html"' : 'href="my-apps.html" data-action="signin" data-after="register.html"'} class="panel newapp">`
+      const add = `<a ${signedIn() ? 'href="register"' : 'href="my-apps" data-action="signin" data-after="register"'} class="panel newapp">`
         + `<span class="tile" aria-hidden="true">+</span><b>${tr('내 앱 올리기')}</b><span class="muted">${tr('올리면 여기에 떠요')}</span><span class="pick">${tr('시작하기 →')}</span></a>`;
       $('#cards').innerHTML = (list.length ? list.map((b, k) => appCard(b, k)).join('')
         : '<p class="muted" style="grid-column:1/-1;font-size:15px;line-height:24px">지금 테스터를 모으는 앱이 없어요. 내 앱을 올리면 여기에 보여요.</p>') + add;
@@ -1917,7 +1918,7 @@
       return `<ol class="steps4 jsteps">${r0}${r1}${r2}${r3}</ol>`;
     }
     const joinLabel = (t) => `<div class="label">${tr(t)}</div>`;
-    const browseBtn = '<a href="browse.html" class="btn2">다른 앱 둘러보기<span aria-hidden="true">→</span></a>';
+    const browseBtn = '<a href="browse" class="btn2">다른 앱 둘러보기<span aria-hidden="true">→</span></a>';
     // 14일 세는 중이거나 다 채움: 날 막대, 끝나는 날, 한 줄 의견(선택)
     function dayHtml(M, done) {
       const days = done ? 14 : Math.min(M.days || 0, 14);
@@ -1941,14 +1942,14 @@
       if (A.mine) {
         const qa = encodeURIComponent(A.app_id || '');
         return [`<div class="label">${trc('내 앱', 'one')}</div>`
-          + `<a href="progress.html?app=${qa}" class="btn">진행판 보기<span aria-hidden="true">→</span></a>`
-          + `<a href="recruit.html?app=${qa}" class="btn2" style="margin-top:10px">모집 인원 · 할 말 고치기</a>`
+          + `<a href="progress?app=${qa}" class="btn">진행판 보기<span aria-hidden="true">→</span></a>`
+          + `<a href="recruit?app=${qa}" class="btn2" style="margin-top:10px">모집 인원 · 할 말 고치기</a>`
           + '<p class="hint">내 앱이에요 · 이 주소를 보내 테스터를 모아요</p>', false, true];
       }
       if (out) {
         if (!A.open) return [askLabel + '<p class="ptext" style="margin-top:12px">지금은 테스터를 모으지 않아요.</p>' + browseBtn, false, true];
         return [joinLabel('참여 순서')
-          + joinSteps(0, false, `<div class="vact"><a href="my-apps.html" class="btn" data-action="signin" data-after="app.html?r=${esc(A.request_id)}">구글로 시작하고 참여하기<span aria-hidden="true">→</span></a></div>`)
+          + joinSteps(0, false, `<div class="vact"><a href="my-apps" class="btn" data-action="signin" data-after="app?r=${esc(A.request_id)}">구글로 시작하고 참여하기<span aria-hidden="true">→</span></a></div>`)
           + valueLine(), false, false, true];
       }
       const M = J && J.mine;
@@ -1992,7 +1993,7 @@
         $('#detail').classList.remove('wide');
         $('#side').classList.remove('now');
         $('#side').innerHTML = '<div class="label">둘러보기</div><p class="ptext">지금 테스터를 모으는 앱은 둘러보기에 있어요.</p>'
-          + '<a href="browse.html" class="btn">둘러보기로 가기<span aria-hidden="true">→</span></a>';
+          + '<a href="browse" class="btn">둘러보기로 가기<span aria-hidden="true">→</span></a>';
         return;
       }
       document.title = `AndMate · ${A.app}`;
@@ -2201,7 +2202,7 @@
     }
     const line = $('#g-me');
     if (!app) {
-      line.innerHTML = `<span>${tr('앱을 올리면 내 앱이 지금 어느 정거장인지 여기에 보여요')}</span><a href="register.html">${tr('앱 올리기 →')}</a>`;
+      line.innerHTML = `<span>${tr('앱을 올리면 내 앱이 지금 어느 정거장인지 여기에 보여요')}</span><a href="register">${tr('앱 올리기 →')}</a>`;
       return;
     }
     const k = stopOf(app);
@@ -2221,7 +2222,7 @@
       10: tr('심사 통과 · 프로덕션 버전을 올릴 차례'),
       11: app.launched_at ? tr('{d} 스토어에 나왔어요', { d: mdDot(new Date(app.launched_at)) }) : tr('스토어에 나왔어요'),
     }[k];
-    const go = { 5: ['테스터 모으기 →', `recruit.html${q}`], 8: ['출시 신청 →', `apply.html${q}`], 10: ['출시 순서 →', 'my-apps.html#today'], 11: ['스토어에서 보기 ↗', `https://play.google.com/store/apps/details?id=${encodeURIComponent(app.package_name || '')}`] }[k] || ['내 앱 진행판 →', `progress.html${q}`];
+    const go = { 5: ['테스터 모으기 →', `recruit${q}`], 8: ['출시 신청 →', `apply${q}`], 10: ['출시 순서 →', 'my-apps#today'], 11: ['스토어에서 보기 ↗', `https://play.google.com/store/apps/details?id=${encodeURIComponent(app.package_name || '')}`] }[k] || ['내 앱 진행판 →', `progress${q}`];
     const where = k > 10 ? `<b class="lime">${tr('10 정식 출시 ✓')}</b>` : tr('지금 <b class="lime">{k} {stop}</b>', { k: two(k), stop: tr(STOP_SHORT[k]) });
     line.innerHTML = `<span>${tr('내 앱 <b>{app}</b> · {where} · {detail}', { app: own(app.name), where, detail: esc(detail) })}</span>`
       + `<a href="${go[1]}"${k > 10 ? ' target="_blank" rel="noopener"' : ''}>${tr(go[0])}</a>`;
@@ -2274,7 +2275,7 @@
         draw(await api.ops());
         show();
       } catch (err) {
-        if (err && err.code === '42501') { location.replace('my-apps.html'); return; }
+        if (err && err.code === '42501') { location.replace('my-apps'); return; }
         console.warn('운영 현황을 불러오지 못했어요', err);
         if ($('#ops').hidden) $('#ops-wait').textContent = '불러오지 못했어요 · 잠시 뒤 다시 열어 주세요';
       }
@@ -2284,11 +2285,20 @@
   }
 
   // ---------- 시작 ----------
+  // 주소창의 .html을 지운다(2026-12-04 사용자 '.html이 아마추어 같다'): guide.html → /guide, index.html → /.
+  // 예전 .html 링크와 구글 로그인 돌아올 곳(my-apps.html)으로 들어와도 깔끔하게 보인다. # 뒤(구글 토큰)와 ? 뒤는 그대로 둔다.
+  // GitHub Pages와 로컬 서버(serve.js)는 .html 없는 주소를 그대로 연다. file://(헤드리스 확인)에서는 건드리지 않는다.
+  function cleanAddress() {
+    if (location.protocol === 'file:' || !/\.html$/.test(location.pathname)) return;
+    const p = location.pathname.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '');
+    try { history.replaceState(history.state, '', p + location.search + location.hash); } catch (e) { /* 그대로 둔다 */ }
+  }
   async function boot() {
+    cleanAddress();
     if (live) {
       const params = new URLSearchParams(location.search);
-      if (params.has('error')) { location.replace('index.html?login=fail'); return; }
-      if (await finishGoogleLogin() === 'fail') { location.replace('index.html?login=fail'); return; }
+      if (params.has('error')) { location.replace('./?login=fail'); return; }
+      if (await finishGoogleLogin() === 'fail') { location.replace('./?login=fail'); return; }
       const { data } = await sb.auth.getSession();
       user = data.session ? data.session.user : null;
       const after = sessionStorage.getItem(AFTER_KEY);
@@ -2300,11 +2310,11 @@
       if (!user && PROTECTED.includes(page)) {
         const want = (location.pathname.split('/').pop() || '') + location.search;
         if (AFTER_OK.test(want)) sessionStorage.setItem(WANT_KEY, want);
-        location.replace('index.html');
+        location.replace('./');
         return;
       }
       sb.auth.onAuthStateChange((event) => {
-        if (event === 'SIGNED_OUT' && PROTECTED.includes(page)) location.replace('index.html');
+        if (event === 'SIGNED_OUT' && PROTECTED.includes(page)) location.replace('./');
       });
       if (user) {
         try { me = await api.profile(); } catch (err) { console.warn('profiles 표를 읽지 못했어요', err); }
