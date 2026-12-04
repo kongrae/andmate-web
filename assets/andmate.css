@@ -1167,3 +1167,29 @@ button.rg-row:not(:disabled):hover .rg-t { color: var(--lime); } /* 누르는 �
   .as-nums div:nth-child(n+3) { border-top: 1px solid var(--line-soft); }
   .as-win .pc-page { padding: 22px 20px; }
 }
+
+/* 오늘(내 앱 맨 위, 2026-12-04 사용자 '오늘 첫 화면도 C로 만들어'): 출시 비서와 같은 틀(rg-grid · as-rail · rg-pic) */
+.td-who { margin-left: 10px; font-size: 13px; line-height: 20px; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+.rg-step.now .td-who { font-size: 14px; }
+.td-who .mono, .td-what .mono { font-size: 12px; }
+.td-more .rg-row { min-height: 58px; }
+.td-wh { display: flex; align-items: center; justify-content: space-between; padding: 18px 24px 6px; }
+.td-wait .rg-row { min-height: 52px; padding-top: 12px; padding-bottom: 12px; }
+.td-wait .rg-t { font-size: 15px; font-weight: 600; color: var(--text-2); }
+a.td-w:hover .rg-t { color: var(--lime); }
+.td-what { margin-left: auto; flex-shrink: 0; font-size: 13px; line-height: 20px; color: var(--muted); white-space: nowrap; }
+.td-w .rg-sum { margin-left: 0; width: 104px; flex-shrink: 0; text-align: right; font-size: 13px; color: var(--text-2); }
+.td-win { margin-top: 12px; display: flex; flex-direction: column; }
+.td-win .pc-page { justify-content: flex-start; gap: 0; padding: 22px 24px; }
+.td-win.td-grow { flex: 1; }
+.td-sp { flex: 0 0 22px; }
+.td-qr { margin-top: auto; padding-top: 18px; border-top: 1px solid var(--line-soft); display: flex; align-items: center; gap: 12px; }
+.td-qr .qr { margin-top: 0; flex: 1; min-width: 0; }
+.td-qr svg { width: 64px; height: 64px; }
+@media (max-width: 760px) {
+  #td .rg-prog { width: 100%; }
+  .td-w { flex-wrap: wrap; row-gap: 2px; }
+  .td-w .rg-t { flex: 1 0 100%; }
+  .td-what { margin-left: 0; }
+  .td-w .rg-sum { margin-left: auto; width: auto; }
+}
