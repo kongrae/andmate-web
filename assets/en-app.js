@@ -163,6 +163,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '내 앱을 불러오지 못했어요 · 잠시 뒤 다시 열어 주세요': "Couldn't load your apps · Please reopen in a moment",
   '신청서는 테스터 모으기 요청을 올린 앱부터 볼 수 있어요': 'The application opens after you post a tester request',
   '진행판 보기': 'View progress',
+  '테스터에게 보이는 화면 ↗': 'What testers see ↗',
   '노선 {k} {label}': 'Route {k} {label}',
   // 예상 칸
   '신청': 'Apply',

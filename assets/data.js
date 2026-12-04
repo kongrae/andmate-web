@@ -20,7 +20,7 @@ window.ANDMATE = {
     const row = (o) => ({ id: null, request_id: null, seats: 20, decided_at: null, launched_at: null, applied_at: null, ready_on: null, ...o });
     return [
       row({ name: '버스 언제 와', package_name: 'kr.sample.buswhen', status: 'ready', started_at: ago(19), testers: 13, done: 13, ready_on: ago(0), created_at: ago(22) }),
-      row({ name: '물 한 잔', package_name: 'kr.sample.water', status: 'recruiting', started_at: ago(4), testers: 12, done: 0, ready_on: ago(-12), created_at: ago(5) }),
+      row({ name: '물 한 잔', package_name: 'kr.sample.water', request_id: 'sample', status: 'recruiting', started_at: ago(4), testers: 12, done: 0, ready_on: ago(-12), created_at: ago(5) }),
       row({ name: '하루 한 줄', package_name: 'kr.sample.oneline', status: 'review', started_at: ago(21), testers: 12, done: 12, applied_at: ago(4), created_at: ago(24) }),
       row({ name: '식단 한 컷', package_name: 'kr.sample.mealshot', status: 'done', started_at: ago(27), testers: 12, done: 12, applied_at: ago(8), decided_at: ago(1), created_at: ago(33) }),
     ];
@@ -120,6 +120,8 @@ window.ANDMATE = {
     { request_id: 's4', app: '식물 물주기', owner: '구름', seats: 30, keep_open: false, started_at: '2026-11-27T10:00:00+09:00', testers: 7 },
     { request_id: 's5', app: '가계부 한 줄', owner: '달', seats: 15, keep_open: false, started_at: '2026-11-25T10:00:00+09:00', testers: 10 },
     { request_id: 's6', app: '타자 연습', owner: '하람', seats: 20, keep_open: false, started_at: '2026-11-24T10:00:00+09:00', testers: 11 },
+    // 내 앱(하늘의 물 한 잔): 둘러보기에서 누르면 진행판으로 간다(2026-12-04 B)
+    { request_id: 'sample', app: '물 한 잔', owner: '하늘', seats: 20, keep_open: false, started_at: '2026-11-24T10:00:00+09:00', testers: 12 },
   ],
 
   // 앱 상세 (서버 public_app()과 같은 모양). 없는 앱은 둘러보기 줄로 만든다.

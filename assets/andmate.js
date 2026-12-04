@@ -384,22 +384,38 @@
     const days = Math.floor((new Date(new Date().toDateString()) - new Date(d.toDateString())) / 86400000);
     return days <= 0 ? tr('오늘 올라옴') : days === 1 ? tr('어제 올라옴') : md(d);
   };
-  // 둘러보기 카드(앱 상세의 '다른 앱'도 같은 카드). 누르면 앱 상세로 간다.
+  // 내 앱은 앱 상세(남이 보는 공개 화면) 대신 진행판으로 바로 간다(2026-12-04 사용자 'B로 고쳐': 모집 현황 → 진행판 보기 한 단계가 쓸모없음).
+  // my_apps()의 요청 id → 앱 id. 로그인 전이면 비어 있다. 예시 모드는 data.js myApps의 request_id.
+  let mineReq = new Map();
+  async function loadMine() {
+    let rows = D.myApps;
+    if (live) {
+      rows = [];
+      if (user) { try { rows = await api.myApps(); } catch (err) { console.warn('내 앱을 불러오지 못했어요', err); } }
+    }
+    mineReq = new Map((rows || []).filter((a) => a.request_id).map((a) => [String(a.request_id), a.id]));
+  }
+  const isMine = (rid) => mineReq.has(String(rid));
+  const appHref = (rid) => (isMine(rid)
+    ? `progress.html${live ? `?app=${encodeURIComponent(mineReq.get(String(rid)))}` : ''}`
+    : `app.html?r=${encodeURIComponent(rid)}`);
+  // 둘러보기 카드(앱 상세의 '다른 앱'도 같은 카드). 누르면 앱 상세로, 내 앱이면 진행판으로 간다.
   // 막대 칸이 셋 이하로 찬 앱(아직 많이 모자란 앱)은 라임으로 보여 준다.
   function appCard(b, k) {
     const left = b.seats - b.testers;
     const lime = b.testers <= 3;
     const color = lime ? 'var(--lime)' : 'var(--text)';
-    return `<a href="app.html?r=${encodeURIComponent(b.request_id)}" class="panel rise" style="display:block;animation-delay:${(k * 0.06).toFixed(2)}s">`
+    const mine = isMine(b.request_id);
+    return `<a href="${appHref(b.request_id)}" class="panel rise" style="display:block;animation-delay:${(k * 0.06).toFixed(2)}s">`
       + `<div style="display:flex;align-items:center;gap:12px"><span class="tile">${tileOf(b.app)}</span><div style="min-width:0">`
       + `<b translate="no" style="display:block;font-size:17px;line-height:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(b.app)}</b>`
-      + `<div class="muted" style="font-size:13px;line-height:18px">${tr('{owner}님 앱 · {since}', { owner: own(b.owner), since: since(b.started_at) })}</div></div>`
+      + `<div class="muted" style="font-size:13px;line-height:18px">${mine ? `${trc('내 앱', 'one')} · ${since(b.started_at)}` : tr('{owner}님 앱 · {since}', { owner: own(b.owner), since: since(b.started_at) })}</div></div>`
       + `${b.testers === 0 ? `<span class="chip care first">${tr('첫 테스터')}</span>` : ''}</div>`
       + `<div style="margin-top:18px">${seatBar(b.seats, b.testers, { lime })}</div>`
       + '<div style="margin-top:10px;display:flex;justify-content:space-between;align-items:baseline">'
       + `<span class="mono" style="font-size:14px"><span style="color:${color}">${b.testers}</span><span class="dim">/${b.seats}</span></span>`
       + `<b style="font-size:14px;color:${color}">${left > 0 ? tr('{n}자리 남음', { n: left }) : tr('다 찼어요')}</b></div>`
-      + '<span class="pick">자세히 보기 →</span></a>';
+      + `<span class="pick">${tr(mine ? '진행판 보기 →' : '자세히 보기 →')}</span></a>`;
   }
   // 굴러 올라가는 숫자
   function odometer(num, fontSize, lineHeight) {
@@ -440,6 +456,7 @@
   // ---------- 시작하기 ----------
   async function initStart() {
     let recruiting = D.recruiting;
+    const mineLoad = loadMine();
     if (live) {
       // 둘러보기와 같은 목록(모자란 순)에서 넷
       try { recruiting = (await api.browse()).slice(0, 4).map((b) => ({ request_id: b.request_id, name: b.app, owner: b.owner, testers: b.testers, seats: b.seats })); }
@@ -453,11 +470,12 @@
     $('#dial-num').innerHTML = odometer(12, 80, 84);
     const heroGo = document.querySelector('.hero [data-action="signin"]');
     if (heroGo && signedIn()) { heroGo.removeAttribute('data-action'); heroGo.firstChild.textContent = tr('내 앱으로'); } // 로그인했으면 시작 버튼 대신
+    await mineLoad;
     $('#recruiting').innerHTML = recruiting.length ? recruiting.map((a, i) => {
       // 막대는 앱이 정한 인원 기준, 세로줄이 구글 기준 12명
       const left = a.seats - a.testers;
       const color = a.testers <= 3 ? 'var(--lime)' : 'var(--text)';
-      return `<a href="app.html?r=${encodeURIComponent(a.request_id)}" class="rrow"><span><b translate="no">${esc(a.name)}</b><span class="muted">${tr('{owner}님 앱', { owner: own(a.owner) })}</span></span>`
+      return `<a href="${appHref(a.request_id)}" class="rrow"><span><b translate="no">${esc(a.name)}</b><span class="muted">${isMine(a.request_id) ? trc('내 앱', 'one') : tr('{owner}님 앱', { owner: own(a.owner) })}</span></span>`
         + `<span class="bar" aria-hidden="true"><i class="wipe" style="width:${(Math.min(a.testers, a.seats) / a.seats * 100).toFixed(1)}%;background:${color};animation-delay:${(0.6 + i * 0.1).toFixed(2)}s"></i>`
         + `<b class="tick" style="left:${(12 / a.seats * 100).toFixed(1)}%"></b></span>`
         + `<span class="mono num">${a.testers}/${a.seats}</span><span class="seats" style="color:${color}">${left > 0 ? tr('{n}자리 남음', { n: left }) : tr('다 찼어요')}</span>`
@@ -1583,6 +1601,10 @@
     const s = STATUS[r ? r.status : 'registered'] || STATUS.recruiting;
     $('#app-chip').textContent = tr(s.label);
     $('#app-chip').style.color = s.color;
+    // 테스터에게 보이는 화면(앱 상세). 둘러보기에서 내 앱을 누르면 여기로 바로 오니, 남이 보는 모습은 이 링크로 본다(2026-12-04 B)
+    const pub = $('#app-public');
+    pub.hidden = !(r && r.id && r.started_at);
+    if (!pub.hidden) pub.href = `app.html?r=${encodeURIComponent(r.id)}`;
     // 오른쪽 위 버튼: 앱 정보 고치기 + 지금 할 일 하나
     const NEXT = {
       registered: ['테스터 모으기', 'recruit.html'], waiting: pageOk ? ['갚을 품앗이 보기', 'recruit.html'] : ['테스트 페이지 확인', 'recruit.html'], recruiting: ['테스터 더 모으기', 'recruit.html'],
@@ -1678,9 +1700,11 @@
     const shared = new URLSearchParams(location.search).get('app');
     if (shared) { location.replace(`app.html?r=${encodeURIComponent(shared)}`); return; }
     let rows = D.browse;
+    const mineLoad = loadMine();
     if (live) {
       try { rows = await api.browse(); } catch (err) { console.warn('모집 중인 앱을 불러오지 못했어요', err); toast(tr('모집 중인 앱을 불러오지 못했어요')); rows = []; }
     }
+    await mineLoad;
     let sort = 'lack';
     function draw() {
       const list = [...rows].sort(sort === 'new'
@@ -1728,7 +1752,7 @@
     const A = {
       ...((D.detail && D.detail[rid]) || {
         request_id: row.request_id, app: row.app, owner: row.owner, seats: row.seats, testers: row.testers, started_at: row.started_at,
-        intro: '', note: '', open: true, mine: false, app_id: null, kept: 3, quit: 0, received: 2, repaid: 2,
+        intro: '', note: '', open: true, mine: D.myApps.some((a) => a.request_id === row.request_id), app_id: null, kept: 3, quit: 0, received: 2, repaid: 2,
       }),
     };
     const ago = (d) => new Date(Date.now() - d * 86400000 - 3600000).toISOString();
