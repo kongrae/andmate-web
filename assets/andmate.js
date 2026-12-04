@@ -37,7 +37,8 @@
 
   // 메뉴는 로그인 전후 하나다(2026-12-02 사용자 '메뉴 하나로'). 앱마다 하는 일(앱 등록·테스터 모으기·진행판·출시 신청)은
   // '내 앱' 표의 '다음 할 일'과 '+ 새 앱 올리기'로 들어가고, 그 화면들에서는 메뉴의 '내 앱'이 켜진다.
-  const MENU = [['start', '소개', './'], ['guide', '출시 가이드', 'guide'], ['browse', '둘러보기', 'browse'], ['my-apps', '내 앱', 'my-apps'], ['help', '도움말', 'help']];
+  // 메뉴 셋(2026-12-04 사용자 '메뉴도 셋으로 바꿔'): 오늘(내 앱 쪽) · 둘러보기 · 도움말. 소개는 로고, 출시 가이드는 바닥 링크로 간다
+  const MENU = [['my-apps', '오늘', 'my-apps'], ['browse', '둘러보기', 'browse'], ['help', '도움말', 'help']];
   const UNDER_MY_APPS = ['progress', 'register', 'recruit', 'apply'];
   const signedIn = () => !live || !!user; // 예시 모드는 로그인한 것처럼 보인다
 
@@ -156,7 +157,7 @@
     const top = $('#top');
     if (!top) return;
     const cur = UNDER_MY_APPS.includes(page) ? 'my-apps' : page;
-    // 로그인 전에 '내 앱'을 누르면 그냥 소개로 되돌아가지 않고 구글 로그인을 시작한다(로그인 뒤 내 앱으로 온다)
+    // 로그인 전에 '오늘'을 누르면 그냥 소개로 되돌아가지 않고 구글 로그인을 시작한다(로그인 뒤 오늘로 온다)
     const items = MENU.map(([id, label, href]) =>
       `<a href="${href}" class="navi${id === cur ? ' on' : ''}"${id === cur ? ' aria-current="page"' : ''}${id === 'my-apps' && !signedIn() ? ' data-action="signin"' : ''}>${label}</a>`).join('');
     const email = live ? (user && user.email) || '' : D.me.email;
@@ -317,7 +318,7 @@
         ? `<b lang="${k}" aria-current="true">${n}</b>`
         : `<a href="?lang=${k}" lang="${k}" hreflang="${k}" data-action="setlang" data-to="${k}">${n}</a>`)).join(sep)}</span>`
       : '';
-    f.innerHTML = `<span class="mono">© 2026 AndMate</span><span><a href="help">도움말</a>${sep}<a href="help#ask">문의</a>${sep}<a href="terms">이용 약관</a>${sep}<a href="privacy">개인정보처리방침</a>${langs}</span>`;
+    f.innerHTML = `<span class="mono">© 2026 AndMate</span><span><a href="guide">출시 가이드</a>${sep}<a href="help">도움말</a>${sep}<a href="help#ask">문의</a>${sep}<a href="terms">이용 약관</a>${sep}<a href="privacy">개인정보처리방침</a>${langs}</span>`;
   }
   const md = (d) => (window.AM_I18N ? window.AM_I18N.md(d) : `${d.getMonth() + 1}월 ${d.getDate()}일`);
   const mdDot = (d) => (EN ? md(d) : `${d.getMonth() + 1}.${two(d.getDate())}`);
@@ -558,7 +559,7 @@
     $('#dial').insertAdjacentHTML('afterbegin', dial(460, extra));
     $('#dial-num').innerHTML = odometer(12, 80, 84);
     const heroGo = document.querySelector('.hero [data-action="signin"]');
-    if (heroGo && signedIn()) { heroGo.removeAttribute('data-action'); heroGo.firstChild.textContent = tr('내 앱으로'); } // 로그인했으면 시작 버튼 대신
+    if (heroGo && signedIn()) { heroGo.removeAttribute('data-action'); heroGo.firstChild.textContent = tr('오늘 할 일 보기'); } // 로그인했으면 시작 버튼 대신
     await mineLoad;
     $('#recruiting').innerHTML = recruiting.length ? recruiting.map((a, i) => {
       // 막대는 앱이 정한 인원 기준, 세로줄이 구글 기준 12명
@@ -2450,10 +2451,10 @@
       s2.className = 'jstop key';
       s2.querySelector('.jsub').textContent = tr('앱 골라서 테스트 페이지에서');
     }
-    if (live && user) { // 로그인했으면 시작하기 대신 내 앱으로
+    if (live && user) { // 로그인했으면 시작하기 대신 오늘로
       const go = $('#phone-go');
       go.removeAttribute('data-action');
-      go.firstChild.textContent = tr('내 앱으로');
+      go.firstChild.textContent = tr('오늘 할 일 보기');
     }
     draw();
   }

@@ -798,4 +798,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   "적었어요 · 결과를 기다려요": "Saved · waiting for the result",
   "출시를 적었어요": "Launch saved",
   "확인했어요 · 모집을 시작해요": "Checked · recruiting starts",
+  // 메뉴 셋(2026-12-04)
+  '안드메이트 · 오늘': 'AndMate · Today',
+  '오늘 할 일 보기': "See today's to-dos",
 });
