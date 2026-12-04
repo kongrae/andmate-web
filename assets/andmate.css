@@ -1241,3 +1241,50 @@ a.td-w:hover .rg-t { color: var(--lime); }
   .rg-ol .s { font-size: 14px; line-height: 20px; }
 }
 
+
+/* ---------- 점검 보고서 남은 것(2026-12-04 '보고서에 남은 것도 고쳐 줘') ---------- */
+/* 17. 첫 화면 6단계: 라임 채움·테두리는 다른 화면에서 '끝남·지금'이라 여기서는 칸 모양을 모두 같게, 강조는 글(라임 설명)로만 */
+.journey .jstop.key .jnode, .journey .jstop.end .jnode { background: var(--bg); border-color: var(--line-strong); color: var(--text-2); font-weight: 400; }
+/* 6. 로그인 없이 내 화면 주소를 열어 소개로 왔을 때: 시작 단추 아래 한 줄 */
+.need-login { margin-top: 16px; display: flex; align-items: center; gap: 10px; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--lime); }
+.need-login .sq { width: 8px; height: 8px; background: var(--lime); flex: none; }
+/* 8. 앱 상세: 앱 이름 아래 소개 첫 줄 한 줄 */
+.head-intro { margin-top: 8px; max-width: 760px; font-size: 16px; line-height: 24px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 760px) { .head-intro { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } }
+/* 20. 영어 화면: 한국어 소개 옆 번역 링크 */
+.intro-top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.intro-tr { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--lime); white-space: nowrap; }
+/* 11. 오늘: 출시 신청할 수 있게 된 내 앱 줄 딱지 */
+.td-hot { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; margin-right: 6px; background: var(--lime); color: var(--bg); font-size: 12px; font-weight: 700; letter-spacing: 0; }
+/* 12. 잠긴 체크: 흐리게(대비 3.57) 대신 회색 글, 옆에 왜 잠겼는지 한 줄. 풀리면 숨긴다 */
+.check.off { opacity: 1; color: var(--muted); }
+.check.off input { border-color: var(--line-strong); }
+.check { flex-wrap: wrap; }
+.lock-why { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--muted); }
+.check:not(.off) .lock-why { display: none; }
+/* 18. 오늘 그림에 폰 앱 QR이 있으면 품앗이 판 바닥은 QR 대신 단추만(한 화면에 QR 둘이던 것) */
+body:has(#td-pic .td-qr) #poomasi .pend .qr > a:first-child, body:has(#td-pic .td-qr) #poomasi .pend .cam { display: none !important; } /* QR 링크에 인라인 display가 있다 */
+body:has(#td-pic .td-qr) #poomasi .pend .getapp { display: inline-flex; }
+body:has(#td-pic .td-qr) #poomasi .pend .qr { flex-wrap: wrap; }
+/* 16. 그림 판 안 빈 곳(1440): 판 끝은 맞추되 그림을 내용 높이로 두고 남는 곳은 판 바탕으로.
+   앱 등록 01·04의 테스터 카드는 판 가운데에, 오늘의 밖의 화면(흰 창)은 늘리지 않고 그 아래 QR까지를 빈칸이 받는다 */
+.rg-pic .rg-pv { flex: none; }
+.rg-pic:has(> .rg-pv:not([hidden])) { justify-content: center; } /* 제목 줄과 카드를 같이 판 가운데로 */
+.td-win.td-grow { flex: none; }
+.td-sp { flex: 1 0 22px; }
+/* 19. 폰 둘러보기: '참여하는 법' 판이 첫 화면을 다 차지해 앱이 안 보였다 → 폰 폭에서는 앱 목록 아래로(판 자체는 12-03에 정한 그대로) */
+@media (max-width: 760px) {
+  body[data-page="browse"] main.wrap { display: flex; flex-direction: column; }
+  body[data-page="browse"] #cards { order: 1; margin-top: 24px !important; }
+  body[data-page="browse"] #phone { order: 2; margin-top: 16px !important; }
+}
+/* 대비(2026-12-04 점검 6절): 4.5 아래이던 글만 올린다. 구분 기호 '›'·빈 칸 '—'(2.83~3.09), 끝난 단계 그림의 흐린 주소(11px, 2.19)·그룹 이름(3.11) */
+.crumb i, .path i { color: var(--dim); }
+.ot-mini.ok .jpic { opacity: .75; }
+.jpic .pc-url { color: #3C4149; }
+/* 11. 폰 오늘: 풀어 쓴 딱지('테스트해 주기 · 폰에서')가 앱 이름을 꺾지 않게 다음 줄로(네모 표시만큼 들여서) */
+@media (max-width: 760px) {
+  #td-rail .rg-step.now > .rg-row { flex-wrap: wrap; row-gap: 4px; }
+  #td-rail .rg-step.now > .rg-row .rg-t { flex: 1 1 calc(100% - 30px); }
+  #td-rail .rg-step.now > .rg-row .rg-sum { margin-left: 30px; max-width: none; }
+}

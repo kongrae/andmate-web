@@ -14,11 +14,11 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '구글 플레이 비공개 테스트 품앗이': 'Google Play closed testing swap',
   '테스터 <span class="lime">12명</span>, <span class="lime">14일</span>.<br>개발자끼리<br>주고받아요.':
     '<span class="lime">12 testers</span>, <span class="lime">14&nbsp;days</span>.<br>Developers<br>swap tests.',
-  '구글 플레이 비공개 테스트를 서로 해 주는 곳이에요. 크레딧도 점수도 없이, 내 앱을 해 준 사람의 앱을 내가 해 줘요.':
-    "Developers do each other's Google Play closed testing here. No credits, no points: you test the app of whoever tested yours.",
+  '구글 플레이 새 개인 계정은 테스터 12명이 14일 동안 써 봐야 출시할 수 있어요. 이 비공개 테스트를 크레딧도 점수도 없이 개발자끼리 서로 해 줘요.':
+    'A new Google Play personal account needs 12 testers using the app for 14 days before it can launch. Developers do this closed test for each other here, with no credits or points.',
   '구글로 시작하기': 'Continue with Google',
   '이용 순서 보기': 'See how it works',
-  '그룹 한 번 가입이면 모든 앱이 열려요': 'Join the group once and every app opens',
+  '구글 그룹(테스터 명단)에 한 번만 가입하면 모든 앱이 열려요': 'Join the Google Group (the tester list) once and every app opens',
   '<small>하루도 안 빠지고</small>14일 연속': '<small>Not a day missed</small>14 days in a row',
   '<small>기준</small>테스터 12명': '<small>Required</small>12 testers',
   '채우면 신청 가능': 'Fill to apply',
@@ -91,7 +91,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '라이브러리에서 추가': 'Add from library',
   '비공개 테스트 버전': 'Closed testing release',
   '국가/지역 · 출시 비율': 'Countries · rollout %',
-  '통과하면 테스터 폰에 ‘지워도 돼요’': 'Once live, testers get ‘You can uninstall now’',
+  '스토어에 뜨면 ‘스토어에 떴어요’': 'Once live, tap ‘It’s live on Play’',
   '구글 플레이 첫 앱부터 정식 출시까지': 'From your first Google Play app to production launch', // 구조화 데이터(HowTo) 이름
   '안드메이트 · 출시 가이드 · 구글 플레이 첫 앱부터 정식 출시까지': 'AndMate · Release guide · From your first Google Play app to production launch',
   '구글 플레이 개인 개발자 계정으로 첫 앱을 정식 출시하는 길을 열 단계로 정리했어요. 개발자 계정, 앱 콘텐츠, 비공개 테스트 트랙, 테스터 12명과 14일, 출시 신청(프로덕션 액세스 신청), 심사, 정식 출시까지 할 일과 막히는 곳을 알려 드려요.':
@@ -101,7 +101,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '개인 개발자 계정으로 첫 앱을 내는 길이에요. 순조로우면 4~5주 걸려요.': 'The path to your first app on a personal developer account. If all goes well, it takes 4–5 weeks.',
   '먼저, 나도 대상인가요?': 'First, does this apply to you?',
   '2023년 11월 이후 만든 <b>개인 계정</b>이면 테스터 12명 · 14일이 먼저예요.': '<b>Personal accounts</b> created after November 2023 need 12 testers · 14 days first.',
-  '조직 계정은 02부터': 'Organization accounts start at 02',
+  '조직 계정은 테스터 조건이 없어요': 'Organization accounts have no tester requirement',
   '출시까지 열 단계': 'Ten steps to launch',
   // 노선도 구간과 정거장(짧은 글이라 감싼 요소 통째로)
   '준비 · 플레이 콘솔<span class="mono">2~5일</span>': 'Prep · Play Console<span class="mono">2–5 days</span>',
@@ -187,7 +187,8 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
     '<span class="mono stepno">08</span><h2>Apply for production</h2><span class="zone">Launch</span><span class="chip">30 min</span><i class="g-arr" aria-hidden="true"></i>',
   '플레이 콘솔 ‘프로덕션 액세스 신청’ 질문에 답하기': 'Answer the ‘Apply for production’ questions in Play Console',
   '안드메이트 출시 신청 화면의 답 초안 복사': "Copy the draft answers from AndMate's Apply for production screen",
-  "'신청했어요'를 누르면 테스터에게 결과까지 두세요 알림": "Tap 'I applied' and your testers are asked to keep the app until the result",
+  "‘신청했어요’를 누르면 테스터에게 ‘결과 나올 때까지 지우지 마세요’ 알림이 가요": "Tap ‘I applied’ and your testers are told ‘Don’t uninstall until the result is in’",
+  '‘통과했어요’를 누르면 테스터에게 ‘지워도 돼요’ 알림이 가요': "Tap ‘Approved’ and your testers are told ‘You can uninstall now’",
   '· 고친 점은 안드메이트가 알 수 없어요. 한 줄 의견을 보고 직접 적어요.': "· AndMate can't know what you changed. Read the one-line feedback and write it yourself.",
   '출시 신청 →': 'Apply for production\u00a0→',
   // 09
@@ -202,7 +203,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
     '<span class="mono stepno">10</span><h2>Production launch</h2><span class="zone">Launch</span><span class="chip">Hours to 7 days</span><i class="g-arr" aria-hidden="true"></i>',
   '프로덕션 트랙에 버전 올리기(비공개 테스트 버전 그대로도 돼요)': 'Upload a release to the production track (the closed testing release works as is)',
   '국가와 출시 비율을 고르고 검토 보내기': 'Choose countries and the rollout percentage, then send for review',
-  "통과하면 테스터에게 '지워도 돼요' 알림": "Once approved, testers get a 'You can uninstall now' notification",
+  '스토어에 뜨면 출시 진행에서 ‘스토어에 떴어요’ 누르기': "Once it’s live, tap ‘It’s live on Play’ in Launch progress",
   '<span>테스트 및 출시</span><i aria-hidden="true">›</i><span class="last">프로덕션</span>': '<span>Test and release</span><i aria-hidden="true">›</i><span class="last">Production</span>',
   '· 프로덕션 버전도 한 번 더 검토를 받아요. 관리형 게시가 꺼져 있으면 통과 즉시 공개돼요.': "· The production release is reviewed once more. If managed publishing is off, it goes live as soon as it's approved.",
 

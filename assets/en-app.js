@@ -19,6 +19,13 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '위치': 'Breadcrumb',
   '로그인을 시작하지 못했어요': "Couldn't start sign-in",
   '로그인하지 못했어요 · 다시 해 주세요': "Couldn't sign in · Please try again",
+  '로그인하면 열려던 화면으로 바로 가요': 'Sign in to go straight to the page you opened',
+  '로그인하면 볼 수 있는 화면이에요': 'Sign in to see this page',
+  '번역해서 보기': 'Translate',
+  '테스트 페이지를 열면 풀려요': 'Unlocks after you open the test page',
+  '그룹 페이지를 열면 풀려요': 'Unlocks after you open the group page',
+  '테스트해 주기': 'Test their app',
+  '앱 페이지에서': 'On the app page',
   '안드메이트 회원': 'AndMate member', // 서버가 이름 없는 사람에게 붙이는 기본 이름
   '안드메이트': 'AndMate', // 한국어 화면 이름(동적 제목 앞머리)
   '안드메이트 폰 앱 QR': 'AndMate phone app QR',
