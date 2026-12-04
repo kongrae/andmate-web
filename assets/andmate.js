@@ -31,9 +31,14 @@
   const GROUP_OPENED = 'andmate-group-opened'; // 앱 상세에서 그룹 페이지를 열었는지(열어야 '그룹 가입'을 눌렀어요 체크가 풀린다)
   // QR 내용은 PLAY_TEST다(2026-12-02 만듦, 버전 4·오류 정정 M, macOS CoreImage로 읽힘 확인). 주소를 바꾸면 QR도 다시 만든다.
   const QR = '<a href="' + PLAY_TEST + '" target="_blank" rel="noopener" aria-label="안드메이트 테스트 참여 페이지 열기" style="flex-shrink:0;display:block"><svg aria-hidden="true" width="84" height="84" viewBox="-2 -2 37 37" shape-rendering="crispEdges" style="display:block;background:#F2F3F5"><path fill="#0B0C0E" d="M0 0h7v1h-7zM9 0h2v1h-2zM12 0h1v1h-1zM14 0h1v1h-1zM16 0h1v1h-1zM18 0h4v1h-4zM23 0h1v1h-1zM26 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM15 1h2v1h-2zM18 1h1v1h-1zM20 1h1v1h-1zM24 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h1v1h-1zM10 2h3v1h-3zM14 2h1v1h-1zM16 2h1v1h-1zM19 2h1v1h-1zM21 2h1v1h-1zM23 2h1v1h-1zM26 2h1v1h-1zM28 2h3v1h-3zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h5v1h-5zM17 3h1v1h-1zM22 3h2v1h-2zM26 3h1v1h-1zM28 3h3v1h-3zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h1v1h-1zM12 4h1v1h-1zM14 4h4v1h-4zM19 4h3v1h-3zM23 4h1v1h-1zM26 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM14 5h1v1h-1zM17 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h7v1h-7zM8 7h1v1h-1zM16 7h1v1h-1zM20 7h4v1h-4zM0 8h1v1h-1zM2 8h5v1h-5zM11 8h1v1h-1zM13 8h2v1h-2zM17 8h1v1h-1zM19 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h5v1h-5zM1 9h1v1h-1zM4 9h1v1h-1zM7 9h2v1h-2zM11 9h3v1h-3zM18 9h4v1h-4zM23 9h2v1h-2zM26 9h2v1h-2zM29 9h2v1h-2zM32 9h1v1h-1zM0 10h1v1h-1zM2 10h1v1h-1zM6 10h2v1h-2zM10 10h7v1h-7zM21 10h1v1h-1zM28 10h1v1h-1zM30 10h2v1h-2zM0 11h2v1h-2zM5 11h1v1h-1zM8 11h1v1h-1zM10 11h4v1h-4zM18 11h5v1h-5zM24 11h1v1h-1zM26 11h1v1h-1zM28 11h3v1h-3zM2 12h2v1h-2zM5 12h3v1h-3zM10 12h2v1h-2zM14 12h4v1h-4zM19 12h1v1h-1zM22 12h3v1h-3zM28 12h2v1h-2zM31 12h1v1h-1zM0 13h2v1h-2zM3 13h1v1h-1zM5 13h1v1h-1zM10 13h1v1h-1zM15 13h1v1h-1zM17 13h4v1h-4zM23 13h1v1h-1zM26 13h1v1h-1zM31 13h2v1h-2zM1 14h2v1h-2zM4 14h1v1h-1zM6 14h1v1h-1zM8 14h5v1h-5zM14 14h3v1h-3zM22 14h1v1h-1zM24 14h3v1h-3zM28 14h4v1h-4zM2 15h1v1h-1zM4 15h1v1h-1zM7 15h1v1h-1zM10 15h3v1h-3zM15 15h1v1h-1zM20 15h4v1h-4zM25 15h6v1h-6zM0 16h4v1h-4zM5 16h4v1h-4zM13 16h1v1h-1zM15 16h4v1h-4zM22 16h2v1h-2zM25 16h1v1h-1zM27 16h2v1h-2zM32 16h1v1h-1zM0 17h1v1h-1zM3 17h2v1h-2zM7 17h1v1h-1zM10 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM18 17h2v1h-2zM21 17h1v1h-1zM23 17h1v1h-1zM25 17h3v1h-3zM29 17h4v1h-4zM1 18h6v1h-6zM10 18h4v1h-4zM15 18h1v1h-1zM20 18h3v1h-3zM25 18h4v1h-4zM30 18h2v1h-2zM1 19h2v1h-2zM4 19h2v1h-2zM12 19h2v1h-2zM15 19h1v1h-1zM20 19h3v1h-3zM24 19h1v1h-1zM26 19h7v1h-7zM1 20h1v1h-1zM6 20h5v1h-5zM13 20h3v1h-3zM18 20h1v1h-1zM24 20h2v1h-2zM27 20h3v1h-3zM0 21h1v1h-1zM5 21h1v1h-1zM7 21h1v1h-1zM10 21h1v1h-1zM12 21h1v1h-1zM14 21h7v1h-7zM23 21h1v1h-1zM26 21h1v1h-1zM29 21h1v1h-1zM32 21h1v1h-1zM0 22h1v1h-1zM3 22h1v1h-1zM6 22h3v1h-3zM11 22h4v1h-4zM17 22h1v1h-1zM22 22h1v1h-1zM28 22h1v1h-1zM31 22h1v1h-1zM0 23h1v1h-1zM5 23h1v1h-1zM10 23h1v1h-1zM12 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM19 23h5v1h-5zM28 23h5v1h-5zM0 24h1v1h-1zM2 24h2v1h-2zM6 24h1v1h-1zM10 24h2v1h-2zM13 24h2v1h-2zM16 24h2v1h-2zM19 24h1v1h-1zM22 24h7v1h-7zM31 24h1v1h-1zM8 25h1v1h-1zM11 25h4v1h-4zM16 25h5v1h-5zM24 25h1v1h-1zM28 25h1v1h-1zM30 25h3v1h-3zM0 26h7v1h-7zM10 26h1v1h-1zM12 26h1v1h-1zM15 26h1v1h-1zM17 26h1v1h-1zM22 26h3v1h-3zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h2v1h-2zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h2v1h-2zM11 27h5v1h-5zM17 27h2v1h-2zM20 27h2v1h-2zM23 27h2v1h-2zM28 27h4v1h-4zM0 28h1v1h-1zM2 28h3v1h-3zM6 28h1v1h-1zM8 28h1v1h-1zM12 28h5v1h-5zM19 28h1v1h-1zM22 28h1v1h-1zM24 28h6v1h-6zM31 28h1v1h-1zM0 29h1v1h-1zM2 29h3v1h-3zM6 29h1v1h-1zM8 29h1v1h-1zM10 29h3v1h-3zM14 29h2v1h-2zM18 29h4v1h-4zM24 29h2v1h-2zM28 29h5v1h-5zM0 30h1v1h-1zM2 30h3v1h-3zM6 30h1v1h-1zM8 30h1v1h-1zM11 30h2v1h-2zM14 30h3v1h-3zM18 30h1v1h-1zM20 30h1v1h-1zM22 30h2v1h-2zM26 30h2v1h-2zM29 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM9 31h1v1h-1zM11 31h2v1h-2zM15 31h1v1h-1zM21 31h2v1h-2zM26 31h1v1h-1zM28 31h1v1h-1zM30 31h1v1h-1zM0 32h7v1h-7zM8 32h1v1h-1zM10 32h2v1h-2zM15 32h3v1h-3zM22 32h3v1h-3zM27 32h1v1h-1zM31 32h1v1h-1z"/></svg></a>';
-  const GROUP_LINK = '<a href="' + GROUP_PAGE + '" target="_blank" rel="noopener" style="color:var(--text);font-weight:600;border-bottom:1px solid var(--faint)">' + tr('서비스 그룹') + '</a>';
+  const GROUP_LINK = '<a href="' + GROUP_PAGE + '" target="_blank" rel="noopener" style="color:var(--text);font-weight:600;border-bottom:1px solid var(--faint)">' + tr('안드메이트 그룹') + '</a>';
   // 'OO 가입 뒤 카메라로 비춰요'처럼 그룹 링크가 낀 글(영어는 어순이 달라 통째로 바꾼다)
   const groupLine = (ko) => tr(ko, { group: GROUP_LINK });
+  // 폰 앱 받기(2026-12-04 점검 1번): 컴퓨터에서는 QR을 폰 카메라로 비추고, 폰 폭에서는 QR 대신 단추가 보인다(자기 화면은 못 비춘다).
+  // cam: 카메라 이야기는 폰 폭에서 숨긴다(.cam)
+  const getApp = (cls) => `<a href="${PLAY_TEST}" target="_blank" rel="noopener" class="${cls}">${tr('안드메이트 폰 앱 받기')}<span aria-hidden="true"> ↗</span></a>`;
+  const qrIn = (title, sub, cam) => `${QR}<p><b class="qr-what">${title}</b><br>${sub || ''}${cam ? `<span class="cam">${sub ? ' · ' : ''}${cam}</span>` : ''}</p>${getApp('btn2 sm getapp')}`;
+  const qrBox = (title, sub, cam) => `<div class="qr">${qrIn(title, sub, cam)}</div>`;
 
   // 메뉴는 로그인 전후 하나다(2026-12-02 사용자 '메뉴 하나로'). 앱마다 하는 일(앱 등록·테스터 모으기·진행판·출시 신청)은
   // '내 앱' 표의 '다음 할 일'과 '+ 새 앱 올리기'로 들어가고, 그 화면들에서는 메뉴의 '내 앱'이 켜진다.
@@ -296,6 +301,8 @@
   }
   const appParam = () => new URLSearchParams(location.search).get('app');
 
+  // 화면 안 작은 단계·할 일 줄의 표시(2026-12-04 점검 3번): 번호(01~10)는 출시 단계에만 쓰고, 그 밖의 단계는 끝남 ✓ · 지금 ■ · 남음 □
+  const stepMk = (st) => `<span class="stepmk ${st}" aria-hidden="true">${st === 'done' ? '✓' : ''}</span>`;
   // ---------- 날짜 ----------
   // 영어 날짜는 'Dec 2', 요일은 'Mon'(docs/I18N.md)
   const WEEK = EN ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['일', '월', '화', '수', '목', '금', '토'];
@@ -586,6 +593,8 @@
     unchecked: { label: '시작 전', color: 'var(--muted)', meter: 'var(--text)', next: '테스트 페이지 확인 →', nextColor: 'var(--lime)', href: 'progress', w: 700 },
     ready: { label: '신청 가능', color: 'var(--lime)', meter: 'var(--lime)', next: '출시 신청 →', href: 'progress', w: 700 },
     recruiting: { label: '모집 중', color: 'var(--text)', meter: 'var(--text)', next: '테스터 더 모으기 →', href: 'progress', w: 600 },
+    // counting: 12명이 다 차서 14일을 세는 중(요청 상태는 recruiting 그대로). 더 모을 일이 아니라 기다릴 일이다(2026-12-04 점검 2번)
+    counting: { label: '14일 세는 중', color: 'var(--text)', meter: 'var(--text)', next: '14일 기다리는 중', nextColor: '#8A9099', href: 'progress', w: 500 },
     retest: { label: '추가 테스트', color: 'var(--text)', meter: 'var(--text)', next: '출시 진행 보기 →', href: 'progress', w: 600 },
     review: { label: '심사 중', color: '#8A9099', meter: '#5A6069', next: '결과 기다리는 중', href: 'progress', w: 500 },
     done: { label: '출시 준비', color: '#8A9099', meter: '#5A6069', next: '출시 진행 보기 →', nextColor: 'var(--lime)', href: 'progress', w: 700 },
@@ -700,13 +709,13 @@
             + li(3, t(tr('폰에 설치하고 14일'), tr('14일 두면 갚은 거예요')))
           : li(1, t(tr('‘테스터 되기’ 누르고 체크'), tr('앱 페이지에서 테스트 페이지를 열어요')) + go(page, '앱 페이지 열기'))
             + li(2, t(tr('‘설치’ 누르기'), tr('플레이 스토어')) + extA(playStore(pkg), '플레이 스토어에서 받기', 'btn2 sm'))
-            + li(3, t(tr('폰 앱이 설치를 확인해요'), tr('확인되면 14일이 시작돼요'))))
+            + li(3, t(tr('안드메이트 폰 앱에서 확인'), tr('같은 구글 계정으로 로그인하면 14일이 시작돼요')) + getApp('btn2 sm')))
         + '</ol>';
       const pic = picHead(tr('누를 곳'))
         + (owe ? win(`andmate.app/app?r=${String(x.request_id).slice(0, 8)}`, x.app, '참여하기', 1) : '')
         + win(`play.google.com/apps/testing/${pkg}`, x.app, '테스터 되기', owe ? 2 : 1, owe)
         + (owe ? '' : win(`play.google.com/store/apps/details?id=${pkg}`, x.app, '설치', 2, true))
-        + `<div class="td-sp"></div><div class="td-qr"><div class="qr">${QR}<p><b style="color:var(--text)">${tr('안드메이트 폰 앱')}</b><br>${tr(owe ? '설치하면 폰 앱이 14일을 세요' : '설치를 확인하고 14일을 세요')}</p></div>${pinOf(3)}</div>`;
+        + `<div class="td-sp"></div><div class="td-qr${owe ? '' : ' dup'}">${qrBox(tr('안드메이트 폰 앱'), tr(owe ? '설치하면 폰 앱이 14일을 세요' : '설치를 확인하고 14일을 세요'), tr('폰 카메라로 비춰 받아요'))}${pinOf(3)}</div>`;
       return { title: x.app, who: tr('{owner}님 앱', { owner: own(x.owner) }), tag: tr(owe || x.is_repay ? '갚을 차례' : '테스트'), where: tr(owe ? '앱 페이지' : '폰'), body, pic };
     }
     const a = it.x;
@@ -795,7 +804,7 @@
     const li = (n, html) => `<li><span class="mk mono">${n}</span><div class="grow">${html}</div></li>`;
     const body = '<ol class="rg-ol">'
       + li(1, `<div class="t">${tr('먼저 테스트해 주기')}</div><div class="s">${tr('해 준 만큼 내 다음 앱을 해 줘요')}</div><a href="browse" class="btn2 sm">${tr('둘러보기')}<span aria-hidden="true"> →</span></a>`)
-      + li(2, `<div class="t">${tr('다음 앱 올리기')}</div><div class="s">${tr('비공개 테스트가 있으면 5분이면 끝나요')}</div><a href="register" class="btn2 sm">${tr('앱 올리기')}<span aria-hidden="true"> →</span></a>`)
+      + li(2, `<div class="t">${tr('다음 앱 등록')}</div><div class="s">${tr('비공개 테스트가 있으면 5분이면 끝나요')}</div><a href="register" class="btn2 sm">${tr('앱 등록')}<span aria-hidden="true"> →</span></a>`)
       + '</ol>';
     const list = (newest || []).length
       ? newest.slice(0, 6).map((r) => `<a href="app?r=${encodeURIComponent(r.request_id)}" class="mapp"><b translate="no">${esc(r.app)}</b>`
@@ -804,7 +813,7 @@
       : `<p class="muted" style="padding:10px 0;font-size:14px">${tr('지금 모으는 앱이 없어요')}</p>`;
     const pic = picHead(tr('지금 테스터를 모으는 앱'), `<a href="browse" class="lime">${tr('둘러보기')}<span aria-hidden="true"> →</span></a>`)
       + `<div style="margin-top:6px">${list}</div>`
-      + `<div class="td-sp"></div><div class="td-qr"><div class="qr">${QR}<p><b style="color:var(--text)">${tr('안드메이트 폰 앱')}</b><br>${tr('설치 확인과 알림은 폰 앱이 해요')}</p></div></div>`;
+      + `<div class="td-sp"></div><div class="td-qr">${qrBox(tr('안드메이트 폰 앱'), tr('설치 확인과 알림은 폰 앱이 해요'), tr('폰 카메라로 비춰 받아요'))}</div>`;
     return { body, pic };
   }
   // 오늘 그리기. ctx: { today, cur(펼친 할 일), group, newest } → 그린 할 일 목록을 ctx.items에 남긴다
@@ -820,12 +829,13 @@
       : tr('오늘 할 일은 없어요');
     $('#td-prog').hidden = !todo.length;
     if (todo.length) {
-      $('#td-no').textContent = two(cur + 1);
-      $('#td-of').textContent = `/${two(todo.length)}`;
-      $('#td-route').innerHTML = todo.map((_, i) => `<div class="${i === cur ? 'cur' : ''}"><i class="${i === cur ? 'half' : ''}"></i><span>${two(i + 1)}</span></div>`).join('');
+      // 몇째 할 일을 펼쳤는지: 1/4와 네모 점(막대는 진행률처럼 보여서 뺐다, 2026-12-04 점검 3번)
+      $('#td-no').textContent = cur + 1;
+      $('#td-of').textContent = `/${todo.length}`;
+      $('#td-route').innerHTML = todo.map((_, i) => `<i class="${i === cur ? 'cur' : ''}"></i>`).join('');
     }
     const views = todo.map((it) => todayTask(it, ctx.group));
-    const row = (v, i) => `<button type="button" class="rg-row" data-task="${i}"><span class="stepno mono dim">${two(i + 1)}</span>`
+    const row = (v, i) => `<button type="button" class="rg-row" data-task="${i}">${stepMk('ahead')}`
       + `<b class="rg-t"><span translate="no">${esc(v.title)}</span><span class="td-who">${v.who}</span></b><span class="rg-sum">${v.tag}</span></button>`;
     const grp = (from, to) => (to > from ? `<section class="panel rg-step as-grp td-more rise">${views.slice(from, to).map((v, j) => row(v, from + j)).join('')}</section>` : '');
     let html;
@@ -833,7 +843,7 @@
     if (todo.length) {
       const v = views[cur];
       html = grp(0, cur)
-        + `<section class="panel rg-step now rise"><div class="rg-row"><span class="stepno mono">${two(cur + 1)}</span>`
+        + `<section class="panel rg-step now rise"><div class="rg-row">${stepMk('now')}`
         + `<b class="rg-t"><span translate="no">${esc(v.title)}</span><span class="td-who">${v.who}</span></b><span class="rg-sum">${v.tag} · ${v.where}</span></div>`
         + `<div class="rg-body">${v.body}</div></section>`
         + grp(cur + 1, todo.length);
@@ -862,7 +872,7 @@
       if (pick) {
         ctx.cur = Number(pick.dataset.task);
         ctx.redraw();
-        const top = $('#td-rail').getBoundingClientRect().top;
+        const top = (rail.querySelector('.rg-step.now') || rail).getBoundingClientRect().top; // 좁은 화면에선 rail이 상자가 아니다(display: contents)
         if (top < 0) window.scrollBy({ top: top - 24, behavior: 'smooth' }); // 펼친 할 일이 화면 위로 숨었으면 보이게
         return;
       }
@@ -932,8 +942,8 @@
     const cur = group ? 2 : 1;
     $('#start').hidden = false;
     $('#st-date').textContent = today;
-    $('#st-title').innerHTML = group ? tr('이제 <span class="lime">내 앱</span>을 올려요') : tr('먼저, 안드메이트 그룹에<br><span class="lime">한 번</span> 가입해요');
-    $('#st-no').textContent = `0${cur}`;
+    $('#st-title').innerHTML = group ? tr('이제 <span class="lime">내 앱</span>을 등록해요') : tr('먼저, 안드메이트 그룹에<br><span class="lime">한 번</span> 가입해요');
+    $('#st-no').textContent = cur;
     $('#st-segs').innerHTML = [1, 2, 3, 4].map((n) => `<i class="${n < cur ? 'on' : n === cur ? 'half' : ''}"></i>`).join('');
     const li = (n, html) => `<li><span class="mk mono">${n}</span><div class="grow">${html}</div></li>`;
     const t = (x, sub) => `<div class="t">${tr(x)}</div>${sub ? `<div class="s">${tr(sub)}</div>` : ''}`;
@@ -947,15 +957,15 @@
         + li(1, t('비공개 테스트가 있는지 보기', '테스트 및 출시 › 비공개 테스트'))
         + li(2, t('패키지명 보기', '앱 이름 옆 · 등록할 때 적어요'))
         + '</ol>'
-        + '<a href="register" class="btn rg-next">앱 올리기<span aria-hidden="true">→</span></a>'
+        + `<a href="register" class="btn rg-next">${tr('앱 등록')}<span aria-hidden="true">→</span></a>`
         + `<p class="hint">${tr('아직 비공개 테스트가 없으면')} <a href="guide#s01" class="tlink">${tr('출시 가이드')}<span aria-hidden="true"> →</span></a></p>`;
     // [이름, 아직·지금일 때, 끝났을 때]
-    const STEPS = [['그룹 가입', '딱 한 번', '가입함'], ['내 앱 올리기', '비공개 테스트가 있으면'], ['서로 테스트', '온 사람만큼 나도 해 줘요'], ['14일 · 출시 신청', '테스터 12명']];
+    const STEPS = [['그룹 가입', '딱 한 번', '가입함'], ['내 앱 등록', '비공개 테스트가 있으면'], ['서로 테스트', '온 사람만큼 나도 해 줘요'], ['14일 · 출시 신청', '테스터 12명']];
     $('#st-rail').innerHTML = STEPS.map(([title, sub, doneSub], i) => {
       const n = i + 1;
       const st = n < cur ? 'done' : n === cur ? 'now' : 'ahead';
       return `<section class="panel rg-step ${st} rise" aria-label="${esc(tr(title))}" style="animation-delay:${(i * 0.05).toFixed(2)}s">`
-        + `<div class="rg-row"><span class="stepno mono${st === 'ahead' ? ' dim' : ''}">${st === 'done' ? '✓ ' : ''}0${n}</span><b class="rg-t">${tr(title)}</b>`
+        + `<div class="rg-row">${stepMk(st)}<b class="rg-t">${tr(title)}</b>`
         + `<span class="rg-sum">${tr(st === 'done' ? doneSub : sub)}</span></div>`
         + (st === 'now' ? `<div class="rg-body">${body}</div>` : '') + '</section>';
     }).join('');
@@ -978,7 +988,7 @@
       + pic
       + `<div class="start-wait"><div class="start-wait-head"><span class="label">${tr(cur === 1 ? '가입하면 열리는 앱' : '기다리는 동안 먼저 테스트해 주기')}</span><a href="browse" class="tlink" style="font-weight:600">둘러보기 →</a></div>`
       + `<div style="margin-top:6px">${list}</div></div>`
-      + `<div class="st-qr"><div class="qr">${QR}<p><b style="color:var(--text)">테스트는 폰 앱에서</b><br>카메라로 비춰서 받아요</p></div></div>`;
+      + `<div class="st-qr">${qrBox(tr('테스트는 폰 앱에서'), '', tr('폰 카메라로 비춰 받아요'))}</div>`;
   }
 
   // 예시 모드에서 맨 위 판 상태를 바꿔 보기: my-apps.html?demo=passed · launched · empty
@@ -1053,7 +1063,7 @@
       sm.addEventListener('change', async (e) => {
         const c = e.target.closest('input[type="checkbox"][data-do="vgroup"]');
         if (!c || !c.checked || !(await verifyGroup(c))) return;
-        toast(tr('적었어요 · 이제 내 앱을 올려요'));
+        toast(tr('적었어요 · 이제 내 앱을 등록해요'));
         drawStart(browseRows, today, true);
       });
       return;
@@ -1069,14 +1079,14 @@
       $('#app-rows').innerHTML = !apps.length
         ? '<div class="trow" role="row"><div role="cell" class="muted" style="grid-column:1/-1">내 앱을 불러오지 못했어요 · 잠시 뒤 다시 열어 주세요</div></div>'
         : apps.map((a, i) => {
-        const s = STATUS[a.status] || STATUS.registered;
+        const s = STATUS[a.status === 'recruiting' && rowStop(a) === 7 ? 'counting' : a.status] || STATUS.registered;
         const q = a.id ? `?app=${encodeURIComponent(a.id)}` : '';
         const nc = s.nextColor || s.color;
         const href = a.status === 'launched' ? storeUrl(a.pkg) : s.href && s.href.startsWith('#') ? s.href : s.href && `${s.href}${q}`;
         const ext = a.status === 'launched' ? ' target="_blank" rel="noopener"' : '';
         const next = href
-          ? `<a href="${href}"${ext} style="color:${nc};font-weight:${s.w}">${s.next}</a>`
-          : `<span style="color:${nc};font-weight:${s.w}">${s.next}</span>`;
+          ? `<a href="${href}"${ext} class="tnext${nc === 'var(--lime)' ? ' act' : ''}" style="color:${nc};font-weight:${s.w}">${s.next}</a>`
+          : `<span class="tnext" style="color:${nc};font-weight:${s.w}">${s.next}</span>`;
         const k = rowStop(a);
         const act = ['registered', 'waiting', 'unchecked', 'ready', 'done'].includes(a.status);
         const label = tr(a.status === 'launched' ? '정식 출시 ✓' : STOP_SHORT[k]);
@@ -1108,7 +1118,7 @@
       + P.repaying.map((r) => `<div class="prow"><b translate="no">${esc(r.who)}</b>${r.request_id ? `<a href="${swapHref(r.request_id, 'days')}"><span translate="no">${esc(r.app)}</span> →</a>` : `<span translate="no">${esc(r.app)}</span>`}</div>`
         + `<div class="prow" style="margin-top:10px">${cells(14, r.days, 'var(--text)', '.9s')}<span class="mono muted" style="font-size:13px">${tr('{n}/14일', { n: r.days })}</span></div>`).join('')
       // 폰 앱 받기는 판 바닥에(2026-12-03 빈 곳 없이: 왼쪽 표가 길면 품앗이 판 아래가 비었다)
-      + `<div class="pend"><div class="qr">${QR}<p><b style="color:var(--text)">폰 앱 받기</b><br>${groupLine('{group} 가입 뒤 카메라로 비춰요')}</p></div></div>`;
+      + `<div class="pend">${qrBox(tr('안드메이트 폰 앱'), groupLine('{group} 가입 뒤 받아요'))}</div>`;
   }
 
   // ---------- 앱 등록 ----------
@@ -1284,15 +1294,15 @@
         row.setAttribute('aria-expanded', String(open));
         s.querySelector('.rg-body').hidden = !open;
         const no = $('#no' + i);
-        no.textContent = (done[i] && !open ? '✓ ' : '') + '0' + i;
-        no.classList.toggle('dim', !open && !done[i]);
+        no.className = `stepmk ${open ? 'now' : done[i] ? 'done' : 'ahead'}`;
+        no.textContent = done[i] && !open ? '✓' : '';
         const seg = $('#seg' + i);
         seg.className = done[i] ? 'on' : open ? 'half' : '';
       }
       $('#sum1').innerHTML = cur !== 1 && ok1 ? own(n) : '';
       $('#sum2').textContent = cur !== 2 && saved.checked ? tr('넣음') : '';
       $('#sum3').textContent = cur === 3 ? '' : okPage ? tr('열림 확인') : cur === 4 ? tr('나중에') : '';
-      $('#rg-no').textContent = '0' + cur;
+      $('#rg-no').textContent = cur;
       // 03: 그룹 가입 → 테스트 페이지 열기. 확인 전이면 '나중에 할게요'로 넘어갈 수 있다
       $('#verify').innerHTML = verifyRows({ group, pageOk: okPage, pkg: p });
       $('#verify-hint').hidden = okPage;
@@ -1564,7 +1574,6 @@
     function drawVerify() {
       const show = !pageOk && !started;
       $('#verify-panel').hidden = !show;
-      $('#owe-no').textContent = show ? '04' : '03';
       if (!show) return;
       const pkg = app.package_name;
       const say = '<p style="margin-top:16px;font-size:17px;line-height:26px;font-weight:600">테스트 페이지가 열려야 모집이 시작돼요</p>';
@@ -1802,8 +1811,8 @@
         row.setAttribute('aria-expanded', String(open));
         sec.querySelector('.rg-body').hidden = !open;
         const no = $('#no' + i);
-        no.textContent = (done[i] && !open ? '✓ ' : '') + '0' + i;
-        no.classList.toggle('dim', !open && !done[i]);
+        no.className = `stepmk ${open ? 'now' : done[i] ? 'done' : 'ahead'}`;
+        no.textContent = done[i] && !open ? '✓' : '';
         $('#seg' + i).className = done[i] ? 'on' : open ? 'half' : '';
       }
       // 접힌 단계 오른쪽 한 줄: 복사한 수 → 다 복사함 / 이미 신청했으면 신청함
@@ -1813,7 +1822,7 @@
         $('#sum' + p).textContent = p === cur ? '' : sent() ? tr('신청함') : !c ? '' : c === all.length ? tr('다 복사함') : tr('{c}/{t} 복사', { c, t: all.length });
       }
       $('#sum4').textContent = cur === 4 ? '' : tr({ review: '심사 중', done: '통과', retest: '추가 테스트', recruiting: '신청 가능 전' }[stv] || '');
-      $('#rg-no').textContent = '0' + cur;
+      $('#rg-no').textContent = cur;
       for (let p = 1; p <= 3; p++) $('#qs' + p).innerHTML = items(p).map(itemHtml).join('');
       // 04: 상태마다 한 줄과 단추
       const say = {
@@ -2046,7 +2055,7 @@
     $('#app-tile').innerHTML = tileOf(app.name);
     $('#app-name').textContent = app.name;
     $('#app-pkg').textContent = pkg;
-    const sk = k > 10 ? 'launched' : !r ? 'registered' : r.status === 'waiting' ? (pageOk ? 'waiting' : 'unchecked') : r.status;
+    const sk = k > 10 ? 'launched' : !r ? 'registered' : r.status === 'waiting' ? (pageOk ? 'waiting' : 'unchecked') : r.status === 'recruiting' && k === 7 ? 'counting' : r.status;
     const s = STATUS[sk] || STATUS.recruiting;
     $('#app-chip').textContent = tr(s.label);
     $('#app-chip').style.color = s.color;
@@ -2223,7 +2232,7 @@
       const url = storeUrl(pkg);
       const body = `<div class="rg-addr" style="margin-top:0"><div class="field mono" translate="no">${esc(url.replace('https://', ''))}</div>`
         + `<button type="button" class="btn2" id="as-store-copy" title="${esc(tr('복사'))}">${COPY}<span>${tr('복사')}</span></button></div>`
-        + `<div class="as-two" style="margin-top:18px"><a href="${url}" target="_blank" rel="noopener" class="btn">${tr('스토어에서 보기')}<span aria-hidden="true">↗</span></a><a href="register" class="btn2">${tr('다음 앱 올리기')}</a></div>`
+        + `<div class="as-two" style="margin-top:18px"><a href="${url}" target="_blank" rel="noopener" class="btn">${tr('스토어에서 보기')}<span aria-hidden="true">↗</span></a><a href="register" class="btn2">${tr('다음 앱 등록')}</a></div>`
         + `<p class="hint" style="margin-top:14px">${tr('테스터들에게 출시 소식을 보냈어요')} · <button type="button" class="tlink" id="as-unlaunch">${tr('잘못 눌렀어요')}</button></p>`;
       const stat = (v, u, label) => `<div><b class="mono">${v}${u ? `<small class="muted" style="font-size:15px;font-weight:500">${u}</small>` : ''}</b><span>${tr(label)}</span></div>`;
       const pic = picHead(tr('이 앱의 기록'))
@@ -2431,16 +2440,16 @@
         ? (a, b) => new Date(b.started_at) - new Date(a.started_at)
         : (a, b) => a.testers - b.testers || new Date(a.started_at) - new Date(b.started_at));
       const add = `<a ${signedIn() ? 'href="register"' : 'href="my-apps" data-action="signin" data-after="register"'} class="panel newapp">`
-        + `<span class="tile" aria-hidden="true">+</span><b>${tr('내 앱 올리기')}</b><span class="muted">${tr('올리면 여기에 떠요')}</span><span class="pick">${tr('시작하기 →')}</span></a>`;
+        + `<span class="tile" aria-hidden="true">+</span><b>${tr('내 앱 등록')}</b><span class="muted">${tr('등록하면 여기에 떠요')}</span><span class="pick">${tr('시작하기 →')}</span></a>`;
       $('#cards').innerHTML = (list.length ? list.map((b, k) => appCard(b, k)).join('')
-        : '<p class="muted" style="grid-column:1/-1;font-size:15px;line-height:24px">지금 테스터를 모으는 앱이 없어요. 내 앱을 올리면 여기에 보여요.</p>') + add;
+        : '<p class="muted" style="grid-column:1/-1;font-size:15px;line-height:24px">지금 테스터를 모으는 앱이 없어요. 내 앱을 등록하면 여기에 보여요.</p>') + add;
       document.querySelectorAll('#sort button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sort === sort)));
     }
     $('#sort').addEventListener('click', (e) => {
       const b = e.target.closest('button[data-sort]');
       if (b) { sort = b.dataset.sort; draw(); }
     });
-    $('#phone-qr').innerHTML = `${QR}<p><b class="qr-what">${tr('안드메이트 폰 앱 QR')}</b><br>${groupLine('{group} 가입 뒤<br>카메라로 비춰 받아요')}</p>`;
+    $('#phone-qr').innerHTML = qrIn(tr('안드메이트 폰 앱'), groupLine('{group} 가입 뒤 받아요'), tr('폰 카메라로 비춰요'));
     // 그룹에 가입했다고 적은 사람: 01 그룹 가입은 끝(✓), 지금 할 것은 02(예시 모드는 ?demo=joined)
     if (live ? !!(me && me.group_joined_at) : new URLSearchParams(location.search).get('demo') === 'joined') {
       const s1 = $('#how-1');
@@ -2613,7 +2622,7 @@
     // 참여 흐름이 아닌 때(내 앱 · 다 참 · 모집 끝 · 그만둠)는 예전처럼 모집 현황 옆 판에 한 줄.
     // 01 참여하기(여기) · 02 그룹 가입(처음 한 번) · 03 테스터 되기 · 04 폰에 설치(설치 확인은 폰 앱만) · 05 14일 유지 · 06 지워도 돼요(심사 통과 뒤)
     const STEP = ['', '참여하기', '그룹 가입', '테스터 되기', '폰에 설치', '14일 유지', '지워도 돼요'];
-    const STEP_WHERE = ['', '여기 · 앱마다', '구글 그룹 · 처음 한 번', '구글 플레이 · 앱마다', '플레이 스토어 · 앱마다', '폰 · 14일', '출시 심사 통과 뒤'];
+    const STEP_WHERE = ['', '여기 · 앱마다', '그룹 페이지 · 처음 한 번', '구글 플레이 · 앱마다', '플레이 스토어 · 앱마다', '폰 · 14일', '출시 심사 통과 뒤'];
     const groupOk = () => !out && group;
     const endOf = (M) => new Date(new Date(M.became_tester_at).getTime() + 14 * 86400000);
     const freeNow = () => !!(J && J.stop != null && J.stop >= 10); // 심사 통과: 이제 지워도 돼요
@@ -2671,7 +2680,7 @@
         return ['<ol class="rg-ol">'
           + li(1, extA(playStore(pkg), '플레이 스토어에서 받기', 'btn sm'))
           + li(2, tt(tr('‘설치’ 누르기')))
-          + li(3, tt(tr('안드메이트 폰 앱이 설치를 확인해요'), tr('확인되면 14일이 시작돼요')))
+          + li(3, tt(tr('안드메이트 폰 앱에서 확인'), tr('같은 구글 계정으로 로그인하면 14일이 시작돼요')) + getApp('btn2 sm'))
           + '</ol>'
           + `<p class="hint ot-hint">${tr('스토어 페이지가 안 열리면')} ${extA(GROUP_PAGE, '그룹 가입부터', 'tlink')}</p>`
           + quitRow(M.became_tester_at ? new Date(M.became_tester_at) : null), tr(STEP_WHERE[4])];
@@ -2700,9 +2709,9 @@
       const M = J && J.mine;
       const pkg = (J && J.package_name) || '';
       const pk = pkg || '…';
-      const qrFoot = (pin) => `<div class="td-sp"></div><div class="td-qr"><div class="qr">${QR}<p><b style="color:var(--text)">${tr('안드메이트 폰 앱')}</b><br>${tr('설치를 확인하고 14일을 세요')}</p></div>${pinOf(pin)}</div>`;
+      const qrFoot = (pin, dup) => `<div class="td-sp"></div><div class="td-qr${dup ? ' dup' : ''}">${qrBox(tr('안드메이트 폰 앱'), tr('설치를 확인하고 14일을 세요'), tr('폰 카메라로 비춰 받아요'))}${pinOf(pin)}</div>`;
       if (cur === 1) { // 참여하면 열 밖의 화면 셋(단계 번호)
-        const mini = (n, where, url, name, btn) => `<div class="ot-mini${n === 2 && groupOk() ? ' ok' : ''}"><div class="ot-mini-h"><span class="stepno mono">${two(n)}</span><b>${tr(STEP[n])}</b><span>${tr(where)}</span></div>`
+        const mini = (n, where, url, name, btn) => `<div class="ot-mini${n === 2 && groupOk() ? ' ok' : ''}"><div class="ot-mini-h">${stepMk(n === 2 && groupOk() ? 'done' : 'ahead')}<b>${tr(STEP[n])}</b><span>${tr(where)}</span></div>`
           + `<div class="pc pc-win jpic" aria-hidden="true"><div class="pc-url mono" translate="no">${esc(url)}</div>`
           + `<div class="pc-page"><div class="pc-tname" translate="no">${esc(name)}</div><span class="pc-btn hl">${tr(btn)}</span></div></div></div>`;
         return picHead(tr('참여하면 이 화면들을 열어요'))
@@ -2720,7 +2729,7 @@
           + '<div class="as-sk"><i style="width:58%"></i><i style="width:42%"></i></div>'
           + `<div class="pc-row" style="margin-top:26px"><span class="pc-btn fill hl">${tr('설치')}</span>${pinOf(2)}</div>`
           + '<div class="as-sk" style="margin-top:30px;padding-top:20px;border-top:1px solid #DADDE2"><i style="width:64%"></i><i style="width:50%"></i></div></div></div>'
-          + qrFoot(3);
+          + qrFoot(3, true);
       }
       // 05 · 06: 14일 칸(1) · 앱 주인 출시 신청서의 받은 의견(2) · 이 앱은 지금(3)
       const days = cur === 6 ? 14 : Math.min(M.days || 0, 14);
@@ -2738,13 +2747,13 @@
       const M = J && J.mine;
       const free = cur === 6 && freeNow();
       $('#ot-kick').textContent = tr(M ? '내 차례' : !out && J && J.owe ? '갚을 차례' : '참여 순서');
-      $('#ot-title').textContent = `${two(cur)} ${tr(STEP[cur])}${free ? ' ✓' : ''}`;
-      $('#ot-no').textContent = two(cur);
+      $('#ot-title').textContent = `${tr(STEP[cur])}${free ? ' ✓' : ''}`;
+      $('#ot-no').textContent = cur;
       $('#ot-prog').setAttribute('aria-label', `${tr(STEP[cur])} ${cur}/6`);
       $('#ot-route').innerHTML = Array.from({ length: 6 }, (_, i) => {
         const n = i + 1;
         const d = n < cur || (n === 2 && cur < 2 && groupOk()) || (n === cur && free);
-        return `<div class="${d ? 'd' : n === cur ? 'cur' : ''}"><i class="${d ? 'on' : n === cur ? 'half' : ''}"></i><span>${two(n)}</span></div>`;
+        return `<div class="${d ? 'd' : n === cur ? 'cur' : ''}"><i class="${d ? 'on' : n === cur ? 'half' : ''}"></i></div>`;
       }).join('');
       // 끝난 단계 줄 오른쪽: 참여한 뒤엔 테스트 페이지 · 플레이 스토어 링크를 늘 단다(2026-12-04 '적어도 설치 앱 링크는 있어야')
       const pkg = (J && J.package_name) || '';
@@ -2758,22 +2767,22 @@
       const grp = (from, to, ahead) => {
         const rows = [];
         for (let n = from; n <= to; n += 1) {
-          rows.push(`<div class="rg-row"><span class="stepno mono${ahead ? ' dim' : ''}">${ahead ? '' : '✓ '}${two(n)}</span>`
+          rows.push(`<div class="rg-row">${stepMk(ahead ? 'ahead' : 'done')}`
             + `<b class="rg-t">${tr(STEP[n])}</b><span class="rg-sum">${sum(n, !ahead)}</span></div>`);
         }
         return rows.length ? `<section class="panel rg-step ${ahead ? 'ahead ' : ''}as-grp rise">${rows.join('')}</section>` : '';
       };
       const [body, nowSum] = stepBody(cur);
       $('#ot-rail').innerHTML = grp(1, cur - 1, false)
-        + `<section class="panel rg-step now rise" style="animation-delay:.05s" aria-label="${esc(`${two(cur)} ${tr(STEP[cur])}`)}">`
-        + `<div class="rg-row"><span class="stepno mono">${two(cur)}</span><b class="rg-t">${tr(STEP[cur])}</b><span class="rg-sum">${nowSum}</span></div>`
+        + `<section class="panel rg-step now rise" style="animation-delay:.05s" aria-label="${esc(tr(STEP[cur]))}">`
+        + `<div class="rg-row">${stepMk('now')}<b class="rg-t">${tr(STEP[cur])}</b><span class="rg-sum">${nowSum}</span></div>`
         + `<div class="rg-body">${body}</div></section>`
         + grp(cur + 1, 6, true);
       $('#ot-pic').innerHTML = picHtml(cur);
     }
     const browseBtn = '<a href="browse" class="btn2">다른 앱 둘러보기<span aria-hidden="true">→</span></a>';
     // 참여 흐름이 아닐 때 모집 현황 옆 판: [html, 할 차례인지]
-    const askLabel = '<div class="label">테스터 신청</div>';
+    const askLabel = '<div class="label">참여</div>';
     function sideHtml() {
       if (A.mine) {
         const qa = encodeURIComponent(A.app_id || '');
@@ -2785,7 +2794,7 @@
       const M = J && J.mine;
       if (M && M.state === 'quit') {
         return ['<div class="label">내 참여</div><h2 class="h3">이 앱 테스트는 그만뒀어요</h2>'
-          + '<p class="ptext">그만둔 앱은 다시 신청할 수 없어요. 다른 앱을 둘러봐 주세요.</p>' + browseBtn, false];
+          + '<p class="ptext">그만둔 앱은 다시 참여할 수 없어요. 다른 앱을 둘러봐 주세요.</p>' + browseBtn, false];
       }
       if (!out && J && A.open && A.testers >= A.seats) return [askLabel + '<p class="ptext" style="margin-top:12px">자리가 다 찼어요. 누가 그만두면 자리가 다시 열려요.</p>' + browseBtn, false];
       return [askLabel + `<p class="ptext" style="margin-top:12px">${tr(out ? '지금은 테스터를 모으지 않아요.' : '지금은 테스터를 모으지 않아요. 모집이 끝났거나 잠시 멈췄어요.')}</p>` + browseBtn, false];
@@ -3018,7 +3027,7 @@
     }
     const line = $('#g-me');
     if (!app) {
-      line.innerHTML = `<span>${tr('앱을 올리면 내 앱이 지금 어느 정거장인지 여기에 보여요')}</span><a href="register">${tr('앱 올리기 →')}</a>`;
+      line.innerHTML = `<span>${tr('앱을 등록하면 내 앱이 지금 어느 단계인지 여기에 보여요')}</span><a href="register">${tr('앱 등록 →')}</a>`;
       return;
     }
     const k = stopOf(app);

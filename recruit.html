@@ -19,12 +19,12 @@
 <body data-page="recruit">
 <header class="top" id="top" style="min-height:72px"></header>
 <main class="wrap" style="padding-top:36px">
-<nav class="crumb rise" aria-label="위치"><a href="my-apps">내 앱</a><i aria-hidden="true">›</i><span id="crumb-app" translate="no">알뜰 장보기</span><i aria-hidden="true">›</i><b>테스터 모으기</b></nav>
+<nav class="crumb rise" aria-label="위치"><a href="my-apps">오늘</a><i aria-hidden="true">›</i><span id="crumb-app" translate="no">알뜰 장보기</span><i aria-hidden="true">›</i><b>테스터 모으기</b></nav>
 <div class="rise" style="margin-top:14px;display:flex;align-items:baseline;gap:18px;flex-wrap:wrap"><h1 class="ttl">테스터 모으기</h1><span id="app-name" translate="no" style="font-size:16px;font-weight:600"></span><span class="mono dim" id="app-pkg" translate="no" style="font-size:14px"></span></div>
 <div class="two stretch" style="margin-top:28px">
 <div class="stack">
 <section class="panel rise" aria-label="모집 인원" style="padding:26px 32px 28px">
-<div class="phead"><span class="stepno mono">01</span><h2 class="ptitle">모집 인원</h2><button type="button" class="qi" aria-expanded="false" aria-controls="seat-help" aria-label="모집 인원 자세히">?</button></div>
+<div class="phead"><h2 class="ptitle">모집 인원</h2><button type="button" class="qi" aria-expanded="false" aria-controls="seat-help" aria-label="모집 인원 자세히">?</button></div>
 <p class="qpop" id="seat-help" hidden>다 차면 둘러보기에서 빠지고, 누가 그만두면 자리가 다시 열려요. 들어온 사람마다 갚을 품앗이가 하나씩 생겨요.</p>
 <div style="margin-top:20px;display:flex;align-items:center;gap:16px 24px;flex-wrap:wrap">
 <div style="display:flex;align-items:center"><button type="button" class="stp" id="dec" aria-label="한 명 줄이기">−</button><input class="count" id="count" type="number" inputmode="numeric" min="12" max="50" step="1" aria-label="모집 인원(12~50명)"><button type="button" class="stp" id="inc" aria-label="한 명 늘리기">+</button></div>
@@ -34,7 +34,7 @@
 <div id="fill" style="margin-top:14px;display:flex;justify-content:space-between;gap:12px;font-size:15px;line-height:22px" hidden></div>
 </section>
 <section class="panel rise" aria-label="테스터에게 할 말" style="animation-delay:.08s;padding:26px 32px 24px">
-<div class="phead"><span class="stepno mono">02</span><h2 class="ptitle">테스터에게 할 말 <span style="font-size:15px;font-weight:500;color:var(--dim)">(선택)</span></h2></div>
+<div class="phead"><h2 class="ptitle">테스터에게 할 말 <span style="font-size:15px;font-weight:500;color:var(--dim)">(선택)</span></h2></div>
 <textarea class="area" id="note" maxlength="200" aria-label="테스터에게 할 말" placeholder="참여한 사람에게 부탁하고 싶은 것을 한두 줄로 써 주세요" style="margin-top:18px"></textarea>
 <div style="margin-top:10px;display:flex;justify-content:space-between;gap:16px;font-size:13px;line-height:20px;color:var(--dim)"><span>앱 화면에 누구나 보이게 올라가요</span><span class="mono" id="note-count"></span></div>
 <div style="margin-top:14px;display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap"><span class="label" id="ex-label">예시</span><div class="exchips" id="examples" role="group" aria-labelledby="ex-label"></div></div>
@@ -58,11 +58,11 @@
 </div>
 <div class="stack" style="margin-top:16px">
 <section class="panel now rise verify" id="verify-panel" hidden aria-label="내 테스트 페이지 확인" style="animation-delay:.16s;padding:26px 32px 26px">
-<div class="phead"><span class="stepno mono">03</span><h2 class="ptitle">내 테스트 페이지 확인</h2><span class="st now"><span class="sq blink" aria-hidden="true"></span>할 차례</span></div>
+<div class="phead"><h2 class="ptitle">내 테스트 페이지 확인</h2><span class="st now"><span class="sq blink" aria-hidden="true"></span>할 차례</span></div>
 <div id="verify-body"></div>
 </section>
 <section class="panel now rise" id="owe-panel" aria-label="먼저 갚을 품앗이" style="animation-delay:.16s;padding:26px 32px 26px">
-<div class="phead"><span class="stepno mono" id="owe-no">03</span><h2 class="ptitle">먼저 갚을 품앗이</h2><span class="st now" id="owe-st"><span class="sq blink" aria-hidden="true"></span>할 차례</span></div>
+<div class="phead"><h2 class="ptitle">먼저 갚을 품앗이</h2><span class="st now" id="owe-st"><span class="sq blink" aria-hidden="true"></span>할 차례</span></div>
 <div style="margin-top:16px;display:flex;align-items:center;gap:24px;flex-wrap:wrap">
 <div style="flex:1;min-width:260px"><p id="owe-text" style="font-size:17px;line-height:26px;font-weight:600"></p><div id="owe-bar" style="margin-top:12px;display:flex;align-items:center;gap:14px"></div></div>
 <a href="https://play.google.com/apps/testing/kr.hongrae.andmate" target="_blank" rel="noopener" class="btn2" id="phone">폰 앱에서 참여하기<span aria-hidden="true">↗</span></a>
