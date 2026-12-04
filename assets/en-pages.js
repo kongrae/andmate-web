@@ -113,7 +113,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '<span class="g-node mono">04</span><b>첫 검토</b><span class="g-time mono">몇 시간~7일</span>': '<span class="g-node mono">04</span><b>First review</b><span class="g-time mono">Hours to 7 days</span>',
   '<span class="g-node mono">05</span><b>안드메이트 등록</b><span class="g-time mono">5분</span>': '<span class="g-node mono">05</span><b>Add to AndMate</b><span class="g-time mono">5 min</span>',
   '<span class="g-node mono">06</span><b>테스터 12명</b><span class="g-time mono">며칠</span>': '<span class="g-node mono">06</span><b>12 testers</b><span class="g-time mono">A few days</span>',
-  '<span class="g-node mono">07</span><b>14일</b><span class="g-time mono">14일</span>': '<span class="g-node mono">07</span><b>14 days</b><span class="g-time mono">14 days</span>',
+  '<span class="g-node mono">07</span><b>14일 테스트</b><span class="g-time mono">14일</span>': '<span class="g-node mono">07</span><b>14-day test</b><span class="g-time mono">14 days</span>',
   '<span class="g-node mono">08</span><b>출시 신청</b><span class="g-time mono">30분</span>': '<span class="g-node mono">08</span><b>Apply for production</b><span class="g-time mono">30 min</span>',
   '<span class="g-node mono">09</span><b>심사 결과</b><span class="g-time mono">보통 7일 안</span>': '<span class="g-node mono">09</span><b>Review result</b><span class="g-time mono">Within ~7 days</span>',
   '<span class="g-node mono">10</span><b>정식 출시</b><span class="g-time mono">몇 시간~7일</span>': '<span class="g-node mono">10</span><b>Production launch</b><span class="g-time mono">Hours to 7 days</span>',
@@ -170,9 +170,9 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '<span class="mono stepno">06</span><h2>테스터 12명 모으기</h2><span class="zone">함께 · 안드메이트</span><span class="chip">며칠</span><i class="g-arr" aria-hidden="true"></i>':
     '<span class="mono stepno">06</span><h2>Find 12 testers</h2><span class="zone">Together · AndMate</span><span class="chip">A few days</span><i class="g-arr" aria-hidden="true"></i>',
   '먼저 남의 앱을 테스트하면 그 사람이 내 앱을 해 줘요': "Test someone's app first, and they test yours",
-  '진행판 ‘밖에서 테스터 모으기’의 글로 알리기': 'Spread the word with the post in “Find testers outside AndMate” on the progress board',
-  '진행판에서 설치 전인 챙길 사람 보기': 'On Progress, see who still needs to install',
-  '<span>내 앱</span><i aria-hidden="true">›</i><span class="last">진행판</span>': '<span>My apps</span><i aria-hidden="true">›</i><span class="last">Progress</span>',
+  '출시 진행 ‘밖에 알리기’의 주소 보내기': 'Send the link from “Share it outside” on Launch progress',
+  '출시 진행에서 설치 전인 챙길 사람 보기': 'On Launch progress, see who still needs to install',
+  '<span>내 앱</span><i aria-hidden="true">›</i><span class="last">출시 진행</span>': '<span>My apps</span><i aria-hidden="true">›</i><span class="last">Launch progress</span>',
   '· 중간에 빠지는 사람이 있어서 12명보다 두세 명 더 모으는 게 안전해요.': "· Some people drop out midway, so it's safer to get two or three more than 12.",
   // 07
   '<span class="mono stepno">07</span><h2>14일 이어서 채우기</h2><span class="zone">함께 · 안드메이트</span><span class="chip">14일</span><i class="g-arr" aria-hidden="true"></i>':

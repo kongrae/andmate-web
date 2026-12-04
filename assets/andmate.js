@@ -37,8 +37,9 @@
 
   // 메뉴는 로그인 전후 하나다(2026-12-02 사용자 '메뉴 하나로'). 앱마다 하는 일(앱 등록·테스터 모으기·진행판·출시 신청)은
   // '내 앱' 표의 '다음 할 일'과 '+ 새 앱 올리기'로 들어가고, 그 화면들에서는 메뉴의 '내 앱'이 켜진다.
-  // 메뉴 셋(2026-12-04 사용자 '메뉴도 셋으로 바꿔'): 오늘(내 앱 쪽) · 둘러보기 · 도움말. 소개는 로고, 출시 가이드는 바닥 링크로 간다
-  const MENU = [['my-apps', '오늘', 'my-apps'], ['browse', '둘러보기', 'browse'], ['help', '도움말', 'help']];
+  // 메뉴 셋(2026-12-04 사용자 '메뉴도 셋으로 바꿔'): 오늘(내 앱 쪽) · 둘러보기 · 도움말. 소개는 로고로 간다
+  // 출시 가이드는 처음 온 사람이 가장 먼저 찾는 곳이라 메뉴에 되돌렸다(2026-12-04 사용자 '출시 가이드는 왜 뺀 거야?', '누구나 처음 와도 바로 이해')
+  const MENU = [['my-apps', '오늘', 'my-apps'], ['guide', '출시 가이드', 'guide'], ['browse', '둘러보기', 'browse'], ['help', '도움말', 'help']];
   const UNDER_MY_APPS = ['progress', 'register', 'recruit', 'apply'];
   const signedIn = () => !live || !!user; // 예시 모드는 로그인한 것처럼 보인다
 
@@ -168,7 +169,7 @@
     const pop = signedIn()
       ? '<form class="panel who-pop" id="who-pop" hidden><label class="label" for="who-name">보이는 이름</label>'
         + '<div class="who-row"><input class="field" id="who-name" maxlength="30" autocomplete="nickname" translate="no"><button type="submit" class="btn sm">저장</button></div>'
-        + '<p class="hint">둘러보기·진행판에 이 이름이 보여요</p>'
+        + '<p class="hint">둘러보기·출시 진행에 이 이름이 보여요</p>'
         + `<div class="kv"><span class="label">로그인</span><span class="mono" translate="no">${esc(email)}</span></div>`
         + '<a href="./" class="who-out" data-action="signout">로그아웃</a></form>'
       : '';
@@ -232,7 +233,7 @@
     register: '등록하면 실제로 저장돼요',
     recruit: '요청을 올리면 실제로 저장돼요 · 참여는 폰 앱을 만든 뒤에 생겨요',
     apply: '숫자와 의견은 실제 기록이에요 · 테스터 알림은 알림 단계에서 붙여요',
-    progress: '진행판은 실제 기록이에요',
+    progress: '출시 진행은 실제 기록이에요',
     help: '문의는 실제로 저장돼요 · 운영자가 이메일로 답해요',
     app: '신청과 테스터 되기는 실제로 저장돼요 · 설치 확인은 폰 앱에서',
     ops: '운영 현황은 실제 기록이에요 · 운영자 표(operators)에 있는 계정만 봐요',
@@ -505,7 +506,7 @@
       + '<div style="margin-top:10px;display:flex;justify-content:space-between;align-items:baseline">'
       + `<span class="mono" style="font-size:14px"><span style="color:${color}">${b.testers}</span><span class="dim">/${b.seats}</span></span>`
       + `<b style="font-size:14px;color:${color}">${left > 0 ? tr('{n}자리 남음', { n: left }) : tr('다 찼어요')}</b></div>`
-      + `<span class="pick">${tr(mine ? '진행판 보기 →' : '자세히 보기 →')}</span></a>`;
+      + `<span class="pick">${tr(mine ? '출시 진행 보기 →' : '자세히 보기 →')}</span></a>`;
   }
   // 굴러 올라가는 숫자
   function odometer(num, fontSize, lineHeight) {
@@ -585,9 +586,9 @@
     unchecked: { label: '시작 전', color: 'var(--muted)', meter: 'var(--text)', next: '테스트 페이지 확인 →', nextColor: 'var(--lime)', href: 'progress', w: 700 },
     ready: { label: '신청 가능', color: 'var(--lime)', meter: 'var(--lime)', next: '출시 신청 →', href: 'progress', w: 700 },
     recruiting: { label: '모집 중', color: 'var(--text)', meter: 'var(--text)', next: '테스터 더 모으기 →', href: 'progress', w: 600 },
-    retest: { label: '추가 테스트', color: 'var(--text)', meter: 'var(--text)', next: '진행판 보기 →', href: 'progress', w: 600 },
+    retest: { label: '추가 테스트', color: 'var(--text)', meter: 'var(--text)', next: '출시 진행 보기 →', href: 'progress', w: 600 },
     review: { label: '심사 중', color: '#8A9099', meter: '#5A6069', next: '결과 기다리는 중', href: 'progress', w: 500 },
-    done: { label: '출시 준비', color: '#8A9099', meter: '#5A6069', next: '출시 순서 보기 →', nextColor: 'var(--lime)', href: 'progress', w: 700 },
+    done: { label: '출시 준비', color: '#8A9099', meter: '#5A6069', next: '출시 진행 보기 →', nextColor: 'var(--lime)', href: 'progress', w: 700 },
     launched: { label: '출시함', color: '#8A9099', meter: '#5A6069', next: '스토어에서 보기 ↗', nextColor: 'var(--text-2)', href: '', w: 600 },
   };
   const storeUrl = (pkg) => `https://play.google.com/store/apps/details?id=${encodeURIComponent(pkg)}`;
@@ -701,7 +702,7 @@
             + li(2, t(tr('‘설치’ 누르기'), tr('플레이 스토어')) + extA(playStore(pkg), '플레이 스토어에서 받기', 'btn2 sm'))
             + li(3, t(tr('폰 앱이 설치를 확인해요'), tr('확인되면 14일이 시작돼요'))))
         + '</ol>';
-      const pic = picHead(tr('밖에서는 여기예요'))
+      const pic = picHead(tr('누를 곳'))
         + (owe ? win(`andmate.app/app?r=${String(x.request_id).slice(0, 8)}`, x.app, '참여하기', 1) : '')
         + win(`play.google.com/apps/testing/${pkg}`, x.app, '테스터 되기', owe ? 2 : 1, owe)
         + (owe ? '' : win(`play.google.com/store/apps/details?id=${pkg}`, x.app, '설치', 2, true))
@@ -739,7 +740,7 @@
       }
       case 'registered':
         return {
-          ...base, where: tr('출시 비서'),
+          ...base, where: tr('출시 진행'),
           body: '<ol class="rg-ol">'
             + li(1, t(tr('내 테스트 페이지 확인'), tr("'테스터 되기'가 보이는지")), a.page_ok)
             + li(2, t(tr('모집 인원'), tr('12명에 여유 두세 명')))
@@ -780,8 +781,8 @@
             + li(1, t(tr('먼저 해 주기'), tr('내 앱을 아직 안 한 사람의 앱에 참여하면 그 사람이 해 줘요')) + go('browse', '둘러보기'))
             + li(2, t(tr('밖에 알리기'), tr('이 주소를 보내면 바로 참여 화면이 열려요'))
               + (link ? `<div class="rg-addr"><div class="field mono" translate="no">${esc(link)}</div><button type="button" class="btn2" data-share title="${esc(tr('복사'))}">${COPY}<span>${tr('복사')}</span></button></div>` : ''))
-            + li(3, t(tr('설치 전인 사람 챙기기'), tr('출시 비서에서 참여자를 봐요')))
-            + '</ol>' + next('출시 비서 열기'),
+            + li(3, t(tr('설치 전인 사람 챙기기'), tr('출시 진행의 참여자 표에서 봐요')))
+            + '</ol>' + next('출시 진행 열기'),
           // 2번 주소를 열면 보이는 참여 화면
           pic: picHead(tr('테스터에게 이렇게 보여요')) + card(0)
             + win(`andmate.app/app?r=${String(a.request_id || '').slice(0, 8)}`, a.name, '참여하기', 2, true),
@@ -1081,10 +1082,10 @@
         const label = tr(a.status === 'launched' ? '정식 출시 ✓' : STOP_SHORT[k]);
         const est = estOf(a).map(([n, v, c]) => `<div><span class="k">${tr(n)}</span><span class="v" style="color:${c}">${tr(v)}</span></div>`).join('');
         // 앱 이름을 누르면 진행판(예시 모드는 예시 진행판)
-        const nameHtml = `<a href="progress${q}" title="${esc(tr('진행판 보기'))}" translate="no">${esc(a.name)}</a>`;
+        const nameHtml = `<a href="progress${q}" title="${esc(tr('출시 진행 보기'))}" translate="no">${esc(a.name)}</a>`;
         return `<div class="trow" role="row">`
           + `<div role="cell"><div class="tname">${nameHtml}</div><div class="mono tpkg" translate="no">${esc(a.pkg)}</div></div>`
-          + `<div role="cell" aria-label="${esc(tr('노선 {k} {label}', { k: two(k), label }))}">${rtHtml(k)}<div class="rtl${act ? ' n' : ''}"><span class="mono">${two(k)}</span>${label}</div></div>`
+          + `<div role="cell" aria-label="${esc(tr('출시 단계 {k}/10 {label}', { k: two(k), label }))}">${rtHtml(k)}<div class="rtl${act ? ' n' : ''}"><span class="mono">${two(k)}<span class="of">/10</span></span>${label}</div></div>`
           + `<div role="cell"><div class="mono tnum" style="color:${s.color}">${a.testers}<span>/12</span></div>${cells(12, Math.min(a.testers, 12), s.meter, (0.5 + i * 0.12).toFixed(2) + 's')}</div>`
           + `<div role="cell" class="est">${est}</div>`
           + `<div role="cell">${next}</div></div>`;
@@ -2027,7 +2028,7 @@
       try { gate = (await api.gate()) || []; } catch (err) { console.warn('갚을 품앗이를 불러오지 못했어요', err); }
       const [pr, ar, mr] = await Promise.allSettled([api.progress(id), api.app(id), api.myApps()]);
       if (pr.status === 'fulfilled') P = pr.value;
-      else { console.warn('진행판을 불러오지 못했어요', pr.reason); toast(tr('진행판을 불러오지 못했어요')); }
+      else { console.warn('진행판을 불러오지 못했어요', pr.reason); toast(tr('출시 진행을 불러오지 못했어요')); }
       if (!P) { location.replace('my-apps'); return; }
       if (ar.status === 'fulfilled' && ar.value) pageOk = !!ar.value.page_ok_at;
       if (mr.status === 'fulfilled') row = (mr.value || []).find((m) => m.id === id) || {};
@@ -2060,7 +2061,8 @@
     $('#as-no').textContent = two(Math.min(k, 10));
     $('#as-route').innerHTML = Array.from({ length: 10 }, (_, i) => {
       const n = i + 1;
-      return `<div class="${n < k ? 'd' : n === k ? 'cur' : ''}"><i class="${n < k ? 'on' : n === k ? 'half' : ''}"></i><span>${two(n)}</span></div>`;
+      // 칸에 마우스를 올리면 단계 이름이 보인다(숫자만으로는 무슨 단계인지 몰라서, 2026-12-04)
+      return `<div class="${n < k ? 'd' : n === k ? 'cur' : ''}" title="${esc(`${two(n)} ${tr(STOP_SHORT[n])}`)}"><i class="${n < k ? 'on' : n === k ? 'half' : ''}"></i><span>${two(n)}</span></div>`;
     }).join('');
 
     const people = (P.participants || []).filter((p) => p.state !== 'quit');
@@ -2545,7 +2547,7 @@
       else if (M.state === 'done') line = '알림이 올 때까지 그대로 두면 좋아요'; // 14일은 채웠고 앱은 아직 모으는 중
       const cells = Array.from({ length: 10 }, (_, i) => {
         const n = i + 1;
-        return `<div class="${n < k ? 'd' : n === k ? 'cur' : ''}"><i class="${n < k || launched ? 'on' : n === k ? 'half' : ''}"></i><span>${two(n)}</span></div>`;
+        return `<div class="${n < k ? 'd' : n === k ? 'cur' : ''}" title="${esc(`${two(n)} ${tr(STOP_SHORT[n])}`)}"><i class="${n < k || launched ? 'on' : n === k ? 'half' : ''}"></i><span>${two(n)}</span></div>`;
       }).join('');
       return '<div class="td-sp"></div><div class="ot-now">'
         + `<div class="rg-pic-h"><span class="label">${tr('이 앱은 지금')}</span>${date ? `<span class="ot-date">${date}</span>` : ''}</div>`
@@ -2776,7 +2778,7 @@
       if (A.mine) {
         const qa = encodeURIComponent(A.app_id || '');
         return [`<div class="label">${trc('내 앱', 'one')}</div>`
-          + `<a href="progress?app=${qa}" class="btn">진행판 보기<span aria-hidden="true">→</span></a>`
+          + `<a href="progress?app=${qa}" class="btn">출시 진행 보기<span aria-hidden="true">→</span></a>`
           + `<a href="recruit?app=${qa}" class="btn2" style="margin-top:10px">모집 인원 · 할 말 고치기</a>`
           + '<p class="hint">내 앱이에요 · 이 주소를 보내 테스터를 모아요</p>', false];
       }
@@ -2971,7 +2973,8 @@
   // ---------- 출시 가이드 ----------
   // 열 정거장 글은 guide.html에 직접 적혀 있다(검색·AI용). 여기서는 로그인했으면 내 앱이 지금 어느 정거장인지만 표시한다.
   // 앱이 여럿이면 아직 끝나지 않은 가장 최근 앱을 본다.
-  const STOP_SHORT = ['', '개발자 계정', '앱 만들기', '비공개 트랙', '첫 검토', '안드메이트 등록', '테스터 12명', '14일', '출시 신청', '심사 결과', '정식 출시'];
+  // 07은 '14일'만 쓰면 무엇의 14일인지 몰라 '14일 테스트'로(2026-12-04 '누구나 처음 와도 바로 이해')
+  const STOP_SHORT = ['', '개발자 계정', '앱 만들기', '비공개 트랙', '첫 검토', '안드메이트 등록', '테스터 12명', '14일 테스트', '출시 신청', '심사 결과', '정식 출시'];
   function stopOf(a) {
     if (a.status === 'done' && a.launched_at) return 11; // 정식 출시까지 다 끝남
     if (a.status === 'registered' || (a.status === 'recruiting' && !a.started_at)) return 5;
@@ -3035,7 +3038,7 @@
       10: tr('심사 통과 · 프로덕션 버전을 올릴 차례'),
       11: app.launched_at ? tr('{d} 스토어에 나왔어요', { d: mdDot(new Date(app.launched_at)) }) : tr('스토어에 나왔어요'),
     }[k];
-    const go = { 5: ['테스터 모으기 →', `recruit${q}`], 8: ['출시 신청 →', `apply${q}`], 10: ['출시 순서 →', `progress${q}`], 11: ['스토어에서 보기 ↗', `https://play.google.com/store/apps/details?id=${encodeURIComponent(app.package_name || '')}`] }[k] || ['내 앱 진행판 →', `progress${q}`];
+    const go = { 5: ['테스터 모으기 →', `recruit${q}`], 8: ['출시 신청 →', `apply${q}`], 10: ['출시 진행 →', `progress${q}`], 11: ['스토어에서 보기 ↗', `https://play.google.com/store/apps/details?id=${encodeURIComponent(app.package_name || '')}`] }[k] || ['내 앱 진행판 →', `progress${q}`];
     const where = k > 10 ? `<b class="lime">${tr('10 정식 출시 ✓')}</b>` : tr('지금 <b class="lime">{k} {stop}</b>', { k: two(k), stop: tr(STOP_SHORT[k]) });
     line.innerHTML = `<span>${tr('내 앱 <b>{app}</b> · {where} · {detail}', { app: own(app.name), where, detail: esc(detail) })}</span>`
       + `<a href="${go[1]}"${k > 10 ? ' target="_blank" rel="noopener"' : ''}>${tr(go[0])}</a>`;

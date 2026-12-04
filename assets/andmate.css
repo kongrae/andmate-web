@@ -223,7 +223,7 @@ h1, h2, p { margin: 0; }
 .deck { margin-top: 24px; max-width: 540px; font-size: 19px; line-height: 32px; color: var(--muted); }
 .dialbox { position: relative; width: 460px; height: 460px; }
 .callout { position: absolute; font-size: 14px; line-height: 20px; font-weight: 600; }
-.callout small { display: block; font-size: 12px; line-height: 16px; font-weight: 400; color: var(--dim); }
+.callout small { display: block; font-size: 13px; line-height: 16px; font-weight: 400; color: var(--dim); }
 .dialc { position: absolute; left: 0; right: 0; text-align: center; }
 /* 시작하기 · 처음부터 출시까지 노선도와 '그룹 한 번이면 다 열림' 그림 (2026-12-03 캔버스 '웹 · 그룹 한 번 = 모든 앱' D) */
 .journey { padding: 26px 28px 30px; }
@@ -288,7 +288,7 @@ h1, h2, p { margin: 0; }
 .trow { height: 92px; border-bottom: 1px solid var(--line-soft); font-size: 15px; line-height: 22px; }
 .trow:last-child { border-bottom: 0; }
 .tname { font-size: 17px; line-height: 24px; font-weight: 700; }
-.tpkg { margin-top: 2px; font-size: 12px; line-height: 18px; color: var(--dim); }
+.tpkg { margin-top: 2px; font-size: 13px; line-height: 18px; color: var(--dim); }
 .tnum { margin-bottom: 8px; font-size: 17px; line-height: 22px; font-weight: 600; }
 .tnum span { font-size: 13px; font-weight: 500; color: var(--dim); }
 .group { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; }
@@ -307,6 +307,7 @@ h1, h2, p { margin: 0; }
 .rtl { margin-top: 9px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--text-2); white-space: nowrap; }
 .rtl .mono { margin-right: 6px; color: var(--dim); font-weight: 500; }
 .rtl.n, .rtl.n .mono { color: var(--lime); }
+.rtl .of { color: var(--dim); font-weight: 400; } /* 출시 단계 '08/10': 열 단계 중 몇째인지(2026-12-04 '노선이 뭘 의미하는지 모르겠다') */
 .est { font-size: 14px; line-height: 22px; white-space: nowrap; }
 .est div { display: flex; gap: 10px; }
 .est .k { width: 28px; color: var(--dim); }
@@ -332,7 +333,7 @@ h1, h2, p { margin: 0; }
 .ostat > div + div { padding-left: 18px; border-left: 1px solid var(--line-soft); }
 .ostat .mono { font-size: 34px; line-height: 40px; font-weight: 600; }
 .ostat small { margin-left: 3px; font-family: var(--sans); font-size: 15px; color: var(--dim); }
-.ostat span { display: block; margin-top: 4px; font-size: 12px; line-height: 16px; color: var(--dim); }
+.ostat span { display: block; margin-top: 4px; font-size: 13px; line-height: 16px; color: var(--dim); }
 /* 앱이 없을 때 시작점 두 갈래 */
 /* 처음 온 사람(앱이 없을 때) 오늘 할 일 (2026-12-03 캔버스 '처음 온 사람' C) */
 .start-wait { margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--line-soft); }
@@ -346,7 +347,7 @@ h1, h2, p { margin: 0; }
 .minibar i { position: absolute; left: 0; top: 0; bottom: 0; background: repeating-linear-gradient(90deg, var(--text) 0 5px, transparent 5px 7px); }
 .pcount { margin-top: 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .pcount .mono { font-size: 28px; line-height: 34px; font-weight: 600; }
-.pcount span { display: block; margin-top: 4px; font-size: 12px; color: var(--dim); }
+.pcount span { display: block; margin-top: 4px; font-size: 13px; color: var(--dim); }
 
 /* 앱 등록 */
 /* 플레이 콘솔 경로는 칸 없이 글자로, 마지막만 굵게(2026-12-03 FW3) */
@@ -460,7 +461,7 @@ h1, h2, p { margin: 0; }
 .ptr .sub { font-size: 14px; color: var(--muted); }
 .ptr .rec { font-size: 13px; color: var(--muted); }
 .ptr .ml { display: none; }
-.chip.care { font-size: 12px; color: var(--lime); }
+.chip.care { font-size: 13px; color: var(--lime); }
 .more { display: flex; align-items: center; justify-content: center; width: 100%; height: 52px; border: 0; border-bottom: 1px solid var(--line-soft); background: transparent; font-size: 14px; font-weight: 600; color: var(--muted); }
 .more:hover { color: var(--text); }
 .q { padding: 14px 0; border-bottom: 1px solid var(--line-soft); }
@@ -517,7 +518,7 @@ h1, h2, p { margin: 0; }
   /* 줄마다 칸 폭이 같게(이름 옆 '챙길 사람' 때문에 두 번째 칸이 밀렸다), 열 이름 대신 작은 이름표 */
   .ptr.row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); row-gap: 8px; padding: 12px 0; }
   .ptr .who { flex-wrap: wrap; }
-  .ptr .ml { display: inline; margin-right: 8px; font-size: 12px; font-weight: 500; color: var(--muted); }
+  .ptr .ml { display: inline; margin-right: 8px; font-size: 13px; font-weight: 500; color: var(--muted); }
   .ptr .d14 { grid-template-columns: repeat(14, minmax(2px, 7px)); gap: 2px; } /* 좁은 폰에서 '6/14'가 판 밖으로 나가지 않게 막대가 줄어든다 */
   .cards { grid-template-columns: minmax(0, 1fr); }
   .h44 { font-size: 32px; line-height: 40px; }
@@ -549,9 +550,9 @@ h1, h2, p { margin: 0; }
 .g-stop.cur .g-node { border: 2px solid var(--lime); color: var(--lime); }
 .g-stop b { display: block; margin-top: 12px; font-size: 14px; line-height: 20px; }
 .g-stop.done b { color: var(--muted); }
-.g-time { display: block; margin-top: 4px; font-size: 12px; line-height: 16px; color: var(--dim); }
+.g-time { display: block; margin-top: 4px; font-size: 13px; line-height: 16px; color: var(--dim); }
 .g-stop a:hover b { color: var(--lime); }
-.g-here { display: none; margin-top: 10px; color: var(--lime); font-size: 12px; line-height: 16px; font-weight: 700; align-items: center; } /* 테두리 없이 글자만(2026-12-03 FW5) */
+.g-here { display: none; margin-top: 10px; color: var(--lime); font-size: 13px; line-height: 16px; font-weight: 700; align-items: center; } /* 테두리 없이 글자만(2026-12-03 FW5) */
 .g-stop.cur .g-here { display: inline-flex; }
 .g-me { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 15px; line-height: 22px; color: var(--text-2); }
 .g-me b { color: var(--text); }
@@ -1028,7 +1029,7 @@ button.rg-row:not(:disabled):hover .rg-t { color: var(--lime); } /* 누르는 �
 .ap-after li.done .mk { box-shadow: inset 0 0 0 1px var(--lime); color: var(--lime); }
 .ap-after li:not(.cur):not(.done) .t { color: var(--text-2); }
 .ap-stats { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line-soft); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 16px; }
-.ap-stats .label { font-size: 12px; line-height: 16px; }
+.ap-stats .label { font-size: 13px; line-height: 16px; }
 .ap-stats .statv { margin-top: 4px; }
 .ap-stats .statv .mono { font-size: 28px; line-height: 34px; }
 .ap-stats .statv .muted { font-size: 13px; }
@@ -1111,7 +1112,7 @@ button.rg-row:not(:disabled):hover .rg-t { color: var(--lime); } /* 누르는 �
 .as-route i { display: block; height: 4px; background: var(--line); }
 .as-route i.on { background: var(--lime); }
 .as-route i.half { background: linear-gradient(90deg, var(--lime) 50%, var(--line) 50%); }
-.as-route span { display: block; margin-top: 7px; font-size: 11px; line-height: 14px; color: var(--dim); }
+.as-route span { display: block; margin-top: 7px; font-size: 12px; line-height: 14px; color: var(--dim); }
 .as-route .d span { color: var(--muted); }
 .as-route .cur span { color: var(--lime); }
 .as-rail .rg-step.now .rg-sum { color: var(--lime); }
@@ -1132,7 +1133,7 @@ button.rg-row:not(:disabled):hover .rg-t { color: var(--lime); } /* 누르는 �
 .as-nums div { padding: 12px 0 12px 14px; border-left: 1px solid var(--line-soft); }
 .as-nums div:first-child { border-left: 0; padding-left: 0; }
 .as-nums b { display: block; font-size: 22px; line-height: 28px; font-weight: 600; }
-.as-nums span { font-size: 12px; line-height: 16px; color: var(--muted); }
+.as-nums span { font-size: 13px; line-height: 16px; color: var(--muted); }
 .as-two { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
 .as-two .btn, .as-two .btn2 { height: 44px; padding: 0 16px; font-size: 14px; }
 .as-two .armed { border-color: var(--lime); color: var(--lime); }
