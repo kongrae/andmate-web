@@ -134,7 +134,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '<span class="mono stepno">06</span><h2>테스터 12명 모으기</h2><span class="zone">함께 · AndMate</span><span class="chip">며칠</span><i class="g-arr" aria-hidden="true"></i>':
     '<span class="mono stepno">06</span><h2>Find 12 testers</h2><span class="zone">Together · AndMate</span><span class="chip">A few days</span><i class="g-arr" aria-hidden="true"></i>',
   '먼저 남의 앱을 테스트하면 그 사람이 내 앱을 해 줘요': "Test someone's app first, and they test yours",
-  '진행판 ‘밖에서 테스터 모으기’의 글과 공유 카드로 알리기': 'Spread the word with the post and share card in “Find testers outside AndMate” on your progress board',
+  '진행판 ‘밖에서 테스터 모으기’의 글로 알리기': 'Spread the word with the post in “Find testers outside AndMate” on the progress board',
   '진행판에서 설치 전인 챙길 사람 보기': 'On Progress, see who still needs to install',
   '<span>내 앱</span><i aria-hidden="true">›</i><span class="last">진행판</span>': '<span>My apps</span><i aria-hidden="true">›</i><span class="last">Progress</span>',
   '· 중간에 빠지는 사람이 있어서 12명보다 두세 명 더 모으는 게 안전해요.': "· Some people drop out midway, so it's safer to get two or three more than 12.",

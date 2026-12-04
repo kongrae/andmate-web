@@ -482,7 +482,6 @@ h1, h2, p { margin: 0; }
 .q span { display: block; margin-top: 6px; font-size: 13px; line-height: 18px; color: var(--dim); }
 .pdesc { margin-top: 6px; font-size: 13px; line-height: 19px; color: var(--dim); }
 .sharebox { margin-top: 14px; padding: 14px 16px; border: 1px solid #2A2E35; background: var(--bg); font-size: 14px; line-height: 22px; color: var(--text-2); white-space: pre-line; word-break: break-all; }
-.scard { position: relative; width: 168px; height: 168px; flex-shrink: 0; padding: 14px; border: 1px solid var(--line-strong); background-color: var(--bg); background-image: linear-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .05) 1px, transparent 1px); background-size: 16px 16px; }
 
 /* 둘러보기 */
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
@@ -818,10 +817,6 @@ details.g-st .g-body ul { margin-top: 0; }
 /* 테스터 모으기: 요약 판은 01·02 높이만큼, 시작 예상 칸이 늘어난다 */
 .sum-side { display: flex; flex-direction: column; }
 .sum-when { flex: 1; margin-top: 16px; padding: 20px; border: 1px solid #2A2E35; background: var(--bg); display: flex; flex-direction: column; justify-content: center; }
-/* 진행판: 모집 알리기는 가로(글·복사 | 공유 카드) */
-.share-wide { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 40px; align-items: end; }
-.share-card-col { display: flex; gap: 14px; align-items: center; }
-@media (max-width: 760px) { .share-wide { display: block; } .share-card-col { margin-top: 18px; } }
 /* 진행판: 한 줄 의견은 옆 '받을 품앗이'와 높이가 비슷하게 가로 세 칸 */
 @media (min-width: 1081px) {
   #c-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 28px; }

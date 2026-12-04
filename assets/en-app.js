@@ -396,11 +396,8 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '받을 품앗이 자세히': 'About swaps to receive',
   '내가 먼저 해 줬는데 아직 내 앱을 시작하지 않은 사람이에요. 내 앱을 올리면 이분들이 테스트해 줄 차례예요. AndMate가 알림을 보내요.': "People you tested for who haven't tested your app yet. Post your app and it's their turn. AndMate lets them know.",
   '밖에서 테스터 모으기': 'Find testers outside AndMate',
-  '카톡·커뮤니티에 올릴 글과 그림이에요': 'A post and an image to share in chats and communities',
+  '카톡·커뮤니티에 올릴 글이에요': 'A post to share in chats and communities',
   '문구와 링크 복사': 'Copy text and link',
-  '공유 카드 미리보기': 'Share card preview',
-  '공유 카드': 'Share card',
-  '그림 저장': 'Save image',
   '할 일': 'To do',
   '유지 중': 'Keeping',
   '끝': 'Done',
@@ -443,9 +440,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '[비공개 테스트 품앗이] {app} · {seats}\n14일 동안 설치만 해 두면 돼요. 저도 테스트해 드려요!\n{link}': "[Closed testing swap] {app} · {seats}\nJust keep it installed for 14 days. I'll test yours too!\n{link}",
   '테스터 {n}자리 남았어요': '{n} tester {n|spot|spots} left',
   '테스터 자리가 다 찼어요': 'All tester spots are taken',
-  '구글 플레이 비공개 테스트 품앗이 · 12명, 14일': 'Google Play closed testing swap · 12 testers, 14 days',
   '진행판을 불러오지 못했어요': "Couldn't load progress",
-  '그림을 만들지 못했어요': "Couldn't make the image",
 
   // ---------- 둘러보기 ----------
   'AndMate · 지금 테스터를 모으는 앱': 'AndMate · Apps looking for testers',

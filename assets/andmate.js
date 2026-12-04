@@ -1521,62 +1521,6 @@
       seats: left > 0 ? tr('테스터 {n}자리 남았어요', { n: left }) : tr('테스터 자리가 다 찼어요'),
     });
   }
-  // 공유 카드 그림(1080×1080 PNG)
-  async function saveCard(app, r) {
-    if (document.fonts && document.fonts.ready) await document.fonts.ready;
-    const S = 1080;
-    const cv = document.createElement('canvas');
-    cv.width = S;
-    cv.height = S;
-    const g = cv.getContext('2d');
-    const sans = getComputedStyle(document.body).fontFamily;
-    g.fillStyle = '#0B0C0E';
-    g.fillRect(0, 0, S, S);
-    g.strokeStyle = 'rgba(255,255,255,0.05)';
-    g.lineWidth = 2;
-    for (let x = 0; x <= S; x += 96) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, S); g.stroke(); g.beginPath(); g.moveTo(0, x); g.lineTo(S, x); g.stroke(); }
-    g.fillStyle = '#D4F55A'; // 모서리 꺾쇠
-    g.fillRect(0, 0, 90, 10); g.fillRect(0, 0, 10, 90); g.fillRect(S - 90, S - 10, 90, 10); g.fillRect(S - 10, S - 90, 10, 90);
-    g.strokeStyle = '#F2F3F5'; g.lineWidth = 6; g.strokeRect(96, 150, 66, 66); // 로고
-    g.fillRect(126, 120, 66, 66);
-    g.fillStyle = '#F2F3F5';
-    g.font = `800 52px ${sans}`;
-    g.textBaseline = 'middle';
-    g.fillText('AndMate', 224, 168);
-    g.fillStyle = '#16191D'; g.fillRect(96, 330, 150, 150);
-    g.strokeStyle = '#2A2E35'; g.lineWidth = 3; g.strokeRect(96, 330, 150, 150);
-    g.fillStyle = '#F2F3F5'; g.textAlign = 'center';
-    g.font = `700 76px ${sans}`;
-    g.fillText(Array.from(app.name.trim())[0] || '?', 171, 408);
-    g.textAlign = 'left';
-    g.font = `800 76px ${sans}`;
-    g.fillText(app.name, 280, 405, S - 380);
-    // 자리 막대: 앱이 정한 인원만큼 칸, 12칸 뒤 세로줄(구글 기준 12명), 그 뒤 빈 칸은 테두리만
-    const n = r.seats;
-    const gap = n > 24 ? 6 : 10;
-    const tickW = 8;
-    const cw = (S - 192 - (n - 1) * gap - (n > 12 ? tickW + gap : 0)) / n;
-    let cx = 96;
-    for (let i = 0; i < n; i++) {
-      if (i === 12) { g.fillStyle = '#9AA0A8'; g.fillRect(cx, 626, tickW, 54); cx += tickW + gap; }
-      const f = i < r.testers;
-      if (i < 12 || f) { g.fillStyle = f ? '#F2F3F5' : '#262A31'; g.fillRect(cx, 640, cw, 26); }
-      else { g.strokeStyle = '#3A3F47'; g.lineWidth = 2; g.strokeRect(cx + 1, 641, cw - 2, 24); }
-      cx += cw + gap;
-    }
-    g.font = '600 46px "SF Mono", ui-monospace, Menlo, monospace';
-    g.fillStyle = '#9AA0A8';
-    g.fillText(`${r.testers}/${r.seats}`, 96, 740);
-    const left = r.seats - r.testers;
-    g.textAlign = 'right'; g.fillStyle = '#D4F55A'; g.font = `800 50px ${sans}`;
-    g.fillText(left > 0 ? tr('{n}자리 남음', { n: left }) : tr('다 찼어요'), S - 96, 740);
-    g.textAlign = 'left'; g.fillStyle = '#9AA0A8'; g.font = `500 40px ${sans}`;
-    g.fillText(tr('구글 플레이 비공개 테스트 품앗이 · 12명, 14일'), 96, 930, S - 192);
-    const a = document.createElement('a');
-    a.href = cv.toDataURL('image/png');
-    a.download = `AndMate-${app.name}.png`;
-    a.click();
-  }
   async function initProgress() {
     let P = D.progress;
     let pageOk = true; // 내 테스트 페이지를 확인했는지(모르면 확인한 것으로)
@@ -1678,6 +1622,7 @@
       return `<div class="kv"><b translate="no">${esc(x.who)}</b><span class="muted" style="font-size:14px;text-align:right">${what}</span></div>`;
     }).join('') : `<p class="muted" style="padding:10px 0 0;font-size:14px">${tr('지금은 없어요')}</p>`;
     // 밖에서 테스터 모으기(예전 '모집 알리기'): 모집 중이고 자리가 남았을 때만. 링크는 앱 상세(앱 소개와 신청 버튼)로 간다.
+    // 글과 링크 복사만 둔다(공유 카드 그림은 2026-12-04 사용자 '있으나 마나'로 뺌).
     const sharing = r && r.status === 'recruiting' && r.testers < r.seats;
     $('#share').hidden = !sharing;
     if (sharing) {
@@ -1685,12 +1630,6 @@
       const text = shareText(app, r, link);
       $('#share-text').innerHTML = esc(text).replace(esc(link), `<span class="mono lime">${esc(link)}</span>`);
       $('#share-copy').addEventListener('click', () => copyText(text));
-      const left = r.seats - r.testers;
-      $('#share-card').innerHTML = `<div style="display:flex;align-items:center;gap:6px">${LOGO.replace('width="28" height="28"', 'width="14" height="14"')}<span style="font-size:10px;font-weight:800">AndMate</span></div>`
-        + `<div style="margin-top:16px;display:flex;align-items:center;gap:8px"><span class="tile" style="width:34px;height:34px;font-size:16px;border-radius:10px">${tileOf(app.name)}</span><b translate="no" style="font-size:15px;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(app.name)}</b></div>`
-        + `<div style="margin-top:14px">${seatBar(r.seats, r.testers)}</div>`
-        + `<div style="margin-top:8px;display:flex;justify-content:space-between;font-size:11px"><span class="mono muted">${r.testers}/${r.seats}</span><b class="lime">${left > 0 ? tr('{n}자리 남음', { n: left }) : tr('다 찼어요')}</b></div>`;
-      $('#share-save').addEventListener('click', () => saveCard(app, r).catch((err) => { console.warn('그림을 만들지 못했어요', err); toast(tr('그림을 만들지 못했어요')); }));
     }
   }
 
