@@ -564,9 +564,13 @@
     const tr = 150 * s;
     const len = (2 * Math.PI * tr).toFixed(2);
     const sw = Math.max(5, 6 * s).toFixed(1);
-    return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="position:absolute;left:0;top:0;overflow:visible">`
+    // 바깥 점선 링은 div로 감싸 div를 돌린다: svg 안의 <g>나 svg 요소를 돌리면 크롬이 매 프레임 메인 스레드에서
+    // 다시 그려서 스크롤이 버벅였다(2026-12-05). 보통 상자를 돌리면 GPU가 돌린다
+    return `<div class="spin" aria-hidden="true" style="position:absolute;left:0;top:0;width:${size}px;height:${size}px">`
+      + `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="display:block">`
+      + `<circle cx="${c}" cy="${c}" r="${212 * s}" fill="none" stroke="#2A2E35" stroke-dasharray="2 ${s > 0.7 ? 10 : 8}"/></svg></div>`
+      + `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="position:absolute;left:0;top:0;overflow:visible">`
       + `<circle cx="${c}" cy="${c}" r="${196 * s}" fill="none" stroke="#1E2126"/>`
-      + `<g class="spin"><circle cx="${c}" cy="${c}" r="${212 * s}" fill="none" stroke="#2A2E35" stroke-dasharray="2 ${s > 0.7 ? 10 : 8}"/></g>`
       + `<path d="${ticks}" stroke="#4A505A" stroke-width="2" stroke-linecap="square"/>`
       + `<path d="${major}" stroke="#F2F3F5" stroke-width="2.5" stroke-linecap="square"/>`
       + `<circle cx="${c}" cy="${c}" r="${tr}" fill="none" stroke="#1C1F24" stroke-width="${sw}"/>`

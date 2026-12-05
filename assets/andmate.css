@@ -175,7 +175,7 @@ h1, h2, p { margin: 0; }
 @keyframes roll { from { transform: translateY(0); } }
 .roll { animation: roll 1.4s cubic-bezier(.3, 1, .4, 1) .5s both; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.spin { transform-box: fill-box; transform-origin: 50% 50%; animation: spin 40s linear infinite; }
+.spin { transform-origin: 50% 50%; animation: spin 40s linear infinite; will-change: transform; } /* 다이얼 바깥 링을 감싼 div(andmate.js dial) */
 @keyframes arcdraw { from { stroke-dashoffset: var(--len); } }
 .arc { animation: arcdraw 1.6s cubic-bezier(.4, 0, .2, 1) .4s both; }
 @media (prefers-reduced-motion: reduce) { .rise, .blink, .wipe, .roll, .spin, .arc { animation: none; } }
