@@ -275,7 +275,7 @@
   let me = null; // 내 정보(profiles 한 줄)
   const ownerName = () => (me && (me.name || (me.email || '').split('@')[0])) || tr('나');
   const run = (p) => p.then(({ data, error }) => { if (error) throw error; return data; });
-  const APP_COLS = 'id, name, package_name, intro, page_ok_at'; // page_ok_at: 앱 주인이 내 테스트 페이지를 확인한 때(확인해야 모집이 시작된다)
+  const APP_COLS = 'id, name, package_name, intro, page_ok_at, icon_path, regions'; // page_ok_at: 앱 주인이 내 테스트 페이지를 확인한 때(확인해야 모집이 시작된다)
   const api = {
     // lang: 서버에 적힌 화면 언어(알림·오류 문구용). 서버에 lang 칸이 아직 없으면 빼고 다시 읽는다.
     profile: () => run(sb.from('profiles').select('name, email, group_joined_at, lang, notify_new_apps').eq('id', user.id).maybeSingle())
@@ -294,6 +294,13 @@
     latestApp: () => run(sb.from('apps').select(APP_COLS).order('created_at', { ascending: false }).limit(1).maybeSingle()),
     createApp: (row) => run(sb.from('apps').insert(row).select('id').single()),
     updateApp: (id, row) => run(sb.from('apps').update(row).eq('id', id).select('id').single()),
+    // 앱 아이콘: 공개 저장소 app-icons/<내 id>/<시각>.png 에 올리고 경로를 돌려준다
+    uploadIcon: async (blob) => {
+      const path = `${user.id}/${Date.now()}.png`;
+      const { error } = await sb.storage.from('app-icons').upload(path, blob, { contentType: 'image/png', upsert: false });
+      if (error) throw error;
+      return path;
+    },
     request: (appId) => run(sb.from('requests').select('id, seats, note, status, started_at').eq('app_id', appId).maybeSingle()),
     createRequest: (row) => run(sb.from('requests').insert(row).select('id').single()),
     updateRequest: (id, row) => run(sb.from('requests').update(row).eq('id', id).select('id').single()),
@@ -360,9 +367,35 @@
     return `${w}${a}(${b})`;
   }
   // 앱 아이콘 자리: 예시 앱은 그림 글자, 실제 앱은 이름 첫 글자
-  const tileOf = (name) => (!live && D.marks && D.marks[name]) || esc(Array.from(String(name).trim())[0] || '?');
+  // 앱 아이콘(2026-12-05 스몰뎁 비교 3-1): 주인이 올린 그림이 있으면 그것, 없으면 이름 첫 글자
+  const ICON_BASE = `${CFG.supabaseUrl || ''}/storage/v1/object/public/app-icons/`;
+  const iconUrl = (path) => (live && path && /^[0-9a-f-]{36}\/[A-Za-z0-9._-]+$/.test(path) ? ICON_BASE + path : '');
+  const tileOf = (name, icon) => (iconUrl(icon) ? `<img src="${iconUrl(icon)}" alt="" loading="lazy">` : '')
+    || (!live && D.marks && D.marks[name]) || esc(Array.from(String(name).trim())[0] || '?');
+  // 받을 수 있는 나라(2026-12-05 스몰뎁 비교 3-5): 'kr' 한국만 · 'world' 전 세계 · 없으면 안 적음
+  const regionText = (r) => (r === 'kr' ? tr('한국만') : r === 'world' ? tr('전 세계') : '');
 
   // ---------- 작은 도구 ----------
+  // 고른 그림을 가운데 정사각형으로 잘라 size×size PNG로 만든다(앱 아이콘)
+  function squareIcon(file, size) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const im = new Image();
+      im.onload = () => {
+        const side = Math.min(im.naturalWidth, im.naturalHeight);
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const g = c.getContext('2d');
+        g.imageSmoothingQuality = 'high';
+        g.drawImage(im, (im.naturalWidth - side) / 2, (im.naturalHeight - side) / 2, side, side, 0, 0, size, size);
+        URL.revokeObjectURL(url);
+        c.toBlob((b) => (b ? resolve(b) : reject(new Error('toBlob'))), 'image/png');
+      };
+      im.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image')); };
+      im.src = url;
+    });
+  }
   let toastTimer;
   function toast(msg) {
     let t = $('.toast');
@@ -528,9 +561,9 @@
     const color = lime ? 'var(--lime)' : 'var(--text)';
     const mine = isMine(b.request_id);
     return `<a href="${appHref(b.request_id)}" class="panel rise" style="display:block;animation-delay:${(k * 0.06).toFixed(2)}s">`
-      + `<div style="display:flex;align-items:center;gap:12px"><span class="tile">${tileOf(b.app)}</span><div style="min-width:0">`
+      + `<div style="display:flex;align-items:center;gap:12px"><span class="tile">${tileOf(b.app, b.icon_path)}</span><div style="min-width:0">`
       + `<b translate="no" style="display:block;font-size:17px;line-height:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(b.app)}</b>`
-      + `<div class="muted" style="font-size:13px;line-height:18px">${mine ? `${trc('내 앱', 'one')} · ${since(b.started_at)}` : tr('{owner}님 앱 · {since}', { owner: own(b.owner), since: since(b.started_at) })}</div></div>`
+      + `<div class="muted" style="font-size:13px;line-height:18px">${mine ? `${trc('내 앱', 'one')} · ${since(b.started_at)}` : tr('{owner}님 앱 · {since}', { owner: own(b.owner), since: since(b.started_at) })}${b.regions === 'kr' ? ` · ${regionText('kr')}` : ''}</div></div>`
       + `${b.joined ? `<span class="chip first joined">${tr('참여 중')}</span>` : b.testers === 0 ? `<span class="chip care first">${tr('첫 테스터')}</span>` : ''}</div>`
       // 앱 소개 첫 줄(2026-12-05 스몰뎁 비교: 카드만 보고 무슨 앱인지 알게). 없는 앱도 한 줄 높이는 비워 둬서 막대가 나란하다
       + `<p class="card-intro" translate="no">${esc(String(b.intro || '').split('\n')[0])}</p>`
@@ -1225,6 +1258,9 @@
     const saved = $('#saved');
     const finish = $('#finish');
     const intro = $('#app-intro'); // 앱 소개(선택, 300자). 앱 상세에 보인다
+    // 아이콘(선택): 고른 그림은 192px PNG로 줄여 두었다가 저장할 때 올린다. path는 저장된 것
+    const icon = { path: null, blob: null, url: '' };
+    let region = null; // 받을 수 있는 나라(선택): 'world' · 'kr'
     let editId = null; // ?app=… 이면 그 앱 정보를 고친다
     // 2026-12-04 사용자 'C로 만들어': 네 단계 중 지금 단계(cur)만 펼치고, 오른쪽 그림도 그 단계 것을 보인다.
     // 01 앱 정보 → 02 플레이 콘솔에 그룹 주소 → 03 내 테스트 페이지 확인(건너뛸 수 있음) → 04 모집 시작
@@ -1252,6 +1288,8 @@
           name.value = a.name;
           pkg.value = a.package_name;
           intro.value = a.intro || '';
+          icon.path = a.icon_path || null;
+          region = a.regions || null;
           saved.checked = true;
           $('.ttl').textContent = tr('앱 정보 고치기');
           document.title = tr('안드메이트 · 앱 정보 고치기');
@@ -1281,6 +1319,49 @@
       if (cur > 2) saved.checked = true;
     }
     if (intro.value.trim()) $('#intro-box').open = true;
+    // ---------- 아이콘·나라 ----------
+    const plus = $('#ico-pick').innerHTML;
+    const pvDef = $('#pv-ico').innerHTML;
+    const drawIcon = () => {
+      const src = icon.url || iconUrl(icon.path);
+      const img = src ? `<img src="${esc(src)}" alt="">` : '';
+      $('#ico-pick').innerHTML = img || plus;
+      $('#ico-pick').classList.toggle('set', !!img);
+      $('#ico-del').hidden = !img;
+      $('#pv-ico').innerHTML = img ? `<span class="tile" style="width:52px;height:52px;border-radius:12px">${img}</span>` : pvDef;
+    };
+    $('#ico-pick').addEventListener('click', () => $('#ico-file').click());
+    $('#ico-file').addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!f) return;
+      if (f.size > 10 * 1024 * 1024) { toast(tr('10MB 아래 그림을 골라 주세요')); return; }
+      try {
+        const blob = await squareIcon(f, 192);
+        if (icon.url) URL.revokeObjectURL(icon.url);
+        icon.blob = blob;
+        icon.url = URL.createObjectURL(blob);
+        drawIcon();
+      } catch (err) {
+        console.warn('그림을 읽지 못했어요', err);
+        toast(tr('그림을 읽지 못했어요 · PNG나 JPG로 골라 주세요'));
+      }
+    });
+    $('#ico-del').addEventListener('click', () => {
+      if (icon.url) URL.revokeObjectURL(icon.url);
+      icon.path = null;
+      icon.blob = null;
+      icon.url = '';
+      drawIcon();
+    });
+    const regionBtns = Array.from(document.querySelectorAll('#region button'));
+    const drawRegion = () => regionBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === region)));
+    regionBtns.forEach((b) => b.addEventListener('click', () => {
+      region = region === b.dataset.v ? null : b.dataset.v; // 한 번 더 누르면 안 적음으로
+      drawRegion();
+    }));
+    drawIcon();
+    drawRegion();
     $('#group-email').textContent = D.groupEmail;
     $('#pc-group').textContent = D.groupEmail;
     $('#pc-gurl').textContent = GROUP_PAGE.replace(/^https:\/\//, '');
@@ -1455,8 +1536,14 @@
       }
       if (busy) return;
       busy = true;
-      const row = { name: name.value.trim(), package_name: pkg.value.trim(), intro: intro.value.trim() };
+      const row = { name: name.value.trim(), package_name: pkg.value.trim(), intro: intro.value.trim(), regions: region };
       try {
+        // 새로 고른 아이콘은 저장할 때 내 폴더에 올린다
+        if (icon.blob) {
+          icon.path = await api.uploadIcon(icon.blob);
+          icon.blob = null;
+        }
+        row.icon_path = icon.path;
         if (editId) {
           await api.updateApp(editId, row);
           await markHeld(editId, row.package_name);
@@ -2103,6 +2190,8 @@
     document.title = `${tr('안드메이트')} · ${app.name}`;
     $('#crumb-app').textContent = app.name;
     $('#app-tile').innerHTML = tileOf(app.name);
+    // 아이콘은 진행판 데이터에 없어서 앱 줄에서 따로 읽는다
+    if (live) api.app(app.id).then((a) => { if (a && a.icon_path) $('#app-tile').innerHTML = tileOf(app.name, a.icon_path); }).catch(() => {});
     $('#app-name').textContent = app.name;
     $('#app-pkg').textContent = pkg;
     const sk = k > 10 ? 'launched' : !r ? 'registered' : r.status === 'waiting' ? (pageOk ? 'waiting' : 'unchecked') : r.status === 'recruiting' && k === 7 ? 'counting' : r.status;
@@ -2877,10 +2966,10 @@
       document.title = `${tr('안드메이트')} · ${A.app}`;
       $('#crumb-app').innerHTML = own(A.app);
       const chip = !A.open ? (A.started_at ? '모집 끝' : '시작 전') : A.testers >= A.seats ? '다 찼어요' : '모집 중';
-      $('#head').innerHTML = `<span class="tile" aria-hidden="true">${tileOf(A.app)}</span>`
+      $('#head').innerHTML = `<span class="tile" aria-hidden="true">${tileOf(A.app, A.icon_path)}</span>`
         + `<div style="min-width:0"><h1 translate="no">${esc(A.app)}</h1><div class="sub">${A.started_at
           ? tr('{owner}님 앱 · {d}부터 모집', { owner: A.mine ? ownMe() : own(A.owner), d: md(new Date(A.started_at)) })
-          : tr('{owner}님 앱', { owner: A.mine ? ownMe() : own(A.owner) })}</div>${flowAt() ? headIntro() : ''}</div>`
+          : tr('{owner}님 앱', { owner: A.mine ? ownMe() : own(A.owner) })}${A.regions ? ` · ${tr(A.regions === 'kr' ? '한국에서만 받을 수 있어요' : '전 세계에서 받을 수 있어요')}` : ''}</div>${flowAt() ? headIntro() : ''}</div>`
         + `<span class="chip">${tr(chip)}</span>`;
       $('#main').innerHTML = '<section class="panel rise" aria-label="앱 소개" style="padding:26px 30px 28px">'
         + `<div class="intro-top"><div class="label">앱 소개</div>${introTr()}</div>`
