@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0B0C0E">
+<title>Closed testing: why your testers or 14 days aren't counting · AndMate</title>
+<meta name="description" content="Testers joined your Google Play closed test but the count is lower than you expected? The usual causes, from mismatched Google accounts to testers who never opted in, and how to fix each one.">
+<!-- 이 파일은 scripts/build-answers.js가 만든다. 고칠 때는 그 파일을 고치고 다시 돌린다 -->
+<link rel="canonical" href="https://andmate.app/answers/closed-testing-testers-not-counting">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AndMate">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://andmate.app/answers/closed-testing-testers-not-counting">
+<meta property="og:title" content="Closed testing: why your testers or 14 days aren't counting · AndMate">
+<meta property="og:description" content="Testers joined your Google Play closed test but the count is lower than you expected? The usual causes, from mismatched Google accounts to testers who never opted in, and how to fix each one.">
+<meta property="og:image" content="https://andmate.app/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "headline": "Closed testing: why your testers or 14 days aren't counting",
+   "description": "Testers joined your Google Play closed test but the count is lower than you expected? The usual causes, from mismatched Google accounts to testers who never opted in, and how to fix each one.",
+   "inLanguage": "en",
+   "datePublished": "2026-12-05",
+   "dateModified": "2026-12-05",
+   "mainEntityOfPage": "https://andmate.app/answers/closed-testing-testers-not-counting",
+   "author": {
+    "@type": "Organization",
+    "name": "AndMate",
+    "url": "https://andmate.app/en"
+   },
+   "publisher": {
+    "@type": "Organization",
+    "name": "AndMate",
+    "url": "https://andmate.app/en"
+   },
+   "image": "https://andmate.app/assets/og.png"
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "When does a tester's 14 days start?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "From when they opted in to the closed test. Joining the Google Group alone doesn't start it."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Does a tester who left after 10 days count?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. Testers who opt in, test for less than 14 days and then opt out don't count."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Do testers need to keep the app installed?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Google's rule is about staying opted in for 14 days, and it also reviews how testers used the app. Keeping it installed and using it is the safe way."
+     }
+    }
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "AndMate",
+     "item": "https://andmate.app/en"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Answers",
+     "item": "https://andmate.app/answers/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Why testers aren't counting",
+     "item": "https://andmate.app/answers/closed-testing-testers-not-counting"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/andmate.css">
+<link rel="stylesheet" href="/assets/answers.css">
+<script src="/assets/ga.js"></script>
+</head>
+<body class="lang-en">
+<header class="top"><div class="wrap"><a href="/en" class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="8.5" width="17" height="17" fill="none" stroke="#F2F3F5" stroke-width="1.6"/><rect x="9" y="2" width="17" height="17" fill="#D4F55A"/></svg><span>AndMate</span></a>
+<nav class="menu" aria-label="Main menu"><a href="/guide.en" class="navi">Release guide</a><a href="/browse.en" class="navi">Browse</a><a href="/answers/" class="navi on" aria-current="page">Answers</a><a href="/help.en" class="navi">Help</a></nav>
+<div class="who"><a href="/en" class="btn sm">Get started</a></div></div></header>
+<main class="wrap">
+<article class="ans">
+<p class="ans-crumb"><a href="/en">AndMate</a> › <a href="/answers/">Answers</a></p>
+<div class="today"><span class="sq" aria-hidden="true"></span>Google Play closed testing</div>
+<h1>Closed testing: why your testers or 14 days aren't counting</h1>
+<p class="deck">Testers joined your Google Play closed test but the count is lower than you expected? The usual causes, from mismatched Google accounts to testers who never opted in, and how to fix each one.</p>
+<p class="stamp">Updated December 5, 2026</p>
+<section class="panel tldr" aria-label="Short answer"><span class="label">Short answer</span><p>Almost always one of four things: the tester <b>joined the group but never opted in</b>, used a <b>different Google account</b>, <b>opted out and back in</b> (their 14 days restart), or the <b>release isn't available</b> to them yet.</p></section>
+<h2>Check these in order</h2>
+<h3>1. They joined the group but never opted in</h3>
+<p>Joining a Google Group is only half of it. Each tester must also open your opt-in link and tap <i>Become a tester</i>. Send the opt-in link again, not just the group link.</p>
+
+<h3>2. A different Google account</h3>
+<p>The account that joined the group (or is on your email list) must be the account signed in to Google Play on the tester's phone. People with two Gmail accounts hit this all the time. Ask them which account the Play Store uses.</p>
+
+<h3>3. They opted out and back in</h3>
+<p>Testers have to stay opted in continuously. If someone leaves the test and rejoins, their 14 days start over from the day they rejoined.</p>
+
+<h3>4. The group or list isn't on the track</h3>
+<p>Open your closed testing track → <i>Testers</i> and check that the group address (or email list) is selected and saved. If your group needs approval to join, approve the requests or let anyone join.</p>
+
+<h3>5. The release isn't available to them</h3>
+<ul>
+<li>The opt-in link only works after the release on that track has been reviewed and published.</li>
+<li>Check the track's <b>countries</b>. A tester in a country you didn't select can't get the app.</li>
+<li>If the app's minimum Android version or device settings exclude their phone, they can't install it.</li>
+</ul>
+
+<h2>How to keep the count from slipping</h2>
+<ul>
+<li>Recruit two or three more than 12.</li>
+<li>Remind testers not to uninstall or leave until you say so.</li>
+<li>Keep a list of who joined when, so you know who is close to 14 days.</li>
+</ul>
+<section class="panel cta" aria-label="AndMate">
+<h2>Let the phone app keep track</h2>
+<p>On AndMate, the Android app checks each tester's install and counts their 14 days, and you see who still needs a nudge before you apply.</p>
+<div class="cta-row"><a href="/en" class="btn">Start free on AndMate<span aria-hidden="true">→</span></a><a href="/browse.en" class="btn2">See apps looking for testers</a></div>
+</section>
+<h2>FAQ</h2>
+<dl class="faq">
+<dt>When does a tester's 14 days start?</dt><dd>From when they opted in to the closed test. Joining the Google Group alone doesn't start it.</dd>
+<dt>Does a tester who left after 10 days count?</dt><dd>No. Testers who opt in, test for less than 14 days and then opt out don't count.</dd>
+<dt>Do testers need to keep the app installed?</dt><dd>Google's rule is about staying opted in for 14 days, and it also reviews how testers used the app. Keeping it installed and using it is the safe way.</dd>
+</dl>
+<nav class="ans-more" aria-label="More answers"><ul>
+<li><a href="google-play-12-testers-14-days">The 12 testers, 14 days rule<span aria-hidden="true">→</span></a></li>
+<li><a href="how-to-find-12-testers">How to find 12 testers<span aria-hidden="true">→</span></a></li>
+<li><a href="production-access-rejected">Production access not approved<span aria-hidden="true">→</span></a></li>
+<li><a href="production-access-questions">Answering the production access questions<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-google-group">Google Group as your tester list<span aria-hidden="true">→</span></a></li>
+</ul></nav>
+<p class="ans-src">Based on Google's Play Console Help: <a href="https://support.google.com/googleplay/android-developer/answer/14151465" rel="noopener">App testing requirements for new personal developer accounts</a> and <a href="https://support.google.com/googleplay/android-developer/answer/9845334" rel="noopener">Set up an open, closed, or internal test</a>. Rules can change, so check there before you apply. AndMate is run by an individual developer and is not affiliated with Google.</p>
+</article>
+</main>
+<footer class="wrap foot"><span class="mono">© 2026 AndMate</span><span><a href="/guide.en">Release guide</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="/help.en">Help</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="/terms.en">Terms</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="/privacy.en">Privacy</a><span class="langs" translate="no"><a href="/" lang="ko" hreflang="ko">한국어</a></span></span></footer>
+</body>
+</html>

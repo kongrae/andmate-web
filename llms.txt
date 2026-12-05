@@ -46,6 +46,18 @@ The website is in Korean by default. Each public page has an English version at 
 - [Privacy policy](https://andmate.app/privacy.en)
 - [Account deletion](https://andmate.app/delete-account.en)
 
+## Answers (English)
+
+Short answers about Google Play's closed testing rule for new personal developer accounts:
+
+- [All answers](https://andmate.app/answers/)
+- [Google Play's 12 testers, 14 days rule, explained](https://andmate.app/answers/google-play-12-testers-14-days): who it applies to, what counts (closed test only, 12 testers opted in for 14 days in a row), the steps
+- [How to find 12 testers for Google Play closed testing (free)](https://andmate.app/answers/how-to-find-12-testers): friends, paid services, forums and test swaps compared
+- [Closed testing: why your testers or 14 days aren't counting](https://andmate.app/answers/closed-testing-testers-not-counting): not opted in, different Google account, opt-out resets, release not available
+- [Production access not approved? What to do next](https://andmate.app/answers/production-access-rejected): why Google asks for more testing and how to apply again
+- [How to answer Google Play's production access questions](https://andmate.app/answers/production-access-questions): the three parts of the form with example answers
+- [Use a Google Group as your closed testing tester list](https://andmate.app/answers/closed-testing-google-group): setup and common mistakes
+
 ## 페이지
 
 - [소개](https://andmate.app/): 서비스 소개와 이용 순서

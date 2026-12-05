@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0B0C0E">
+<title>Production access not approved? What to do next · AndMate</title>
+<meta name="description" content="Google asked for more closed testing before granting production access. Why it happens, and a step-by-step plan to apply again with a stronger test.">
+<!-- 이 파일은 scripts/build-answers.js가 만든다. 고칠 때는 그 파일을 고치고 다시 돌린다 -->
+<link rel="canonical" href="https://andmate.app/answers/production-access-rejected">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AndMate">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://andmate.app/answers/production-access-rejected">
+<meta property="og:title" content="Production access not approved? What to do next · AndMate">
+<meta property="og:description" content="Google asked for more closed testing before granting production access. Why it happens, and a step-by-step plan to apply again with a stronger test.">
+<meta property="og:image" content="https://andmate.app/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "headline": "Production access not approved? What to do next",
+   "description": "Google asked for more closed testing before granting production access. Why it happens, and a step-by-step plan to apply again with a stronger test.",
+   "inLanguage": "en",
+   "datePublished": "2026-12-05",
+   "dateModified": "2026-12-05",
+   "mainEntityOfPage": "https://andmate.app/answers/production-access-rejected",
+   "author": {
+    "@type": "Organization",
+    "name": "AndMate",
+    "url": "https://andmate.app/en"
+   },
+   "publisher": {
+    "@type": "Organization",
+    "name": "AndMate",
+    "url": "https://andmate.app/en"
+   },
+   "image": "https://andmate.app/assets/og.png"
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Do I have to start a new closed test?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. Keep the same closed track running and keep your testers opted in."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How long should I wait before applying again?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Google doesn't state a waiting period. Many developers test about 14 more days, with real use and an update, before reapplying."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Will the next review take long?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Google says review usually takes seven days or less, but it can take longer."
+     }
+    }
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "AndMate",
+     "item": "https://andmate.app/en"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Answers",
+     "item": "https://andmate.app/answers/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Production access not approved",
+     "item": "https://andmate.app/answers/production-access-rejected"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/andmate.css">
+<link rel="stylesheet" href="/assets/answers.css">
+<script src="/assets/ga.js"></script>
+</head>
+<body class="lang-en">
+<header class="top"><div class="wrap"><a href="/en" class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="8.5" width="17" height="17" fill="none" stroke="#F2F3F5" stroke-width="1.6"/><rect x="9" y="2" width="17" height="17" fill="#D4F55A"/></svg><span>AndMate</span></a>
+<nav class="menu" aria-label="Main menu"><a href="/guide.en" class="navi">Release guide</a><a href="/browse.en" class="navi">Browse</a><a href="/answers/" class="navi on" aria-current="page">Answers</a><a href="/help.en" class="navi">Help</a></nav>
+<div class="who"><a href="/en" class="btn sm">Get started</a></div></div></header>
+<main class="wrap">
+<article class="ans">
+<p class="ans-crumb"><a href="/en">AndMate</a> › <a href="/answers/">Answers</a></p>
+<div class="today"><span class="sq" aria-hidden="true"></span>Google Play closed testing</div>
+<h1>Production access not approved? What to do next</h1>
+<p class="deck">Google asked for more closed testing before granting production access. Why it happens, and a step-by-step plan to apply again with a stronger test.</p>
+<p class="stamp">Updated December 5, 2026</p>
+<section class="panel tldr" aria-label="Short answer"><span class="label">Short answer</span><p>Google usually asks for more testing when it can't see enough real testing: <b>fewer than 12 opted-in testers</b>, or <b>not enough engagement</b> during the test. Keep the closed test running, get testers to actually use the app, ship an update from their feedback, then apply again with specific answers.</p></section>
+<h2>Why it happens</h2>
+<ul>
+<li><b>Too few opted-in testers</b> at the time you applied, often because some left before their 14 days.</li>
+<li><b>Not enough engagement.</b> Testers opted in but barely used the app.</li>
+<li><b>Vague answers.</b> "Testers liked it" doesn't show what was tested or what you changed.</li>
+</ul>
+
+<h2>What to do</h2>
+<ol class="steps">
+<li><b>Keep the closed test running</b>Don't pause the track or remove testers. Their continuous days keep counting.</li>
+<li><b>Get back above 12</b>Top up with a few new testers. New testers need their own 14 days.</li>
+<li><b>Ask for real use</b>Give testers two or three things to try and a way to send feedback.</li>
+<li><b>Ship an update</b>Fix something testers reported and release it to the closed track. It gives you a concrete answer for "what changed".</li>
+<li><b>Apply again</b>Many developers run about 14 more days from the decision before reapplying. Google doesn't publish a fixed waiting period. Rewrite your answers with numbers and examples.</li>
+</ol>
+
+<h2>Before you reapply</h2>
+<p>Google says review is not a troubleshooting step. Make sure the app is stable, your content rating and target audience are right, and any test login you gave still works.</p>
+<section class="panel cta" aria-label="AndMate">
+<h2>Restart the count without starting over</h2>
+<p>On AndMate, tap "Not approved" and the count restarts from that day. Your testers get a request to keep the app 14 more days, and if fewer than 12 remain, recruiting reopens.</p>
+<div class="cta-row"><a href="/en" class="btn">Start free on AndMate<span aria-hidden="true">→</span></a><a href="/browse.en" class="btn2">See apps looking for testers</a></div>
+</section>
+<h2>FAQ</h2>
+<dl class="faq">
+<dt>Do I have to start a new closed test?</dt><dd>No. Keep the same closed track running and keep your testers opted in.</dd>
+<dt>How long should I wait before applying again?</dt><dd>Google doesn't state a waiting period. Many developers test about 14 more days, with real use and an update, before reapplying.</dd>
+<dt>Will the next review take long?</dt><dd>Google says review usually takes seven days or less, but it can take longer.</dd>
+</dl>
+<nav class="ans-more" aria-label="More answers"><ul>
+<li><a href="google-play-12-testers-14-days">The 12 testers, 14 days rule<span aria-hidden="true">→</span></a></li>
+<li><a href="how-to-find-12-testers">How to find 12 testers<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-testers-not-counting">Why testers aren't counting<span aria-hidden="true">→</span></a></li>
+<li><a href="production-access-questions">Answering the production access questions<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-google-group">Google Group as your tester list<span aria-hidden="true">→</span></a></li>
+</ul></nav>
+<p class="ans-src">Based on Google's Play Console Help: <a href="https://support.google.com/googleplay/android-developer/answer/14151465" rel="noopener">App testing requirements for new personal developer accounts</a> and <a href="https://support.google.com/googleplay/android-developer/answer/9845334" rel="noopener">Set up an open, closed, or internal test</a>. Rules can change, so check there before you apply. AndMate is run by an individual developer and is not affiliated with Google.</p>
+</article>
+</main>
+<footer class="wrap foot"><span class="mono">© 2026 AndMate</span><span><a href="/guide.en">Release guide</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="/help.en">Help</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="/terms.en">Terms</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="/privacy.en">Privacy</a><span class="langs" translate="no"><a href="/" lang="ko" hreflang="ko">한국어</a></span></span></footer>
+</body>
+</html>

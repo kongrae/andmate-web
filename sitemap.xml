@@ -99,4 +99,33 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/delete-account.en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/delete-account"/>
   </url>
+  <!-- 영어 질문 페이지(2026-12-05, scripts/build-answers.js가 만든다). 한국어 짝이 없어 영어 주소 하나만 -->
+  <url>
+    <loc>https://andmate.app/answers/</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://andmate.app/answers/google-play-12-testers-14-days</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://andmate.app/answers/how-to-find-12-testers</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://andmate.app/answers/closed-testing-testers-not-counting</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://andmate.app/answers/production-access-rejected</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://andmate.app/answers/production-access-questions</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://andmate.app/answers/closed-testing-google-group</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
 </urlset>

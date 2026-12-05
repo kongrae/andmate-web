@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0B0C0E">
+<title>Google Play's 12 testers, 14 days rule, explained · AndMate</title>
+<meta name="description" content="New Google Play personal developer accounts must run a closed test with at least 12 testers opted in for 14 days in a row before going to production. What counts, what doesn't, and the fastest way through.">
+<!-- 이 파일은 scripts/build-answers.js가 만든다. 고칠 때는 그 파일을 고치고 다시 돌린다 -->
+<link rel="canonical" href="https://andmate.app/answers/google-play-12-testers-14-days">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AndMate">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://andmate.app/answers/google-play-12-testers-14-days">
+<meta property="og:title" content="Google Play's 12 testers, 14 days rule, explained · AndMate">
+<meta property="og:description" content="New Google Play personal developer accounts must run a closed test with at least 12 testers opted in for 14 days in a row before going to production. What counts, what doesn't, and the fastest way through.">
+<meta property="og:image" content="https://andmate.app/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "headline": "Google Play's 12 testers, 14 days rule, explained",
+   "description": "New Google Play personal developer accounts must run a closed test with at least 12 testers opted in for 14 days in a row before going to production. What counts, what doesn't, and the fastest way through.",
+   "inLanguage": "en",
+   "datePublished": "2026-12-05",
+   "dateModified": "2026-12-05",
+   "mainEntityOfPage": "https://andmate.app/answers/google-play-12-testers-14-days",
+   "author": {
+    "@type": "Organization",
+    "name": "AndMate",
+    "url": "https://andmate.app/en"
+   },
+   "publisher": {
+    "@type": "Organization",
+    "name": "AndMate",
+    "url": "https://andmate.app/en"
+   },
+   "image": "https://andmate.app/assets/og.png"
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Is it 12 or 20 testers?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Older posts mention 20. Google's current help page says at least 12 testers opted in for at least 14 days in a row."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Does internal testing count toward the 14 days?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. Only a closed test counts. Internal testing is optional and a good place to check your build first."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Do the 14 days have to be in a row?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. Each tester has to stay opted in continuously. If a tester opts out and back in, their count starts again."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can I apply as soon as day 14 ends?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes, as long as 12 or more testers are still opted in and each has been opted in for the past 14 days."
+     }
+    }
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "AndMate",
+     "item": "https://andmate.app/en"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Answers",
+     "item": "https://andmate.app/answers/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "The 12 testers, 14 days rule",
+     "item": "https://andmate.app/answers/google-play-12-testers-14-days"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/andmate.css">
+<link rel="stylesheet" href="/assets/answers.css">
+<script src="/assets/ga.js"></script>
+</head>
+<body class="lang-en">
+<header class="top"><div class="wrap"><a href="/en" class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="8.5" width="17" height="17" fill="none" stroke="#F2F3F5" stroke-width="1.6"/><rect x="9" y="2" width="17" height="17" fill="#D4F55A"/></svg><span>AndMate</span></a>
+<nav class="menu" aria-label="Main menu"><a href="/guide.en" class="navi">Release guide</a><a href="/browse.en" class="navi">Browse</a><a href="/answers/" class="navi on" aria-current="page">Answers</a><a href="/help.en" class="navi">Help</a></nav>
+<div class="who"><a href="/en" class="btn sm">Get started</a></div></div></header>
+<main class="wrap">
+<article class="ans">
+<p class="ans-crumb"><a href="/en">AndMate</a> › <a href="/answers/">Answers</a></p>
+<div class="today"><span class="sq" aria-hidden="true"></span>Google Play closed testing</div>
+<h1>Google Play's 12 testers, 14 days rule, explained</h1>
+<p class="deck">New Google Play personal developer accounts must run a closed test with at least 12 testers opted in for 14 days in a row before going to production. What counts, what doesn't, and the fastest way through.</p>
+<p class="stamp">Updated December 5, 2026</p>
+<section class="panel tldr" aria-label="Short answer"><span class="label">Short answer</span><p>If your personal Google Play developer account was created after <b>November 13, 2023</b>, you can't publish to production right away. You first run a <b>closed test</b> with at least <b>12 testers</b> who stay opted in for at least <b>14 days in a row</b>. Then you apply for production access from the Play Console Dashboard.</p></section>
+<h2>Who has to do this</h2>
+<p>Google's rule covers <b>personal</b> developer accounts created after November 13, 2023. If you made your account before that date, or you publish from an organization account, this page probably isn't about you.</p>
+
+<h2>What counts</h2>
+<ul>
+<li><b>Only a closed test counts.</b> Internal testing is a good first step, but its days don't count toward the requirement.</li>
+<li><b>At least 12 testers must be opted in when you apply</b>, and each of them must have stayed opted in for the 14 days before that.</li>
+<li><b>The 14 days are per tester and continuous.</b> If someone opts out and back in, their 14 days start over. Someone who leaves after 10 days doesn't count.</li>
+<li><b>Google also looks at engagement.</b> The application asks how testers used the app, and a test where nobody opened the app is a common reason to be asked for more testing.</li>
+</ul>
+
+<h2>The steps</h2>
+<ol class="steps">
+<li><b>Create a closed testing track</b>Add testers by email list or by a Google Group. A group is easier: anyone who joins it can opt in. See <a href="closed-testing-google-group">using a Google Group as your tester list</a>.</li>
+<li><b>Publish a release to that track</b>The opt-in link only works once the release has passed review and shows as published.</li>
+<li><b>Get testers to opt in and install</b>Each tester opens the opt-in link, taps <i>Become a tester</i>, and installs the app from Google Play with the same Google account.</li>
+<li><b>Keep 12 or more opted in for 14 days</b>Aim for 14 or 15, because a few people always drop out. Ask testers to use the main features and send you feedback.</li>
+<li><b>Apply for production access</b>Play Console → Dashboard → <i>Apply for production</i>. You answer questions about your test, your app and your readiness. Review usually takes 7 days or less. See <a href="production-access-questions">how to answer the questions</a>.</li>
+</ol>
+
+<h2>Where people get stuck</h2>
+<ul>
+<li><b>Finding 12 people who actually stay for 14 days.</b> Friends join, then uninstall on day 5. See <a href="how-to-find-12-testers">how to find 12 testers</a>.</li>
+<li><b>Testers who joined but don't count.</b> Usually a different Google account, or they joined the group but never tapped <i>Become a tester</i>. See <a href="closed-testing-testers-not-counting">why testers aren't counting</a>.</li>
+<li><b>Being asked for more testing.</b> See <a href="production-access-rejected">what to do if production access isn't approved</a>.</li>
+</ul>
+<section class="panel cta" aria-label="AndMate">
+<h2>Get your 12 testers by testing back</h2>
+<p>AndMate is a free test swap for this exact rule. Developers who need testers test each other's apps. You join one Google Group once, test apps that need testers, and other developers test yours. The AndMate Android app checks installs and counts each tester's 14 days.</p>
+<div class="cta-row"><a href="/en" class="btn">Start free on AndMate<span aria-hidden="true">→</span></a><a href="/browse.en" class="btn2">See apps looking for testers</a></div>
+</section>
+<h2>FAQ</h2>
+<dl class="faq">
+<dt>Is it 12 or 20 testers?</dt><dd>Older posts mention 20. Google's current help page says at least 12 testers opted in for at least 14 days in a row.</dd>
+<dt>Does internal testing count toward the 14 days?</dt><dd>No. Only a closed test counts. Internal testing is optional and a good place to check your build first.</dd>
+<dt>Do the 14 days have to be in a row?</dt><dd>Yes. Each tester has to stay opted in continuously. If a tester opts out and back in, their count starts again.</dd>
+<dt>Can I apply as soon as day 14 ends?</dt><dd>Yes, as long as 12 or more testers are still opted in and each has been opted in for the past 14 days.</dd>
+</dl>
+<nav class="ans-more" aria-label="More answers"><ul>
+<li><a href="how-to-find-12-testers">How to find 12 testers<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-testers-not-counting">Why testers aren't counting<span aria-hidden="true">→</span></a></li>
+<li><a href="production-access-rejected">Production access not approved<span aria-hidden="true">→</span></a></li>
+<li><a href="production-access-questions">Answering the production access questions<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-google-group">Google Group as your tester list<span aria-hidden="true">→</span></a></li>
+</ul></nav>
+<p class="ans-src">Based on Google's Play Console Help: <a href="https://support.google.com/googleplay/android-developer/answer/14151465" rel="noopener">App testing requirements for new personal developer accounts</a> and <a href="https://support.google.com/googleplay/android-developer/answer/9845334" rel="noopener">Set up an open, closed, or internal test</a>. Rules can change, so check there before you apply. AndMate is run by an individual developer and is not affiliated with Google.</p>
+</article>
+</main>
+<footer class="wrap foot"><span class="mono">© 2026 AndMate</span><span><a href="/guide.en">Release guide</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="/help.en">Help</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="/terms.en">Terms</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="/privacy.en">Privacy</a><span class="langs" translate="no"><a href="/" lang="ko" hreflang="ko">한국어</a></span></span></footer>
+</body>
+</html>

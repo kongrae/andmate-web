@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0B0C0E">
+<title>Use a Google Group as your closed testing tester list · AndMate</title>
+<meta name="description" content="Instead of collecting tester emails, add a Google Group to your closed testing track. How to set it up, the settings that matter, and the mistakes that stop testers from joining.">
+<!-- 이 파일은 scripts/build-answers.js가 만든다. 고칠 때는 그 파일을 고치고 다시 돌린다 -->
+<link rel="canonical" href="https://andmate.app/answers/closed-testing-google-group">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AndMate">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://andmate.app/answers/closed-testing-google-group">
+<meta property="og:title" content="Use a Google Group as your closed testing tester list · AndMate">
+<meta property="og:description" content="Instead of collecting tester emails, add a Google Group to your closed testing track. How to set it up, the settings that matter, and the mistakes that stop testers from joining.">
+<meta property="og:image" content="https://andmate.app/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "headline": "Use a Google Group as your closed testing tester list",
+   "description": "Instead of collecting tester emails, add a Google Group to your closed testing track. How to set it up, the settings that matter, and the mistakes that stop testers from joining.",
+   "inLanguage": "en",
+   "datePublished": "2026-12-05",
+   "dateModified": "2026-12-05",
+   "mainEntityOfPage": "https://andmate.app/answers/closed-testing-google-group",
+   "author": {
+    "@type": "Organization",
+    "name": "AndMate",
+    "url": "https://andmate.app/en"
+   },
+   "publisher": {
+    "@type": "Organization",
+    "name": "AndMate",
+    "url": "https://andmate.app/en"
+   },
+   "image": "https://andmate.app/assets/og.png"
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Is there a limit on group size?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. Google's help page says there is no limit on the number of users in a Google Group used for testing."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Do testers have to join the group before opting in?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. Only members of the groups on your track can join the test."
+     }
+    }
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "AndMate",
+     "item": "https://andmate.app/en"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Answers",
+     "item": "https://andmate.app/answers/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Google Group as your tester list",
+     "item": "https://andmate.app/answers/closed-testing-google-group"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/andmate.css">
+<link rel="stylesheet" href="/assets/answers.css">
+<script src="/assets/ga.js"></script>
+</head>
+<body class="lang-en">
+<header class="top"><div class="wrap"><a href="/en" class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="8.5" width="17" height="17" fill="none" stroke="#F2F3F5" stroke-width="1.6"/><rect x="9" y="2" width="17" height="17" fill="#D4F55A"/></svg><span>AndMate</span></a>
+<nav class="menu" aria-label="Main menu"><a href="/guide.en" class="navi">Release guide</a><a href="/browse.en" class="navi">Browse</a><a href="/answers/" class="navi on" aria-current="page">Answers</a><a href="/help.en" class="navi">Help</a></nav>
+<div class="who"><a href="/en" class="btn sm">Get started</a></div></div></header>
+<main class="wrap">
+<article class="ans">
+<p class="ans-crumb"><a href="/en">AndMate</a> › <a href="/answers/">Answers</a></p>
+<div class="today"><span class="sq" aria-hidden="true"></span>Google Play closed testing</div>
+<h1>Use a Google Group as your closed testing tester list</h1>
+<p class="deck">Instead of collecting tester emails, add a Google Group to your closed testing track. How to set it up, the settings that matter, and the mistakes that stop testers from joining.</p>
+<p class="stamp">Updated December 5, 2026</p>
+<section class="panel tldr" aria-label="Short answer"><span class="label">Short answer</span><p>Instead of collecting emails one by one, create a Google Group and add its address (<code>name@googlegroups.com</code>) as your closed test's tester list. Anyone who joins the group can opt in. There is no size limit on a group.</p></section>
+<h2>Set it up</h2>
+<ol class="steps">
+<li><b>Create a group</b>On groups.google.com, create a group. Its address looks like <code>yourapp-testers@googlegroups.com</code>.</li>
+<li><b>Choose who can join</b>Letting anyone join is simplest. If you require approval, check requests every day or testers will wait.</li>
+<li><b>Hide the member list</b>Set who can see members to owners only, so testers' emails stay private.</li>
+<li><b>Add it to your track</b>Play Console → your closed testing track → <i>Testers</i> → Google Groups, enter the group address, and save.</li>
+<li><b>Share the opt-in link</b>Testers join the group first, then open the opt-in link and tap <i>Become a tester</i>.</li>
+</ol>
+
+<h2>Mistakes that block testers</h2>
+<ul>
+<li>Sharing only the group link. Joining the group isn't opting in.</li>
+<li>Joining with a different account from the one in their Play Store.</li>
+<li>Forgetting to save the track after adding the group.</li>
+</ul>
+<section class="panel cta" aria-label="AndMate">
+<h2>One group for every app</h2>
+<p>On AndMate, every app adds the same AndMate Google Group. Testers join once and can test any app on the list, so you skip the "please join my group" step entirely.</p>
+<div class="cta-row"><a href="/en" class="btn">Start free on AndMate<span aria-hidden="true">→</span></a><a href="/browse.en" class="btn2">See apps looking for testers</a></div>
+</section>
+<h2>FAQ</h2>
+<dl class="faq">
+<dt>Is there a limit on group size?</dt><dd>No. Google's help page says there is no limit on the number of users in a Google Group used for testing.</dd>
+<dt>Do testers have to join the group before opting in?</dt><dd>Yes. Only members of the groups on your track can join the test.</dd>
+</dl>
+<nav class="ans-more" aria-label="More answers"><ul>
+<li><a href="google-play-12-testers-14-days">The 12 testers, 14 days rule<span aria-hidden="true">→</span></a></li>
+<li><a href="how-to-find-12-testers">How to find 12 testers<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-testers-not-counting">Why testers aren't counting<span aria-hidden="true">→</span></a></li>
+<li><a href="production-access-rejected">Production access not approved<span aria-hidden="true">→</span></a></li>
+<li><a href="production-access-questions">Answering the production access questions<span aria-hidden="true">→</span></a></li>
+</ul></nav>
+<p class="ans-src">Based on Google's Play Console Help: <a href="https://support.google.com/googleplay/android-developer/answer/14151465" rel="noopener">App testing requirements for new personal developer accounts</a> and <a href="https://support.google.com/googleplay/android-developer/answer/9845334" rel="noopener">Set up an open, closed, or internal test</a>. Rules can change, so check there before you apply. AndMate is run by an individual developer and is not affiliated with Google.</p>
+</article>
+</main>
+<footer class="wrap foot"><span class="mono">© 2026 AndMate</span><span><a href="/guide.en">Release guide</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="/help.en">Help</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="/terms.en">Terms</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="/privacy.en">Privacy</a><span class="langs" translate="no"><a href="/" lang="ko" hreflang="ko">한국어</a></span></span></footer>
+</body>
+</html>
