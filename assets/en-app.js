@@ -492,6 +492,8 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '14일 채운 사람': 'Completed 14 days',
   '챙길 사람': 'Need a nudge',
   '폰에서 안 보임': 'Not on phone',
+  '스토어에서 안 보임': 'Can\'t see in store',
+  '{d}에 테스터가 알렸어요 · 테스트 트랙에 안드메이트 그룹이 있는지 확인해 주세요': 'Reported by the tester on {d} · Check that the AndMate group is on your test track',
   '본인 체크': 'Self-checked',
   '{d}부터 테스터 폰에서 이 앱이 안 보여요': "Not on the tester's phone since {d}",
   '폰 앱이 설치를 못 봤어요 · 테스터가 직접 체크했어요': "The phone app hasn't seen the install · the tester checked it",

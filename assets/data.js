@@ -99,7 +99,7 @@ window.ANDMATE = {
       { who: '달', joined_at: '2026-11-27T11:00:00+09:00', state: 'todo', days: 0, commented: false, care: true, kept: 0, quits: 0 },
       { who: '하람', joined_at: '2026-11-28T10:00:00+09:00', state: 'keeping', days: 3, commented: false, care: false, kept: 9, quits: 0, version: '1.1.0' },
       { who: '윤슬', joined_at: '2026-11-29T10:00:00+09:00', state: 'keeping', days: 2, commented: false, care: false, kept: 2, quits: 0, version: '1.2.0' },
-      { who: '새벽', joined_at: '2026-11-30T09:00:00+09:00', state: 'todo', days: 0, commented: false, care: false, kept: 1, quits: 0 },
+      { who: '새벽', joined_at: '2026-11-30T09:00:00+09:00', state: 'todo', days: 0, commented: false, care: false, kept: 1, quits: 0, blocked_at: '2026-12-01T10:20:00+09:00' },
       { who: '이슬', joined_at: '2026-11-30T10:00:00+09:00', state: 'keeping', days: 1, commented: false, care: false, kept: 6, quits: 0 },
       { who: '노을', joined_at: '2026-11-30T11:00:00+09:00', state: 'keeping', days: 1, commented: false, care: false, kept: 4, quits: 0 },
       { who: '다래', joined_at: '2026-11-30T12:00:00+09:00', state: 'keeping', days: 1, commented: false, care: false, kept: 7, quits: 0 },

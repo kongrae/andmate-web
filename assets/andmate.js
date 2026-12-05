@@ -2222,7 +2222,7 @@
       return [body, gatherPic(2, 3, todo, '설치 전')];
     }
     function stop7() {
-      const care = people.filter((p) => p.care || p.install === 'missing').length;
+      const care = people.filter((p) => p.care || p.install === 'missing' || p.blocked_at).length;
       const retest = r.status === 'retest';
       const n = retest ? people.filter((p) => p.round_days != null && p.round_days >= 14).length : r.done;
       const body = `<div class="as-big"><div><div class="label">${tr(retest ? '다시 신청(예상)' : '신청 가능일')}</div>`
@@ -2421,7 +2421,9 @@
       ? `<span class="chip care" title="${esc(tr('{d}부터 테스터 폰에서 이 앱이 안 보여요', { d: mdDot(new Date(p.missing_at)) }))}">${tr('폰에서 안 보임')}</span>`
       : p.install === 'self'
       ? `<span class="chip care" style="color:var(--muted)" title="${esc(tr('폰 앱이 설치를 못 봤어요 · 테스터가 직접 체크했어요'))}">${tr('본인 체크')}</span>`
-      : '');
+      : '')
+      // 테스터가 '스토어에서 안 보여요'를 알림(폰 앱, 2026-12-05). 설치 전일 때만 온다
+      + (p.blocked_at ? `<span class="chip care" title="${esc(tr('{d}에 테스터가 알렸어요 · 테스트 트랙에 안드메이트 그룹이 있는지 확인해 주세요', { d: mdDot(new Date(p.blocked_at)) }))}">${tr('스토어에서 안 보임')}</span>` : '');
     function drawPeople() {
       // 위 '참여한 사람'과 같게 그만둔 사람은 빼고 세고, 있으면 뒤에 따로 적는다(2026-12-03 점검: 13 vs 12)
       const quitN = ps.filter((p) => p.state === 'quit').length;
@@ -3127,7 +3129,7 @@
   // 서버 ops_overview()가 센 숫자를 그린다(날은 한국 시간으로 끊는다). 운영자가 아니면(42501) 내 앱으로 돌려보낸다.
   // 열어 둔 동안 1분마다 다시 읽는다. 예시 모드는 data.js의 ops를 쓴다.
   const OPS_KIND = { signup: '가입', app: '앱 등록', recruit: '모집 시작', join: '테스터 신청', became: '테스터 되기', installed: '설치 확인', done: '14일 채움', quit: '그만둠', comment: '한 줄 의견', inquiry: '문의' };
-  const OPS_TOPIC = { join: '참여·설치', poomasi: '품앗이 계산', apps: '내 앱·신청서', other: '그 밖에' }; // help.html 문의 주제와 같은 이름
+  const OPS_TOPIC = { join: '참여·설치', poomasi: '품앗이 계산', apps: '내 앱·신청서', other: '그 밖에', report: '앱 신고' }; // help.html 문의 주제와 같은 이름
   async function initOps() {
     const kind = (k) => OPS_KIND[k] || esc(k);
     const topic = (t) => OPS_TOPIC[t] || esc(t || '');
