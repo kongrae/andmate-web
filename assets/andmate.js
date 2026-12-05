@@ -179,6 +179,8 @@
         + '<div class="who-row"><input class="field" id="who-name" maxlength="30" autocomplete="nickname" translate="no"><button type="submit" class="btn sm">저장</button></div>'
         + '<p class="hint">둘러보기·출시 진행에 이 이름이 보여요</p>'
         + `<div class="kv"><span class="label">로그인</span><span class="mono" translate="no">${esc(email)}</span></div>`
+        // 새 앱 알림 켜고 끄기(2026-12-05): 알림은 폰 앱으로 간다. 폰 앱 '내 기록'에도 같은 스위치가 있다
+        + '<label class="kv who-chk"><span class="label">새 앱 알림 · 폰 앱</span><input type="checkbox" id="who-newapps"></label>'
         + '<a href="./" class="who-out" data-action="signout">로그아웃</a></form>'
       : '';
     top.innerHTML = `<div class="wrap"><a href="./" class="logo">${LOGO}<span>AndMate</span></a>`
@@ -196,7 +198,22 @@
       const open = p.hidden;
       p.hidden = !open;
       b.setAttribute('aria-expanded', String(open));
-      if (open) { input.value = myName(); input.focus(); input.select(); }
+      if (open) { input.value = myName(); input.focus(); input.select(); if (news) news.checked = live ? !me || me.notify_new_apps !== false : D.me.notify_new_apps !== false; }
+    });
+    const news = $('#who-newapps');
+    if (news) news.addEventListener('change', async () => {
+      const on = news.checked;
+      news.disabled = true;
+      try {
+        if (live) { await run(sb.rpc('set_new_app_notice', { p_on: on })); if (me) me.notify_new_apps = on; }
+        else D.me.notify_new_apps = on;
+        toast(tr(on ? '새 앱 알림을 켰어요' : '새 앱 알림을 껐어요'));
+      } catch (err) {
+        news.checked = !on;
+        toast(saveError(err, '저장'));
+      } finally {
+        news.disabled = false;
+      }
     });
     document.addEventListener('click', (e) => { if (!p.hidden && !p.contains(e.target) && !b.contains(e.target)) close(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !p.hidden) { close(); b.focus(); } });
@@ -261,7 +278,8 @@
   const APP_COLS = 'id, name, package_name, intro, page_ok_at'; // page_ok_at: 앱 주인이 내 테스트 페이지를 확인한 때(확인해야 모집이 시작된다)
   const api = {
     // lang: 서버에 적힌 화면 언어(알림·오류 문구용). 서버에 lang 칸이 아직 없으면 빼고 다시 읽는다.
-    profile: () => run(sb.from('profiles').select('name, email, group_joined_at, lang').eq('id', user.id).maybeSingle())
+    profile: () => run(sb.from('profiles').select('name, email, group_joined_at, lang, notify_new_apps').eq('id', user.id).maybeSingle())
+      .catch(() => run(sb.from('profiles').select('name, email, group_joined_at, lang').eq('id', user.id).maybeSingle()))
       .catch(() => run(sb.from('profiles').select('name, email, group_joined_at').eq('id', user.id).maybeSingle())),
     myApps: () => run(sb.rpc('my_apps')), // 테스터 수, 신청 가능일까지 서버가 센다
     poomasi: () => run(sb.rpc('my_poomasi')),
@@ -512,8 +530,10 @@
       + `<div style="display:flex;align-items:center;gap:12px"><span class="tile">${tileOf(b.app)}</span><div style="min-width:0">`
       + `<b translate="no" style="display:block;font-size:17px;line-height:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(b.app)}</b>`
       + `<div class="muted" style="font-size:13px;line-height:18px">${mine ? `${trc('내 앱', 'one')} · ${since(b.started_at)}` : tr('{owner}님 앱 · {since}', { owner: own(b.owner), since: since(b.started_at) })}</div></div>`
-      + `${b.testers === 0 ? `<span class="chip care first">${tr('첫 테스터')}</span>` : ''}</div>`
-      + `<div style="margin-top:18px">${seatBar(b.seats, b.testers, { lime })}</div>`
+      + `${b.joined ? `<span class="chip first joined">${tr('참여 중')}</span>` : b.testers === 0 ? `<span class="chip care first">${tr('첫 테스터')}</span>` : ''}</div>`
+      // 앱 소개 첫 줄(2026-12-05 스몰뎁 비교: 카드만 보고 무슨 앱인지 알게). 없는 앱도 한 줄 높이는 비워 둬서 막대가 나란하다
+      + `<p class="card-intro" translate="no">${esc(String(b.intro || '').split('\n')[0])}</p>`
+      + `<div style="margin-top:12px">${seatBar(b.seats, b.testers, { lime })}</div>`
       + '<div style="margin-top:10px;display:flex;justify-content:space-between;align-items:baseline">'
       + `<span class="mono" style="font-size:14px"><span style="color:${color}">${b.testers}</span><span class="dim">/${b.seats}</span></span>`
       + `<b style="font-size:14px;color:${color}">${left > 0 ? tr('{n}자리 남음', { n: left }) : tr('다 찼어요')}</b></div>`
@@ -806,7 +826,7 @@
           body: '<ol class="rg-ol">'
             + li(1, t(tr('먼저 해 주기'), tr('내 앱을 아직 안 한 사람의 앱에 참여하면 그 사람이 해 줘요')) + go('browse', '둘러보기'))
             + li(2, t(tr('밖에 알리기'), tr('이 주소를 보내면 바로 참여 화면이 열려요'))
-              + (link ? `<div class="rg-addr"><div class="field mono" translate="no">${esc(link)}</div><button type="button" class="btn2" data-share title="${esc(tr('복사'))}">${COPY}<span>${tr('복사')}</span></button></div>` : ''))
+              + (link ? `<div class="rg-addr"><div class="field mono" translate="no">${esc(link)}</div><button type="button" class="btn2" data-copylink title="${esc(tr('주소 복사'))}">${COPY}<span>${tr('주소 복사')}</span></button></div><button type="button" class="btn2 sm rg-post" data-share>${COPY}${tr('모집 글 복사')}</button>` : ''))
             + li(3, t(tr('설치 전인 사람 챙기기'), tr('출시 진행의 참여자 표에서 봐요')))
             + '</ol>' + next('출시 진행 열기'),
           // 2번 주소를 열면 보이는 참여 화면
@@ -897,9 +917,9 @@
       if (!it) return;
       verifyOpen(e, rail, it.x.pkg || '');
       const a = it.x;
-      if (e.target.closest('[data-share]')) {
+      if (e.target.closest('[data-share], [data-copylink]')) {
         const link = new URL(`app?r=${encodeURIComponent(a.request_id)}`, location.href).href;
-        copyText(shareText({ name: a.name }, { seats: a.seats || 20, testers: a.joined || 0 }, link));
+        copyText(e.target.closest('[data-copylink]') ? link : shareText({ name: a.name }, { seats: a.seats || 20, testers: a.joined || 0 }, link));
         return;
       }
       const b = e.target.closest('[data-act]');
@@ -1354,6 +1374,11 @@
       if (r.top < 0 || r.top > innerHeight - 160) $('#s' + n).scrollIntoView({ block: 'start' });
       if (n === 1 && !name.value.trim()) name.focus({ preventScroll: true });
     }
+    // 플레이 주소를 붙여 넣으면 패키지명만 남긴다(2026-12-05 스몰뎁 비교): …/details?id=kr.x.y · …/apps/testing/kr.x.y
+    pkg.addEventListener('input', () => {
+      const m = pkg.value.match(/[?&]id=([A-Za-z0-9._]+)/) || pkg.value.match(/\/apps\/(?:testing|internaltest\/\d+)\/([A-Za-z0-9._]+)/);
+      if (m) pkg.value = m[1];
+    });
     [name, pkg, intro].forEach((el) => el.addEventListener('input', update));
     [name, pkg].forEach((el) => el.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('#next1').click(); }
@@ -2101,7 +2126,8 @@
     const li = (n, html, ok) => `<li${ok ? ' class="ok"' : ''}><span class="mk mono">${ok ? '✓' : n}</span><div class="grow">${html}</div></li>`;
     const t = (x, sub) => `<div class="t">${x}</div>${sub ? `<div class="s">${sub}</div>` : ''}`;
     const addr = () => `<div class="rg-addr"><div class="field mono" translate="no">${esc(link)}</div>`
-      + `<button type="button" class="btn2" data-share title="${esc(tr('복사'))}">${COPY}<span>${tr('복사')}</span></button></div>`;
+      + `<button type="button" class="btn2" data-copylink title="${esc(tr('주소 복사'))}">${COPY}<span>${tr('주소 복사')}</span></button></div>`
+      + `<button type="button" class="btn2 sm rg-post" data-share>${COPY}${tr('모집 글 복사')}</button>`; // 주소 옆 그림 단추는 주소만, 이 단추는 모집 글(2026-12-05)
     const meter = (label, n, lime) => `<div class="as-meter"><div class="rg-sub"><span class="flabel">${tr(label)}</span><span class="mono">${n}<span class="dim">/12</span></span></div>`
       + `<div class="as-bar"><i${lime ? ' class="l"' : ''} style="width:${(Math.min(n, 12) / 12 * 100).toFixed(1)}%"></i></div></div>`;
     // 출시 예상(남은 정거장 줄): 신청 가능일 + 심사 보통 7일 + 정식 출시 몇 시간~7일
@@ -2359,7 +2385,8 @@
     const rail = $('#as-rail');
     rail.addEventListener('click', (e) => {
       verifyOpen(e, rail, pkg);
-      if (e.target.closest('[data-share]')) copyText(shareText(app, r, link));
+      if (e.target.closest('[data-copylink]')) copyText(link);
+      else if (e.target.closest('[data-share]')) copyText(shareText(app, r, link));
     });
     $('#as-pic').addEventListener('click', (e) => verifyOpen(e, rail, pkg));
     rail.addEventListener('change', async (e) => {
@@ -2411,7 +2438,8 @@
         return `<div class="ptr row${p.state === 'quit' ? ' off' : ''}" role="row">`
           + `<div role="cell" class="who">${own(p.who)}${p.care ? `<span class="chip care">${tr('챙길 사람')}</span>` : ''}${installMark(p)}</div>`
           + `<span role="cell" class="sub">${md(new Date(p.joined_at))}</span>`
-          + `<span role="cell"><span class="chip" style="color:${st.color}">${tr(st.label)}</span></span>`
+          // 설치된 버전(2026-12-05): 폰 앱이 본 버전 이름. 새 버전을 올렸을 때 누가 받았는지 보인다
+          + `<span role="cell" class="pvst"><span class="chip" style="color:${st.color}">${tr(st.label)}</span>${p.version ? `<span class="mono pver" translate="no" title="${esc(tr('설치된 버전'))}">${esc(/^v/i.test(p.version) ? p.version : 'v' + p.version)}</span>` : ''}</span>`
           + `<div role="cell">${days}</div>`
           + `<span role="cell" style="font-size:14px;color:${p.commented ? 'var(--lime)' : 'var(--dim)'}"><span class="ml">${tr('의견')}</span>${p.commented ? '✓' : '—'}</span>`
           + `<span role="cell" class="rec"><span class="ml">${tr('약속 기록')}</span><span class="rec-k">${tr('14일 채움')}</span> <span class="mono" style="color:var(--text-2)">${p.kept}</span>${p.quits ? ` <span class="dim">${tr('· 그만둠 {n}', { n: p.quits })}</span>` : ''}</span></div>`;
@@ -2549,8 +2577,11 @@
         + `<div class="dstat"><span class="mono">${A.testers}<span>/${A.seats}</span></span><b>${tr(!A.open ? (A.started_at ? '모집 끝' : '시작 전') : left > 0 ? tr('{n}자리 남음', { n: left }) : '다 찼어요')}</b></div>`
         + `<div style="margin-top:14px">${seatBar(A.seats, A.testers, { big: true, dims: true })}</div>`
         + '<div class="kvs">'
+        // 참여한 사람 중 설치까지 확인된 사람(2026-12-05 스몰뎁 비교: 실제로 돌아가는지 숫자로). 옛 서버라 칸이 없으면 줄을 뺀다
+        + (A.installed === undefined ? ''
+          : `<div class="kv"><span class="label">설치한 사람</span><span>${tr('<span class="mono">{i}</span>명 · 설치 전 <span class="mono">{t}</span>명', { i: A.installed, t: Math.max(A.testers - A.installed, 0) })}</span></div>`)
         + `<div class="kv"><span class="label">구글 기준 12명까지</span><span>${toGoogle ? tr('<span class="mono">{n}</span>명 더', { n: toGoogle }) : tr('다 모였어요')}</span></div>`
-        + `<div class="kv"><span class="label">${tr('{owner}님 약속 기록', { owner: A.mine ? ownMe() : own(A.owner) })}</span><span>${tr('14일 채움 <span class="mono">{k}</span> · 그만둠 <span class="mono">{q}</span>', { k: A.kept, q: A.quit })}</span></div>`
+        + `<div class="kv${A.installed === undefined ? '' : ' kv-span'}"><span class="label">${tr('{owner}님 약속 기록', { owner: A.mine ? ownMe() : own(A.owner) })}</span><span>${tr('14일 채움 <span class="mono">{k}</span> · 그만둠 <span class="mono">{q}</span>', { k: A.kept, q: A.quit })}</span></div>`
         // 받은 만큼 갚는 사람인지(2026-12-03 사용자 '그렇게 추가해줘'). 옛 서버라 칸이 없으면 줄을 뺀다.
         + (A.received === undefined ? ''
           : `<div class="kv kv-span"><span class="label">${tr('{owner}님 품앗이', { owner: A.mine ? ownMe() : own(A.owner) })}`

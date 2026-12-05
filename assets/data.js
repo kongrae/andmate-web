@@ -92,13 +92,13 @@ window.ANDMATE = {
     app: { id: 'sample', name: '물 한 잔', package_name: 'kr.sample.water' },
     request: { id: 'sample', status: 'recruiting', seats: 20, keep_open: false, started_at: '2026-11-24T10:00:00+09:00', applied_at: null, testers: 12, done: 0, ready_on: '2026-12-14T10:00:00+09:00' },
     participants: [
-      { who: '나무', joined_at: '2026-11-24T10:00:00+09:00', state: 'keeping', days: 6, commented: true, care: false, kept: 12, quits: 0 },
-      { who: '바다', joined_at: '2026-11-25T10:00:00+09:00', state: 'keeping', days: 6, commented: true, care: false, kept: 8, quits: 0 },
+      { who: '나무', joined_at: '2026-11-24T10:00:00+09:00', state: 'keeping', days: 6, commented: true, care: false, kept: 12, quits: 0, version: '1.2.0' },
+      { who: '바다', joined_at: '2026-11-25T10:00:00+09:00', state: 'keeping', days: 6, commented: true, care: false, kept: 8, quits: 0, version: '1.2.0' },
       { who: '해', joined_at: '2026-11-26T10:00:00+09:00', state: 'keeping', days: 5, commented: false, care: false, kept: 3, quits: 1, install: 'self' },
       { who: '구름', joined_at: '2026-11-27T10:00:00+09:00', state: 'keeping', days: 4, commented: true, care: false, kept: 5, quits: 0, install: 'missing', missing_at: '2026-12-02T09:00:00+09:00' },
       { who: '달', joined_at: '2026-11-27T11:00:00+09:00', state: 'todo', days: 0, commented: false, care: true, kept: 0, quits: 0 },
-      { who: '하람', joined_at: '2026-11-28T10:00:00+09:00', state: 'keeping', days: 3, commented: false, care: false, kept: 9, quits: 0 },
-      { who: '윤슬', joined_at: '2026-11-29T10:00:00+09:00', state: 'keeping', days: 2, commented: false, care: false, kept: 2, quits: 0 },
+      { who: '하람', joined_at: '2026-11-28T10:00:00+09:00', state: 'keeping', days: 3, commented: false, care: false, kept: 9, quits: 0, version: '1.1.0' },
+      { who: '윤슬', joined_at: '2026-11-29T10:00:00+09:00', state: 'keeping', days: 2, commented: false, care: false, kept: 2, quits: 0, version: '1.2.0' },
       { who: '새벽', joined_at: '2026-11-30T09:00:00+09:00', state: 'todo', days: 0, commented: false, care: false, kept: 1, quits: 0 },
       { who: '이슬', joined_at: '2026-11-30T10:00:00+09:00', state: 'keeping', days: 1, commented: false, care: false, kept: 6, quits: 0 },
       { who: '노을', joined_at: '2026-11-30T11:00:00+09:00', state: 'keeping', days: 1, commented: false, care: false, kept: 4, quits: 0 },
@@ -120,14 +120,14 @@ window.ANDMATE = {
 
   // 둘러보기 (서버 public_browse()와 같은 모양, 모자란 순)
   browse: [
-    { request_id: 's1', app: '알람 메모', owner: '바다', seats: 15, keep_open: false, started_at: '2026-11-29T10:00:00+09:00', testers: 1 },
-    { request_id: 's2', app: '단어 카드', owner: '해', seats: 20, keep_open: false, started_at: '2026-11-29T09:00:00+09:00', testers: 3 },
-    { request_id: 's3', app: '오늘 뭐 먹지', owner: '가을', seats: 20, keep_open: false, started_at: '2026-11-28T10:00:00+09:00', testers: 5 },
-    { request_id: 's4', app: '식물 물주기', owner: '구름', seats: 30, keep_open: false, started_at: '2026-11-27T10:00:00+09:00', testers: 7 },
+    { request_id: 's1', app: '알람 메모', owner: '바다', seats: 15, keep_open: false, started_at: '2026-11-29T10:00:00+09:00', testers: 1, intro: '알람마다 메모를 붙여 두고, 울릴 때 같이 보여 주는 앱이에요.' },
+    { request_id: 's2', app: '단어 카드', owner: '해', seats: 20, keep_open: false, started_at: '2026-11-29T09:00:00+09:00', testers: 3, intro: '하루 열 장씩 넘기며 외우는 영어 단어 카드예요.' },
+    { request_id: 's3', app: '오늘 뭐 먹지', owner: '가을', seats: 20, keep_open: false, started_at: '2026-11-28T10:00:00+09:00', testers: 5, intro: '점심 메뉴가 고민될 때 버튼 한 번으로 골라 주는 앱이에요. 회사 근처 식당을 저장해 두고 룰렛처럼 돌려요.' },
+    { request_id: 's4', app: '식물 물주기', owner: '구름', seats: 30, keep_open: false, started_at: '2026-11-27T10:00:00+09:00', testers: 7, joined: true, intro: '화분마다 물 주는 날을 알려 줘요.' },
     { request_id: 's5', app: '가계부 한 줄', owner: '달', seats: 15, keep_open: false, started_at: '2026-11-25T10:00:00+09:00', testers: 10 },
-    { request_id: 's6', app: '타자 연습', owner: '하람', seats: 20, keep_open: false, started_at: '2026-11-24T10:00:00+09:00', testers: 11 },
+    { request_id: 's6', app: '타자 연습', owner: '하람', seats: 20, keep_open: false, started_at: '2026-11-24T10:00:00+09:00', testers: 11, intro: '짧은 글을 따라 치며 타자 속도를 재요.' },
     // 내 앱(하늘의 물 한 잔): 둘러보기에서 누르면 진행판으로 간다(2026-12-04 B)
-    { request_id: 'sample', app: '물 한 잔', owner: '하늘', seats: 20, keep_open: false, started_at: '2026-11-24T10:00:00+09:00', testers: 12 },
+    { request_id: 'sample', app: '물 한 잔', owner: '하늘', seats: 20, keep_open: false, started_at: '2026-11-24T10:00:00+09:00', testers: 12, intro: '물 마신 잔 수를 하루 목표와 함께 적어요.' },
   ],
 
   // 앱 상세 (서버 public_app()과 같은 모양). 없는 앱은 둘러보기 줄로 만든다.
@@ -138,7 +138,7 @@ window.ANDMATE = {
       request_id: 's3', app: '오늘 뭐 먹지', owner: '가을', seats: 20, testers: 5, started_at: '2026-11-28T10:00:00+09:00',
       intro: '점심 메뉴가 고민될 때 버튼 한 번으로 골라 주는 앱이에요. 회사 근처 식당을 저장해 두고 룰렛처럼 돌려요.',
       note: '점심 한 번 돌려 보고, 고르기 어려웠던 점을 한 줄로 남겨 주세요.',
-      open: true, mine: false, app_id: null, kept: 6, quit: 0, received: 7, repaid: 5,
+      open: true, mine: false, app_id: null, installed: 3, kept: 6, quit: 0, received: 7, repaid: 5,
     },
     // 갚을 품앗이(나무)·갚는 중(별) 앱. 내 앱 품앗이 판과 테스터 모으기에서 누르면 온다.
     s7: {
