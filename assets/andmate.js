@@ -349,14 +349,14 @@
     const f = $('#foot');
     if (!f) return;
     const sep = '&nbsp;&nbsp;·&nbsp;&nbsp;';
-    // 영어 화면에는 영어 질문 페이지(answers/, 2026-12-05) 링크를 더한다. 한국어 짝은 없다
+    // 영어 화면에는 영어 질문 페이지(answers/, 2026-12-05), 한국어 화면에는 글(articles/, 2026-12-06) 링크를 더한다
     // 언어 바꾸기: 지금 언어는 밝게, 다른 쪽을 누르면 그 언어로 다시 연다(i18n.js를 안 부르는 ops.html에는 없다)
     const langs = window.AM_I18N
       ? `<span class="langs" translate="no">${[['ko', '한국어'], ['en', 'English']].map(([k, n]) => (k === window.AM_LANG
         ? `<b lang="${k}" aria-current="true">${n}</b>`
         : `<a href="?lang=${k}" lang="${k}" hreflang="${k}" data-action="setlang" data-to="${k}">${n}</a>`)).join(sep)}</span>`
       : '';
-    f.innerHTML = `<span class="mono">© 2026 AndMate</span><span><a href="guide">출시 가이드</a>${sep}<a href="help">도움말</a>${EN ? `${sep}<a href="/answers/">Answers</a>` : ''}${sep}<a href="help#ask">문의</a>${sep}<a href="terms">이용 약관</a>${sep}<a href="privacy">개인정보처리방침</a>${langs}</span>`;
+    f.innerHTML = `<span class="mono">© 2026 AndMate</span><span><a href="guide">출시 가이드</a>${sep}<a href="help">도움말</a>${sep}${EN ? '<a href="/answers/">Answers</a>' : '<a href="/articles/">글</a>'}${sep}<a href="help#ask">문의</a>${sep}<a href="terms">이용 약관</a>${sep}<a href="privacy">개인정보처리방침</a>${langs}</span>`;
   }
   const md = (d) => (window.AM_I18N ? window.AM_I18N.md(d) : `${d.getMonth() + 1}월 ${d.getDate()}일`);
   const mdDot = (d) => (EN ? md(d) : `${d.getMonth() + 1}.${two(d.getDate())}`);

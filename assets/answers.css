@@ -90,3 +90,7 @@
   .ans td[data-label]::before { content: attr(data-label) ' · '; color: var(--muted); font-size: 13px; }
   .ans td:first-child { font-size: 16px; margin-bottom: 4px; }
 }
+
+/* 한국어 글(articles/, 2026-12-06): 짧은 답 바로 아래에 첫 문단이 올 때의 틈, 제목 줄은 고르게 나눈다 */
+.tldr + p { margin-top: 28px; }
+.ans h1 { text-wrap: balance; }

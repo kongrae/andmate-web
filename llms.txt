@@ -58,6 +58,10 @@ Short answers about Google Play's closed testing rule for new personal developer
 - [How to answer Google Play's production access questions](https://andmate.app/answers/production-access-questions): the three parts of the form with example answers
 - [Use a Google Group as your closed testing tester list](https://andmate.app/answers/closed-testing-google-group): setup and common mistakes
 
+Articles in Korean:
+
+- [구글 플레이 테스터 12명, 어떻게 구할까? 네 가지 방법 비교](https://andmate.app/articles/find-12-testers): friends, community posts, paid services and test swaps compared (Korean)
+
 ## 페이지
 
 - [소개](https://andmate.app/): 서비스 소개와 이용 순서

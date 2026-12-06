@@ -99,6 +99,15 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/delete-account.en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/delete-account"/>
   </url>
+  <!-- 한국어 글(2026-12-06, scripts/build-articles.js가 만든다). 영어 짝은 아래 영어 질문 페이지라 주소를 따로 둔다 -->
+  <url>
+    <loc>https://andmate.app/articles/</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://andmate.app/articles/find-12-testers</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
   <!-- 영어 질문 페이지(2026-12-05, scripts/build-answers.js가 만든다). 한국어 짝이 없어 영어 주소 하나만 -->
   <url>
     <loc>https://andmate.app/answers/</loc>
