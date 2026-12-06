@@ -61,6 +61,7 @@ Short answers about Google Play's closed testing rule for new personal developer
 Articles in Korean:
 
 - [구글 플레이 테스터 12명, 어떻게 구할까? 네 가지 방법 비교](https://andmate.app/articles/find-12-testers): friends, community posts, paid services and test swaps compared (Korean)
+- [프로덕션 액세스 신청서, 어떻게 쓸까? 질문별 답 예시](https://andmate.app/articles/production-access-answers): the three parts of the production access form with short example answers (Korean)
 
 ## 페이지
 
