@@ -590,6 +590,10 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '모집 인원 · 할 말 고치기': 'Edit spots · note',
   '내 앱이에요 · 이 주소를 보내 테스터를 모아요': 'This is your app · Share this link to find testers',
   '내 앱이에요 · 지금은 모집 중이 아니에요': "This is your app · It isn't recruiting right now",
+  // 2026-12-07 남긴 두 가지: 내 앱 없이 테스트만 하는 사람의 오늘 · 로그인 전 다 찬 앱
+  '아직 등록한 앱이 없어요': "You haven't registered an app yet",
+  '갚을 차례면 다 차도 참여할 수 있어요': "If it's your turn to return the favor, you can join even when it's full",
+  '로그인해서 보기': 'Sign in to check',
   '지금은 테스터를 모으지 않아요.': 'Not looking for testers right now.',
   '구글로 시작하고 신청하기': 'Continue with Google to join',
   '지금은 테스터를 모으지 않아요. 모집이 끝났거나 잠시 멈췄어요.': 'Not looking for testers right now. Recruiting ended or is paused.',

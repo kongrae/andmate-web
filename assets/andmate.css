@@ -104,6 +104,12 @@ h1, h2, p { margin: 0; }
 .btn[aria-disabled="true"] { filter: grayscale(1) brightness(.6); cursor: not-allowed; }
 .add { height: 56px; border: 1px dashed var(--line-strong); display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 600; color: var(--text-2); background: transparent; width: 100%; transition: border-color .15s, color .15s; }
 .add:hover { border-color: var(--lime); color: var(--text); }
+/* 내 앱 없이 테스트만 하는 사람: 빈 표 대신 등록 상자가 판을 채운다(2026-12-07) */
+.add.add-first { flex: 1; height: auto; min-height: 168px; flex-direction: column; gap: 10px; padding: 24px; text-align: center; }
+.add.add-first .add-t { font-size: 18px; line-height: 26px; color: var(--text); }
+.add.add-first .first-t { display: block; margin-top: 0; font-weight: 500; color: var(--text-2); }
+.add.add-first .first-t::before { content: none; }
+.add.add-first .add-go { margin-top: 6px; font-size: 15px; font-weight: 700; }
 
 /* 단계 판 머리 */
 .phead { display: flex; align-items: center; gap: 14px; }

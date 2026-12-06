@@ -908,11 +908,11 @@
     }
   }
   // 할 일이 없을 때: 먼저 테스트해 주기 · 다음 앱 올리기, 오른쪽은 지금 모으는 앱과 폰 앱
-  function todayEmpty(newest) {
+  function todayEmpty(newest, first) {
     const li = (n, html) => `<li><span class="mk mono">${n}</span><div class="grow">${html}</div></li>`;
     const body = '<ol class="rg-ol">'
       + li(1, `<div class="t">${tr('먼저 테스트해 주기')}</div><div class="s">${tr('해 준 만큼 내 다음 앱을 해 줘요')}</div><a href="browse" class="btn2 sm">${tr('둘러보기')}<span aria-hidden="true"> →</span></a>`)
-      + li(2, `<div class="t">${tr('다음 앱 등록')}</div><div class="s">${tr('비공개 테스트가 있으면 5분이면 끝나요')}</div><a href="register" class="btn2 sm">${tr('앱 등록')}<span aria-hidden="true"> →</span></a>`)
+      + li(2, `<div class="t">${tr(first ? '내 앱 등록' : '다음 앱 등록')}</div><div class="s">${tr('비공개 테스트가 있으면 5분이면 끝나요')}</div><a href="register" class="btn2 sm">${tr('앱 등록')}<span aria-hidden="true"> →</span></a>`)
       + '</ol>';
     const list = (newest || []).length
       ? newest.slice(0, 6).map((r) => `<a href="app?r=${encodeURIComponent(r.request_id)}" class="mapp"><b translate="no">${esc(r.app)}</b>`
@@ -957,7 +957,7 @@
         + grp(cur + 1, todo.length);
       pic = v.pic;
     } else {
-      const e = todayEmpty(ctx.newest);
+      const e = todayEmpty(ctx.newest, !apps.length);
       html = `<section class="panel rg-step now rise"><div class="rg-row"><b class="rg-t">${tr('기다리는 동안')}</b></div><div class="rg-body">${e.body}</div></section>`;
       pic = e.pic;
     }
@@ -1072,9 +1072,9 @@
         + '</ol>'
         + `<a href="register" class="btn rg-next">${tr('앱 등록')}<span aria-hidden="true">→</span></a>`
         // 테스트는 해 줬는데 내 앱이 없는 사람: 해 준 만큼 받는다는 것과 운영자 첫 테스터 약속(2026-12-06 첫 사람 모으기)
-        + `<p class="first-t">${helped > 0
+        + `<p class="first-t"><span>${helped > 0
           ? tr('테스트해 준 앱 <span class="mono">{n}</span>개만큼 받아요 · 운영자도 첫 테스터로 참여해요', { n: helped })
-          : tr('등록하면 운영자가 첫 테스터로 참여해요')}</p>`
+          : tr('등록하면 운영자가 첫 테스터로 참여해요')}</span></p>`
         + `<p class="hint">${tr('아직 비공개 테스트가 없으면')} <a href="guide#s01" class="tlink">${tr('출시 가이드')}<span aria-hidden="true"> →</span></a></p>`;
     // [이름, 아직·지금일 때, 끝났을 때]
     const STEPS = [['그룹 가입', '딱 한 번', '가입함'], ['내 앱 등록', '비공개 테스트가 있으면'], ['서로 테스트', '온 사람만큼 나도 해 줘요'], ['14일 · 출시 신청', '테스터 12명']];
@@ -1112,7 +1112,7 @@
   function sampleApps() {
     const demo = new URLSearchParams(location.search).get('demo');
     const apps = D.myApps.map((a) => toRow({ ...a }));
-    if (demo === 'empty' || demo === 'joined') return []; // 처음 온 사람(그룹 가입 전 · 뒤)
+    if (demo === 'empty' || demo === 'joined' || demo === 'tester') return []; // 처음 온 사람(그룹 가입 전 · 뒤) · 내 앱 없이 테스트만
     // 테스트 페이지 확인 전이라 멈춘 요청(맨 위에 하나 더)
     if (demo === 'none') return apps.filter((a) => ['recruiting', 'review'].includes(a.status)); // 할 일 없이 기다리기만
     if (demo === 'verify' || demo === 'nogroup') apps.unshift(toRow({ id: null, name: D.newApp.name, package_name: D.newApp.pkg, status: 'recruiting', started_at: null, testers: 0, done: 0 }, new Set()));
@@ -1130,6 +1130,15 @@
   function sampleHome(demo) {
     if (['none', 'empty', 'joined'].includes(demo)) return { testing: [], owe: [], newest: D.browse.slice(0, 6) };
     const iso = (d) => new Date(Date.now() + d * 86400000).toISOString();
+    if (demo === 'tester') { // 내 앱 없이 남의 앱만 테스트하는 사람(갚을 차례는 없다)
+      return {
+        testing: [
+          { request_id: 's3', app: '오늘 뭐 먹지', owner: '가을', package_name: 'kr.sample.lunch', state: 'todo', days: 0, ends_at: null, is_repay: false },
+          { request_id: 's8', app: '영수증 정리', owner: '별', package_name: 'kr.sample.receipt', state: 'keeping', days: 3, ends_at: iso(11), is_repay: false },
+        ],
+        owe: [], newest: D.browse.slice(0, 6), helped: 1,
+      };
+    }
     return {
       testing: [
         { request_id: 's3', app: '오늘 뭐 먹지', owner: '가을', package_name: 'kr.sample.lunch', state: 'todo', days: 0, ends_at: null, is_repay: false },
@@ -1170,10 +1179,16 @@
       apps = sampleApps();
       H = sampleHome(new URLSearchParams(location.search).get('demo'));
       today = fmtToday(new Date()); // 예시 날짜도 오늘 기준이라 맞춘다
-      if (['empty', 'joined'].includes(new URLSearchParams(location.search).get('demo'))) P = { owe: [], receive: [], repaying: [] };
+      const demo = new URLSearchParams(location.search).get('demo');
+      if (['empty', 'joined'].includes(demo)) P = { owe: [], receive: [], repaying: [] };
+      else if (demo === 'tester') P = { owe: [], receive: D.poomasi.receive, repaying: [] };
     }
     if (new URLSearchParams(location.search).get('from') === 'apply') toast(tr('신청서는 테스터 모으기 요청을 올린 앱부터 볼 수 있어요'));
-    if (!apps.length && !failed) {
+    // 내 앱은 없어도 테스트해 주는 앱(설치 전 · 세는 중 · 갚을 차례)이 있으면 시작하기 대신 오늘을 보여 준다
+    // (2026-12-07 사용자 '남긴 두 가지도 고쳐줘': 앱이 없는 사람은 설치 할 일이 안 보였다). 내 앱 표는 비었다고 적고 등록으로
+    const testerOnly = !apps.length && !failed && ((H.testing || []).length + (H.owe || []).length > 0);
+    if (testerOnly) H.newest = live ? browseRows : H.newest;
+    if (!apps.length && !failed && !testerOnly) {
       // 처음: 앱이 없으면 시작점만 보여 준다
       $('#apps-sec').hidden = true;
       drawStart(browseRows, today, false, H.helped || 0);
@@ -1219,6 +1234,19 @@
       }).join('');
     }
     ctx.redraw();
+    if (testerOnly) {
+      // 테스트만 해 주고 내 앱은 아직: 빈 표 대신 '+ 새 앱 등록' 상자가 판을 채우고, 해 준 만큼 받는다는 것과
+      // 운영자 첫 테스터 약속(시작하기 02와 같은 글)을 함께 적는다
+      const sec = $('#apps-sec');
+      sec.querySelector('[role="table"]').hidden = true;
+      const add = sec.querySelector('a.add');
+      add.classList.add('add-first');
+      add.innerHTML = `<b class="add-t">${tr('아직 등록한 앱이 없어요')}</b>`
+        + `<span class="first-t"><span>${(H.helped || 0) > 0
+          ? tr('테스트해 준 앱 <span class="mono">{n}</span>개만큼 받아요 · 운영자도 첫 테스터로 참여해요', { n: H.helped })
+          : tr('등록하면 운영자가 첫 테스터로 참여해요')}</span></span>`
+        + `<span class="lime add-go">${tr('+ 새 앱 등록')}</span>`;
+    }
     const group = (label, n) => `<div class="group"><span class="label">${label}</span><span class="mono dim">${n}</span></div>`;
     $('#poomasi').innerHTML = '<h2 class="ptitle">품앗이</h2>'
       + group('갚을 품앗이', P.owe.length)
@@ -2702,6 +2730,7 @@
     let group = true;
     let out = false;
     if (demo === 'out') out = true;
+    else if (demo === 'outfull') { out = true; A.testers = A.seats; }
     else if (demo === 'owe') { J.owe = true; J.their = { app: '물 한 잔', days: 14 }; }
     else if (demo === 'group') { J.mine = mine({}); group = false; }
     else if (demo === 'tester') J.mine = mine({});
@@ -2851,7 +2880,8 @@
     // 지금 단계(1~6). 참여 흐름이 아니면 0
     function flowAt() {
       if (A.mine) return 0;
-      if (out) return A.open ? 1 : 0;
+      // 로그인 전에는 갚을 차례인지 몰라서, 다 찼으면 참여 단추 대신 옆 판에 '다 찼어요'(2026-12-07 사용자 '남긴 두 가지도 고쳐줘')
+      if (out) return A.open && A.testers < A.seats ? 1 : 0;
       const M = J && J.mine;
       if (!M) return J && A.open && (J.owe || A.testers < A.seats) ? 1 : 0;
       if (M.state === 'quit') return 0;
@@ -3020,7 +3050,11 @@
         return ['<div class="label">내 참여</div><h2 class="h3">이 앱 테스트는 그만뒀어요</h2>'
           + '<p class="ptext">그만둔 앱은 다시 참여할 수 없어요. 다른 앱을 둘러봐 주세요.</p>' + browseBtn, false];
       }
-      if (!out && J && A.open && A.testers >= A.seats) return [askLabel + '<p class="ptext" style="margin-top:12px">자리가 다 찼어요. 누가 그만두면 자리가 다시 열려요.</p>' + browseBtn, false];
+      if ((out || J) && A.open && A.testers >= A.seats) {
+        return [askLabel + '<p class="ptext" style="margin-top:12px">자리가 다 찼어요. 누가 그만두면 자리가 다시 열려요.</p>' + browseBtn
+          // 갚으러 가는 참여는 다 차도 들어가므로, 로그인 전이면 로그인해서 볼 길을 남긴다
+          + (out ? `<p class="hint">${tr('갚을 차례면 다 차도 참여할 수 있어요')} · <a href="my-apps" class="tlink" data-action="signin" data-after="app?r=${esc(A.request_id)}">${tr('로그인해서 보기')}<span aria-hidden="true"> →</span></a></p>` : ''), false];
+      }
       return [askLabel + `<p class="ptext" style="margin-top:12px">${tr(out ? '지금은 테스터를 모으지 않아요.' : '지금은 테스터를 모으지 않아요. 모집이 끝났거나 잠시 멈췄어요.')}</p>` + browseBtn, false];
     }
     function drawAll() {
