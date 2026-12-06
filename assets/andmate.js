@@ -685,8 +685,6 @@
     ? (a.getMonth() === b.getMonth() ? `${md(a)}–${b.getDate()}` : `${md(a)}–${md(b)}`)
     : (a.getMonth() === b.getMonth() ? `${mdDot(a)}~${two(b.getDate())}` : `${mdDot(a)}~${mdDot(b)}`));
   const soon = (d) => (d > new Date() ? tr('{d}쯤', { d: mdDot(d) }) : tr('곧'));
-  // 작은 노선(열 칸): 끝낸 정거장은 흰 칸, 지금은 라임, 남은 곳은 테두리. 01–04 · 05–07 · 08–10 사이를 띄운다
-  const rtHtml = (k) => `<div class="rt" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i class="${i + 1 < k ? 'd' : i + 1 === k ? 'n' : ''}${i === 4 || i === 7 ? ' g' : ''}"></i>`).join('')}</div>`;
   // my_apps() 한 줄을 화면 줄 모양으로.
   // 테스터: 모집 중에는 참여한 사람(그만둔 사람 빼고), 신청 가능부터는 14일 채운 사람
   // okIds: 테스트 페이지를 확인한 앱 id(모르면 없음)
@@ -1168,15 +1166,12 @@
         const next = href
           ? `<a href="${href}"${ext} class="tnext${nc === 'var(--lime)' ? ' act' : ''}" style="color:${nc};font-weight:${s.w}">${s.next}</a>`
           : `<span class="tnext" style="color:${nc};font-weight:${s.w}">${s.next}</span>`;
-        const k = rowStop(a);
-        const act = ['registered', 'waiting', 'unchecked', 'ready', 'done'].includes(a.status);
-        const label = tr(a.status === 'launched' ? '정식 출시 ✓' : STOP_SHORT[k]);
+        // '출시 단계' 칸은 뺐다(2026-12-06 사용자 '칸 빼줘': 줄마다 거의 같은 값이고 테스터·다음 할 일 칸과 겹쳤다). 단계는 위 오늘 카드와 출시 진행에 있다
         const est = estOf(a).map(([n, v, c]) => `<div><span class="k">${tr(n)}</span><span class="v" style="color:${c}">${tr(v)}</span></div>`).join('');
         // 앱 이름을 누르면 진행판(예시 모드는 예시 진행판)
         const nameHtml = `<a href="progress${q}" title="${esc(tr('출시 진행 보기'))}" translate="no">${esc(a.name)}</a>`;
         return `<div class="trow" role="row">`
           + `<div role="cell"><div class="tname">${nameHtml}</div><div class="mono tpkg" translate="no">${esc(a.pkg)}</div></div>`
-          + `<div role="cell" aria-label="${esc(tr('출시 단계 {k}/10 {label}', { k: two(k), label }))}">${rtHtml(k)}<div class="rtl${act ? ' n' : ''}"><span class="mono">${two(k)}<span class="of">/10</span></span>${label}</div></div>`
           + `<div role="cell"><div class="mono tnum" style="color:${s.color}">${a.testers}<span>/12</span></div>${cells(12, Math.min(a.testers, 12), s.meter, (0.5 + i * 0.12).toFixed(2) + 's')}</div>`
           + `<div role="cell" class="est">${est}</div>`
           + `<div role="cell">${next}</div></div>`;

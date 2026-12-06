@@ -190,7 +190,6 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '신청서는 테스터 모으기 요청을 올린 앱부터 볼 수 있어요': 'The application opens after you post a tester request',
   '출시 진행 보기': 'View launch progress',
   '테스터에게 보이는 화면 ↗': 'What testers see ↗',
-  '출시 단계 {k}/10 {label}': 'Launch step {k}/10 {label}',
   '14일 테스트': '14-day test',
   // 예상 칸
   '신청': 'Apply',
