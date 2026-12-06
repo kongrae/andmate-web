@@ -46,7 +46,9 @@
   // '내 앱' 표의 '다음 할 일'과 '+ 새 앱 올리기'로 들어가고, 그 화면들에서는 메뉴의 '내 앱'이 켜진다.
   // 메뉴 셋(2026-12-04 사용자 '메뉴도 셋으로 바꿔'): 오늘(내 앱 쪽) · 둘러보기 · 도움말. 소개는 로고로 간다
   // 출시 가이드는 처음 온 사람이 가장 먼저 찾는 곳이라 메뉴에 되돌렸다(2026-12-04 사용자 '출시 가이드는 왜 뺀 거야?', '누구나 처음 와도 바로 이해')
-  const MENU = [['my-apps', '오늘', 'my-apps'], ['guide', '출시 가이드', 'guide'], ['browse', '둘러보기', 'browse'], ['help', '도움말', 'help']];
+  // 팁(2026-12-06 사용자 '팁으로 넣어'): 운영자가 쓰는 글(articles/)을 주 메뉴에 둔다. 꼬리에만 있어 찾기 어려웠다. 영어 화면은 짝인 Answers(answers/)
+  const MENU = [['my-apps', '오늘', 'my-apps'], ['guide', '출시 가이드', 'guide'], ['browse', '둘러보기', 'browse'],
+    EN ? ['answers', 'Answers', '/answers/'] : ['articles', '팁', '/articles/'], ['help', '도움말', 'help']];
   const UNDER_MY_APPS = ['progress', 'register', 'recruit', 'apply'];
   const signedIn = () => !live || !!user; // 예시 모드는 로그인한 것처럼 보인다
 
@@ -349,14 +351,14 @@
     const f = $('#foot');
     if (!f) return;
     const sep = '&nbsp;&nbsp;·&nbsp;&nbsp;';
-    // 영어 화면에는 영어 질문 페이지(answers/, 2026-12-05), 한국어 화면에는 글(articles/, 2026-12-06) 링크를 더한다
+    // 영어 화면에는 영어 질문 페이지(answers/, 2026-12-05), 한국어 화면에는 팁(articles/, 2026-12-06) 링크를 더한다(주 메뉴에도 있다)
     // 언어 바꾸기: 지금 언어는 밝게, 다른 쪽을 누르면 그 언어로 다시 연다(i18n.js를 안 부르는 ops.html에는 없다)
     const langs = window.AM_I18N
       ? `<span class="langs" translate="no">${[['ko', '한국어'], ['en', 'English']].map(([k, n]) => (k === window.AM_LANG
         ? `<b lang="${k}" aria-current="true">${n}</b>`
         : `<a href="?lang=${k}" lang="${k}" hreflang="${k}" data-action="setlang" data-to="${k}">${n}</a>`)).join(sep)}</span>`
       : '';
-    f.innerHTML = `<span class="mono">© 2026 AndMate</span><span><a href="guide">출시 가이드</a>${sep}<a href="help">도움말</a>${sep}${EN ? '<a href="/answers/">Answers</a>' : '<a href="/articles/">글</a>'}${sep}<a href="help#ask">문의</a>${sep}<a href="terms">이용 약관</a>${sep}<a href="privacy">개인정보처리방침</a>${langs}</span>`;
+    f.innerHTML = `<span class="mono">© 2026 AndMate</span><span><a href="guide">출시 가이드</a>${sep}<a href="help">도움말</a>${sep}${EN ? '<a href="/answers/">Answers</a>' : '<a href="/articles/">팁</a>'}${sep}<a href="help#ask">문의</a>${sep}<a href="terms">이용 약관</a>${sep}<a href="privacy">개인정보처리방침</a>${langs}</span>`;
   }
   const md = (d) => (window.AM_I18N ? window.AM_I18N.md(d) : `${d.getMonth() + 1}월 ${d.getDate()}일`);
   const mdDot = (d) => (EN ? md(d) : `${d.getMonth() + 1}.${two(d.getDate())}`);
