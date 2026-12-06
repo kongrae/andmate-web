@@ -63,6 +63,7 @@ Articles in Korean:
 - [구글 플레이 테스터 12명, 어떻게 구할까? 네 가지 방법 비교](https://andmate.app/articles/find-12-testers): friends, community posts, paid services and test swaps compared (Korean)
 - [프로덕션 액세스 신청서, 어떻게 쓸까? 질문별 답 예시](https://andmate.app/articles/production-access-answers): the three parts of the production access form with short example answers (Korean)
 - [비공개 테스트 테스터 수가 안 올라갈 때 확인할 다섯 가지](https://andmate.app/articles/testers-not-counting): five reasons closed-test testers are not counted and how to fix each (Korean)
+- [구글 그룹으로 테스터 목록 만들기: 메일 주소를 모으지 않는 법](https://andmate.app/articles/google-group-tester-list): using a Google Group as the closed-test tester list, setup steps and common mistakes (Korean)
 
 ## 페이지
 
