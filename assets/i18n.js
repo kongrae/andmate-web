@@ -132,7 +132,8 @@
   function translate(rootNode) {
     if (lang !== 'en' || !rootNode) return;
     if (rootNode.nodeType === 3) { if (rootNode.parentNode && !skipEl(rootNode.parentNode)) doText(rootNode); return; }
-    if (rootNode.nodeName === 'TEXTAREA') { if (!skipEl(rootNode.parentNode)) doAttrs(rootNode); return; }
+    // 입력칸 자신에 translate="no"가 있으면(사람이 쓰는 칸) 그 칸의 속성도 그대로 둔다(2026-12-07 전수 점검)
+    if (rootNode.nodeName === 'TEXTAREA') { if (rootNode.getAttribute('translate') !== 'no' && !skipEl(rootNode.parentNode)) doAttrs(rootNode); return; }
     if (rootNode.nodeType !== 1 && rootNode.nodeType !== 9) return;
     var start = rootNode.nodeType === 9 ? rootNode.documentElement : rootNode;
     if (skipEl(start)) return;
@@ -198,7 +199,8 @@
         for (var i = 0; i < list.length; i++) {
           var m = list[i];
           if (m.type === 'childList') { for (var j = 0; j < m.addedNodes.length; j++) translate(m.addedNodes[j]); } else if (m.type === 'characterData') translate(m.target);
-          else if (m.type === 'attributes' && m.target.nodeType === 1 && !skipEl(m.target.nodeName === 'TEXTAREA' ? m.target.parentNode : m.target)) doAttrs(m.target);
+          else if (m.type === 'attributes' && m.target.nodeType === 1 && !(m.target.nodeName === 'TEXTAREA' && m.target.getAttribute('translate') === 'no')
+            && !skipEl(m.target.nodeName === 'TEXTAREA' ? m.target.parentNode : m.target)) doAttrs(m.target);
         }
       }).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
     };

@@ -73,7 +73,8 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   // 2026-12-04 점검 다섯 가지: 폰 앱 받기를 할 일로 · 14일 세는 중 · 표 '12명 기준'
   '안드메이트 폰 앱 받기': 'Get the AndMate phone app',
   '안드메이트 폰 앱에서 확인': 'Confirm in the AndMate phone app',
-  '같은 구글 계정으로 로그인하면 14일이 시작돼요': 'Sign in with the same Google account and the 14 days start',
+  // 14일은 서버가 '테스터 되기'를 한 날부터 센다(p_days). 로그인한 날부터가 아니다(2026-12-07 전수 점검)
+  '같은 구글 계정으로 로그인하면 설치를 확인해요': 'Sign in with the same Google account and it checks the install',
   '폰 카메라로 비춰 받아요': 'Scan with your phone camera',
   '폰 카메라로 비춰요': 'Scan with your phone camera',
   '{group} 가입 뒤 받아요': 'Join the {group} to get it',
@@ -588,6 +589,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '{owner}님 출시 신청서에 쓰여요.': "Used in {owner}'s production application.",
   '모집 인원 · 할 말 고치기': 'Edit spots · note',
   '내 앱이에요 · 이 주소를 보내 테스터를 모아요': 'This is your app · Share this link to find testers',
+  '내 앱이에요 · 지금은 모집 중이 아니에요': "This is your app · It isn't recruiting right now",
   '지금은 테스터를 모으지 않아요.': 'Not looking for testers right now.',
   '구글로 시작하고 신청하기': 'Continue with Google to join',
   '지금은 테스터를 모으지 않아요. 모집이 끝났거나 잠시 멈췄어요.': 'Not looking for testers right now. Recruiting ended or is paused.',
@@ -697,7 +699,6 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '스토어에 나왔어요': 'Live on Play',
   '출시 신청 →': 'Apply for production\u00a0→',
   '출시 진행 →': 'Launch progress →',
-  '내 앱 진행판 →': 'App progress →',
   '10 정식 출시 ✓': '10 Production launch ✓',
   '지금 <b class="lime">{k} {stop}</b>': 'Now at <b class="lime">{k} {stop}</b>',
   '내 앱 <b>{app}</b> · {where} · {detail}': 'My app <b>{app}</b> · {where} · {detail}',
@@ -861,4 +862,18 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   // 출시 비서 06·07 그림(2026-12-04 '응, 합쳐')
   '참여 {n}명 중': 'of {n} {n|tester|testers}',
   '{owner}님 출시 신청서': "{owner}'s launch application",
+  // 2026-12-07 전수 점검: 사전에 빠져 있던 글
+  '갚을 품앗이를 14일 채우면 시작돼요': 'Starts after your swap back is done (14 days)',
+  '테스트 페이지를 확인하면 모집이 시작돼요': 'Recruiting starts once you check your test page',
+  '설치 전인 사람이 없어요': 'Everyone has installed it',
+  '출시로 적었어요': 'Marked as launched',
+  '되돌렸어요': 'Undone',
+  '확인했어요 · 갚을 품앗이를 14일 채우면 시작돼요': 'Checked · Starts after your swap back is done (14 days)',
+  '확인해도 갚을 품앗이를 14일 채운 뒤 시작돼요': 'Even after checking, it starts once your swap back is done (14 days)',
+  '곧 신청 가능': 'Can apply soon',
+  '{what} · 한 번 더 누르면 적어요': '{what} · Tap again to save',
+  '답이 너무 길어요 · 조금 줄여 주세요': 'Your answers are too long · Please shorten them',
+  '내 참여를 불러오지 못했어요 · 잠시 뒤 다시 열어 주세요': "Couldn't load your progress · Please reopen in a moment",
+  '요청을 올렸어요 · 확인과 갚을 품앗이 뒤 시작돼요': 'Request posted · Starts after the page check and your swap back',
+  '오늘 보기 →': 'Go to Today →',
 });

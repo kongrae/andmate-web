@@ -307,6 +307,8 @@ h1, h2, p { margin: 0; }
 .trow:last-child { border-bottom: 0; }
 .tname { font-size: 17px; line-height: 24px; font-weight: 700; }
 .tpkg { margin-top: 2px; font-size: 13px; line-height: 18px; color: var(--dim); }
+/* 긴 패키지명이 칸 밖으로 넘치지 않게 줄을 바꾼다(2026-12-07 전수 점검) */
+.tpkg, #app-pkg { overflow-wrap: anywhere; }
 .tnum { margin-bottom: 8px; font-size: 17px; line-height: 22px; font-weight: 600; }
 .tnum span { font-size: 13px; font-weight: 500; color: var(--dim); }
 .group { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; }
@@ -425,6 +427,8 @@ h1, h2, p { margin: 0; }
 @media (max-width: 760px) {
   .hero h1 { font-size: 48px; line-height: 56px; }
   .dialbox { zoom: .68; }
+  /* 돌아가는 바깥 링(.spin)의 네모 상자가 돌 때 모서리가 화면 밖으로 나가 옆으로 밀렸다(2026-12-07 전수 점검) */
+  .hero { overflow-x: clip; }
   .journey { padding: 22px 20px 24px; }
   .jtrack { grid-template-columns: minmax(0, 1fr); margin-top: 22px; }
   .jstop { padding: 0 0 22px 52px; min-height: 36px; }
@@ -1305,3 +1309,5 @@ body:has(#td-pic .td-qr) #poomasi .pend .qr { flex-wrap: wrap; }
   #td-rail .rg-step.now > .rg-row .rg-t { flex: 1 1 calc(100% - 30px); }
   #td-rail .rg-step.now > .rg-row .rg-sum { margin-left: 30px; max-width: none; }
 }
+/* 할 일을 고르면 펼친 판으로 초점을 옮긴다(키보드). 마우스로 고를 때는 테두리를 그리지 않는다(2026-12-07) */
+.rg-step:focus:not(:focus-visible), #side:focus:not(:focus-visible) { outline: none; }

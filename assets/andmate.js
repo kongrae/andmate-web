@@ -90,7 +90,7 @@
     else sessionStorage.removeItem(AFTER_KEY);
     if (!live) { location.href = 'my-apps'; return; }
     if (user) { location.href = 'my-apps'; return; }
-    const back = new URL('my-apps.html', location.href).href; // 구글 콘솔에 등록된 돌아올 곳이라 .html 그대로(돌아오면 주소창에서 .html을 지운다)
+    const back = new URL('my-apps.html', document.baseURI).href; // 구글 콘솔에 등록된 돌아올 곳이라 .html 그대로(돌아오면 주소창에서 .html을 지운다)
     if (!CFG.googleClientId) {
       const { error } = await sb.auth.signInWithOAuth({
         provider: 'google',
@@ -330,7 +330,11 @@
     if (err && err.code === 'P0001' && err.message) return err.message; // 서버가 쉬운 말로 알려 준 까닭(서버가 profiles.lang에 맞춰 보낸다)
     return tr(`${what}하지 못했어요 · 잠시 뒤 다시 해 주세요`); // what은 정해진 몇 가지라 문장째 사전에 있다
   }
-  const appParam = () => new URLSearchParams(location.search).get('app');
+  // 주소의 ?app= 은 앱 id(uuid)만 받는다. 아니면 서버에 묻지 않고 없는 것으로 본다(2026-12-07 전수 점검: ?app=xyz가 400 오류를 냈다)
+  const appParam = () => {
+    const v = new URLSearchParams(location.search).get('app');
+    return v && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v) ? v : null;
+  };
 
   // 화면 안 작은 단계·할 일 줄의 표시(2026-12-04 점검 3번): 번호(01~10)는 출시 단계에만 쓰고, 그 밖의 단계는 끝남 ✓ · 지금 ■ · 남음 □
   const stepMk = (st) => `<span class="stepmk ${st}" aria-hidden="true">${st === 'done' ? '✓' : ''}</span>`;
@@ -411,6 +415,32 @@
     t.hidden = false;
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { t.hidden = true; }, 2400);
+  }
+  // 되돌리기 힘든 단추(심사 결과 · 출시)는 두 번 눌러야 적는다(2026-12-07 전수 점검).
+  // 무엇을 적는지 글에 남기고, 옆 단추는 풀고, 5초 안에 다시 안 누르면 저절로 풀린다
+  function disarm(b) {
+    if (!b.dataset.armed) return;
+    delete b.dataset.armed;
+    b.classList.remove('armed');
+    b.innerHTML = b.dataset.label;
+    clearTimeout(b.armTimer);
+  }
+  function armTwice(b, group) {
+    if (b.dataset.armed) return true;
+    (group || []).forEach((o) => { if (o !== b) disarm(o); });
+    b.dataset.label = b.innerHTML;
+    b.dataset.armed = '1';
+    b.classList.add('armed');
+    b.textContent = tr('{what} · 한 번 더 누르면 적어요', { what: b.textContent.replace(/[→↗]/g, '').trim() });
+    b.armTimer = setTimeout(() => disarm(b), 5000);
+    return false;
+  }
+  // 단계를 넘기면 누른 단추가 숨어 초점이 문서 맨 앞으로 간다. 그때만 새 단계 판으로 옮긴다(키보드, 2026-12-07)
+  function keepFocus(box) {
+    if (!box || (document.activeElement && document.activeElement !== document.body && box.contains(document.activeElement))) return;
+    if (document.activeElement && document.activeElement !== document.body && document.activeElement.offsetParent) return;
+    box.setAttribute('tabindex', '-1');
+    box.focus({ preventScroll: true });
   }
   function copyText(text) {
     if (navigator.clipboard && window.isSecureContext) {
@@ -727,7 +757,8 @@
       default: { // recruiting, retest
         if (!a.ready_on) return [['신청', a.joined >= 12 ? '설치 뒤' : '12명 모이면', 'var(--muted)']];
         const r = new Date(a.ready_on);
-        return [['신청', tr('{d}쯤', { d: mdDot(r) }), 'var(--text)'], ['출시', range(addDays(r, REVIEW_DAYS), addDays(r, REVIEW_DAYS + PROD_DAYS)), 'var(--dim)']];
+        const from = r > now ? r : now; // 지난 날이면 오늘부터 센다
+        return [['신청', soon(r), 'var(--text)'], ['출시', range(addDays(from, REVIEW_DAYS), addDays(from, REVIEW_DAYS + PROD_DAYS)), 'var(--dim)']];
       }
     }
   }
@@ -757,13 +788,14 @@
       const k = rowStop(a);
       const st = `<span class="mono">${two(k)}</span> ${tr(STOP_SHORT[k])}`;
       if (a.status === 'waiting') wait.push({ name: a.name, who: mineWho, what: st, when: tr('갚은 뒤 시작'), href });
-      else if (k === 7) wait.push({ name: a.name, who: mineWho, what: st, when: a.ready_on ? tr('{d} 신청 가능', { d: mdDot(new Date(a.ready_on)) }) : '', href });
+      // 신청 가능일이 지났는데 아직 07이면(누가 설치 확인 전) 지난 날짜 대신 '곧'(2026-12-07 전수 점검)
+      else if (k === 7) wait.push({ name: a.name, who: mineWho, what: st, when: !a.ready_on ? '' : new Date(a.ready_on) > new Date() ? tr('{d} 신청 가능', { d: mdDot(new Date(a.ready_on)) }) : tr('곧 신청 가능'), href });
       else if (a.status === 'review') wait.push({ name: a.name, who: mineWho, what: st, when: tr('결과 {d}', { d: soon(addDays(new Date(a.applied_at || Date.now()), REVIEW_DAYS)) }), href });
     });
     return { todo, wait };
   }
   // 할 일 하나 → { title, who, tag, where, body, pic }
-  function todayTask(it, group) {
+  function todayTask(it, group, gated) {
     const li = (n, html, ok) => `<li${ok ? ' class="ok"' : ''}><span class="mk mono">${ok ? '✓' : n}</span><div class="grow">${html}</div></li>`;
     const t = (x, sub) => `<div class="t">${x}</div>${sub ? `<div class="s">${sub}</div>` : ''}`;
     const go = (href, label) => `<a href="${href}" class="btn2 sm">${tr(label)}<span aria-hidden="true"> →</span></a>`;
@@ -783,7 +815,7 @@
             + li(3, t(tr('폰에 설치하고 14일'), tr('14일 두면 갚은 거예요')))
           : li(1, t(tr('‘테스터 되기’ 누르고 체크'), tr('앱 페이지에서 테스트 페이지를 열어요')) + go(page, '앱 페이지 열기'))
             + li(2, t(tr('‘설치’ 누르기'), tr('플레이 스토어')) + extA(playStore(pkg), '플레이 스토어에서 받기', 'btn2 sm'))
-            + li(3, t(tr('안드메이트 폰 앱에서 확인'), tr('같은 구글 계정으로 로그인하면 14일이 시작돼요')) + getApp('btn2 sm')))
+            + li(3, t(tr('안드메이트 폰 앱에서 확인'), tr('같은 구글 계정으로 로그인하면 설치를 확인해요')) + getApp('btn2 sm')))
         + '</ol>';
       const pic = picHead(tr('누를 곳'))
         + (owe ? win(`andmate.app/app?r=${String(x.request_id).slice(0, 8)}`, x.app, '참여하기', 1) : '')
@@ -818,7 +850,8 @@
           + lockedCheck(sessionStorage.getItem(PAGE_OPENED) === a.pkg, 'vpage', tr("'테스터 되기'가 보여요"))));
         return {
           ...base, where: tr('테스트 페이지'),
-          body: `<ol class="rg-ol">${items.join('')}</ol><p class="hint" style="margin-top:14px">${tr('확인하면 바로 모집이 시작돼요')}</p>`,
+          // 갚을 품앗이가 남았으면 확인해도 바로 시작하지 않는다(서버 _start_waiting, 2026-12-07 전수 점검)
+          body: `<ol class="rg-ol">${items.join('')}</ol><p class="hint" style="margin-top:14px">${tr(gated ? '확인해도 갚을 품앗이를 14일 채운 뒤 시작돼요' : '확인하면 바로 모집이 시작돼요')}</p>`,
           pic: !group ? picGroup(1) : picHead(tr('내 테스트 페이지에서는 여기예요'), extA(playTest(a.pkg), '테스트 페이지 열기', 'lime', 'page')) + picTestPage(a.name, a.pkg, pinOpen, pinCheck),
         };
       }
@@ -858,7 +891,7 @@
           pic: picProd(a.name),
         };
       default: { // 06 모집 중(12명 전)
-        const link = a.request_id ? new URL(`app?r=${encodeURIComponent(a.request_id)}`, location.href).href : '';
+        const link = a.request_id ? new URL(`app?r=${encodeURIComponent(a.request_id)}`, document.baseURI).href : '';
         return {
           ...base, where: tr('모집 중'),
           body: '<ol class="rg-ol">'
@@ -909,7 +942,7 @@
       $('#td-of').textContent = `/${todo.length}`;
       $('#td-route').innerHTML = todo.map((_, i) => `<i class="${i === cur ? 'cur' : ''}"></i>`).join('');
     }
-    const views = todo.map((it) => todayTask(it, ctx.group));
+    const views = todo.map((it) => todayTask(it, ctx.group, ctx.gate));
     const row = (v, i) => `<button type="button" class="rg-row" data-task="${i}">${stepMk('ahead')}`
       + `<b class="rg-t"><span translate="no">${esc(v.title)}</span><span class="td-who">${v.who}</span></b><span class="rg-sum">${v.tag}</span></button>`;
     const grp = (from, to) => (to > from ? `<section class="panel rg-step as-grp td-more rise">${views.slice(from, to).map((v, j) => row(v, from + j)).join('')}</section>` : '');
@@ -918,7 +951,7 @@
     if (todo.length) {
       const v = views[cur];
       html = grp(0, cur)
-        + `<section class="panel rg-step now rise"><div class="rg-row">${stepMk('now')}`
+        + `<section class="panel rg-step now rise" tabindex="-1"><div class="rg-row">${stepMk('now')}`
         + `<b class="rg-t"><span translate="no">${esc(v.title)}</span><span class="td-who">${v.who}</span></b><span class="rg-sum">${v.tag} · ${v.where}</span></div>`
         + `<div class="rg-body">${v.body}</div></section>`
         + grp(cur + 1, todo.length);
@@ -947,7 +980,10 @@
       if (pick) {
         ctx.cur = Number(pick.dataset.task);
         ctx.redraw();
-        const top = (rail.querySelector('.rg-step.now') || rail).getBoundingClientRect().top; // 좁은 화면에선 rail이 상자가 아니다(display: contents)
+        // 누른 줄이 다시 그려져 사라지므로 펼친 할 일로 초점을 옮긴다(키보드로 쓸 때 맨 앞으로 튀지 않게, 2026-12-07)
+        const nowEl = rail.querySelector('.rg-step.now');
+        if (nowEl) nowEl.focus({ preventScroll: true });
+        const top = (nowEl || rail).getBoundingClientRect().top; // 좁은 화면에선 rail이 상자가 아니다(display: contents)
         if (top < 0) window.scrollBy({ top: top - 24, behavior: 'smooth' }); // 펼친 할 일이 화면 위로 숨었으면 보이게
         return;
       }
@@ -956,7 +992,7 @@
       verifyOpen(e, rail, it.x.pkg || '');
       const a = it.x;
       if (e.target.closest('[data-share], [data-copylink]')) {
-        const link = new URL(`app?r=${encodeURIComponent(a.request_id)}`, location.href).href;
+        const link = new URL(`app?r=${encodeURIComponent(a.request_id)}`, document.baseURI).href;
         copyText(e.target.closest('[data-copylink]') ? link : shareText({ name: a.name }, { seats: a.seats || 20, testers: a.joined || 0 }, link));
         return;
       }
@@ -982,6 +1018,8 @@
         toast(saveError(err, '저장'));
       }
     });
+    // 오른쪽 그림 머리의 '그룹 페이지 열기'·'테스트 페이지 열기'도 왼쪽 체크를 푼다(2026-12-07 전수 점검: 그림은 rail 밖이라 안 풀렸다)
+    $('#td-pic').addEventListener('click', (e) => { const it = curIt(); if (it) verifyOpen(e, rail, it.x.pkg || ''); });
     rail.addEventListener('change', async (e) => {
       const c = e.target.closest('input[type="checkbox"][data-do]');
       if (!c || !c.checked) return;
@@ -999,7 +1037,7 @@
       c.disabled = true;
       try {
         await api.markPageOk(it.x.id);
-        done('확인했어요 · 모집을 시작해요');
+        done(ctx.gate ? '확인했어요 · 갚을 품앗이를 14일 채우면 시작돼요' : '확인했어요 · 모집을 시작해요');
       } catch (err) {
         c.checked = false;
         c.disabled = false;
@@ -1108,8 +1146,10 @@
     let H = { testing: [], owe: [], newest: [] }; // 오늘(app_home)
     let today = D.today;
     let browseRows = D.recruiting.map((r) => ({ request_id: r.request_id, app: r.name, testers: r.testers, seats: r.seats }));
+    let gated = false; // 새 모집을 멈추게 하는 갚을 품앗이가 있는지(my_gate)
     if (live) {
-      const [appsRes, poomasiRes, okRes, homeRes] = await Promise.allSettled([api.myApps(), api.poomasi(), api.pageOks(), api.home()]);
+      const [appsRes, poomasiRes, okRes, homeRes, gateRes] = await Promise.allSettled([api.myApps(), api.poomasi(), api.pageOks(), api.home(), api.gate()]);
+      gated = gateRes.status === 'fulfilled' && Array.isArray(gateRes.value) && gateRes.value.length > 0;
       if (homeRes.status === 'fulfilled' && homeRes.value) H = homeRes.value;
       else console.warn('오늘 할 일을 불러오지 못했어요', homeRes.reason);
       const okIds = okRes.status === 'fulfilled' ? new Set(okRes.value.filter((x) => x.page_ok_at).map((x) => x.id)) : null;
@@ -1120,10 +1160,11 @@
       today = fmtToday(new Date());
       if (apps.length && !todayLists(apps, H).todo.length) {
         const mine = new Set(apps.map((a) => a.request_id).filter(Boolean));
-        try { H.newest = ((await api.browse()) || []).filter((r) => !mine.has(r.request_id)); } catch (err) { console.warn('모으는 앱을 불러오지 못했어요', err); }
+        // 이미 참여한 앱은 빼기(2026-12-07 전수 점검)
+        try { H.newest = ((await api.browse()) || []).filter((r) => !mine.has(r.request_id) && !r.joined); } catch (err) { console.warn('모으는 앱을 불러오지 못했어요', err); }
       }
       if (appsRes.status === 'fulfilled' && !apps.length) {
-        try { browseRows = await api.browse(); } catch (err) { console.warn('모으는 앱을 불러오지 못했어요', err); browseRows = []; }
+        try { browseRows = ((await api.browse()) || []).filter((r) => !r.joined); } catch (err) { console.warn('모으는 앱을 불러오지 못했어요', err); browseRows = []; }
       }
     } else {
       apps = sampleApps();
@@ -1148,7 +1189,7 @@
       return;
     }
     const ctx = {
-      today, cur: 0, newest: H.newest || [],
+      today, cur: 0, newest: H.newest || [], gate: gated,
       group: live ? !!(me && me.group_joined_at) : new URLSearchParams(location.search).get('demo') !== 'nogroup',
       redraw: () => { drawToday(apps, H, ctx); drawRows(); },
     };
@@ -1199,7 +1240,7 @@
   }
 
   // ---------- 앱 등록 ----------
-  const PKG = /^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$/;
+  const PKG = /^(?=.{3,150}$)[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$/; // 서버도 150자까지(2026-12-07)
   // ---------- 내 테스트 페이지 확인 (앱 등록 03 · 테스터 모으기, 2026-12-03 '이대로 만들어') ----------
   // 그룹 주소 넣기는 본인 체크라 실제로 넣었는지 모른다. 앱 주인도 서비스 그룹에 가입하면 내 테스트 페이지를 열어 볼 수 있으니,
   // '테스터 되기'가 보이는 걸 확인한 앱만 모집을 시작한다(서버 mark_page_ok). 그룹·테스트 페이지를 열기 전엔 체크를 잠근다.
@@ -1299,10 +1340,18 @@
           $('#s4').hidden = true;
           $('#rg-prog').hidden = true;
           $('#del-row').hidden = false;
-          $('#del-open').addEventListener('click', () => openDelete(a));
+          // 확인 창을 그리기 전 기록을 읽는 동안 잠가 창이 두 개 뜨지 않게(2026-12-07)
+          $('#del-open').addEventListener('click', async (e) => {
+            const b = e.currentTarget;
+            if (b.disabled) return;
+            b.disabled = true;
+            try { await openDelete(a); } finally { b.disabled = false; }
+          });
         } else {
           toast(tr('앱을 찾지 못했어요 · 새로 등록해요'));
         }
+      } else if (params.has('app')) { // 앱 id 모양이 아닌 주소
+        toast(tr('앱을 찾지 못했어요 · 새로 등록해요'));
       } else if (params.get('from') === 'recruit') {
         toast(tr('테스터를 모으려면 먼저 앱을 등록해 주세요'));
       }
@@ -1460,6 +1509,7 @@
       const r = $('#s' + n).getBoundingClientRect();
       if (r.top < 0 || r.top > innerHeight - 160) $('#s' + n).scrollIntoView({ block: 'start' });
       if (n === 1 && !name.value.trim()) name.focus({ preventScroll: true });
+      else keepFocus($('#s' + n));
     }
     // 플레이 주소를 붙여 넣으면 패키지명만 남긴다(2026-12-05 스몰뎁 비교): …/details?id=kr.x.y · …/apps/testing/kr.x.y
     pkg.addEventListener('input', () => {
@@ -1675,6 +1725,9 @@
         $('#owe-bar').innerHTML = cells(14, g.days) + `<span class="mono muted" style="font-size:13px">${g.days}/14</span>`;
         gateEnds = ends;
         oweGo(g.request_id, todo);
+      } else if (req && req.started_at) {
+        // 이미 모집 중이면 '먼저 갚을 품앗이'는 상관없어 판을 숨긴다(2026-12-07 전수 점검: 갚을 게 남았는데 '없어요'로 보였다)
+        $('#owe-panel').hidden = true;
       } else {
         // 갚을 품앗이가 없음 → 올리면 바로 모집
         $('#owe-panel').classList.remove('now');
@@ -1887,6 +1940,8 @@
       if (appId) {
         try { const r = await api.request(appId); rid = r && r.id; } catch (err) { console.warn('요청을 불러오지 못했어요', err); }
       }
+      // ?app=을 적었는데 그 앱의 요청을 못 찾으면 서버가 고른 다른 앱 신청서를 보이지 않는다(2026-12-07 전수 점검)
+      if (new URLSearchParams(location.search).has('app') && !rid) { location.replace('my-apps?from=apply'); return; }
       try { rec = await api.apply(rid); } catch (err) { console.warn('신청서 기록을 불러오지 못했어요', err); }
       if (!rec) { location.replace('my-apps?from=apply'); return; }
       A = applyFromRecord(rec);
@@ -1922,7 +1977,7 @@
       if (q.choice) {
         body = `<div class="ap-pick"><span class="st auto">${tr('콘솔에서 골라요')}</span>${t.a ? `<span translate="no" lang="${lang}">${esc(t.a)}</span>` : ''}</div>`;
       } else if (q.write) {
-        body = `<textarea class="area" data-q="${esc(q.key)}" maxlength="2000" translate="no" lang="${lang}" placeholder="${esc(t.src || t.ph)}">${esc(typed[q.key] || '')}</textarea>`
+        body = `<textarea class="area" data-q="${esc(q.key)}" aria-label="${esc(t.q)}" maxlength="2000" translate="no" lang="${lang}" placeholder="${esc(t.src || t.ph)}">${esc(typed[q.key] || '')}</textarea>`
           + `<div class="ap-act"><span class="st now"><span class="sq" aria-hidden="true"></span>${tr('직접 쓰기')}</span>${copyBtn(q)}</div>`;
       } else {
         body = `<p class="answer" translate="no" lang="${lang}">${esc(t.a)}</p>`
@@ -2008,6 +2063,7 @@
       update();
       const r = $('#s' + n).getBoundingClientRect();
       if (r.top < 0 || r.top > innerHeight - 160) $('#s' + n).scrollIntoView({ block: 'start' });
+      keepFocus($('#s' + n));
     }
     async function reload(msg) {
       rec = await api.apply(rec.request_id);
@@ -2029,37 +2085,49 @@
       copied.add(q.key);
       update();
     });
+    // 직접 쓴 답 저장: 쓰다 멈추면 0.8초 뒤, 칸을 떠나거나 화면을 나갈 때는 바로(2026-12-07 전수 점검: 쓰자마자 나가면 끝 글이 사라졌다)
+    const saveNow = () => {
+      clearTimeout(saveTimer);
+      saveTimer = null;
+      return api.saveAnswers(rec.request_id, typed)
+        .catch((err) => toast(err && err.code === '23514' ? tr('답이 너무 길어요 · 조금 줄여 주세요') : saveError(err, '직접 쓴 답을 저장')));
+    };
     rail.addEventListener('input', (e) => {
       const key = e.target.dataset.q;
       if (!key) return;
       typed[key] = e.target.value;
       if (!live) return;
       clearTimeout(saveTimer);
-      saveTimer = setTimeout(() => {
-        api.saveAnswers(rec.request_id, typed).catch((err) => toast(saveError(err, '직접 쓴 답을 저장')));
-      }, 800);
+      saveTimer = setTimeout(saveNow, 800);
     });
+    rail.addEventListener('change', (e) => { if (live && e.target.dataset.q && saveTimer) saveNow(); });
+    addEventListener('pagehide', () => { if (live && saveTimer) saveNow(); });
     $('#lang').addEventListener('click', (e) => {
       const b = e.target.closest('button[data-alang]');
       if (b) { lang = b.dataset.alang; update(); }
     });
     if (EN) $('#lang').prepend($('#lang [data-alang="en"]')); // 영어 화면은 English 단추가 앞
-    $('#applied').addEventListener('click', async () => {
+    // 적는 동안 단추를 잠그고, 적은 뒤 다시 읽기만 실패하면 화면을 새로 연다(2026-12-07 전수 점검: 실패 글이 떠서 또 눌렀다)
+    const markThen = async (b, write, msg) => {
+      b.disabled = true;
+      try { await write(); } catch (err) { b.disabled = false; toast(saveError(err, '저장')); return; }
+      try { await reload(msg); } catch (err) { toast(msg); setTimeout(() => location.reload(), 900); return; }
+      b.disabled = false;
+    };
+    $('#applied').addEventListener('click', () => {
       if (status() !== 'ready') return;
       if (!live) { toast(tr('예시 화면이라 아직 알림을 보내지 않아요')); return; }
-      try {
-        await api.markApplied(rec.request_id);
-        await reload(tr('신청했다고 적었어요 · 결과가 나오면 골라 주세요'));
-      } catch (err) { toast(saveError(err, '저장')); }
+      markThen($('#applied'), () => api.markApplied(rec.request_id), tr('신청했다고 적었어요 · 결과가 나오면 골라 주세요'));
     });
-    $('#result').addEventListener('click', async (e) => {
+    // 통과·떨어짐은 테스터에게 알림이 가고 되돌릴 수 없어 두 번 눌러야 적는다(출시 진행과 같게)
+    $('#result').addEventListener('click', (e) => {
       const b = e.target.closest('[data-result]');
-      if (!b || !live) return;
+      if (!b || b.disabled) return;
+      if (!armTwice(b, Array.from(document.querySelectorAll('#result [data-result]')))) return;
+      if (!live) { disarm(b); toast(tr('예시 화면이에요')); return; }
       const passed = b.dataset.result === 'pass';
-      try {
-        await api.markResult(rec.request_id, passed);
-        await reload(tr(passed ? '심사 통과를 적었어요' : '떨어진 것을 적었어요 · 오늘부터 14일 더 테스트하고 다시 신청해요. 테스터들에게 부탁 알림을 보냈어요'));
-      } catch (err) { toast(saveError(err, '저장')); }
+      markThen(b, () => api.markResult(rec.request_id, passed),
+        tr(passed ? '심사 통과를 적었어요' : '떨어진 것을 적었어요 · 오늘부터 14일 더 테스트하고 다시 신청해요. 테스터들에게 부탁 알림을 보냈어요'));
     });
     update();
   }
@@ -2215,7 +2283,7 @@
     }).join('');
 
     const people = (P.participants || []).filter((p) => p.state !== 'quit');
-    const link = r ? new URL(`app?r=${encodeURIComponent(r.id)}`, location.href).href : '';
+    const link = r ? new URL(`app?r=${encodeURIComponent(r.id)}`, document.baseURI).href : '';
     const now = new Date();
     let seats = r ? r.seats : 20;
     const li = (n, html, ok) => `<li${ok ? ' class="ok"' : ''}><span class="mk mono">${ok ? '✓' : n}</span><div class="grow">${html}</div></li>`;
@@ -2237,7 +2305,7 @@
     const pvCard = (pinNo) => `<div class="as-pv" aria-hidden="true"><div style="display:flex;align-items:center;gap:14px"><span class="tile" style="width:44px;height:44px;border-radius:12px;font-size:22px">${tileOf(app.name)}</span>`
       + `<div style="min-width:0"><div translate="no" style="font-size:17px;line-height:24px;font-weight:700">${esc(app.name)}</div><div class="muted" style="font-size:13px">${tr('{owner}님 앱', { owner: ownMe() })}</div></div></div>`
       + `<div class="r"><span class="label">${tr('테스터')}</span><span class="mono cnt"><span id="pv-n">${r ? r.testers : 0}</span><span class="dim">/<span id="pv-seats">${seats}</span></span></span>${pinNo ? `<span class="pin mono">${pinNo}</span>` : ''}</div>`
-      + `<div style="margin-top:8px">${seatBar(seats, r ? r.testers : 0)}</div></div>`;
+      + `<div style="margin-top:8px" id="as-pv-bar">${seatBar(seats, r ? r.testers : 0)}</div></div>`;
     // ---- 정거장마다: [할 일 html, 오른쪽 그림 html] ----
     function stop5() {
       const items = [];
@@ -2411,20 +2479,17 @@
     // ---- 누르는 곳 ----
     const reload = (msg) => { toast(msg); setTimeout(() => location.reload(), 900); };
     const demoSay = () => toast(tr('예시 화면이에요'));
-    // 두 번 눌러야 적는 단추(테스터에게 알림이 가서 실수를 막는다)
-    const armed = (b) => {
-      if (b.dataset.armed) return true;
-      b.dataset.armed = '1';
-      b.classList.add('armed');
-      b.textContent = tr('한 번 더 누르면 적어요');
-      return false;
-    };
+    // 두 번 눌러야 적는 단추(테스터에게 알림이 가서 실수를 막는다): 심사 결과 둘 · 스토어에 떴어요
+    const resultBtns = () => Array.from(document.querySelectorAll('#as-rail [data-result]'));
+    const armed = (b) => armTwice(b, resultBtns());
     function wire() {
       if (!r && k === 5) {
         seatNote(seats, (n) => {
           seats = n;
           const ps = $('#pv-seats');
           if (ps) ps.textContent = n;
+          const pb = $('#as-pv-bar'); // 자리 막대도 같이(2026-12-07 전수 점검: 숫자만 바뀌었다)
+          if (pb) pb.innerHTML = seatBar(n, 0);
         });
         let busy = false;
         $('#as-post').addEventListener('click', async () => {
@@ -2449,8 +2514,8 @@
         catch (err) { ap.disabled = false; toast(saveError(err, '저장')); }
       });
       document.querySelectorAll('#as-rail [data-result]').forEach((b) => b.addEventListener('click', async () => {
-        if (!armed(b)) return;
-        if (!live) { demoSay(); return; }
+        if (b.disabled || !armed(b)) return;
+        if (!live) { disarm(b); demoSay(); return; }
         b.disabled = true;
         const passed = b.dataset.result === 'pass';
         try {
@@ -2460,8 +2525,8 @@
       }));
       const la = $('#as-launch');
       if (la) la.addEventListener('click', async () => {
-        if (!armed(la)) return;
-        if (!live) { demoSay(); return; }
+        if (la.disabled || !armed(la)) return;
+        if (!live) { disarm(la); demoSay(); return; }
         la.disabled = true;
         try { await api.markLaunched(r.id, true); reload(tr('출시로 적었어요')); }
         catch (err) { la.disabled = false; toast(saveError(err, '출시를 적지')); }
@@ -2491,14 +2556,17 @@
         if (!(await verifyGroup(c))) return;
         group = true;
         toast(tr('적었어요 · 이제 테스트 페이지를 열어 봐요'));
+        const note = $('#note') ? $('#note').value : ''; // 다시 그려도 이미 쓴 '테스터에게 할 말'은 남긴다(2026-12-07)
         draw();
+        if (note && $('#note')) $('#note').value = note;
         return;
       }
       if (!live) { pageOk = true; toast(tr('확인했어요')); draw(); return; }
       c.disabled = true;
       try {
         await api.markPageOk(app.id);
-        reload(tr(r ? '확인했어요 · 오늘부터 모집해요' : '확인했어요')); // 멈춰 있던 요청은 이때 시작된다(갚을 품앗이가 없으면)
+        // 멈춰 있던 요청은 이때 시작된다. 갚을 품앗이가 남았으면 시작하지 않는다(2026-12-07 전수 점검)
+        reload(tr(!r ? '확인했어요' : gate.length ? '확인했어요 · 갚을 품앗이를 14일 채우면 시작돼요' : '확인했어요 · 오늘부터 모집해요'));
       } catch (err) {
         c.checked = false;
         c.disabled = false;
@@ -2604,7 +2672,7 @@
       s2.className = 'jstop key';
       s2.querySelector('.jsub').textContent = tr('앱 골라서 테스트 페이지에서');
     }
-    if (live && user) { // 로그인했으면 시작하기 대신 오늘로
+    if (signedIn()) { // 로그인했으면(예시 모드도) 시작하기 대신 오늘로
       const go = $('#phone-go');
       go.removeAttribute('data-action');
       go.firstChild.textContent = tr('오늘 할 일 보기');
@@ -2662,8 +2730,12 @@
     let busy = false;
     async function load() {
       if (!live) { ({ A, J, group, out } = sampleDetail(rid || 's3', q.get('demo') || '')); return; }
-      A = /^[0-9a-f-]{36}$/.test(rid) ? await api.publicApp(rid) : null;
-      J = A && user && !A.mine ? await api.joinInfo(rid) : null;
+      A = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rid || '') ? await api.publicApp(rid.toLowerCase()) : null;
+      // 내 참여만 못 읽었으면 앱은 그대로 보이고 한 줄 알린다(2026-12-07 전수 점검: '앱을 찾지 못했어요'가 떴다)
+      J = null;
+      if (A && user && !A.mine) {
+        try { J = await api.joinInfo(A.request_id || rid.toLowerCase()); } catch (err) { console.warn('내 참여를 불러오지 못했어요', err); toast(tr('내 참여를 불러오지 못했어요 · 잠시 뒤 다시 열어 주세요')); }
+      }
       group = groupDone || !!(me && me.group_joined_at);
     }
     // 모집 현황: 앱이 정한 인원 기준 막대, 구글 기준 12명까지 몇 명 더, 앱 주인의 약속 기록
@@ -2761,6 +2833,9 @@
         close();
         try { await load(); } catch (err) { console.warn('앱을 다시 불러오지 못했어요', err); }
         drawAll();
+        // 다시 그리면 그만두기 단추가 사라지므로 바뀐 옆 판으로 초점을 옮긴다(2026-12-07)
+        const to = document.querySelector('#side:not([hidden]), #ot-flow:not([hidden]) .rg-step.now');
+        if (to) { to.setAttribute('tabindex', '-1'); to.focus({ preventScroll: true }); }
       });
     }
     // ---- 내 차례(2026-12-04 사용자 '남의 앱 한 쪽도 C로 만들어', 출시 비서 · 오늘과 같은 틀) ----
@@ -2827,7 +2902,7 @@
         return ['<ol class="rg-ol">'
           + li(1, extA(playStore(pkg), '플레이 스토어에서 받기', 'btn sm'))
           + li(2, tt(tr('‘설치’ 누르기')))
-          + li(3, tt(tr('안드메이트 폰 앱에서 확인'), tr('같은 구글 계정으로 로그인하면 14일이 시작돼요')) + getApp('btn2 sm'))
+          + li(3, tt(tr('안드메이트 폰 앱에서 확인'), tr('같은 구글 계정으로 로그인하면 설치를 확인해요')) + getApp('btn2 sm'))
           + '</ol>'
           + `<p class="hint ot-hint">${tr('스토어 페이지가 안 열리면')} ${extA(GROUP_PAGE, '그룹 가입부터', 'tlink')}</p>`
           + quitRow(M.became_tester_at ? new Date(M.became_tester_at) : null), tr(STEP_WHERE[4])];
@@ -2937,7 +3012,8 @@
         return [`<div class="label">${trc('내 앱', 'one')}</div>`
           + `<a href="progress?app=${qa}" class="btn">출시 진행 보기<span aria-hidden="true">→</span></a>`
           + `<a href="recruit?app=${qa}" class="btn2" style="margin-top:10px">모집 인원 · 할 말 고치기</a>`
-          + '<p class="hint">내 앱이에요 · 이 주소를 보내 테스터를 모아요</p>', false];
+          // 모집 중일 때만 주소를 보내라고 한다(2026-12-07 전수 점검: 시작 전·심사 중에도 같은 글이었다)
+          + `<p class="hint">${tr(A.open ? '내 앱이에요 · 이 주소를 보내 테스터를 모아요' : '내 앱이에요 · 지금은 모집 중이 아니에요')}</p>`, false];
       }
       const M = J && J.mine;
       if (M && M.state === 'quit') {
@@ -3188,7 +3264,12 @@
       try {
         const apps = await api.myApps();
         app = apps.find((a) => a.status !== 'done') || apps[0] || null;
-      } catch (err) { console.warn('내 앱을 불러오지 못했어요', err); return; }
+      } catch (err) {
+        console.warn('내 앱을 불러오지 못했어요', err);
+        // 로그인했는데 '로그인하면 …' 글이 남지 않게(2026-12-07 전수 점검)
+        $('#g-me').innerHTML = `<span>${tr('내 앱을 불러오지 못했어요')}</span><a href="my-apps">${tr('오늘 보기 →')}</a>`;
+        return;
+      }
     } else {
       app = { id: null, name: '버스 언제 와', status: 'ready', started_at: '2026-11-04', testers: 13, done: 13 };
     }
@@ -3203,10 +3284,12 @@
       li.classList.toggle('cur', i + 1 === k);
     });
     document.querySelectorAll('.g-st').forEach((el, i) => { el.classList.toggle('now', i + 1 === k); el.classList.toggle('done', i + 1 < k); });
-    if (!fromHash()) openOnly(k);
+    if (!fromHash()) openOnly(Math.min(k, 10)); // 출시까지 끝났으면 마지막 단계를 펼쳐 둔다
     const q = app.id ? `?app=${encodeURIComponent(app.id)}` : '';
+    // 요청은 올렸는데 아직 시작 전(테스트 페이지 확인·갚을 품앗이를 기다림)이면 '모집을 올리라'고 하지 않는다(2026-12-07 전수 점검)
+    const held = app.status === 'recruiting' && !app.started_at;
     const detail = {
-      5: tr('모집을 올리면 시작돼요'),
+      5: tr(held ? '요청을 올렸어요 · 확인과 갚을 품앗이 뒤 시작돼요' : '모집을 올리면 시작돼요'),
       6: tr('테스터 {n}/12', { n: app.testers }),
       7: app.status === 'retest' ? tr('추가 14일 · 채운 사람 {n}/12', { n: app.done }) : tr('14일 채운 사람 {n}/12', { n: app.done }),
       8: tr('지금 신청할 수 있어요'),
@@ -3214,7 +3297,7 @@
       10: tr('심사 통과 · 프로덕션 버전을 올릴 차례'),
       11: app.launched_at ? tr('{d} 스토어에 나왔어요', { d: mdDot(new Date(app.launched_at)) }) : tr('스토어에 나왔어요'),
     }[k];
-    const go = { 5: ['테스터 모으기 →', `recruit${q}`], 8: ['출시 신청 →', `apply${q}`], 10: ['출시 진행 →', `progress${q}`], 11: ['스토어에서 보기 ↗', `https://play.google.com/store/apps/details?id=${encodeURIComponent(app.package_name || '')}`] }[k] || ['내 앱 진행판 →', `progress${q}`];
+    const go = { 5: held ? ['출시 진행 보기 →', `progress${q}`] : ['테스터 모으기 →', `recruit${q}`], 8: ['출시 신청 →', `apply${q}`], 10: ['출시 진행 →', `progress${q}`], 11: ['스토어에서 보기 ↗', `https://play.google.com/store/apps/details?id=${encodeURIComponent(app.package_name || '')}`] }[k] || ['출시 진행 보기 →', `progress${q}`];
     const where = k > 10 ? `<b class="lime">${tr('10 정식 출시 ✓')}</b>` : tr('지금 <b class="lime">{k} {stop}</b>', { k: two(k), stop: tr(STOP_SHORT[k]) });
     line.innerHTML = `<span>${tr('내 앱 <b>{app}</b> · {where} · {detail}', { app: own(app.name), where, detail: esc(detail) })}</span>`
       + `<a href="${go[1]}"${k > 10 ? ' target="_blank" rel="noopener"' : ''}>${tr(go[0])}</a>`;
@@ -3323,7 +3406,10 @@
       start: initStart, guide: initGuide, 'my-apps': initMyApps, register: initRegister, recruit: initRecruit, apply: initApply,
       progress: initProgress, browse: initBrowse, app: initApp, help: initHelp, ops: initOps,
     })[page]?.();
-    if (page === 'start' && new URLSearchParams(location.search).get('login') === 'fail') toast(tr('로그인하지 못했어요 · 다시 해 주세요'));
+    if (page === 'start' && new URLSearchParams(location.search).get('login') === 'fail') {
+      toast(tr('로그인하지 못했어요 · 다시 해 주세요'));
+      history.replaceState(null, '', location.pathname + location.hash); // 새로 고쳐도 또 뜨지 않게(2026-12-07)
+    }
     if (page === 'start' && new URLSearchParams(location.search).get('login') === 'need') needLogin();
   }
   boot();
