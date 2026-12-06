@@ -258,6 +258,11 @@ h1, h2, p { margin: 0; }
 .reg-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
 .reg-t { font-size: 24px; line-height: 32px; }
 .reg-sub { margin-top: 6px; font-size: 15px; line-height: 22px; color: var(--text-2); }
+/* 첫 사람 모으기(2026-12-06): 새로 등록한 앱은 운영자가 첫 테스터로 참여한다는 약속 한 줄. 메인 등록 판 · 앱 등록 04 · 오늘(앱 없을 때) */
+.first-t { margin-top: 10px; display: flex; align-items: baseline; gap: 8px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text); }
+.first-t::before { content: ''; width: 6px; height: 6px; background: var(--text); flex: none; transform: translateY(-2px); }
+.first-t .mono { font-weight: 600; }
+.rg-body .first-t { margin-top: 14px; }
 .reg-go { display: grid; justify-items: end; gap: 10px; flex: none; }
 .reg-guide { font-size: 13px; color: var(--muted); }
 .reg3 { list-style: none; margin: 24px 0 0; padding: 22px 0 0; border-top: 1px solid var(--line-soft); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr); }

@@ -1012,7 +1012,7 @@
   // 지금 단계만 펼치고, 오른쪽은 그 단계에서 볼 화면 그림(왼쪽과 같은 번호) + 모으는 앱 + 폰 앱 받기.
   // 01 그룹 가입(딱 한 번) → 02 내 앱 올리기 → 03 서로 테스트 → 04 14일 · 출시 신청. 03·04는 앱을 올리면 내 앱 표에서 이어진다.
   // 예시 모드: my-apps.html?demo=empty(그룹 가입 전) · joined(가입 뒤)
-  function drawStart(rows, today, joined) {
+  function drawStart(rows, today, joined, helped) {
     const group = joined || (live ? !!(me && me.group_joined_at) : new URLSearchParams(location.search).get('demo') === 'joined');
     const cur = group ? 2 : 1;
     $('#start').hidden = false;
@@ -1033,6 +1033,10 @@
         + li(2, t('패키지명 보기', '앱 이름 옆 · 등록할 때 적어요'))
         + '</ol>'
         + `<a href="register" class="btn rg-next">${tr('앱 등록')}<span aria-hidden="true">→</span></a>`
+        // 테스트는 해 줬는데 내 앱이 없는 사람: 해 준 만큼 받는다는 것과 운영자 첫 테스터 약속(2026-12-06 첫 사람 모으기)
+        + `<p class="first-t">${helped > 0
+          ? tr('테스트해 준 앱 <span class="mono">{n}</span>개만큼 받아요 · 운영자도 첫 테스터로 참여해요', { n: helped })
+          : tr('등록하면 운영자가 첫 테스터로 참여해요')}</p>`
         + `<p class="hint">${tr('아직 비공개 테스트가 없으면')} <a href="guide#s01" class="tlink">${tr('출시 가이드')}<span aria-hidden="true"> →</span></a></p>`;
     // [이름, 아직·지금일 때, 끝났을 때]
     const STEPS = [['그룹 가입', '딱 한 번', '가입함'], ['내 앱 등록', '비공개 테스트가 있으면'], ['서로 테스트', '온 사람만큼 나도 해 줘요'], ['14일 · 출시 신청', '테스터 12명']];
@@ -1131,7 +1135,7 @@
     if (!apps.length && !failed) {
       // 처음: 앱이 없으면 시작점만 보여 준다
       $('#apps-sec').hidden = true;
-      drawStart(browseRows, today);
+      drawStart(browseRows, today, false, H.helped || 0);
       // 그룹 페이지를 열면 체크가 풀리고, 체크하면 내 정보에 적은 뒤 02 '내 앱 올리기'로 넘어간다
       const sm = $('#st-rail');
       sm.addEventListener('click', (e) => verifyOpen(e, sm, ''));
@@ -1139,7 +1143,7 @@
         const c = e.target.closest('input[type="checkbox"][data-do="vgroup"]');
         if (!c || !c.checked || !(await verifyGroup(c))) return;
         toast(tr('적었어요 · 이제 내 앱을 등록해요'));
-        drawStart(browseRows, today, true);
+        drawStart(browseRows, today, true, H.helped || 0);
       });
       return;
     }

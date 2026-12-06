@@ -276,6 +276,8 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '패키지명': 'Package name',
   '예: kr.sample.app': 'e.g. kr.sample.app',
   '앱 소개': 'App intro',
+  '등록하면 운영자가 첫 테스터로 참여해요': 'The operator joins as your first tester',
+  '테스트해 준 앱 <span class="mono">{n}</span>개만큼 받아요 · 운영자도 첫 테스터로 참여해요': 'You tested <span class="mono">{n}</span> {n|app|apps}, so you get the same back · The operator joins as your first tester too',
   '아이콘': 'Icon',
   '아이콘 올리기 (선택)': 'Upload icon (optional)',
   '아이콘 빼기': 'Remove icon',
