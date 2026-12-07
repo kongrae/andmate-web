@@ -505,6 +505,9 @@ h1, h2, p { margin: 0; }
 .ptr .sub { font-size: 14px; color: var(--muted); }
 .ptr .rec { font-size: 13px; color: var(--muted); }
 .ptr .ml { display: none; }
+/* 약속 기록은 '이름표'와 '14일 채움 N'이 각각 한 덩어리로 꺾인다(영어 폰에서 세 줄로 흩어지던 것, 2026-12-07) */
+.ptr .rec .ml { white-space: nowrap; }
+.ptr .rec-v, .ptr .rec .dim { display: inline-block; white-space: nowrap; }
 .ptr .pvst { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-width: 0; }
 /* 참여자 표 상태를 모양으로도 가른다(2026-12-07 스몰뎁 비교 3-4, 색은 그대로): 끝 ✓ · 유지 중 채운 네모 · 설치 전과 챙길 표시 빈 네모 · 그만둠 줄 */
 .ptr .chip.st-done::before { content: '✓'; width: auto; height: auto; background: none; font-size: 12px; line-height: 1; }
@@ -579,6 +582,10 @@ h1, h2, p { margin: 0; }
   .ptr .d14 { grid-template-columns: repeat(14, minmax(2px, 7px)); gap: 2px; } /* 좁은 폰에서 '6/14'가 판 밖으로 나가지 않게 막대가 줄어든다 */
   .cards { grid-template-columns: minmax(0, 1fr); }
   .h44 { font-size: 32px; line-height: 40px; }
+}
+@media (max-width: 380px) {
+  .ptr.row { column-gap: 10px; }
+  .lang-en .ptr .rec { font-size: 12px; } /* 360 폭 영어 'Completed 14 days 12'가 칸에 들어가게(2026-12-07) */
 }
 
 /* 출시 가이드 · 노선도 (2026-12-02, 캔버스 '가 노선도' 사용자 결정) */

@@ -2630,7 +2630,7 @@
           + `<span role="cell" class="pvst"><span class="chip st-${p.state}" style="color:${st.color}">${tr(st.label)}</span>${p.version ? `<span class="mono pver" translate="no" title="${esc(tr('설치된 버전'))}">${esc(/^v/i.test(p.version) ? p.version : 'v' + p.version)}</span>` : ''}</span>`
           + `<div role="cell">${days}</div>`
           + `<span role="cell" style="font-size:14px;color:${p.commented ? 'var(--lime)' : 'var(--dim)'}"><span class="ml">${tr('의견')}</span>${p.commented ? '✓' : '—'}</span>`
-          + `<span role="cell" class="rec"><span class="ml">${tr('약속 기록')}</span><span class="rec-k">${tr('14일 채움')}</span> <span class="mono" style="color:var(--text-2)">${p.kept}</span>${p.quits ? ` <span class="dim">${tr('· 그만둠 {n}', { n: p.quits })}</span>` : ''}</span></div>`;
+          + `<span role="cell" class="rec"><span class="ml">${tr('약속 기록')}</span><span class="rec-v"><span class="rec-k">${tr('14일 채움')}</span> <span class="mono" style="color:var(--text-2)">${p.kept}</span></span>${p.quits ? ` <span class="dim">${tr('· 그만둠 {n}', { n: p.quits })}</span>` : ''}</span></div>`;
       }).join('')
         : `<div class="ptr row" role="row"><span role="cell" class="muted" style="grid-column:1/-1">${tr(!r || r.status === 'waiting' ? '모집을 시작하면 참여한 테스터가 여기에 보여요.' : k === 6 ? '아직 참여한 테스터가 없어요 · 위 06의 주소로 알려 보세요' : '참여한 테스터가 없어요')}</span></div>`;
       const more = $('#p-more');
