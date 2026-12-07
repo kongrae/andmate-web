@@ -46,7 +46,8 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '‘테스터 되기’가 보이면 체크': 'Tick when “Become a tester” shows',
   '→ 모집 시작': '→ Start recruiting',
   '지금 테스터를 모으는 앱': 'Apps looking for testers',
-  '둘러보기 →': 'Browse\u00a0→',
+  '모집 중인 앱 →': 'Recruiting apps\u00a0→',
+  '전체 보기 →': 'See all\u00a0→',
 
   // 구조화 데이터(JSON-LD) 설명. 한국어판은 두 언어를 함께 둔다, 영어판(en.html)은 영어만
   '구글 플레이 비공개 테스트(테스터 12명, 14일)를 개발자끼리 주고받는 품앗이 서비스. 웹에서 내 앱을 등록하고 테스터를 모으며, 다른 개발자의 앱 소개를 보고 테스터로 참여한다. 설치 확인과 14일 세기는 안드로이드 폰 앱이 한다. A free exchange where Android developers test each other\'s apps to meet Google Play\'s closed testing requirement (12 testers for 14 days).':

@@ -44,10 +44,11 @@
 
   // 메뉴는 로그인 전후 하나다(2026-12-02 사용자 '메뉴 하나로'). 앱마다 하는 일(앱 등록·테스터 모으기·진행판·출시 신청)은
   // '내 앱' 표의 '다음 할 일'과 '+ 새 앱 올리기'로 들어가고, 그 화면들에서는 메뉴의 '내 앱'이 켜진다.
-  // 메뉴 셋(2026-12-04 사용자 '메뉴도 셋으로 바꿔'): 오늘(내 앱 쪽) · 둘러보기 · 도움말. 소개는 로고로 간다
+  // 메뉴 셋(2026-12-04 사용자 '메뉴도 셋으로 바꿔'): 오늘(내 앱 쪽) · 모집 중인 앱(전 '둘러보기', 2026-12-07 사용자 '네, 바꿔') · 도움말. 소개는 로고로 간다
   // 출시 가이드는 처음 온 사람이 가장 먼저 찾는 곳이라 메뉴에 되돌렸다(2026-12-04 사용자 '출시 가이드는 왜 뺀 거야?', '누구나 처음 와도 바로 이해')
   // 팁(2026-12-06 사용자 '팁으로 넣어'): 운영자가 쓰는 글(articles/)을 주 메뉴에 둔다. 꼬리에만 있어 찾기 어려웠다. 영어 화면은 짝인 Answers(answers/)
-  const MENU = [['my-apps', '오늘', 'my-apps'], ['guide', '출시 가이드', 'guide'], ['browse', '둘러보기', 'browse'],
+  const MENU = [['my-apps', '오늘', 'my-apps'], ['guide', '출시 가이드', 'guide'], // 영어 'Recruiting apps'는 폰 너비에서 로그인 메뉴 다섯 개가 한 줄을 넘어 'Help'가 잘렸다 → 좁은 화면에선 'Recruiting'만(2026-12-07)
+    ['browse', EN ? '<span class="nv-l">Recruiting apps</span><span class="nv-s">Recruiting</span>' : '모집 중인 앱', 'browse'],
     EN ? ['answers', 'Answers', '/answers/'] : ['articles', '팁', '/articles/'], ['help', '도움말', 'help']];
   const UNDER_MY_APPS = ['progress', 'register', 'recruit', 'apply'];
   const signedIn = () => !live || !!user; // 예시 모드는 로그인한 것처럼 보인다
@@ -179,7 +180,7 @@
     const pop = signedIn()
       ? '<form class="panel who-pop" id="who-pop" hidden><label class="label" for="who-name">보이는 이름</label>'
         + '<div class="who-row"><input class="field" id="who-name" maxlength="30" autocomplete="nickname" translate="no"><button type="submit" class="btn sm">저장</button></div>'
-        + '<p class="hint">둘러보기·출시 진행에 이 이름이 보여요</p>'
+        + '<p class="hint">모집 중인 앱·출시 진행에 이 이름이 보여요</p>'
         + `<div class="kv"><span class="label">로그인</span><span class="mono" translate="no">${esc(email)}</span></div>`
         // 새 앱 알림 켜고 끄기(2026-12-05): 알림은 폰 앱으로 간다. 폰 앱 '내 기록'에도 같은 스위치가 있다
         + '<label class="kv who-chk"><span class="label">새 앱 알림 · 폰 앱</span><input type="checkbox" id="who-newapps"></label>'
@@ -864,7 +865,7 @@
         return {
           ...base, where: tr('모집 중'),
           body: '<ol class="rg-ol">'
-            + li(1, t(tr('먼저 해 주기'), tr('내 앱을 아직 안 한 사람의 앱에 참여하면 그 사람이 해 줘요')) + go('browse', '둘러보기'))
+            + li(1, t(tr('먼저 해 주기'), tr('내 앱을 아직 안 한 사람의 앱에 참여하면 그 사람이 해 줘요')) + go('browse', '모집 중인 앱'))
             + li(2, t(tr('밖에 알리기'), tr('이 주소를 보내면 바로 참여 화면이 열려요'))
               + (link ? `<div class="rg-addr"><div class="field mono" translate="no">${esc(link)}</div><button type="button" class="btn2" data-copylink title="${esc(tr('주소 복사'))}">${COPY}<span>${tr('주소 복사')}</span></button></div><button type="button" class="btn2 sm rg-post" data-share>${COPY}${tr('모집 글 복사')}</button>` : ''))
             + li(3, t(tr('설치 전인 사람 챙기기'), tr('출시 진행의 참여자 표에서 봐요')))
@@ -880,7 +881,7 @@
   function todayEmpty(newest, first) {
     const li = (n, html) => `<li><span class="mk mono">${n}</span><div class="grow">${html}</div></li>`;
     const body = '<ol class="rg-ol">'
-      + li(1, `<div class="t">${tr('먼저 테스트해 주기')}</div><div class="s">${tr('해 준 만큼 내 다음 앱을 해 줘요')}</div><a href="browse" class="btn2 sm">${tr('둘러보기')}<span aria-hidden="true"> →</span></a>`)
+      + li(1, `<div class="t">${tr('먼저 테스트해 주기')}</div><div class="s">${tr('해 준 만큼 내 다음 앱을 해 줘요')}</div><a href="browse" class="btn2 sm">${tr('모집 중인 앱')}<span aria-hidden="true"> →</span></a>`)
       + li(2, `<div class="t">${tr(first ? '내 앱 등록' : '다음 앱 등록')}</div><div class="s">${tr('비공개 테스트가 있으면 5분이면 끝나요')}</div><a href="register" class="btn2 sm">${tr('앱 등록')}<span aria-hidden="true"> →</span></a>`)
       + '</ol>';
     const list = (newest || []).length
@@ -888,7 +889,7 @@
         + `<span class="minibar" aria-hidden="true"><i style="width:${(Math.min(r.testers, r.seats) / r.seats * 100).toFixed(1)}%"></i></span>`
         + `<span class="mono dim">${r.testers}/${r.seats}</span></a>`).join('')
       : `<p class="muted" style="padding:10px 0;font-size:14px">${tr('지금 모으는 앱이 없어요')}</p>`;
-    const pic = picHead(tr('지금 테스터를 모으는 앱'), `<a href="browse" class="lime">${tr('둘러보기')}<span aria-hidden="true"> →</span></a>`)
+    const pic = picHead(tr('지금 테스터를 모으는 앱'), `<a href="browse" class="lime">${tr('전체 보기')}<span aria-hidden="true"> →</span></a>`)
       + `<div style="margin-top:6px">${list}</div>`
       + `<div class="td-sp"></div><div class="td-qr">${qrBox(tr('안드메이트 폰 앱'), tr('설치 확인과 알림은 폰 앱이 해요'), tr('폰 카메라로 비춰 받아요'))}</div>`;
     return { body, pic };
@@ -1072,7 +1073,7 @@
     $('#st-pic').innerHTML = `<div class="rg-pic-h"><span class="label">${tr(cur === 1 ? '그룹 페이지에서는 여기예요' : '플레이 콘솔에서는 여기예요')}</span>`
       + (cur === 2 ? '<a href="https://play.google.com/console" target="_blank" rel="noopener" class="lime">플레이 콘솔 열기<span aria-hidden="true"> ↗</span></a>' : '') + '</div>'
       + pic
-      + `<div class="start-wait"><div class="start-wait-head"><span class="label">${tr(cur === 1 ? '가입하면 열리는 앱' : '기다리는 동안 먼저 테스트해 주기')}</span><a href="browse" class="tlink" style="font-weight:600">둘러보기 →</a></div>`
+      + `<div class="start-wait"><div class="start-wait-head"><span class="label">${tr(cur === 1 ? '가입하면 열리는 앱' : '기다리는 동안 먼저 테스트해 주기')}</span><a href="browse" class="tlink" style="font-weight:600">${tr('모집 중인 앱')} →</a></div>`
       + `<div style="margin-top:6px">${list}</div></div>`
       + `<div class="st-qr">${qrBox(tr('테스트는 폰 앱에서'), '', tr('폰 카메라로 비춰 받아요'))}</div>`;
   }
@@ -1822,7 +1823,7 @@
       fill.hidden = testers === null;
       if (testers !== null) {
         const left = n - testers;
-        fill.innerHTML = `<span>${tr('<span class="mono">{n}</span>명 참여 중', { n: testers })}</span><b>${left > 0 ? tr('{n}자리 남음', { n: left }) : tr('다 찼어요 · 둘러보기에서 빠져요')}</b>`;
+        fill.innerHTML = `<span>${tr('<span class="mono">{n}</span>명 참여 중', { n: testers })}</span><b>${left > 0 ? tr('{n}자리 남음', { n: left }) : tr('다 찼어요 · 모집 중인 앱에서 빠져요')}</b>`;
       }
       $('#sum-count').textContent = n;
       $('#sum-testers-row').hidden = testers === null;
@@ -2374,7 +2375,7 @@
       const todo = people.filter((p) => p.state === 'todo').length;
       const body = meter('테스터', r.testers)
         + '<ol class="rg-ol">'
-        + li(1, t(tr('먼저 해 주기'), tr('내 앱을 아직 안 한 사람의 앱에 참여하면 그 사람이 해 줘요')) + `<a href="browse" class="btn2 sm">${tr('둘러보기')}<span aria-hidden="true"> →</span></a>`)
+        + li(1, t(tr('먼저 해 주기'), tr('내 앱을 아직 안 한 사람의 앱에 참여하면 그 사람이 해 줘요')) + `<a href="browse" class="btn2 sm">${tr('모집 중인 앱')}<span aria-hidden="true"> →</span></a>`)
         + li(2, t(tr('밖에 알리기'), tr('이 주소를 보내면 바로 참여 화면이 열려요')) + addr())
         + li(3, t(tr('설치 전인 사람 챙기기'), todo ? tr('{n}명 · 알림은 저절로 가요', { n: todo }) : tr('설치 전인 사람이 없어요')))
         + '</ol>'
@@ -3002,7 +3003,7 @@
         + grp(cur + 1, 6, true);
       $('#ot-pic').innerHTML = picHtml(cur);
     }
-    const browseBtn = '<a href="browse" class="btn2">다른 앱 둘러보기<span aria-hidden="true">→</span></a>';
+    const browseBtn = '<a href="browse" class="btn2">모집 중인 앱 보기<span aria-hidden="true">→</span></a>';
     // 참여 흐름이 아닐 때 모집 현황 옆 판: [html, 할 차례인지]
     const askLabel = '<div class="label">참여</div>';
     function sideHtml() {
@@ -3039,8 +3040,8 @@
         d.classList.remove('wide', 'info');
         $('#side').hidden = false;
         $('#side').classList.remove('now');
-        $('#side').innerHTML = '<div class="label">둘러보기</div><p class="ptext">지금 테스터를 모으는 앱은 둘러보기에 있어요.</p>'
-          + '<a href="browse" class="btn">둘러보기로 가기<span aria-hidden="true">→</span></a>';
+        $('#side').innerHTML = '<div class="label">모집 중인 앱</div><p class="ptext">다른 앱이 테스터를 찾고 있어요.</p>'
+          + '<a href="browse" class="btn">모집 중인 앱 보기<span aria-hidden="true">→</span></a>';
         return;
       }
       document.title = `${tr('안드메이트')} · ${A.app}`;

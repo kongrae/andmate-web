@@ -48,6 +48,7 @@ h1, h2, p { margin: 0; }
 .navi { height: 72px; display: flex; align-items: center; font-size: 15px; font-weight: 500; color: var(--muted); white-space: nowrap; }
 .navi:hover { color: var(--text); }
 .navi.on { color: var(--text); box-shadow: inset 0 -2px 0 var(--lime); }
+.navi .nv-s { display: none; }
 .who { display: flex; align-items: center; gap: 18px; font-size: 15px; color: var(--muted); white-space: nowrap; }
 .who .mono { font-size: 13px; }
 /* 머리의 보이는 이름 단추와 창(2026-12-03 이름 바꾸기) */
@@ -206,8 +207,12 @@ h1, h2, p { margin: 0; }
   .ttl { font-size: 32px; line-height: 40px; }
   /* 언어 바꾸기는 좁은 화면에선 링크 아래 줄로(390px에서 7px 넘쳤다) */
   .foot .langs { display: block; margin: 8px 0 0; }
-  /* 영어 메뉴 이름이 길어 390px에서 '도움말'이 잘렸다: 영어만 간격을 좁힌다 */
-  .lang-en .menu { gap: 14px; }
+  /* 영어 메뉴 이름이 길어 390px에서 '도움말'이 잘렸다: 영어만 간격을 좁힌다.
+     'Recruiting apps'(2026-12-07)로 로그인 메뉴가 또 넘쳐서 좁은 화면에선 'Recruiting'만 보이고 글자도 14px */
+  .lang-en .menu { gap: 12px; }
+  .lang-en .navi { font-size: 14px; }
+  .navi .nv-l { display: none; }
+  .navi .nv-s { display: inline; }
 }
 /* 폰에서 손가락으로 누르기 쉽게(2026-12-03 점검: 글 링크 높이가 15~23px였다).
    보이는 모양과 줄 간격은 그대로 두고, 글 링크와 ? 단추의 누르는 범위만 위아래 44px로 넓힌다.
