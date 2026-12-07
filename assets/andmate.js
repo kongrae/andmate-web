@@ -2228,7 +2228,7 @@
     const none = () => { r.status = 'waiting'; r.started_at = null; r.testers = 0; r.ready_on = null; P.participants = []; P.comments = []; P.comment_count = 0; };
     const filled = () => { // 14일 채움
       r.testers = 13; r.done = 12; r.ready_on = iso(-1);
-      P.participants.forEach((p) => { if (p.state !== 'quit') { p.state = p.who === '소라' ? 'keeping' : 'done'; p.days = p.who === '소라' ? 9 : 14; p.care = false; } });
+      P.participants.forEach((p) => { if (p.state !== 'quit') { p.state = p.who === '소라' ? 'keeping' : 'done'; p.days = p.who === '소라' ? 9 : 14; p.care = false; if (p.state === 'done') { p.install = null; p.blocked_at = null; } } });
     };
     switch (demo) {
       case 'new': P.request = null; P.participants = []; P.comments = []; P.comment_count = 0; break;
@@ -2627,7 +2627,7 @@
           + `<div role="cell" class="who">${own(p.who)}${p.care ? `<span class="chip care">${tr('챙길 사람')}</span>` : ''}${installMark(p)}${nudgeMark(p)}</div>`
           + `<span role="cell" class="sub">${md(new Date(p.joined_at))}</span>`
           // 설치된 버전(2026-12-05): 폰 앱이 본 버전 이름. 새 버전을 올렸을 때 누가 받았는지 보인다
-          + `<span role="cell" class="pvst"><span class="chip" style="color:${st.color}">${tr(st.label)}</span>${p.version ? `<span class="mono pver" translate="no" title="${esc(tr('설치된 버전'))}">${esc(/^v/i.test(p.version) ? p.version : 'v' + p.version)}</span>` : ''}</span>`
+          + `<span role="cell" class="pvst"><span class="chip st-${p.state}" style="color:${st.color}">${tr(st.label)}</span>${p.version ? `<span class="mono pver" translate="no" title="${esc(tr('설치된 버전'))}">${esc(/^v/i.test(p.version) ? p.version : 'v' + p.version)}</span>` : ''}</span>`
           + `<div role="cell">${days}</div>`
           + `<span role="cell" style="font-size:14px;color:${p.commented ? 'var(--lime)' : 'var(--dim)'}"><span class="ml">${tr('의견')}</span>${p.commented ? '✓' : '—'}</span>`
           + `<span role="cell" class="rec"><span class="ml">${tr('약속 기록')}</span><span class="rec-k">${tr('14일 채움')}</span> <span class="mono" style="color:var(--text-2)">${p.kept}</span>${p.quits ? ` <span class="dim">${tr('· 그만둠 {n}', { n: p.quits })}</span>` : ''}</span></div>`;

@@ -506,6 +506,10 @@ h1, h2, p { margin: 0; }
 .ptr .rec { font-size: 13px; color: var(--muted); }
 .ptr .ml { display: none; }
 .ptr .pvst { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-width: 0; }
+/* 참여자 표 상태를 모양으로도 가른다(2026-12-07 스몰뎁 비교 3-4, 색은 그대로): 끝 ✓ · 유지 중 채운 네모 · 설치 전과 챙길 표시 빈 네모 · 그만둠 줄 */
+.ptr .chip.st-done::before { content: '✓'; width: auto; height: auto; background: none; font-size: 12px; line-height: 1; }
+.ptr .chip.st-todo::before, .ptr .chip.care::before { background: none; box-shadow: inset 0 0 0 1.5px currentColor; width: 7px; height: 7px; }
+.ptr .chip.st-quit::before { height: 2px; }
 .ptr .pver { max-width: 100%; font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* 설치된 버전(2026-12-05) */
 .chip.care { font-size: 13px; color: var(--lime); }
 /* 설치 전 테스터에게 '알려 주기'(2026-12-07): 참여자 표 이름 옆 작은 단추 */
