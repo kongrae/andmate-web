@@ -279,10 +279,9 @@ h1, h2, p { margin: 0; }
 .reg3 li { padding: 2px 22px 0 0; }
 .reg3 li + li { padding-left: 22px; border-left: 1px solid var(--line-soft); }
 .reg3 li b { display: block; margin-top: 12px; font-size: 17px; line-height: 24px; font-weight: 700; }
-.reg-mock { margin-top: 12px; height: 46px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 14px; background: var(--bg); font-size: 14px; color: var(--text-2); }
-.reg-mock .mono { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.reg-mock.ok { justify-content: flex-start; gap: 10px; color: var(--lime); font-weight: 700; }
-.reg-mock .ck { width: 20px; height: 20px; display: grid; place-items: center; background: var(--lime); color: var(--bg); font-size: 13px; }
+/* 예시 값은 입력칸처럼 보이지 않게 칸 없이 글로만(2026-12-07 메인 분석 4번) */
+.reg-ex { display: block; margin-top: 6px; font-size: 14px; line-height: 20px; color: var(--muted); overflow-wrap: anywhere; }
+.reg-ex.go { color: var(--text-2); font-weight: 600; } /* 라임 글자는 링크처럼 보여서 흰 글자 */
 .fanp { margin-top: 16px; padding: 26px 28px 18px; }
 .fan-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .fan-all { font-size: 15px; font-weight: 600; white-space: nowrap; }
@@ -455,7 +454,6 @@ h1, h2, p { margin: 0; }
   .reg-go { justify-items: start; }
   .reg3 { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-top: 18px; }
   .reg3 li, .reg3 li + li { padding: 0; border-left: 0; }
-  .reg-mock { font-size: 12px; }
   .fanp { padding: 22px 20px 14px; }
   .bus .rrow { grid-template-columns: minmax(0, 1fr) auto; }
   .bus .rrow .opened { position: absolute; right: 0; top: 12px; }

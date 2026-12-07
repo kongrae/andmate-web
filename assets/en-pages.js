@@ -44,7 +44,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '내 앱 등록은 5분': 'Register your app in 5 minutes',
   '그룹 주소 붙여 넣기': 'Paste the group address',
   '‘테스터 되기’가 보이면 체크': 'Tick when “Become a tester” shows',
-  '<span class="ck" aria-hidden="true">✓</span><span>모집 시작</span>': '<span class="ck" aria-hidden="true">✓</span><span>Start recruiting</span>',
+  '→ 모집 시작': '→ Start recruiting',
   '지금 테스터를 모으는 앱': 'Apps looking for testers',
   '둘러보기 →': 'Browse\u00a0→',
 
