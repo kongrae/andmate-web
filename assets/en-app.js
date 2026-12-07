@@ -469,8 +469,8 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '한 줄 결론': 'Summary',
   '참여자': 'Testers',
   '참여자 자세히': 'About testers',
-  '<b class="lime">챙길 사람</b>은 참여하고 사흘이 지나도 설치 전인 테스터예요. 안드메이트가 알림을 저절로 보내요. 약속 기록은 그 사람이 다른 앱 테스트를 14일 채운 수예요. 요청자는 테스터를 내보내지 않아요.':
-    "<b class=\"lime\">Need a nudge</b> means joined 3+ days ago and still not installed. AndMate reminds them for you. Track record is how many other app tests they completed for 14 days. You can't remove testers.",
+  '<b class="lime">챙길 사람</b>은 참여하고 사흘이 지나도 설치 전인 테스터예요. 안드메이트가 알림을 저절로 보내고, 알려 주기로 하루 한 번 더 보낼 수 있어요. 약속 기록은 그 사람이 다른 앱 테스트를 14일 채운 수예요. 요청자는 테스터를 내보내지 않아요.':
+    "<b class=\"lime\">Need a nudge</b> means joined 3+ days ago and still not installed. AndMate reminds them for you, and Nudge sends one more reminder a day. Track record is how many other app tests they completed for 14 days. You can't remove testers.",
   '이름': 'Name',
   '참여한 날': 'Joined',
   '상태': 'Status',
@@ -504,6 +504,12 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '추가 14일 채운 사람': 'Extra 14 days done',
   '14일 채운 사람': 'Completed 14 days',
   '챙길 사람': 'Need a nudge',
+  '알려 주기': 'Nudge',
+  '오늘 알렸어요': 'Nudged today',
+  '테스터 폰에 설치 알림을 보내요 · 하루 한 번': "Sends an install reminder to the tester's phone · once a day",
+  '설치 알림을 보냈어요': 'Install reminder sent',
+  '오늘 이미 알렸거나 설치를 마쳤어요': 'Already nudged today, or already installed',
+  '알림을 보내지 못했어요 · 잠시 뒤 다시 해 주세요': "Couldn't send · Try again in a moment",
   '폰에서 안 보임': 'Not on phone',
   '스토어에서 안 보임': 'Can\'t see in store',
   '{d}에 테스터가 알렸어요 · 테스트 트랙에 안드메이트 그룹이 있는지 확인해 주세요': 'Reported by the tester on {d} · Check that the AndMate group is on your test track',

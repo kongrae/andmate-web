@@ -293,6 +293,7 @@
     markApplied: (requestId) => run(sb.rpc('mark_applied', { p_request: requestId })),
     markResult: (requestId, passed) => run(sb.rpc('mark_result', { p_request: requestId, p_passed: passed })),
     markLaunched: (requestId, launched) => run(sb.rpc('mark_launched', { p_request: requestId, p_launched: launched })), // 스토어에 떴어요(테스터에게 알림) / 되돌리기
+    nudge: (pid) => run(sb.rpc('nudge_install', { p_participation: pid })), // 설치 전 테스터에게 설치 알림(하루 한 번, 새로 갔으면 true)
     app: (id) => run(sb.from('apps').select(APP_COLS).eq('id', id).maybeSingle()),
     latestApp: () => run(sb.from('apps').select(APP_COLS).order('created_at', { ascending: false }).limit(1).maybeSingle()),
     createApp: (row) => run(sb.from('apps').insert(row).select('id').single()),
@@ -2585,6 +2586,12 @@
       : '')
       // 테스터가 '스토어에서 안 보여요'를 알림(폰 앱, 2026-12-05). 설치 전일 때만 온다
       + (p.blocked_at ? `<span class="chip care" title="${esc(tr('{d}에 테스터가 알렸어요 · 테스트 트랙에 안드메이트 그룹이 있는지 확인해 주세요', { d: mdDot(new Date(p.blocked_at)) }))}">${tr('스토어에서 안 보임')}</span>` : '');
+    // 챙길 사람(설치 전 사흘째부터)에게 '알려 주기'(2026-12-07 스몰뎁 비교 8-2 라): 하루(한국 날짜)에 한 번, 폰에 설치 알림이 간다
+    const kstDay = (d) => new Date(new Date(d).getTime() + 9 * 3600e3).toISOString().slice(0, 10);
+    const nudgeMark = (p) => (!p.care || !p.id ? ''
+      : p.nudged_at && kstDay(p.nudged_at) === kstDay(Date.now())
+      ? `<span class="chip" style="color:var(--muted)">${tr('오늘 알렸어요')}</span>`
+      : `<button type="button" class="nudge" data-pid="${esc(p.id)}" title="${esc(tr('테스터 폰에 설치 알림을 보내요 · 하루 한 번'))}">${tr('알려 주기')}</button>`);
     function drawPeople() {
       // 위 '참여한 사람'과 같게 그만둔 사람은 빼고 세고, 있으면 뒤에 따로 적는다(2026-12-03 점검: 13 vs 12)
       const quitN = ps.filter((p) => p.state === 'quit').length;
@@ -2599,7 +2606,7 @@
           ? `<div style="display:flex;align-items:center;gap:10px">${d14(Math.min(p.round_days, 14))}<span class="mono muted" style="font-size:13px">+${p.round_days}/14</span></div>`
           : `<div style="display:flex;align-items:center;gap:10px">${d14(Math.min(p.days, 14))}<span class="mono muted" style="font-size:13px">${p.days}/14</span></div>`;
         return `<div class="ptr row${p.state === 'quit' ? ' off' : ''}" role="row">`
-          + `<div role="cell" class="who">${own(p.who)}${p.care ? `<span class="chip care">${tr('챙길 사람')}</span>` : ''}${installMark(p)}</div>`
+          + `<div role="cell" class="who">${own(p.who)}${p.care ? `<span class="chip care">${tr('챙길 사람')}</span>` : ''}${installMark(p)}${nudgeMark(p)}</div>`
           + `<span role="cell" class="sub">${md(new Date(p.joined_at))}</span>`
           // 설치된 버전(2026-12-05): 폰 앱이 본 버전 이름. 새 버전을 올렸을 때 누가 받았는지 보인다
           + `<span role="cell" class="pvst"><span class="chip" style="color:${st.color}">${tr(st.label)}</span>${p.version ? `<span class="mono pver" translate="no" title="${esc(tr('설치된 버전'))}">${esc(/^v/i.test(p.version) ? p.version : 'v' + p.version)}</span>` : ''}</span>`
@@ -2613,6 +2620,23 @@
       more.innerHTML = all ? `${tr('접기')} <span aria-hidden="true">↑</span>` : `${tr('나머지 {n}명 보기', { n: ps.length - SHOW })} <span aria-hidden="true">↓</span>`;
     }
     $('#p-more').addEventListener('click', () => { all = !all; drawPeople(); });
+    $('#p-rows').addEventListener('click', async (e) => {
+      const b = e.target.closest('button.nudge');
+      if (!b) return;
+      const p = ps.find((x) => x.id === b.dataset.pid);
+      if (!p) return;
+      b.disabled = true;
+      try {
+        const sent = live ? await api.nudge(p.id) : true;
+        toast(tr(sent ? '설치 알림을 보냈어요' : '오늘 이미 알렸거나 설치를 마쳤어요'));
+        p.nudged_at = new Date().toISOString();
+        drawPeople();
+      } catch (err) {
+        b.disabled = false;
+        console.warn('nudge', err);
+        toast(err && err.code === 'P0001' && err.message ? err.message : tr('알림을 보내지 못했어요 · 잠시 뒤 다시 해 주세요'));
+      }
+    });
     drawPeople();
     // 한 줄 의견
     $('#c-count').textContent = P.comment_count || 0;
