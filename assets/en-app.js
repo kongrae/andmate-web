@@ -623,7 +623,6 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '‘테스터 되기’ 누르기': 'Click ‘Become a tester’',
   '‘설치’ 누르기': 'Click ‘Install’',
   '안드메이트 폰 앱이 설치를 확인해요': 'The AndMate phone app checks the install',
-  '확인되면 14일이 시작돼요': 'Your 14 days start once it’s confirmed',
   '참여했어요': 'Joined',
   '플레이 스토어에서 받기': 'Get it on Google Play',
   '구글로 시작하고 참여하기': 'Sign in with Google and join',
