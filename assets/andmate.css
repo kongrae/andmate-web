@@ -49,6 +49,7 @@ h1, h2, p { margin: 0; }
 .navi:hover { color: var(--text); }
 .navi.on { color: var(--text); box-shadow: inset 0 -2px 0 var(--lime); }
 .navi .nv-s { display: none; }
+.navi .nv-n { margin-left: 6px; font-size: 12px; font-weight: 700; color: var(--lime); } /* '오늘' 옆 할 일 수(2026-12-07) */
 .who { display: flex; align-items: center; gap: 18px; font-size: 15px; color: var(--muted); white-space: nowrap; }
 .who .mono { font-size: 13px; }
 /* 머리의 보이는 이름 단추와 창(2026-12-03 이름 바꾸기) */
@@ -231,7 +232,8 @@ h1, h2, p { margin: 0; }
 @media (max-width: 380px) {
   .navi { font-size: 14px; }
   .menu { gap: 16px; }
-  .lang-en .menu { gap: 10px; }
+  .lang-en .menu { gap: 8px; }
+  .navi .nv-n { margin-left: 2px; font-size: 11px; } /* 영어 메뉴 다섯 칸이 360에서 할 일 수만큼 넘쳤다(2026-12-07) */
 }
 
 /* ---------- 화면별 ---------- */

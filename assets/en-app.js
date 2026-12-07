@@ -505,6 +505,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '14일 채운 사람': 'Completed 14 days',
   '챙길 사람': 'Need a nudge',
   '알려 주기': 'Nudge',
+  '할 일 {n}개': '{n} to-dos',
   '오늘 알렸어요': 'Nudged today',
   '테스터 폰에 설치 알림을 보내요 · 하루 한 번': "Sends an install reminder to the tester's phone · once a day",
   '설치 알림을 보냈어요': 'Install reminder sent',

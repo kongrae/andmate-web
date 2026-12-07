@@ -191,6 +191,22 @@
     wireWho();
   }
   const myName = () => (live ? ownerName() : D.me.name);
+  // 메뉴 '오늘' 옆 할 일 수(2026-12-07 스몰뎁 비교 3-9): 웹만 쓰는 앱 주인도 새 할 일이 생긴 걸 안다.
+  // 셈은 오늘 화면과 같은 todayLists. 오늘 화면에서는 drawToday가 직접 단다.
+  function setTodoBadge(n) {
+    const a = document.querySelector('#top .navi[href="my-apps"]');
+    if (!a) return;
+    a.querySelector('.nv-n')?.remove();
+    if (n > 0) a.insertAdjacentHTML('beforeend', `<span class="nv-n mono" title="${esc(tr('할 일 {n}개', { n }))}">${n}</span>`);
+  }
+  async function loadTodoBadge() {
+    if (!signedIn() || page === 'my-apps') return;
+    if (!live) { setTodoBadge(todayLists(sampleApps(), sampleHome(null)).todo.length); return; }
+    const [a, o, h] = await Promise.allSettled([api.myApps(), api.pageOks(), api.home()]);
+    if (a.status !== 'fulfilled' || h.status !== 'fulfilled') return;
+    const okIds = o.status === 'fulfilled' ? new Set(o.value.filter((x) => x.page_ok_at).map((x) => x.id)) : null;
+    setTodoBadge(todayLists((a.value || []).map((x) => toRow(x, okIds)), h.value || {}).todo.length);
+  }
   function wireWho() {
     const b = $('#who-btn');
     const p = $('#who-pop');
@@ -357,7 +373,8 @@
   function drawFoot() {
     const f = $('#foot');
     if (!f) return;
-    const sep = '&nbsp;&nbsp;·&nbsp;&nbsp;';
+    // 점 뒤 <wbr>: 폰 너비 360에서 링크 줄이 한 덩어리로 안 끊겨 '개인정보처리방침'이 화면 밖으로 나갔다(2026-12-07)
+    const sep = '&nbsp;&nbsp;·&nbsp;&nbsp;<wbr>';
     // 영어 화면에는 영어 질문 페이지(answers/, 2026-12-05), 한국어 화면에는 팁(articles/, 2026-12-06) 링크를 더한다(주 메뉴에도 있다)
     // 언어 바꾸기: 지금 언어는 밝게, 다른 쪽을 누르면 그 언어로 다시 연다(i18n.js를 안 부르는 ops.html에는 없다)
     const langs = window.AM_I18N
@@ -901,6 +918,7 @@
     const cur = Math.min(ctx.cur || 0, Math.max(todo.length - 1, 0));
     ctx.items = todo;
     ctx.cur = cur;
+    setTodoBadge(todo.length);
     $('#td').hidden = false;
     $('#td-date').textContent = ctx.today;
     $('#td-title').innerHTML = todo.length
@@ -3430,6 +3448,7 @@
     drawTop();
     drawFoot();
     if (live && user) drawLoginNotice();
+    loadTodoBadge().catch((err) => console.warn('할 일 수를 불러오지 못했어요', err));
     await ({
       start: initStart, guide: initGuide, 'my-apps': initMyApps, register: initRegister, recruit: initRecruit, apply: initApply,
       progress: initProgress, browse: initBrowse, app: initApp, help: initHelp, ops: initOps,
