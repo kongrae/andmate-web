@@ -2602,6 +2602,8 @@
       : p.install === 'self'
       ? `<span class="chip care" style="color:var(--muted)" title="${esc(tr('폰 앱이 설치를 못 봤어요 · 테스터가 직접 체크했어요'))}">${tr('본인 체크')}</span>`
       : '')
+      // 설치를 본 기기가 에뮬레이터(가상 폰)(2026-12-07 사용자 'B 표시만'): 막지 않고 회색으로 보여만 준다
+      + (p.emulator ? `<span class="chip care" style="color:var(--muted)" title="${esc(tr('테스터가 에뮬레이터(가상 폰)에 깔았어요 · 설치와 14일은 그대로 세요'))}">${tr('에뮬레이터')}</span>` : '')
       // 테스터가 '스토어에서 안 보여요'를 알림(폰 앱, 2026-12-05). 설치 전일 때만 온다
       + (p.blocked_at ? `<span class="chip care" title="${esc(tr('{d}에 테스터가 알렸어요 · 테스트 트랙에 안드메이트 그룹이 있는지 확인해 주세요', { d: mdDot(new Date(p.blocked_at)) }))}">${tr('스토어에서 안 보임')}</span>` : '');
     // 챙길 사람(설치 전 사흘째부터)에게 '알려 주기'(2026-12-07 스몰뎁 비교 8-2 라): 하루(한국 날짜)에 한 번, 폰에 설치 알림이 간다

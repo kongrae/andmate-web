@@ -515,6 +515,8 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '스토어에서 안 보임': 'Can\'t see in store',
   '{d}에 테스터가 알렸어요 · 테스트 트랙에 안드메이트 그룹이 있는지 확인해 주세요': 'Reported by the tester on {d} · Check that the AndMate group is on your test track',
   '본인 체크': 'Self-checked',
+  '에뮬레이터': 'Emulator',
+  '테스터가 에뮬레이터(가상 폰)에 깔았어요 · 설치와 14일은 그대로 세요': 'The tester installed it on an emulator (virtual phone) · the install and the 14 days still count',
   '{d}부터 테스터 폰에서 이 앱이 안 보여요': "Not on the tester's phone since {d}",
   '폰 앱이 설치를 못 봤어요 · 테스터가 직접 체크했어요': "The phone app hasn't seen the install · the tester checked it",
   '신청 가능일(예상)': 'Apply date (est.)',
