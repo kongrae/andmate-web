@@ -82,31 +82,22 @@
 <div style="margin-top:34px;display:flex;flex-wrap:wrap;gap:14px"><a href="my-apps" class="btn" data-action="signin">구글로 시작하기<span aria-hidden="true">→</span></a><a href="#steps" class="btn2">이용 순서 보기</a></div>
 <p class="hint" style="margin-top:18px;font-size:14px">구글 그룹(테스터 명단)에 한 번만 가입하면 모든 앱이 열려요</p>
 </div>
-<div class="dialbox rise" id="dial" style="animation-delay:.15s">
-<div class="callout" style="right:-10px;top:18px;text-align:right" data-i18n><small>하루도 안 빠지고</small>14일 연속</div>
-<div class="callout" style="left:-6px;top:412px" data-i18n><small>기준</small>테스터 12명</div>
-<div class="dialc" style="top:154px">
-<div class="label">채우면 신청 가능</div>
-<div style="margin-top:8px;display:flex;justify-content:center;align-items:baseline;gap:4px"><span id="dial-num"></span><span style="font-size:20px;color:var(--muted)"><span data-lang="ko">명</span><span data-lang="en">testers</span></span></div>
-<div style="margin-top:10px;display:flex;justify-content:center" data-i18n><span class="chip lime boxed" style="height:28px;padding:0 12px">신청 가능</span></div>
-</div>
-</div>
-</section>
-<!-- 2026-12-03 캔버스 '웹 · 그룹 한 번 = 모든 앱' D(사용자 'D로 만들어'): 처음부터 출시까지, 그룹 가입(딱 한 번)을 강조 -->
-<!-- 2026-12-04 캔버스 phonefirst(사용자 '네, 올려'): 02 그룹 가입 바로 다음에 03 폰 앱 받기(설치 확인·14일은 폰에서). 폰 앱도 비공개 테스트라 그룹에 들어가야 받을 수 있어서 그룹 다음. 6단계 -->
-<section class="panel rise journey" id="steps" aria-label="이용 순서" style="animation-delay:.25s">
-<div class="journey-head"><h2 class="ptitle">처음부터 출시까지</h2><span class="mono dim">6단계</span></div>
-<ol class="jtrack">
-<li class="jstop"><span class="jnode">1</span><b>구글로 로그인</b><span class="jsub">늘 쓰는 계정</span></li>
-<li class="jstop key"><span class="jnode">2</span><b>그룹 가입</b><span class="jsub">딱 한 번 · 모든 앱 열림</span></li>
-<li class="jstop key"><span class="jnode">3</span><b>폰 앱 받기</b><span class="jsub">설치 확인·14일은 폰에서</span></li>
-<li class="jstop"><span class="jnode">4</span><b>내 앱 등록</b><span class="jsub" data-i18n>그룹 주소 <span class="lime">한 번</span> 넣기</span></li>
-<li class="jstop"><span class="jnode">5</span><b>서로 14일 테스트</b><span class="jsub">해 준 만큼 받아요</span></li>
-<li class="jstop end"><span class="jnode">6</span><b>출시 신청</b><span class="jsub">12명 · 14일 채우면</span></li>
+<!-- 2026-12-07 메인 분석(사용자 '1~3번 고쳐'): 원형 다이얼 대신 '먼저 받고, 받은 만큼 갚아요' 흐름.
+     처음 온 사람이 '해 준 게 없으니 못 받겠다'로 읽지 않게, 실제 규칙(등록하면 바로 모집 → 내 앱을 해 준 사람에게 갚기) 순서로 -->
+<div class="panel deal rise" style="animation-delay:.15s">
+<h2 class="deal-t" data-i18n>먼저 <span class="lime">받고</span>,<br>받은 만큼 갚아요</h2>
+<ol class="deal-rail">
+<li><span class="jnode">1</span><b>내 앱 등록</b><span class="deal-m">5분</span></li>
+<li><span class="jnode">2</span><b>테스터 받기</b><span class="deal-m lime">바로 시작</span></li>
+<li><span class="jnode">3</span><span class="deal-x"><b>받은 만큼 갚기</b><span class="deal-s">내 앱을 테스트해 준 사람의 앱</span></span><span class="deal-m">14일</span></li>
+<li class="end"><span class="jnode">→</span><b>출시 신청</b><span class="deal-m">12명 · 14일</span></li>
 </ol>
+</div>
 </section>
 <!-- 2026-12-04 캔버스 reg5(사용자 '네, 올려'): 앱 등록이 간단하다는 장점. 세 칸은 실제 등록 화면(register) 세 단계 그대로, 그림이라 안 눌려서 테두리 없이 -->
-<section class="panel rise regp" aria-label="내 앱 등록은 5분" style="animation-delay:.35s">
+<!-- 2026-12-07 메인 분석: 6단계 판을 빼고 이 판 하나로(앱 주인 기준). 그룹 가입·폰 앱 받기는 아래 '앱마다 따로 가입하지 않아요' 판에.
+     '이용 순서 보기'는 여기로 온다. 맨 아래 한 줄은 출시 신청(심사) 걱정에 대한 답 -->
+<section class="panel rise regp" id="steps" aria-label="내 앱 등록은 5분" style="animation-delay:.25s">
 <div class="reg-head"><div><h2 class="ptitle reg-t" data-i18n>내 앱 등록, <span class="lime">5분</span>이면 끝나요</h2><p class="reg-sub">앱 이름과 패키지명, 그룹 주소 한 번이면 돼요</p><p class="first-t">등록하면 운영자가 첫 테스터로 참여해요</p></div>
 <div class="reg-go"><a href="register" class="btn">내 앱 등록<span aria-hidden="true">→</span></a><a href="guide" class="reg-guide">비공개 테스트가 처음이면 출시 가이드 →</a></div></div>
 <ol class="reg3">
@@ -114,10 +105,12 @@
 <li><span class="jnode">2</span><b>그룹 주소 붙여 넣기</b><div class="reg-mock"><span class="mono" translate="no">andmate-testers@googlegroups.com</span></div></li>
 <li><span class="jnode">3</span><b data-i18n>‘테스터 되기’가 보이면 체크</b><div class="reg-mock ok" data-i18n><span class="ck" aria-hidden="true">✓</span><span>모집 시작</span></div></li>
 </ol>
+<p class="reg-worry"><span>출시 신청에서 떨어져도 테스터에게 14일 더 부탁할 수 있어요</span><a href="articles/production-access-answers" class="reg-guide">신청서 답 예시 →</a></p>
 </section>
 <!-- 같은 시안 D: 그룹 한 번 가입에서 모집 중인 앱마다 선이 뻗어 '열림'(줄은 andmate.js initStart가 그린다) -->
 <!-- 2026-12-04 phonefirst: 상자 '처음 1번만 가입하면 / 이 앱들 모두 테스터 명단에 등록'('테스터 되기'는 앱마다 남아서 '명단에'), 제목은 상자와 겹치지 않게 장점 쪽으로 -->
-<section class="panel rise fanp" aria-label="지금 테스터를 모으는 앱" style="animation-delay:.45s">
+<!-- 2026-12-07 메인 분석 1번: 모집 중인 앱 주인이 두 명 이상일 때만 앱 목록. 그 전에는 지금 테스트 중인 사람 수와 폰 앱 줄(andmate.js initStart, 서버 public_pulse) -->
+<section class="panel rise fanp" aria-label="지금 테스터를 모으는 앱" style="animation-delay:.35s">
 <div class="fan-head"><h2 class="ptitle">앱마다 따로 가입하지 않아요</h2><a href="browse" class="lime fan-all">둘러보기 →</a></div>
 <div class="fan">
 <div class="gbox"><span class="label">안드메이트 그룹</span>

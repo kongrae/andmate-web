@@ -309,6 +309,7 @@
     progress: (appId) => run(sb.rpc('my_progress', { p_app: appId })), // 진행판 한 번에(없거나 남의 앱이면 null)
     deleteApp: (appId) => run(sb.rpc('delete_app', { p_app: appId })), // 알림을 보낸 테스터 수
     browse: () => run(sb.rpc('public_browse')), // 로그인 전에도 부른다
+    pulse: () => run(sb.rpc('public_pulse')), // 메인 숫자(지금 테스트 중인 사람 수, 모집 앱 주인 수). 로그인 전에도
     publicApp: (requestId) => run(sb.rpc('public_app', { p_request: requestId })), // 앱 상세(로그인 전에도). 없으면 null
     // 웹에서 참여하기(앱 상세). 설치 확인(mark_installed)만 폰 앱에서 한다.
     joinInfo: (requestId) => run(sb.rpc('app_join_info', { p_request: requestId })), // 내 참여 상태·갚을 차례(남의 앱일 때)
@@ -605,46 +606,6 @@
       + `<b style="font-size:14px;color:${color}">${left > 0 ? tr('{n}자리 남음', { n: left }) : tr('다 찼어요')}</b></div>`
       + `<span class="pick">${tr(mine ? '출시 진행 보기 →' : '자세히 보기 →')}</span></a>`;
   }
-  // 굴러 올라가는 숫자
-  function odometer(num, fontSize, lineHeight) {
-    const col = '0<br>1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9';
-    const digits = String(num).split('').map((d, i) =>
-      `<span class="roll" aria-hidden="true" style="display:block;transform:translateY(-${Number(d) * lineHeight}px);animation-delay:${(0.5 + i * 0.15).toFixed(2)}s">${col}</span>`).join('');
-    return `<span class="mono" role="img" aria-label="${num}" style="display:inline-flex;height:${lineHeight}px;overflow:hidden;font-size:${fontSize}px;line-height:${lineHeight}px;font-weight:600;letter-spacing:-0.04em">${digits}</span>`;
-  }
-  // 14일 다이얼 (460px 기준으로 줄여 그린다)
-  function dial(size, extra) {
-    const s = size / 460;
-    const c = size / 2;
-    const pt = (r, a) => {
-      const t = (a - 90) * Math.PI / 180;
-      return `${(c + r * s * Math.cos(t)).toFixed(1)} ${(c + r * s * Math.sin(t)).toFixed(1)}`;
-    };
-    let ticks = '';
-    let major = '';
-    for (let i = 0; i < 14; i++) {
-      const a = i * 360 / 14;
-      if (i === 0 || i === 7) major += `M${pt(172, a)}L${pt(190, a)}`;
-      else ticks += `M${pt(178, a)}L${pt(190, a)}`;
-    }
-    const tr = 150 * s;
-    const len = (2 * Math.PI * tr).toFixed(2);
-    const sw = Math.max(5, 6 * s).toFixed(1);
-    // 바깥 점선 링은 div로 감싸 div를 돌린다: svg 안의 <g>나 svg 요소를 돌리면 크롬이 매 프레임 메인 스레드에서
-    // 다시 그려서 스크롤이 버벅였다(2026-12-05). 보통 상자를 돌리면 GPU가 돌린다
-    return `<div class="spin" aria-hidden="true" style="position:absolute;left:0;top:0;width:${size}px;height:${size}px">`
-      + `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="display:block">`
-      + `<circle cx="${c}" cy="${c}" r="${212 * s}" fill="none" stroke="#2A2E35" stroke-dasharray="2 ${s > 0.7 ? 10 : 8}"/></svg></div>`
-      + `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="position:absolute;left:0;top:0;overflow:visible">`
-      + `<circle cx="${c}" cy="${c}" r="${196 * s}" fill="none" stroke="#1E2126"/>`
-      + `<path d="${ticks}" stroke="#4A505A" stroke-width="2" stroke-linecap="square"/>`
-      + `<path d="${major}" stroke="#F2F3F5" stroke-width="2.5" stroke-linecap="square"/>`
-      + `<circle cx="${c}" cy="${c}" r="${tr}" fill="none" stroke="#1C1F24" stroke-width="${sw}"/>`
-      + `<circle class="arc" style="--len:${len}" cx="${c}" cy="${c}" r="${tr}" fill="none" stroke="#D4F55A" stroke-width="${sw}" stroke-dasharray="${len}" stroke-dashoffset="0" transform="rotate(-90 ${c} ${c})"/>`
-      + `<circle cx="${c}" cy="${c}" r="${118 * s}" fill="none" stroke="#1E2126" stroke-dasharray="3 6"/>`
-      + (extra || '') + '</svg>';
-  }
-
   // ---------- 시작하기 ----------
   // 로그인 없이 내 화면 주소를 열어 소개로 온 사람: 시작 단추 바로 아래에 남아 있는 한 줄(잠깐 떴다 사라지는 알림이 아니라)
   function needLogin() {
@@ -660,21 +621,29 @@
   }
   async function initStart() {
     let recruiting = D.recruiting;
+    // 2026-12-07 메인 분석 1번: 모집 중인 앱 주인이 한 명뿐이면(운영자 앱만) 'OOO님 앱' 목록이 '혼자 하는 빈 서비스'로 읽혀서,
+    // 그동안은 지금 테스트 중인 사람 수와 폰 앱 줄을 보여 준다. 예시 화면은 ?demo=solo로 본다
+    let pulse = live ? null : (new URLSearchParams(location.search).get('demo') === 'solo' ? { testing: 12, owners: 1 } : { testing: 12, owners: 3 });
     const mineLoad = loadMine();
     if (live) {
       // 둘러보기와 같은 목록(모자란 순)에서 넷
-      try { recruiting = (await api.browse()).slice(0, 4).map((b) => ({ request_id: b.request_id, name: b.app, owner: b.owner, testers: b.testers, seats: b.seats })); }
-      catch (err) { console.warn('모집 중인 앱을 불러오지 못했어요', err); recruiting = []; }
+      const [rows, p] = await Promise.all([
+        api.browse().catch((err) => { console.warn('모집 중인 앱을 불러오지 못했어요', err); return []; }),
+        api.pulse().catch((err) => { console.warn('지금 숫자를 불러오지 못했어요', err); return null; }),
+      ]);
+      recruiting = (rows || []).slice(0, 4).map((b) => ({ request_id: b.request_id, name: b.app, owner: b.owner, testers: b.testers, seats: b.seats }));
+      pulse = p;
     }
-    const extra = `<text x="230" y="30" text-anchor="middle" font-family="SF Mono, Menlo, monospace" font-size="13" fill="#9AA0A8">${tr('14일')}</text>`
-      + `<text x="230" y="439" text-anchor="middle" font-family="SF Mono, Menlo, monospace" font-size="13" fill="#9AA0A8">${tr('7일')}</text>`
-      + '<path d="M352 96 L398 62 L470 62" fill="none" stroke="#3A3F47"/><circle cx="352" cy="96" r="3" fill="#D4F55A"/>'
-      + '<path d="M130 342 L64 404 L-6 404" fill="none" stroke="#3A3F47"/><circle cx="130" cy="342" r="3" fill="#D4F55A"/>';
-    $('#dial').insertAdjacentHTML('afterbegin', dial(460, extra));
-    $('#dial-num').innerHTML = odometer(12, 80, 84);
     const heroGo = document.querySelector('.hero [data-action="signin"]');
     if (heroGo && signedIn()) { heroGo.removeAttribute('data-action'); heroGo.firstChild.textContent = tr('오늘 할 일 보기'); } // 로그인했으면 시작 버튼 대신
     await mineLoad;
+    if (pulse && pulse.owners < 2) {
+      // 지금 테스트 중(5명 이상일 때만) + 그룹 한 번이면 열리는 폰 앱 줄. 폰 앱도 비공개 테스트라 그룹에 가입해야 받는다
+      $('#recruiting').innerHTML = (pulse.testing >= 5
+        ? `<div class="rrow pulse-row"><span class="mono pulse-n">${pulse.testing}</span><span>${tr('지금 14일을 채우는 중인 사람')}</span></div>` : '')
+        + `<div class="rrow pulse-app"><span><b>${tr('안드메이트 폰 앱')}</b><span class="muted">${tr('설치 확인·14일은 폰에서')}</span></span><span class="chip lime opened">${tr('열림')}</span></div>`;
+      return;
+    }
     $('#recruiting').innerHTML = recruiting.length ? recruiting.map((a, i) => {
       // 막대는 앱이 정한 인원 기준, 세로줄이 구글 기준 12명
       const left = a.seats - a.testers;

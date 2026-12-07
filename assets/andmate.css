@@ -178,13 +178,7 @@ h1, h2, p { margin: 0; }
 .blink { animation: blink 1.6s ease-in-out infinite; }
 @keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 .wipe { animation: wipe 1s cubic-bezier(.4, 0, .2, 1) both; }
-@keyframes roll { from { transform: translateY(0); } }
-.roll { animation: roll 1.4s cubic-bezier(.3, 1, .4, 1) .5s both; }
-@keyframes spin { to { transform: rotate(360deg); } }
-.spin { transform-origin: 50% 50%; animation: spin 40s linear infinite; will-change: transform; } /* 다이얼 바깥 링을 감싼 div(andmate.js dial) */
-@keyframes arcdraw { from { stroke-dashoffset: var(--len); } }
-.arc { animation: arcdraw 1.6s cubic-bezier(.4, 0, .2, 1) .4s both; }
-@media (prefers-reduced-motion: reduce) { .rise, .blink, .wipe, .roll, .spin, .arc { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .rise, .blink, .wipe { animation: none; } }
 
 /* 실제 로그인일 때 머리 밑 한 줄 */
 .devnote { border-bottom: 1px solid var(--line-soft); background: rgba(212, 245, 90, .06); }
@@ -240,14 +234,22 @@ h1, h2, p { margin: 0; }
 .hero { padding: 64px 0 56px; display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 48px; align-items: center; }
 .hero h1 { margin-top: 22px; font-size: 76px; line-height: 86px; font-weight: 800; letter-spacing: -0.045em; }
 .deck { margin-top: 24px; max-width: 540px; font-size: 19px; line-height: 32px; color: var(--muted); }
-.dialbox { position: relative; width: 460px; height: 460px; }
-.callout { position: absolute; font-size: 14px; line-height: 20px; font-weight: 600; }
-.callout small { display: block; font-size: 13px; line-height: 16px; font-weight: 400; color: var(--dim); }
-.dialc { position: absolute; left: 0; right: 0; text-align: center; }
+/* 2026-12-07 메인 분석(사용자 '1~3번 고쳐'): 첫 화면 오른쪽 '먼저 받고, 받은 만큼 갚아요' 흐름(원형 다이얼 자리).
+   칸(.jnode)은 모두 같은 모양, 강조는 글로만(라임 채움·테두리는 다른 화면에서 '끝남·지금'이라) */
+.deal-x { display: grid; }
+.deal { padding: 28px 30px 30px; }
+.deal-t { font-size: 28px; line-height: 38px; font-weight: 800; letter-spacing: -0.03em; }
+.deal-rail { list-style: none; margin: 26px 0 0; padding: 0; }
+.deal-rail li { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: start; column-gap: 16px; padding-bottom: 22px; }
+.deal-rail li:last-child { padding-bottom: 0; }
+.deal-rail li::after { content: ''; position: absolute; left: 17px; top: 36px; bottom: 0; width: 2px; background: var(--line); }
+.deal-rail li:last-child::after { display: none; }
+.deal-rail b { margin-top: 5px; font-size: 18px; line-height: 26px; font-weight: 700; letter-spacing: -0.02em; }
+.deal-s { margin-top: 2px; font-size: 14px; line-height: 20px; color: var(--dim); }
+.deal-m { margin-top: 7px; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--text-2); white-space: nowrap; }
+.deal-m.lime { color: var(--lime); }
+.deal-rail .end b { color: var(--text-2); }
 /* 시작하기 · 처음부터 출시까지 노선도와 '그룹 한 번이면 다 열림' 그림 (2026-12-03 캔버스 '웹 · 그룹 한 번 = 모든 앱' D) */
-.journey { padding: 26px 28px 30px; }
-.journey-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
-.journey-head .mono { font-size: 14px; }
 .jtrack { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .jstop { position: relative; padding-right: 18px; }
 .jstop::after { content: ''; position: absolute; top: 17px; left: 36px; right: 0; height: 2px; background: var(--line); }
@@ -271,6 +273,8 @@ h1, h2, p { margin: 0; }
 .rg-body .first-t { margin-top: 14px; }
 .reg-go { display: grid; justify-items: end; gap: 10px; flex: none; }
 .reg-guide { font-size: 13px; color: var(--muted); }
+/* 2026-12-07 메인 분석 3번: 출시 신청(심사) 걱정에 한 줄로 답하고 팁 글로 */
+.reg-worry { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line-soft); display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; font-size: 14px; line-height: 20px; color: var(--text-2); }
 .reg3 { list-style: none; margin: 24px 0 0; padding: 22px 0 0; border-top: 1px solid var(--line-soft); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr); }
 .reg3 li { padding: 2px 22px 0 0; }
 .reg3 li + li { padding-left: 22px; border-left: 1px solid var(--line-soft); }
@@ -298,6 +302,10 @@ h1, h2, p { margin: 0; }
 .bus-more::before { content: ''; position: absolute; left: -34px; top: 50%; width: 26px; height: 0; border-top: 1px dashed var(--lime); }
 .rrow { height: 58px; border-bottom: 1px solid var(--line-soft); display: grid; grid-template-columns: 2.2fr 3fr 1fr 1.3fr; align-items: center; column-gap: 24px; }
 .rrow:last-child { border-bottom: 0; }
+/* 2026-12-07 메인 분석 1번: 운영자 앱만 모집 중일 때 앱 목록 대신(지금 숫자 · 폰 앱 줄) */
+.bus .rrow.pulse-row { grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; font-size: 15px; color: var(--text-2); }
+.pulse-n { font-size: 26px; line-height: 30px; font-weight: 700; color: var(--text); }
+.bus .rrow.pulse-app { grid-template-columns: minmax(0, 1fr) 64px; }
 .rrow b { font-size: 16px; font-weight: 700; }
 .rrow b + span { margin-left: 10px; font-size: 14px; }
 .bar { position: relative; height: 4px; background: #1C1F24; }
@@ -420,7 +428,7 @@ h1, h2, p { margin: 0; }
 
 @media (max-width: 1080px) {
   .hero { grid-template-columns: minmax(0, 1fr); }
-  .dialbox { margin: 0 auto; }
+  .deal { max-width: 620px; }
   /* 2026-12-04 그룹 상자 글이 길어져(폭 300) 태블릿부터는 상자를 위에 두고 앱 줄을 넓게 쓴다(폰도 이 규칙) */
   .fan { grid-template-columns: minmax(0, 1fr); }
   .gbox { margin: 0 0 22px; max-width: 340px; }
@@ -432,10 +440,10 @@ h1, h2, p { margin: 0; }
 }
 @media (max-width: 760px) {
   .hero h1 { font-size: 48px; line-height: 56px; }
-  .dialbox { zoom: .68; }
-  /* 돌아가는 바깥 링(.spin)의 네모 상자가 돌 때 모서리가 화면 밖으로 나가 옆으로 밀렸다(2026-12-07 전수 점검) */
   .hero { overflow-x: clip; }
-  .journey { padding: 22px 20px 24px; }
+  .deal { padding: 22px 20px 24px; }
+  .deal-t { font-size: 24px; line-height: 32px; }
+  .deal-rail b { font-size: 17px; }
   .jtrack { grid-template-columns: minmax(0, 1fr); margin-top: 22px; }
   .jstop { padding: 0 0 22px 52px; min-height: 36px; }
   .jstop:last-child { padding-bottom: 0; }
@@ -452,6 +460,7 @@ h1, h2, p { margin: 0; }
   .bus .rrow { grid-template-columns: minmax(0, 1fr) auto; }
   .bus .rrow .opened { position: absolute; right: 0; top: 12px; }
   .bus .rrow > span:first-child { grid-column: 1 / -1; padding-right: 64px; min-height: 26px; display: flex; align-items: center; flex-wrap: wrap; }
+  .bus .rrow.pulse-row > span:first-child { grid-column: auto; padding-right: 0; min-height: 0; } /* 숫자와 글을 한 줄에 */
   .rrow { grid-template-columns: 1fr auto; height: auto; padding: 12px 0; row-gap: 8px; }
   .rrow .bar { grid-column: 1 / -1; }
   .thead { display: none; }
@@ -1270,8 +1279,6 @@ a.td-w:hover .rg-t { color: var(--lime); }
 
 
 /* ---------- 점검 보고서 남은 것(2026-12-04 '보고서에 남은 것도 고쳐 줘') ---------- */
-/* 17. 첫 화면 6단계: 라임 채움·테두리는 다른 화면에서 '끝남·지금'이라 여기서는 칸 모양을 모두 같게, 강조는 글(라임 설명)로만 */
-.journey .jstop.key .jnode, .journey .jstop.end .jnode { background: var(--bg); border-color: var(--line-strong); color: var(--text-2); font-weight: 400; }
 /* 6. 로그인 없이 내 화면 주소를 열어 소개로 왔을 때: 시작 단추 아래 한 줄 */
 .need-login { margin-top: 16px; display: flex; align-items: center; gap: 10px; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--lime); }
 .need-login .sq { width: 8px; height: 8px; background: var(--lime); flex: none; }

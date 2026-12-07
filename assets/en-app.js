@@ -100,6 +100,8 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '자세히 보기 →': 'See details →',
   '오늘로': 'Back to Today',
   '지금 테스터를 모으는 앱이 없어요': 'No apps are looking for testers right now',
+  '지금 14일을 채우는 중인 사람': 'People counting their 14 days right now', // 메인 아래 판(운영자 앱만 모집 중일 때, 2026-12-07)
+  '안드메이트 폰 앱': 'AndMate phone app',
   '열림': 'Open', // 시작하기 '그룹 한 번이면 다 열려요' 그림의 앱 줄
 
   // ---------- 상태 이름 ----------
