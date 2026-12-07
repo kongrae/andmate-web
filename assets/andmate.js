@@ -2195,7 +2195,7 @@
 
   // ---------- 내 앱 진행판 = 출시 비서 ----------
   const P_STATE = {
-    todo: { label: '설치 전', color: 'var(--lime)' }, // '할 일'은 앱 주인이 할 일처럼 읽혀서(2026-12-04 점검 9번)
+    todo: { label: '설치 전', color: 'var(--text)' }, // '할 일'은 앱 주인이 할 일처럼 읽혀서(2026-12-04 점검 9번). 설치 전만으로는 문제가 아니라 흰색, 문제는 이름 옆 주황 표시가 맡는다(2026-12-07 B)
     keeping: { label: '유지 중', color: 'var(--text)' },
     done: { label: '끝', color: 'var(--text-2)' },
     quit: { label: '그만둠', color: 'var(--faint)' },
@@ -2376,7 +2376,7 @@
     // 06·07 그림(2026-12-04 사용자 '응, 합쳐': 참여자가 오른쪽 그림과 아래 표에 두 번 나와서, 사람 목록은 아래 표 하나로).
     // 오른쪽은 할 일에 필요한 것만: 테스터에게 보이는 카드와 주소를 열면 보이는 참여 화면(참여하기에 pinOpen),
     // 맨 아래 챙길 사람 수(pinCare)와 참여자 표로 가는 링크
-    function gatherPic(pinOpen, pinCare, careN, careLabel) {
+    function gatherPic(pinOpen, pinCare, careN, careLabel, tone = 'lime') {
       const rid = r && r.id ? String(r.id).slice(0, 8) : '';
       return picHead(tr('테스터에게 이렇게 보여요')) + pvCard(0)
         + `<div class="pc pc-win as-win" aria-hidden="true"><div class="pc-url mono" translate="no">andmate.app/app?r=${esc(rid)}</div>`
@@ -2385,7 +2385,7 @@
         + '<div class="as-sk" style="margin-top:30px;padding-top:20px;border-top:1px solid #DADDE2"><i style="width:48%"></i><i style="width:62%"></i></div></div></div>'
         + '<div class="as-care">'
         + (people.length
-          ? `<span class="label">${tr(careLabel)}</span><b class="mono${careN ? ' lime' : ''}">${careN}</b><span>${tr('참여 {n}명 중', { n: people.length })}</span>`
+          ? `<span class="label">${tr(careLabel)}</span><b class="mono${careN ? ' ' + tone : ''}">${careN}</b><span>${tr('참여 {n}명 중', { n: people.length })}</span>`
             + `<a href="#people">${tr('참여자 표')} ↓</a>${careN && pinCare ? pinOf(pinCare) : ''}`
           : `<span>${tr('아직 참여한 사람이 없어요')}</span>`)
         + '</div>';
@@ -2412,7 +2412,7 @@
         + li(2, t(tr('12명 아래로 줄지 않게'), tr('빠지는 사람이 있으면 더 모아요')) + (r.testers < r.seats ? addr() : ''))
         + '</ol>'
         + `<p class="hint" style="margin-top:14px">${tr('14일을 채우면 08 출시 신청이 열려요')}</p>`;
-      return [body, gatherPic(2, 0, care, '챙길 사람')]; // 챙길 사람은 주인이 할 일이 없어 할 일에서 빼고 그림의 숫자로만(2026-12-04 점검 9번)
+      return [body, gatherPic(2, 0, care, '챙길 사람', 'amber')]; // 챙길 사람은 주인이 할 일이 없어 할 일에서 빼고 그림의 숫자로만(2026-12-04 점검 9번)
     }
     function stop8() {
       const num = (v, label) => `<div><b class="mono">${v}</b><span>${tr(label)}</span></div>`;
