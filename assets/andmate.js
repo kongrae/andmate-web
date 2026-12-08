@@ -3416,6 +3416,17 @@
     const p = location.pathname.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '');
     try { history.replaceState(history.state, '', p + location.search + location.hash); } catch (e) { /* 그대로 둔다 */ }
   }
+  // 운영자 방문은 방문 통계에서 뺀다(2026-12-09 사용자 '네, 빼 줘'): 운영자로 로그인하면 이 브라우저에 적어 두고
+  // assets/ga.js가 다음 화면부터 구글 애널리틱스를 부르지 않는다. 지금 화면도 남은 이벤트는 보내지 않는다. 한 번 알면 다시 묻지 않는다.
+  function markOperator() {
+    const OFF = 'am_ga_off';
+    try { if (localStorage.getItem(OFF) === '1') return; } catch (e) { return; }
+    sb.rpc('am_operator').then(({ data, error }) => {
+      if (error || data !== true) return;
+      try { localStorage.setItem(OFF, '1'); } catch (e) { /* 그대로 둔다 */ }
+      window['ga-disable-G-QM83YD0V8W'] = true;
+    }, () => {});
+  }
   async function boot() {
     cleanAddress();
     if (live) {
@@ -3441,6 +3452,7 @@
       });
       if (user) {
         try { me = await api.profile(); } catch (err) { console.warn('profiles 표를 읽지 못했어요', err); }
+        markOperator();
         // 화면 언어가 서버에 적힌 것과 다르면 바로 적는다(알림·오류 문구가 이 언어로 온다). 실패해도 화면은 그대로 쓴다.
         if (me && window.AM_LANG && me.lang !== window.AM_LANG) {
           sb.rpc('set_lang', { p_lang: window.AM_LANG }).then(({ error }) => { if (!error) me.lang = window.AM_LANG; }, () => {});
