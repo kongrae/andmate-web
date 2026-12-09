@@ -201,7 +201,8 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
     '<span class="mono stepno">10</span><h2>Production launch</h2><span class="zone">Launch</span><span class="chip">Hours to 7 days</span><i class="g-arr" aria-hidden="true"></i>',
   '프로덕션 트랙에 버전 올리기(비공개 테스트 버전 그대로도 돼요)': 'Upload a release to the production track (the closed testing release works as is)',
   '국가와 출시 비율을 고르고 검토 보내기': 'Choose countries and the rollout percentage, then send for review',
-  '스토어에 뜨면 출시 진행에서 ‘스토어에 떴어요’ 누르기': "Once it’s live, tap ‘It’s live on Play’ in Launch progress",
+  '스토어에 뜨면 출시 진행에서 ‘스토어에 떴어요’ 누르기(잊어도 하루 안에 저절로 적혀요)': "Once it’s live, tap ‘It’s live on Play’ in Launch progress (if you forget, it’s marked automatically within a day)",
+  '출시 뒤엔 비공개 테스트 › 테스터에서 안드메이트 그룹을 빼도 돼요(새 테스트 버전이 안드메이트 테스터에게 가지 않게)': "After launch, you can remove the AndMate group from Closed testing › Testers (so new test builds don’t go to AndMate testers)",
   '<span>테스트 및 출시</span><i aria-hidden="true">›</i><span class="last">프로덕션</span>': '<span>Test and release</span><i aria-hidden="true">›</i><span class="last">Production</span>',
   '· 프로덕션 버전도 한 번 더 검토를 받아요. 관리형 게시가 꺼져 있으면 통과 즉시 공개돼요.': "· The production release is reviewed once more. If managed publishing is off, it goes live as soon as it's approved.",
 

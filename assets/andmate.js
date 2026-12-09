@@ -308,6 +308,7 @@
     apply: (requestId) => run(sb.rpc('my_apply', requestId ? { p_request: requestId } : {})), // 신청서에 쓸 기록
     saveAnswers: (requestId, answers) => run(sb.from('requests').update({ apply_answers: answers }).eq('id', requestId).select('id').single()),
     markApplied: (requestId) => run(sb.rpc('mark_applied', { p_request: requestId })),
+    markAppliedEarly: (requestId) => run(sb.rpc('mark_applied_early', { p_request: requestId })), // 안드메이트 밖 테스터와 합쳐 먼저 신청(06·07, 2026-12-09)
     markResult: (requestId, passed) => run(sb.rpc('mark_result', { p_request: requestId, p_passed: passed })),
     markLaunched: (requestId, launched) => run(sb.rpc('mark_launched', { p_request: requestId, p_launched: launched })), // 스토어에 떴어요(테스터에게 알림) / 되돌리기
     nudge: (pid) => run(sb.rpc('nudge_install', { p_participation: pid })), // 설치 전 테스터에게 설치 알림(하루 한 번, 새로 갔으면 true)
@@ -889,7 +890,7 @@
           body: '<ol class="rg-ol">'
             + li(1, t(tr('프로덕션 › 새 버전 만들기'), tr('비공개 테스트 버전을 그대로 가져와도 돼요')))
             + li(2, t(tr('국가/지역 · 출시 비율 고르고 검토 보내기'), tr('몇 시간~7일')))
-            + li(3, t(tr('스토어에 뜨면 여기서 누르기'), tr('누르면 테스터에게 출시 소식이 가요')))
+            + li(3, t(tr('스토어에 뜨면 여기서 누르기'), tr('잊어도 하루 안에 저절로 적혀요')))
             + '</ol>'
             + `<button type="button" class="btn rg-next" data-act="launch">${tr('스토어에 떴어요')}</button>`,
           pic: picProd(a.name),
@@ -2432,6 +2433,9 @@
           : `<span>${tr('아직 참여한 사람이 없어요')}</span>`)
         + '</div>';
     }
+    // 안드메이트 밖 테스터와 합쳐 12명을 채워 먼저 출시 신청한 앱 주인용(2026-12-09). 두 번 눌러야 적히고, 모집이 닫혀 09 심사 결과로 간다.
+    // 이게 없으면 그런 앱의 안드메이트 테스터는 '아직 지우지 마세요'에 묶였다.
+    const earlyLine = () => `<p class="hint">${tr('안드메이트 밖 테스터와 합쳐 신청했으면')} · <button type="button" class="tlink" id="as-early">${tr('이미 신청했어요')}</button></p>`;
     function stop6() {
       const todo = people.filter((p) => p.state === 'todo').length;
       const body = meter('테스터', r.testers)
@@ -2440,7 +2444,8 @@
         + li(2, t(tr('밖에 알리기'), tr('이 주소를 보내면 바로 참여 화면이 열려요')) + addr())
         + li(3, t(tr('설치 전인 사람 챙기기'), todo ? tr('{n}명 · 알림은 저절로 가요', { n: todo }) : tr('설치 전인 사람이 없어요')))
         + '</ol>'
-        + `<p class="hint" style="margin-top:14px">${tr('12명이 모이면 07 14일 테스트로 넘어가요')} · <a href="recruit${q}" class="tlink">${tr('모집 인원·할 말 고치기')}</a></p>`;
+        + `<p class="hint" style="margin-top:14px">${tr('12명이 모이면 07 14일 테스트로 넘어가요')} · <a href="recruit${q}" class="tlink">${tr('모집 인원·할 말 고치기')}</a></p>`
+        + earlyLine();
       return [body, gatherPic(2, 3, todo, '설치 전')];
     }
     function stop7() {
@@ -2453,7 +2458,8 @@
         + li(1, t(tr('기다리기'), tr(retest ? '검토일부터 14일 다시 세요' : '폰 앱이 설치를 확인하고 날을 세요')))
         + li(2, t(tr('12명 아래로 줄지 않게'), tr('빠지는 사람이 있으면 더 모아요')) + (r.testers < r.seats ? addr() : ''))
         + '</ol>'
-        + `<p class="hint" style="margin-top:14px">${tr('14일을 채우면 08 출시 신청이 열려요')}</p>`;
+        + `<p class="hint" style="margin-top:14px">${tr('14일을 채우면 08 출시 신청이 열려요')}</p>`
+        + earlyLine();
       return [body, gatherPic(2, 0, care, '챙길 사람', 'amber')]; // 챙길 사람은 주인이 할 일이 없어 할 일에서 빼고 그림의 숫자로만(2026-12-04 점검 9번)
     }
     function stop8() {
@@ -2487,7 +2493,7 @@
       const body = '<ol class="rg-ol">'
         + li(1, t(tr('프로덕션 › 새 버전 만들기'), tr('비공개 테스트 버전을 그대로 가져와도 돼요')))
         + li(2, t(tr('국가/지역 · 출시 비율 고르고 검토 보내기'), tr('몇 시간~7일')))
-        + li(3, t(tr('스토어에 뜨면 여기서 누르기'), tr('누르면 테스터에게 출시 소식이 가요')))
+        + li(3, t(tr('스토어에 뜨면 여기서 누르기'), tr('잊어도 하루 안에 저절로 적혀요')))
         + '</ol>'
         + `<button type="button" class="btn rg-next" id="as-launch">${tr('스토어에 떴어요')}</button>`;
       const pic = picProd(app.name);
@@ -2500,7 +2506,7 @@
       const body = `<div class="rg-addr" style="margin-top:0"><div class="field mono" translate="no">${esc(url.replace('https://', ''))}</div>`
         + `<button type="button" class="btn2" id="as-store-copy" title="${esc(tr('복사'))}">${COPY}<span>${tr('복사')}</span></button></div>`
         + `<div class="as-two" style="margin-top:18px"><a href="${url}" target="_blank" rel="noopener" class="btn">${tr('스토어에서 보기')}<span aria-hidden="true">↗</span></a><a href="register" class="btn2">${tr('다음 앱 등록')}</a></div>`
-        + `<p class="hint" style="margin-top:14px">${tr('테스터들에게 출시 소식을 보냈어요')} · <button type="button" class="tlink" id="as-unlaunch">${tr('잘못 눌렀어요')}</button></p>`;
+        + `<p class="hint" style="margin-top:14px">${tr('테스터들에게 알렸어요')} · <button type="button" class="tlink" id="as-unlaunch">${tr('잘못 적혔어요')}</button></p>`;
       const stat = (v, u, label) => `<div><b class="mono">${v}${u ? `<small class="muted" style="font-size:15px;font-weight:500">${u}</small>` : ''}</b><span>${tr(label)}</span></div>`;
       const pic = picHead(tr('이 앱의 기록'))
         + `<div class="as-stats">${stat(days, unit(days, '일'), '등록부터 출시까지')}${stat(r.done, unit(0, '명'), '14일 채운 테스터')}`
@@ -2582,6 +2588,14 @@
           reload(tr(passed ? '심사 통과를 적었어요' : '떨어진 것을 적었어요 · 오늘부터 14일 더 테스트하고 다시 신청해요. 테스터들에게 부탁 알림을 보냈어요'));
         } catch (err) { b.disabled = false; toast(saveError(err, '저장')); }
       }));
+      const ea = $('#as-early');
+      if (ea) ea.addEventListener('click', async () => {
+        if (ea.disabled || !armTwice(ea, [ea])) return;
+        if (!live) { disarm(ea); demoSay(); return; }
+        ea.disabled = true;
+        try { await api.markAppliedEarly(r.id); reload(tr('신청했다고 적었어요 · 모집을 닫았어요')); }
+        catch (err) { ea.disabled = false; disarm(ea); toast(saveError(err, '저장')); }
+      });
       const la = $('#as-launch');
       if (la) la.addEventListener('click', async () => {
         if (la.disabled || !armed(la)) return;
