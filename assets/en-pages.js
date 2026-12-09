@@ -162,7 +162,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '테스터 모으기: 12명에 여유 두세 명': 'Find testers: 12 plus two or three spare',
   '<span>andmate.app</span><i aria-hidden="true">›</i><span>오늘</span><i aria-hidden="true">›</i><span class="last">새 앱 등록</span>':
     '<span>andmate.app</span><i aria-hidden="true">›</i><span>Today</span><i aria-hidden="true">›</i><span class="last">Register a new app</span>',
-  '· 갚을 품앗이가 남아 있으면 갚은 뒤에 모집이 시작돼요.': '· If you still owe a swap back, recruiting starts after you test back.',
+  '· 갚을 품앗이가 남아 있으면 그 사람 앱을 설치한 뒤에 모집이 시작돼요.': "· If you still owe a swap back, recruiting starts once you install that person's app.",
   '앱 등록 →': 'Register an app\u00a0→',
   // 06
   '<span class="mono stepno">06</span><h2>테스터 12명 모으기</h2><span class="zone">함께 · 안드메이트</span><span class="chip">며칠</span><i class="g-arr" aria-hidden="true"></i>':
@@ -240,8 +240,8 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   "테스터 되기를 한 때부터 꼭 14×24시간을 세요. 설치는 안드메이트 폰 앱이 확인해요. 14일을 채운 뒤에 지운 것은 그만둔 것으로 치지 않지만, '지워도 돼요' 알림이 올 때까지 두면 요청자에게 큰 도움이 돼요.":
     "We count exactly 14×24 hours from when you became a tester. The AndMate phone app checks the install. Uninstalling after 14 days doesn't count as quitting, but keeping the app until the 'You can uninstall now' notification really helps the app owner.",
   '갚을 품앗이가 뭐예요?': 'What is a swap back?',
-  '누가 내 앱에 참여하면, 나도 그 사람 앱 하나를 14일 테스트해 줄 차례가 돼요. 이게 갚을 품앗이예요. 갚을 품앗이가 남았고 그 사람에게 모집 중인 앱이 있으면, 내 새 요청은 갚을 때까지 멈춰 있다가 다 갚으면 바로 시작돼요. 그 사람이 14일 전에 그만두면 갚지 않아도 돼요.':
-    "When someone joins your app's test, it's your turn to test one of their apps for 14 days. That's a swap back. If you still owe one and that person has an app recruiting testers, your new request waits until you test back, then starts right away. If they quit before 14 days, you don't need to test back.",
+  '누가 내 앱에 참여하면, 나도 그 사람 앱 하나를 14일 테스트해 줄 차례가 돼요. 이게 갚을 품앗이예요. 서로 테스트해 준 만큼은 맞셈해요. 갚을 품앗이가 남았고 그 사람에게 모집 중인 앱이 있으면, 내 새 요청은 멈춰 있다가 그 사람 앱을 설치하면 바로 시작돼요. 14일은 그대로 채워야 하고, 중간에 그만두면 다시 갚을 차례가 돼요. 그 사람이 14일 전에 그만두면 갚지 않아도 돼요.':
+    "When someone joins your app's test, it's your turn to test one of their apps for 14 days. That's a swap back. Tests you did for each other cancel out. If you still owe one and that person has an app recruiting testers, your new request waits until you install their app, then starts right away. You still keep it for the full 14 days; if you quit early, you owe it again. If they quit before 14 days, you don't need to test back.",
   '테스트를 그만두면 어떻게 되나요?': 'What happens if I quit a test?',
   "14일을 채우기 전에 앱을 지우거나 '그만두기'를 누르면 그만둔 것이 돼요. 채운 날은 해 준 테스트로 세지 않고, 약속 기록에 '그만둔 테스트' 하나가 남아요. 요청자가 앱을 지워서 끝난 것은 그만둔 것으로 치지 않아요.":
     "If you uninstall the app or tap 'Quit' before 14 days, you've quit. The days you did don't count as a test given, and one 'quit test' stays on your track record. If the test ended because the app owner deleted the app, it doesn't count as quitting.",

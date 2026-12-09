@@ -153,11 +153,15 @@
   // 갚을 품앗이·갚는 중에서 그 앱 상세로(2026-12-03 점검: 이름만 있고 누를 수 없었다)
   const swapHref = (rid, demo) => `app?r=${encodeURIComponent(rid)}${live ? '' : `&demo=${demo}`}`;
 
+  // 먼저 갚을 품앗이 한 줄(앱 등록 04 · 테스터 모으기). 그 사람 앱을 설치하면 시작된다(2026-12-10)
+  const gateText = (gate) => gate.length > 1
+    ? tr('{who}님 ‘{app}’ 외 {n}개 설치하면 시작돼요', { who: own(gate[0].who), app: own(gate[0].app_name), n: gate.length - 1 })
+    : tr('{who}님 ‘{app}’ 설치하면 시작돼요', { who: own(gate[0].who), app: own(gate[0].app_name) });
   // 테스터 모으기 '먼저 갚을 품앗이' 단추를 그 앱 상세로 바꾼다. todo면 아직 갚으러 가지 않음.
   function oweGo(rid, todo) {
     const a = $('#phone');
     if (!a || !rid) return;
-    a.href = swapHref(rid, todo ? 'owe' : 'days');
+    a.href = swapHref(rid, todo ? 'owe' : 'install');
     a.removeAttribute('target');
     a.removeAttribute('rel');
     a.innerHTML = `${tr(todo ? '갚으러 가기' : '그 앱 보기')}<span aria-hidden="true">→</span>`;
@@ -381,7 +385,6 @@
     : `${d.getFullYear()}.${two(d.getMonth() + 1)}.${two(d.getDate())} ${WEEK[d.getDay()]}`);
   const sameDay = (a, b) => a.toDateString() === b.toDateString();
   const dayLabel = (d) => (sameDay(d, new Date()) ? trc('오늘', 'mid') : md(d));
-  const in14 = () => new Date(Date.now() + 14 * 86400000);
   function drawFoot() {
     const f = $('#foot');
     if (!f) return;
@@ -582,16 +585,15 @@
     $('#start-day').textContent = d.getDate();
     $('#start-note').textContent = text;
   }
-  // 아직 시작 전인 요청: 갚을 품앗이(끝나는 날) → 내 테스트 페이지 확인 → 오늘 바로
-  function startWhen(gateEnds, pageOk) {
-    if (gateEnds) {
-      showStart(gateEnds, tr('시작 예상'), pageOk ? weekday(gateEnds) : `${weekday(gateEnds)} · ${tr('내 테스트 페이지 확인 뒤')}`);
-    } else if (!pageOk) {
+  // 아직 시작 전인 요청: 갚을 앱 설치 → 내 테스트 페이지 확인 → 오늘 바로
+  // 갚을 품앗이는 그 사람 앱을 설치하면 바로 풀린다(2026-12-10 사용자 '갚는 중이면 열기 + 상쇄'). 그래서 날짜 대신 '설치하면 바로'.
+  function startWhen(gated, pageOk) {
+    if (gated || !pageOk) {
       $('#start-label').textContent = tr('시작');
-      $('#start-word').textContent = tr('확인하면 바로');
+      $('#start-word').textContent = tr(gated ? '설치하면 바로' : '확인하면 바로');
       $('#start-word').hidden = false;
       $('#start-date').hidden = true;
-      $('#start-note').textContent = tr('내 테스트 페이지 확인 뒤');
+      $('#start-note').textContent = tr(!gated ? '내 테스트 페이지 확인 뒤' : pageOk ? '갚을 앱 설치 뒤' : '갚을 앱 설치 · 테스트 페이지 확인 뒤');
     } else {
       const d = new Date();
       showStart(d, tr('시작 예상'), tr('{w} · 오늘 바로', { w: weekday(d) }));
@@ -935,7 +937,7 @@
         return {
           ...base, where: tr('테스트 페이지'),
           // 갚을 품앗이가 남았으면 확인해도 바로 시작하지 않는다(서버 _start_waiting, 2026-12-07 전수 점검)
-          body: `<ol class="rg-ol">${items.join('')}</ol><p class="hint" style="margin-top:14px">${tr(gated ? '확인해도 갚을 품앗이를 14일 채운 뒤 시작돼요' : '확인하면 바로 모집이 시작돼요')}</p>`,
+          body: `<ol class="rg-ol">${items.join('')}</ol><p class="hint" style="margin-top:14px">${tr(gated ? '확인해도 갚을 앱을 설치한 뒤 시작돼요' : '확인하면 바로 모집이 시작돼요')}</p>`,
           pic: !group ? picGroup(1) : picHead(tr('내 테스트 페이지에서는 여기예요'), extA(playTest(a.pkg), '테스트 페이지 열기', 'lime', 'page')) + picTestPage(a.name, a.pkg, pinOpen, pinCheck),
         };
       }
@@ -1122,7 +1124,7 @@
       c.disabled = true;
       try {
         await api.markPageOk(it.x.id);
-        done(ctx.gate ? '확인했어요 · 갚을 품앗이를 14일 채우면 시작돼요' : '확인했어요 · 모집을 시작해요');
+        done(ctx.gate ? '확인했어요 · 갚을 앱을 설치하면 시작돼요' : '확인했어요 · 모집을 시작해요');
       } catch (err) {
         c.checked = false;
         c.disabled = false;
@@ -1502,7 +1504,7 @@
       }
     } else {
       const o = D.recruit.owe;
-      if (params.get('gate') !== '0') gate = [{ who: o.who, app_name: o.app, days: o.days, request_id: o.request_id, ends_at: null }];
+      if (params.get('gate') !== '0') gate = [{ who: o.who, app_name: o.app, days: o.days, request_id: o.request_id, ends_at: null, joined: false }];
       name.value = D.newApp.name;
       pkg.value = D.newApp.pkg;
       intro.value = D.newApp.intro || '';
@@ -1558,21 +1560,16 @@
     $('#pc-group').textContent = D.groupEmail;
     $('#pc-gurl').textContent = GROUP_PAGE.replace(/^https:\/\//, '');
     $('#copy-group').addEventListener('click', () => copyText(D.groupEmail));
-    // 04 먼저 갚을 품앗이: 있으면 그 14일을 채운 뒤 모집이 시작된다. 맨 앞은 아직 갚으러 가지 않은 것(지금 할 일)
-    let gateEnds = null;
-    if (gate && gate.length) {
+    // 04 먼저 갚을 품앗이: 있으면 그 사람 앱을 설치한 뒤 모집이 시작된다(2026-12-10, 전에는 14일 뒤).
+    // joined면 참여는 했고 설치만 남았다. 맨 앞은 아직 참여하지 않은 것
+    const gated = !!(gate && gate.length);
+    if (gated) {
       const g = gate[0];
-      const todo = !g.ends_at;
-      gateEnds = todo ? in14() : new Date(g.ends_at);
       $('#owe').hidden = false;
-      $('#owe-st').lastChild.textContent = tr(todo ? '할 차례' : '갚는 중');
-      $('#owe-text').innerHTML = gate.length > 1
-        ? tr('{who}님 ‘{app}’ 외 {n}개 14일 채우면 시작돼요', { who: own(g.who), app: own(g.app_name), n: gate.length - 1 })
-        : tr('{who}님 ‘{app}’ 14일 채우면 시작돼요', { who: own(g.who), app: own(g.app_name) });
-      $('#owe-bar').innerHTML = cells(14, g.days) + `<span class="mono muted" style="font-size:13px">${g.days}/14</span>`;
+      $('#owe-text').innerHTML = gateText(gate);
       const go2 = $('#owe-go'); // 등록 중인 글이 날아가지 않게 새 탭으로 연다
-      go2.href = swapHref(g.request_id, todo ? 'owe' : 'days');
-      go2.firstChild.textContent = tr(todo ? '갚으러 가기' : '그 앱 보기');
+      go2.href = swapHref(g.request_id, g.joined ? 'install' : 'owe');
+      go2.firstChild.textContent = tr(g.joined ? '그 앱 보기' : '갚으러 가기');
     }
     // 04 모집 인원·할 말. 오른쪽 카드의 자리 막대도 같이 바뀐다(새 요청은 20명)
     const seats = seatNote(20, (n) => {
@@ -1635,8 +1632,8 @@
       $('#pic-when').hidden = cur !== 4;
       $('#pv-bar').innerHTML = seatBar(seats.count(), 0, { dims: cur === 4 }); // 04에서만 '기준 12명' 눈금
       // 04: 갚을 품앗이가 있거나 03을 미뤘으면 요청만 올려 두고, 아니면 바로 모집
-      startWhen(gateEnds, okPage);
-      finish.firstChild.textContent = tr(gateEnds || !okPage ? '등록하고 요청 올려 두기' : '등록하고 모집 시작');
+      startWhen(gated, okPage);
+      finish.firstChild.textContent = tr(gated || !okPage ? '등록하고 요청 올려 두기' : '등록하고 모집 시작');
       finish.setAttribute('aria-disabled', String(!(ok1 && saved.checked)));
     }
     function go(n) {
@@ -1714,7 +1711,7 @@
       try { await api.markPageOk(id); return true; } catch (err) { console.warn('테스트 페이지 확인을 적지 못했어요', err); return false; }
     };
     // 요청을 올린 뒤 알림: 갚을 품앗이 → 테스트 페이지 확인 → 오늘부터
-    const postedSay = (pageOk) => tr(gateEnds ? '요청을 올려 뒀어요 · 갚을 품앗이를 14일 채우면 시작돼요'
+    const postedSay = (pageOk) => tr(gated ? '요청을 올려 뒀어요 · 갚을 앱을 설치하면 시작돼요'
       : !pageOk ? '요청을 올려 뒀어요 · 테스트 페이지를 확인하면 시작돼요' : '요청을 올렸어요 · 오늘부터 모집해요');
     let busy = false;
     async function save() {
@@ -1828,7 +1825,7 @@
     let app = { name: D.newApp.name, package_name: D.newApp.pkg };
     let req = null; // 이미 올린 요청이 있으면 고친다
     let gate = null; // 새 요청을 멈추게 하는 갚을 품앗이
-    let gateEnds = null; // 갚을 품앗이가 끝나는 날(시작 예상)
+    let gated = false; // 갚을 앱을 설치해야 시작된다
     // 내 테스트 페이지 확인(2026-12-03): 확인 전엔 요청을 올려도 모집이 시작되지 않는다. 예시 모드는 recruit.html?demo=verify
     const demo = live ? null : new URLSearchParams(location.search).get('demo');
     let pageOk = demo !== 'verify';
@@ -1855,18 +1852,13 @@
         showStart(d, tr('모집 시작한 날'), `${weekday(d)} · ${tr((STATUS[req.status] || STATUS.recruiting).label)}`);
       }
       if (gate && gate.length && !(req && req.started_at)) {
-        // 갚을 품앗이가 남아 새 요청이 멈춤: 모두 14일을 채우면 시작.
-        // 맨 앞은 아직 갚으러 가지 않은 것(지금 할 일), 없으면 가장 늦게 끝나는 것
+        // 갚을 품앗이가 남아 새 요청이 멈춤: 그 사람 앱을 설치하면 바로 시작(2026-12-10, 전에는 14일 뒤).
+        // 맨 앞은 아직 참여하지 않은 것, joined면 참여는 했고 설치만 남음
         const g = gate[0];
-        const todo = !g.ends_at;
-        const ends = todo ? in14() : new Date(g.ends_at);
-        $('#owe-st').lastChild.textContent = tr(todo ? '할 차례' : '갚는 중');
-        $('#owe-text').innerHTML = gate.length > 1
-          ? tr('{who}님 ‘{app}’ 외 {n}개 14일 채우면 시작돼요', { who: own(g.who), app: own(g.app_name), n: gate.length - 1 })
-          : tr('{who}님 ‘{app}’ 14일 채우면 시작돼요', { who: own(g.who), app: own(g.app_name) });
-        $('#owe-bar').innerHTML = cells(14, g.days) + `<span class="mono muted" style="font-size:13px">${g.days}/14</span>`;
-        gateEnds = ends;
-        oweGo(g.request_id, todo);
+        $('#owe-text').innerHTML = gateText(gate);
+        $('#owe-bar').hidden = true;
+        gated = true;
+        oweGo(g.request_id, !g.joined);
       } else if (req && req.started_at) {
         // 이미 모집 중이면 '먼저 갚을 품앗이'는 상관없어 판을 숨긴다(2026-12-07 전수 점검: 갚을 게 남았는데 '없어요'로 보였다)
         $('#owe-panel').hidden = true;
@@ -1887,12 +1879,10 @@
     } else {
       count = R.count;
       note.value = R.note;
-      $('#owe-text').innerHTML = tr('{who}님 ‘{app}’ 14일 채우면 시작돼요', { who: own(R.owe.who), app: own(R.owe.app) });
-      $('#owe-bar').innerHTML = cells(14, R.owe.days) + `<span class="mono muted" style="font-size:13px">${R.owe.days}/14</span>`;
+      $('#owe-text').innerHTML = gateText([{ who: R.owe.who, app_name: R.owe.app }]);
+      $('#owe-bar').hidden = true;
       oweGo(R.owe.request_id, true);
-      $('#start-month').textContent = EN ? MON[R.start.month - 1] : R.start.month;
-      $('#start-day').textContent = R.start.day;
-      $('#start-note').textContent = tr(R.start.weekday);
+      startWhen(true, true);
     }
     $('#app-name').textContent = app.name;
     $('#app-pkg').textContent = app.package_name;
@@ -1902,7 +1892,7 @@
     // 시작 예상 칸: 갚을 품앗이 → 내 테스트 페이지 확인 → 오늘 바로
     function drawStart() {
       if (started || !live && demo !== 'verify') return; // 이미 모집 중이거나 예시(위에서 채움)
-      if (gateEnds || !pageOk || !req) startWhen(gateEnds, pageOk);
+      if (gated || !pageOk || !req) startWhen(gated, pageOk);
     }
     function drawVerify() {
       const show = !pageOk && !started;
@@ -1977,7 +1967,7 @@
     let busy = false;
     $('#post').addEventListener('click', async (e) => {
       e.preventDefault();
-      if (!live) { toast(demo === 'verify' ? tr('요청을 올려 뒀어요 · 테스트 페이지를 확인하면 시작돼요') : tr('요청을 올려 뒀어요 · {who}님 앱을 14일 채우면 시작돼요', { who: R.owe.who })); return; }
+      if (!live) { toast(demo === 'verify' ? tr('요청을 올려 뒀어요 · 테스트 페이지를 확인하면 시작돼요') : tr('요청을 올려 뒀어요 · {who}님 앱을 설치하면 시작돼요', { who: R.owe.who })); return; }
       if (busy) return;
       busy = true;
       const row = { seats: count, note: note.value.trim() };
@@ -1988,7 +1978,7 @@
           busy = false;
         } else {
           await api.createRequest({ app_id: app.id, ...row });
-          toast(tr(gate && gate.length ? '요청을 올려 뒀어요 · 갚을 품앗이를 14일 채우면 시작돼요'
+          toast(tr(gate && gate.length ? '요청을 올려 뒀어요 · 갚을 앱을 설치하면 시작돼요'
             : !pageOk ? '요청을 올려 뒀어요 · 테스트 페이지를 확인하면 시작돼요' : '요청을 올렸어요 · 오늘부터 모집해요'));
           setTimeout(() => { location.href = 'my-apps'; }, 900);
         }
@@ -2381,7 +2371,7 @@
       case 'new': P.request = null; P.participants = []; P.comments = []; P.comment_count = 0; break;
       case 'nogroup': none(); s.pageOk = false; s.group = false; break;
       case 'verify': none(); s.pageOk = false; break;
-      case 'owe': none(); s.gate = [{ who: '나무', app_name: '독서 타이머', request_id: 's7', days: 4, ends_at: iso(10) }]; break;
+      case 'owe': none(); s.gate = [{ who: '나무', app_name: '독서 타이머', request_id: 's7', days: 0, ends_at: null, joined: true }]; break;
       case 'gather': r.testers = 9; r.ready_on = null; P.participants = P.participants.slice(0, 9); break;
       case 'retest': r.status = 'retest'; r.retest_from = iso(-3); r.ready_on = iso(11); r.done = 0; break;
       case 'ready': filled(); r.status = 'ready'; break;
@@ -2500,11 +2490,11 @@
           + '<div class="rg-cnt"><span>앱 화면에 누구나 보이게 올라가요</span><span class="mono" id="note-count"></span></div>'
           + '<div class="exchips" id="examples" role="group" aria-label="예시" style="margin-top:12px"></div></details>'));
         after = `<button type="button" class="btn rg-next" id="as-post">${tr('모집 시작')}<span aria-hidden="true">→</span></button>`
-          + (gate.length ? `<p class="hint">${tr('갚을 품앗이를 14일 채우면 시작돼요')}</p>` : !pageOk ? `<p class="hint">${tr('테스트 페이지를 확인하면 모집이 시작돼요')}</p>` : '');
+          + (gate.length ? `<p class="hint">${tr('갚을 앱을 설치하면 시작돼요')}</p>` : !pageOk ? `<p class="hint">${tr('테스트 페이지를 확인하면 모집이 시작돼요')}</p>` : '');
       } else if (gate.length) {
-        items.push(li(++n, t(tr('갚을 품앗이 먼저'), tr('14일 채우면 모집이 저절로 시작돼요'))
+        items.push(li(++n, t(tr('갚을 품앗이 먼저'), tr('그 앱을 설치하면 모집이 저절로 시작돼요'))
           + `<div class="as-owe">${gate.map((g) => `<div class="row"><b>${own(g.who)}</b><span class="muted" translate="no">${esc(g.app_name)}</span>`
-            + `<span class="mono dim">${g.days}/14</span><a href="${swapHref(g.request_id, g.ends_at ? 'days' : 'owe')}" class="lime">${tr(g.ends_at ? '그 앱 보기' : '갚으러 가기')} →</a></div>`).join('')}</div>`));
+            + `<span class="dim">${tr(g.joined ? '설치 전' : '참여 전')}</span><a href="${swapHref(g.request_id, g.joined ? 'install' : 'owe')}" class="lime">${tr(g.joined ? '그 앱 보기' : '갚으러 가기')} →</a></div>`).join('')}</div>`));
       } else if (!pageOk) {
         after = `<p class="hint" style="margin-top:14px">${tr('확인하면 바로 모집이 시작돼요')}</p>`;
       }
@@ -2667,7 +2657,7 @@
           busy = true;
           try {
             await api.createRequest({ app_id: app.id, seats, note: $('#note').value.trim() });
-            reload(tr(gate.length ? '요청을 올려 뒀어요 · 갚을 품앗이를 14일 채우면 시작돼요'
+            reload(tr(gate.length ? '요청을 올려 뒀어요 · 갚을 앱을 설치하면 시작돼요'
               : !pageOk ? '요청을 올려 뒀어요 · 테스트 페이지를 확인하면 시작돼요' : '요청을 올렸어요 · 오늘부터 모집해요'));
           } catch (err) {
             toast(saveError(err, '저장', '이미 요청을 올린 앱이에요'));
@@ -2743,7 +2733,7 @@
       try {
         await api.markPageOk(app.id);
         // 멈춰 있던 요청은 이때 시작된다. 갚을 품앗이가 남았으면 시작하지 않는다(2026-12-07 전수 점검)
-        reload(tr(!r ? '확인했어요' : gate.length ? '확인했어요 · 갚을 품앗이를 14일 채우면 시작돼요' : '확인했어요 · 오늘부터 모집해요'));
+        reload(tr(!r ? '확인했어요' : gate.length ? '확인했어요 · 갚을 앱을 설치하면 시작돼요' : '확인했어요 · 오늘부터 모집해요'));
       } catch (err) {
         c.checked = false;
         c.disabled = false;
