@@ -886,6 +886,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '안드메이트 폰 앱을 열면 바로 확인돼요 · 안 열어도 몇 시간 안에 저절로 돼요': "Open the AndMate phone app to check now · It also checks on its own within a few hours",
   '테스터 된 {d}부터 14일을 세고 있어요': 'Counting 14 days since {d}, when you became a tester',
   '스토어에서 안 보이면': "If it's not on the store",
+  '스토어에 뜨기까지 몇 분~몇 시간 걸릴 수 있어요': 'It can take minutes to hours to show up in the store',
   '지웠으면 다시 받기': 'Deleted it? Get it again',
   "'지워도 돼요' 알림": "'You can uninstall now' notice",
   '14일 유지': 'Keep 14 days',

@@ -803,7 +803,7 @@
             + li(2, t(tr('‘테스터 되기’ 누르기'), tr('테스트 페이지 · 앱 페이지에 링크가 있어요')))
             + li(3, t(tr('폰에 설치하고 14일'), tr('14일 두면 갚은 거예요')))
           : li(1, t(tr('‘테스터 되기’ 누르고 체크'), tr('앱 페이지에서 테스트 페이지를 열어요')) + go(page, '앱 페이지 열기'))
-            + li(2, t(tr('‘설치’ 누르기'), tr('플레이 스토어')) + extA(playStore(pkg), '플레이 스토어에서 받기', 'btn2 sm'))
+            + li(2, t(tr('‘설치’ 누르기'), tr('플레이 스토어') + ' · ' + tr('스토어에 뜨기까지 몇 분~몇 시간 걸릴 수 있어요')) + extA(playStore(pkg), '플레이 스토어에서 받기', 'btn2 sm'))
             // 설치 확인은 내가 누를 일이 아니라 저절로 되는 일: 속 빈 번호 + '아직'(2026-12-09, 남의 앱 한 쪽과 같게)
             + `<li class="wait"><span class="mk mono">3</span><div class="grow"><div class="t">${tr('설치 확인')} <span class="ot-st">${tr('아직')}</span></div>`
             + `<div class="s">${tr('안드메이트 폰 앱을 열면 바로 확인돼요 · 안 열어도 몇 시간 안에 저절로 돼요')}</div>${getApp('btn2 sm')}</div></li>`)
@@ -2978,7 +2978,8 @@
         const days = Math.min(M.days || 0, 14);
         return [clockLine(M) + '<ol class="rg-ol">'
           + li(1, extA(playStore(pkg), '플레이 스토어에서 받기', 'btn sm'))
-          + li(2, tt(tr('‘설치’ 누르기')))
+          // 테스터가 된 뒤 스토어에 바로 안 뜰 수 있다(2026-12-09 사용자 '시간이 좀 걸릴 수 있다는 걸 표기해 줘')
+          + li(2, tt(tr('‘설치’ 누르기'), tr('스토어에 뜨기까지 몇 분~몇 시간 걸릴 수 있어요')))
           + liWait(3, tr('설치 확인'), tr('안드메이트 폰 앱을 열면 바로 확인돼요 · 안 열어도 몇 시간 안에 저절로 돼요'), getApp('btn2 sm ot-get'))
           + '</ol>'
           + `<p class="hint ot-hint">${tr('스토어에서 안 보이면')} ${extA(playTest(pkg), '테스트 페이지', 'tlink')} · ${extA(GROUP_PAGE, '그룹 가입', 'tlink')}</p>`
