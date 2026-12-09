@@ -704,6 +704,14 @@
     ? (a.getMonth() === b.getMonth() ? `${md(a)}–${b.getDate()}` : `${md(a)}–${md(b)}`)
     : (a.getMonth() === b.getMonth() ? `${mdDot(a)}~${two(b.getDate())}` : `${mdDot(a)}~${mdDot(b)}`));
   const soon = (d) => (d > new Date() ? tr('{d}쯤', { d: mdDot(d) }) : tr('곧'));
+  // 14일 채운 테스터에게 이 앱이 언제 출시 신청하는지(2026-12-09 사용자 '네, 고쳐'): 구글은 신청하는 날 12명이 각자 14일을 채워 있어야 해서
+  // 먼저 들어온 사람은 14일보다 오래 둔다. x = app_join_info 또는 app_home holding(stop · ready_on · applied_at)
+  const holdWhen = (x) => {
+    if (x.stop === 9) return tr('심사 중 · 결과 {d}', { d: soon(addDays(new Date(x.applied_at || Date.now()), REVIEW_DAYS)) });
+    if (x.stop === 8) return tr('곧 출시 신청');
+    if (x.ready_on && new Date(x.ready_on) > new Date()) return tr('{d} 신청 예정', { d: mdDot(new Date(x.ready_on)) });
+    return tr('테스터 모으는 중');
+  };
   // my_apps() 한 줄을 화면 줄 모양으로.
   // 테스터: 모집 중에는 참여한 사람(그만둔 사람 빼고), 신청 가능부터는 14일 채운 사람
   // okIds: 테스트 페이지를 확인한 앱 id(모르면 없음)
@@ -768,6 +776,11 @@
         when: t.ends_at ? tr('{d} 끝', { d: mdDot(new Date(t.ends_at)) }) : '', href: swapHref(t.request_id, 'days'),
       });
     });
+    // 14일은 채웠지만 앱이 아직 심사 통과 전: 전에는 홈에서 사라져 다 끝난 줄 알았다(2026-12-09)
+    (H.holding || []).forEach((h) => wait.push({
+      name: h.app, who: tr('{owner}님 앱', { owner: own(h.owner) }), what: `<span class="mono">14/14</span> · ${tr('아직 지우지 마세요')}`,
+      when: holdWhen(h), href: swapHref(h.request_id, 'days'),
+    }));
     (H.owe || []).forEach((o) => todo.push({ kind: 'owe', x: o }));
     apps.filter((a) => MINE_TODO.includes(a.status) && rowStop(a) !== 7)
       .sort((p, q) => MINE_TODO.indexOf(p.status) - MINE_TODO.indexOf(q.status))
@@ -1128,7 +1141,9 @@
           { request_id: 's3', app: '오늘 뭐 먹지', owner: '가을', package_name: 'kr.sample.lunch', state: 'todo', days: 0, ends_at: null, is_repay: false },
           { request_id: 's8', app: '영수증 정리', owner: '별', package_name: 'kr.sample.receipt', state: 'keeping', days: 3, ends_at: iso(11), is_repay: false },
         ],
-        owe: [], newest: D.browse.slice(0, 6), helped: 1,
+        // 14일은 채웠고 앱은 아직 신청 전(2026-12-09)
+        holding: [{ request_id: 's9', app: '걷기 기록', owner: '바람', package_name: 'kr.sample.walk', stop: 7, ready_on: iso(5), applied_at: null }],
+        owe: [], newest: D.browse.slice(0, 6), helped: 2,
       };
     }
     return {
@@ -2779,6 +2794,10 @@
       Object.assign(J, { stop: 10, applied_at: ago(6), decided_at: ago(1) });
       A.open = false;
     }
+    else if (demo === 'hold') { // 14일은 채웠고 앱은 다른 테스터의 14일을 기다리는 중(2026-12-09)
+      J.mine = mine({ state: 'done', days: 14, became_tester_at: ago(16), installed_at: ago(16), comment: '룰렛이 빨라서 좋아요' });
+      Object.assign(J, { stop: 7, ready_on: new Date(Date.now() + 5 * 86400000).toISOString() });
+    }
     else if (demo === 'quit') J.mine = mine({ state: 'quit', days: 3, became_tester_at: ago(6), installed_at: ago(6) });
     else if (demo === 'full') A.testers = A.seats;
     else if (demo === 'closed') A.open = false;
@@ -2839,7 +2858,8 @@
       else if (k >= 10) { date = tr('출시 {d}', { d: soon(addDays(new Date(J.decided_at || Date.now()), PROD_DAYS)) }); line = '심사를 통과했어요 · 이제 지워도 돼요'; }
       else if (k === 9) { date = tr('결과 {d}', { d: soon(addDays(new Date(J.applied_at || Date.now()), REVIEW_DAYS)) }); line = '결과가 나올 때까지 지우지 말아 주세요'; }
       else if (k === 8) line = '곧 출시 신청을 해요 · 지우지 말아 주세요';
-      else if (M.state === 'done') line = '알림이 올 때까지 그대로 두면 좋아요'; // 14일은 채웠고 앱은 아직 모으는 중
+      else if (M.state === 'done') line = '다른 테스터를 기다리는 중 · 지우지 말아 주세요'; // 14일은 채웠고 앱은 아직 모으는 중(2026-12-09)
+      if (k < 8 && J.ready_on && new Date(J.ready_on) > new Date()) date = tr('{d} 신청 예정', { d: mdDot(new Date(J.ready_on)) });
       const cells = Array.from({ length: 10 }, (_, i) => {
         const n = i + 1;
         return `<div class="${n < k ? 'd' : n === k ? 'cur' : ''}" title="${esc(`${two(n)} ${tr(STOP_SHORT[n])}`)}"><i class="${n < k || launched ? 'on' : n === k ? 'half' : ''}"></i><span>${two(n)}</span></div>`;
@@ -2913,7 +2933,7 @@
     const STEP = ['', '참여하기', '그룹 가입', '테스터 되기', '폰에 설치', '14일 유지', '지워도 돼요'];
     const STEP_WHERE = ['', '여기 · 앱마다', '그룹 페이지 · 처음 한 번', '구글 플레이 · 앱마다', '플레이 스토어 · 앱마다', '폰 · 14일', '출시 심사 통과 뒤'];
     // 머리 제목은 단계 이름 대신 지금 할 일 한 문장, 막대 아래엔 여섯 단계 이름(2026-12-09 사용자 '절차가 눈에 안 들어오고 어디까지 됐는지 모르겠다')
-    const STEP_DO = ['', '이 앱 테스트에 참여해요', '구글 그룹에 가입해요', '테스트 페이지에서 ‘테스터 되기’를 눌러요', '플레이 스토어에서 앱을 설치해요', '14일 동안 지우지 말고 두세요', '‘지워도 돼요’ 알림을 기다려요'];
+    const STEP_DO = ['', '이 앱 테스트에 참여해요', '구글 그룹에 가입해요', '테스트 페이지에서 ‘테스터 되기’를 눌러요', '플레이 스토어에서 앱을 설치해요', '14일 동안 지우지 말고 두세요', '‘지워도 돼요’ 알림까지 지우지 말고 두세요'];
     const STEP_SHORT = ['', '참여', '그룹 가입', '테스터 되기', '설치', '14일', '지워도 돼요'];
     const groupOk = () => !out && group;
     const endOf = (M) => new Date(new Date(M.became_tester_at).getTime() + 14 * 86400000);
@@ -2992,8 +3012,10 @@
       const free = done && freeNow();
       const launched = free && !!J.launched_at;
       const body = '<ol class="rg-ol">'
-        + li(1, tt(tr(done ? '14일 다 채웠어요' : '폰에 그대로 두기'), done ? tr('{d} 끝', { d: end })
-          : `${tr('{n}일 남음 · {d} 끝', { n: 14 - days, d: end })} · ${extA(playStore(pkg), '지웠으면 다시 받기', 'tlink')}`), done)
+        // 14일을 채워도 앱이 심사를 통과하기 전엔 지우면 안 된다(다른 테스터의 14일을 기다리는 중, 2026-12-09)
+        + (done && !free ? li(1, tt(tr('아직 지우지 마세요'), `${tr('이 앱 {w}', { w: holdWhen(J) })} · ${tr('내 14일 ✓')}`))
+          : li(1, tt(tr(done ? '14일 다 채웠어요' : '폰에 그대로 두기'), done ? tr('{d} 끝', { d: end })
+            : `${tr('{n}일 남음 · {d} 끝', { n: 14 - days, d: end })} · ${extA(playStore(pkg), '지웠으면 다시 받기', 'tlink')}`), done))
         + li(2, `<label class="t" for="cmt">${tr('한 줄 의견')} <span class="ot-opt">${tr('(선택)')}</span></label>`
           + `<div class="s">${tr('{owner}님 출시 신청서에 쓰여요.', { owner: own(A.owner) })}</div>`
           + `<div class="cmt"><input class="field" id="cmt" maxlength="100" placeholder="${esc(tr('써 보고 느낀 점 한 줄'))}" value="${esc(M.comment || '')}">`
