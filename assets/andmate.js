@@ -2888,6 +2888,9 @@
     // 01 참여하기(여기) · 02 그룹 가입(처음 한 번) · 03 테스터 되기 · 04 폰에 설치(설치 확인은 폰 앱만) · 05 14일 유지 · 06 지워도 돼요(심사 통과 뒤)
     const STEP = ['', '참여하기', '그룹 가입', '테스터 되기', '폰에 설치', '14일 유지', '지워도 돼요'];
     const STEP_WHERE = ['', '여기 · 앱마다', '그룹 페이지 · 처음 한 번', '구글 플레이 · 앱마다', '플레이 스토어 · 앱마다', '폰 · 14일', '출시 심사 통과 뒤'];
+    // 머리 제목은 단계 이름 대신 지금 할 일 한 문장, 막대 아래엔 여섯 단계 이름(2026-12-09 사용자 '절차가 눈에 안 들어오고 어디까지 됐는지 모르겠다')
+    const STEP_DO = ['', '이 앱 테스트에 참여해요', '구글 그룹에 가입해요', '테스트 페이지에서 ‘테스터 되기’를 눌러요', '플레이 스토어에서 앱을 설치해요', '14일 동안 지우지 말고 두세요', '‘지워도 돼요’ 알림을 기다려요'];
+    const STEP_SHORT = ['', '참여', '그룹 가입', '테스터 되기', '설치', '14일', '지워도 돼요'];
     const groupOk = () => !out && group;
     const endOf = (M) => new Date(new Date(M.became_tester_at).getTime() + 14 * 86400000);
     const freeNow = () => !!(J && J.stop != null && J.stop >= 10); // 심사 통과: 이제 지워도 돼요
@@ -2905,6 +2908,11 @@
     }
     const li = (n, html, ok) => `<li${ok ? ' class="ok"' : ''}><span class="mk mono">${ok ? '✓' : n}</span><div class="grow">${html}</div></li>`;
     const tt = (x, sub) => `<div class="t">${x}</div>${sub ? `<div class="s">${sub}</div>` : ''}`;
+    // 내가 누를 일이 아니라 저절로 되는 일(설치 확인 · '지워도 돼요' 알림): 속 빈 번호 + 제목 옆 '아직'
+    const liWait = (n, title, sub, more) => `<li class="wait"><span class="mk mono">${n}</span><div class="grow">`
+      + `<div class="t">${title} <span class="ot-st">${tr('아직')}</span></div>${sub ? `<div class="s">${sub}</div>` : ''}${more || ''}</div></li>`;
+    // 테스터가 된 뒤: 14일을 이미 세고 있다는 한 줄(p_days는 '테스터 되기'를 한 날부터 센다)
+    const clockLine = (M) => `<p class="ot-clock">${tr('테스터 된 {d}부터 14일을 세고 있어요', { d: mdDot(new Date(M.became_tester_at)) })}</p>`;
     // 지금 단계 판: [할 일, 머리 오른쪽 한 줄]
     function stepBody(cur) {
       const M = J && J.mine;
@@ -2943,13 +2951,14 @@
           + quitRow(null), tr(STEP_WHERE[3])];
       }
       if (cur === 4) {
-        return ['<ol class="rg-ol">'
+        const days = Math.min(M.days || 0, 14);
+        return [clockLine(M) + '<ol class="rg-ol">'
           + li(1, extA(playStore(pkg), '플레이 스토어에서 받기', 'btn sm'))
           + li(2, tt(tr('‘설치’ 누르기')))
-          + li(3, tt(tr('안드메이트 폰 앱에서 확인'), tr('같은 구글 계정으로 로그인하면 설치를 확인해요')) + getApp('btn2 sm'))
+          + liWait(3, tr('설치 확인'), tr('안드메이트 폰 앱을 열면 바로 확인돼요 · 안 열어도 몇 시간 안에 저절로 돼요'), getApp('btn2 sm ot-get'))
           + '</ol>'
-          + `<p class="hint ot-hint">${tr('스토어 페이지가 안 열리면')} ${extA(GROUP_PAGE, '그룹 가입부터', 'tlink')}</p>`
-          + quitRow(M.became_tester_at ? new Date(M.became_tester_at) : null), tr(STEP_WHERE[4])];
+          + `<p class="hint ot-hint">${tr('스토어에서 안 보이면')} ${extA(playTest(pkg), '테스트 페이지', 'tlink')} · ${extA(GROUP_PAGE, '그룹 가입', 'tlink')}</p>`
+          + quitRow(null), `<span class="mono">${days}/14</span> · ${tr('{d} 끝', { d: mdDot(endOf(M)) })}`];
       }
       // 05 14일 유지 · 06 지워도 돼요: 그대로 두기 · 한 줄 의견(선택) · '지워도 돼요' 기다리기
       const done = cur === 6;
@@ -2958,14 +2967,15 @@
       const free = done && freeNow();
       const launched = free && !!J.launched_at;
       const body = '<ol class="rg-ol">'
-        + li(1, tt(tr(done ? '14일 다 채웠어요' : '폰에 그대로 두기'), done ? tr('{d} 끝', { d: end }) : tr('{n}일 남음 · {d} 끝', { n: 14 - days, d: end })), done)
+        + li(1, tt(tr(done ? '14일 다 채웠어요' : '폰에 그대로 두기'), done ? tr('{d} 끝', { d: end })
+          : `${tr('{n}일 남음 · {d} 끝', { n: 14 - days, d: end })} · ${extA(playStore(pkg), '지웠으면 다시 받기', 'tlink')}`), done)
         + li(2, `<label class="t" for="cmt">${tr('한 줄 의견')} <span class="ot-opt">${tr('(선택)')}</span></label>`
           + `<div class="s">${tr('{owner}님 출시 신청서에 쓰여요.', { owner: own(A.owner) })}</div>`
           + `<div class="cmt"><input class="field" id="cmt" maxlength="100" placeholder="${esc(tr('써 보고 느낀 점 한 줄'))}" value="${esc(M.comment || '')}">`
           // 바꾼 게 없으면 흐리게(빈 칸에서 누르면 '의견을 지웠어요'가 떴다, 2026-12-05 실제 계정 점검). 폰 앱 FB3와 같은 모양
           + `<button type="button" class="btn2" data-do="comment" disabled>${tr('남기기')}</button></div>`)
-        + li(3, tt(tr(free ? '이제 지워도 돼요' : "'지워도 돼요' 알림 기다리기"),
-          tr(free ? (launched ? '스토어에 나왔어요' : '심사를 통과했어요') : '심사를 통과하면 폰 앱이 알려요')), free)
+        + (free ? li(3, tt(tr('이제 지워도 돼요'), tr(launched ? '스토어에 나왔어요' : '심사를 통과했어요')), true)
+          : liWait(3, tr("'지워도 돼요' 알림"), tr('심사를 통과하면 폰 앱이 알려요')))
         + '</ol>' + (done ? '' : quitRow(null));
       const sum = done ? tr(free ? '이제 지워도 돼요' : STEP_WHERE[6])
         : `<span class="mono">${days}/14</span> · ${tr('{d} 끝', { d: end })}`;
@@ -2988,9 +2998,9 @@
           + qrFoot(0);
       }
       if (cur === 2) return picGroup(2, 1);
-      if (cur === 3) return picHead(tr('테스트 페이지에서는 여기예요'), extA(playTest(pkg), '테스트 페이지 열기', 'lime')) + picTestPage(A.app, pkg, 1, 2);
+      if (cur === 3) return picHead(tr('테스트 페이지에서는 여기예요'), extA(playTest(pkg), '테스트 페이지 열기', 'tlink')) + picTestPage(A.app, pkg, 1, 2);
       if (cur === 4) {
-        return picHead(tr('플레이 스토어에서는 여기예요'), extA(playStore(pkg), '플레이 스토어 열기', 'lime'))
+        return picHead(tr('플레이 스토어에서는 여기예요'), extA(playStore(pkg), '플레이 스토어 열기', 'tlink'))
           + `<div class="pc pc-win as-win" aria-hidden="true"><div class="pc-url mono" style="gap:10px"><span class="hl" translate="no" style="overflow:hidden;text-overflow:ellipsis">play.google.com/store/apps/details?id=${esc(pkg)}</span>${pinOf(1)}</div>`
           + `<div class="pc-page"><div class="ot-store"><span class="pc-ic" aria-hidden="true"></span><div class="pc-tname" translate="no">${esc(A.app)}</div></div>`
           + '<div class="as-sk"><i style="width:58%"></i><i style="width:42%"></i></div>'
@@ -3013,14 +3023,15 @@
     function drawFlow(cur) {
       const M = J && J.mine;
       const free = cur === 6 && freeNow();
-      $('#ot-kick').textContent = tr(M ? '내 차례' : !out && J && J.owe ? '갚을 차례' : '참여 순서');
-      $('#ot-title').textContent = `${tr(STEP[cur])}${free ? ' ✓' : ''}`;
+      const owe = !M && !out && J && J.owe;
+      $('#ot-kick').textContent = tr(M ? '지금 할 일' : owe ? '갚을 차례' : '참여 순서');
+      $('#ot-title').textContent = tr(free ? '이제 지워도 돼요' : cur === 1 && owe ? '갚으러 참여해요' : STEP_DO[cur]);
       $('#ot-no').textContent = cur;
       $('#ot-prog').setAttribute('aria-label', `${tr(STEP[cur])} ${cur}/6`);
       $('#ot-route').innerHTML = Array.from({ length: 6 }, (_, i) => {
         const n = i + 1;
         const d = n < cur || (n === 2 && cur < 2 && groupOk()) || (n === cur && free);
-        return `<div class="${d ? 'd' : n === cur ? 'cur' : ''}"><i class="${d ? 'on' : n === cur ? 'half' : ''}"></i></div>`;
+        return `<div class="${d ? 'd' : n === cur ? 'cur' : ''}"><i class="${d ? 'on' : n === cur ? 'half' : ''}"></i><span>${d ? '✓ ' : ''}${trc(STEP_SHORT[n], 'bar')}</span></div>`;
       }).join('');
       // 끝난 단계 줄 오른쪽: 참여한 뒤엔 테스트 페이지 · 플레이 스토어 링크를 늘 단다(2026-12-04 '적어도 설치 앱 링크는 있어야')
       const pkg = (J && J.package_name) || '';
@@ -3040,11 +3051,11 @@
         return rows.length ? `<section class="panel rg-step ${ahead ? 'ahead ' : ''}as-grp rise">${rows.join('')}</section>` : '';
       };
       const [body, nowSum] = stepBody(cur);
-      $('#ot-rail').innerHTML = grp(1, cur - 1, false)
-        + `<section class="panel rg-step now rise" style="animation-delay:.05s" aria-label="${esc(tr(STEP[cur]))}">`
+      // 지금 단계를 맨 위에, 남은 단계 다음, 끝난 단계는 맨 아래로(위에 쌓이면 지금 할 일이 아래로 밀렸다, 2026-12-09)
+      $('#ot-rail').innerHTML = `<section class="panel rg-step now rise" style="animation-delay:.05s" aria-label="${esc(tr(STEP[cur]))}">`
         + `<div class="rg-row">${stepMk('now')}<b class="rg-t">${tr(STEP[cur])}</b><span class="rg-sum">${nowSum}</span></div>`
         + `<div class="rg-body">${body}</div></section>`
-        + grp(cur + 1, 6, true);
+        + grp(cur + 1, 6, true) + grp(1, cur - 1, false);
       $('#ot-pic').innerHTML = picHtml(cur);
     }
     const browseBtn = '<a href="browse" class="btn2">모집 중인 앱 보기<span aria-hidden="true">→</span></a>';

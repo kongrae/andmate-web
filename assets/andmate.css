@@ -721,7 +721,26 @@ h1, h2, p { margin: 0; }
 .detail.info { margin-top: 16px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'main status'; grid-template-rows: auto; align-items: stretch; }
 .detail.info > #main > .panel { height: 100%; }
 .detail.info .astat .kv > span:last-child { flex-shrink: 0; text-align: right; } /* 모집 현황이 반 폭: 값은 한 줄, 이름이 줄바꿈 */
-.ot-route div { width: 64px; }
+#ot-head .ot-route div { width: 76px; }
+/* 막대 아래 여섯 단계 이름(2026-12-09): 끝난 건 ✓ · 지금은 라임 · 남은 건 흐리게 */
+#ot-head .ot-route span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--sans); font-size: 12px; letter-spacing: 0; }
+#ot-head .rg-prog { align-items: flex-start; }
+#ot-head .rg-no, #ot-head .rg-of { line-height: 22px; }
+/* 지금 단계 머리 오른쪽(어디서 · 14일)은 상태라 라임 대신 흰 글(라임은 할 일 버튼에만) */
+.ot-rail.as-rail .rg-step.now .rg-sum { color: var(--text-2); }
+/* 저절로 되는 일: 속 빈 번호 + '아직' */
+.ot-rail .rg-ol li.wait .mk { background: transparent; color: var(--text-2); box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+.ot-st { margin-left: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.ot-st::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 6px; vertical-align: 1px; box-shadow: inset 0 0 0 1.5px var(--muted); }
+.ot-get { margin-top: 10px; }
+.ot-clock { margin: -4px 0 16px; font-size: 14px; line-height: 20px; color: var(--text-2); }
+@media (max-width: 760px) {
+  #ot-head .rg-prog { width: 100%; }
+  #ot-head .ot-route { flex: 1; min-width: 0; }
+  #ot-head .ot-route div { width: auto; flex: 1; min-width: 0; }
+  #ot-head .ot-route span { font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
+  #ot-head .ot-route div:not(.cur) span { visibility: hidden; } /* 좁으면 지금 단계 이름만 */
+}
 .ot-rail .rg-step.now { display: flex; flex-direction: column; }
 .ot-rail .rg-body { flex: 1; display: flex; flex-direction: column; }
 .ot-rail .rg-ol .grow > :first-child { margin-top: 0; }
