@@ -644,6 +644,8 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '신청 가능일(예상)': 'Apply date (est.)',
   '다시 신청(예상)': 'Apply again (est.)',
   '신청 가능일': 'Apply date',
+  '12명 된 날 {d} + 14일': '12 testers on {d} + 14 days',
+  '다시 센 날 {d} + 14일': 'restarted {d} + 14 days',
   '설치 전': 'Not installed',
   '· 그만둠 {n}': '· Quit {n}',
   '아직 참여한 테스터가 없어요. 아래 ‘밖에서 테스터 모으기’로 알려 보세요.': 'No testers yet. Spread the word with “Find testers outside AndMate” below.',

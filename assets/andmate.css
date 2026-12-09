@@ -1245,6 +1245,8 @@ button.rg-row:not(:disabled):hover .rg-t { color: var(--lime); } /* 누르는 �
 .as-big { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; margin-bottom: 18px; }
 .as-big .v { margin-top: 4px; font-size: 34px; line-height: 40px; font-weight: 600; }
 .as-big .as-meter { flex: 1; min-width: 200px; max-width: 260px; margin-bottom: 4px; }
+.as-from { margin-top: 6px; font-size: 13px; line-height: 18px; color: var(--muted); }
+.as-from .mono { color: var(--text); }
 .as-nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 18px; border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); }
 .as-nums div { padding: 12px 0 12px 14px; border-left: 1px solid var(--line-soft); }
 .as-nums div:first-child { border-left: 0; padding-left: 0; }

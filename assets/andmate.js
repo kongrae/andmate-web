@@ -2546,8 +2546,14 @@
       const care = people.filter((p) => p.care || p.install === 'missing' || p.blocked_at).length;
       const retest = r.status === 'retest';
       const n = retest ? people.filter((p) => p.round_days != null && p.round_days >= 14).length : r.done;
+      // 12명 된 날 = 신청 가능일 − 14일(2026-12-10 사용자 '응, 보여 줘'). 플레이 콘솔이 12명이 된 날부터 세는 것과 맞춰 보게.
+      // 신청 가능일(_ready_on)이 사람마다 끝나는 날(p_round_end = 테스터 된 날 + 14일)의 12번째라 −14일이 12번째로 테스터 된 날이다.
+      // 추가 테스트면 검토일부터 다시 센 날이다.
+      const from = r.ready_on
+        ? `<div class="as-from">= ${tr(retest ? '다시 센 날 {d} + 14일' : '12명 된 날 {d} + 14일', { d: `<span class="mono">${mdDot(addDays(new Date(r.ready_on), -14))}</span>` })}</div>`
+        : '';
       const body = `<div class="as-big"><div><div class="label">${tr(retest ? '다시 신청(예상)' : '신청 가능일')}</div>`
-        + `<div class="v mono">${r.ready_on ? mdDot(new Date(r.ready_on)) : '—'}</div></div>${meter(retest ? '추가 14일 채운 사람' : '14일 채운 사람', n)}</div>`
+        + `<div class="v mono">${r.ready_on ? mdDot(new Date(r.ready_on)) : '—'}</div>${from}</div>${meter(retest ? '추가 14일 채운 사람' : '14일 채운 사람', n)}</div>`
         + '<ol class="rg-ol">'
         + li(1, t(tr('기다리기'), tr(retest ? '검토일부터 14일 다시 세요' : '폰 앱이 설치를 확인하고 날을 세요')))
         + li(2, t(tr('12명 아래로 줄지 않게'), tr('빠지는 사람이 있으면 더 모아요')) + (r.testers < r.seats ? addr() : ''))
