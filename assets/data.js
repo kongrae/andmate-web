@@ -31,6 +31,13 @@ window.ANDMATE = {
     owe: [{ who: '나무', app: '독서 타이머', request_id: 's7' }],
     receive: [{ who: '윤슬' }, { who: '새벽' }],
     repaying: [{ who: '별', app: '영수증 정리', days: 3, request_id: 's8' }],
+    // 해 준 테스트(14일 채운 것, app_record finished) · 약속 기록
+    kept: 3, quit: 0,
+    finished: [
+      { app: '출근 알람', owner: '바다', done_at: new Date(Date.now() - 2 * 86400000).toISOString(), request_id: 's4', free: true },
+      { app: '물 마시기', owner: '구름', done_at: new Date(Date.now() - 9 * 86400000).toISOString(), request_id: 's5', free: true },
+      { app: '하루 한 컷', owner: '솔', done_at: new Date(Date.now() - 15 * 86400000).toISOString(), request_id: 's6', free: false },
+    ],
   },
 
   // 앱 등록 · 테스터 모으기 예시 앱

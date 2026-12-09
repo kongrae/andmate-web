@@ -302,6 +302,7 @@
       .catch(() => run(sb.from('profiles').select('name, email, group_joined_at').eq('id', user.id).maybeSingle())),
     myApps: () => run(sb.rpc('my_apps')), // 테스터 수, 신청 가능일까지 서버가 센다
     poomasi: () => run(sb.rpc('my_poomasi')),
+    record: () => run(sb.rpc('app_record')), // 품앗이 + 해 준 테스트(폰 앱 내 기록과 같은 것)
     home: () => run(sb.rpc('app_home')), // 폰 앱 홈과 같은 것: 내가 테스트하는 앱 · 아직 참여 안 한 갚을 차례(웹 오늘이 같이 쓴다)
     gate: () => run(sb.rpc('my_gate')), // 새 요청을 멈추게 하는 갚을 품앗이(없으면 null)
     apply: (requestId) => run(sb.rpc('my_apply', requestId ? { p_request: requestId } : {})), // 신청서에 쓸 기록
@@ -803,7 +804,9 @@
             + li(3, t(tr('폰에 설치하고 14일'), tr('14일 두면 갚은 거예요')))
           : li(1, t(tr('‘테스터 되기’ 누르고 체크'), tr('앱 페이지에서 테스트 페이지를 열어요')) + go(page, '앱 페이지 열기'))
             + li(2, t(tr('‘설치’ 누르기'), tr('플레이 스토어')) + extA(playStore(pkg), '플레이 스토어에서 받기', 'btn2 sm'))
-            + li(3, t(tr('안드메이트 폰 앱에서 확인'), tr('같은 구글 계정으로 로그인하면 설치를 확인해요')) + getApp('btn2 sm')))
+            // 설치 확인은 내가 누를 일이 아니라 저절로 되는 일: 속 빈 번호 + '아직'(2026-12-09, 남의 앱 한 쪽과 같게)
+            + `<li class="wait"><span class="mk mono">3</span><div class="grow"><div class="t">${tr('설치 확인')} <span class="ot-st">${tr('아직')}</span></div>`
+            + `<div class="s">${tr('안드메이트 폰 앱을 열면 바로 확인돼요 · 안 열어도 몇 시간 안에 저절로 돼요')}</div>${getApp('btn2 sm')}</div></li>`)
         + '</ol>';
       const pic = picHead(tr('누를 곳'))
         + (owe ? win(`andmate.app/app?r=${String(x.request_id).slice(0, 8)}`, x.app, '참여하기', 1) : '')
@@ -1146,7 +1149,7 @@
     let browseRows = D.recruiting.map((r) => ({ request_id: r.request_id, app: r.name, testers: r.testers, seats: r.seats }));
     let gated = false; // 새 모집을 멈추게 하는 갚을 품앗이가 있는지(my_gate)
     if (live) {
-      const [appsRes, poomasiRes, okRes, homeRes, gateRes] = await Promise.allSettled([api.myApps(), api.poomasi(), api.pageOks(), api.home(), api.gate()]);
+      const [appsRes, poomasiRes, okRes, homeRes, gateRes] = await Promise.allSettled([api.myApps(), api.record(), api.pageOks(), api.home(), api.gate()]);
       gated = gateRes.status === 'fulfilled' && Array.isArray(gateRes.value) && gateRes.value.length > 0;
       if (homeRes.status === 'fulfilled' && homeRes.value) H = homeRes.value;
       else console.warn('오늘 할 일을 불러오지 못했어요', homeRes.reason);
@@ -1154,7 +1157,7 @@
       if (appsRes.status === 'fulfilled') apps = appsRes.value.map((a) => toRow(a, okIds));
       else { console.warn('내 앱을 불러오지 못했어요', appsRes.reason); toast(tr('내 앱을 불러오지 못했어요')); apps = []; failed = true; }
       if (poomasiRes.status === 'fulfilled') P = poomasiRes.value;
-      else { console.warn('품앗이를 불러오지 못했어요', poomasiRes.reason); P = { owe: [], receive: [], repaying: [] }; }
+      else { console.warn('품앗이를 불러오지 못했어요', poomasiRes.reason); P = { owe: [], receive: [], repaying: [], finished: [], kept: 0, quit: 0 }; }
       today = fmtToday(new Date());
       if (apps.length && !todayLists(apps, H).todo.length) {
         const mine = new Set(apps.map((a) => a.request_id).filter(Boolean));
@@ -1169,8 +1172,8 @@
       H = sampleHome(new URLSearchParams(location.search).get('demo'));
       today = fmtToday(new Date()); // 예시 날짜도 오늘 기준이라 맞춘다
       const demo = new URLSearchParams(location.search).get('demo');
-      if (['empty', 'joined'].includes(demo)) P = { owe: [], receive: [], repaying: [] };
-      else if (demo === 'tester') P = { owe: [], receive: D.poomasi.receive, repaying: [] };
+      if (['empty', 'joined'].includes(demo)) P = { owe: [], receive: [], repaying: [], finished: [], kept: 0, quit: 0 };
+      else if (demo === 'tester') P = { ...D.poomasi, owe: [], repaying: [] };
     }
     if (new URLSearchParams(location.search).get('from') === 'apply') toast(tr('신청서는 테스터 모으기 요청을 올린 앱부터 볼 수 있어요'));
     // 내 앱은 없어도 테스트해 주는 앱(설치 전 · 세는 중 · 갚을 차례)이 있으면 시작하기 대신 오늘을 보여 준다
@@ -1236,9 +1239,20 @@
           : tr('등록하면 운영자가 첫 테스터로 참여해요')}</span></span>`
         + `<span class="lime add-go">${tr('+ 새 앱 등록')}</span>`;
     }
-    const group = (label, n) => `<div class="group"><span class="label">${label}</span><span class="mono dim">${n}</span></div>`;
-    $('#poomasi').innerHTML = '<h2 class="ptitle">품앗이</h2>'
-      + group('갚을 품앗이', P.owe.length)
+    // 품앗이 판(2026-12-09 사용자 '내가 해 준 품앗이, 해 줘야 할 리스트를 직관적으로'): 위에 해 준 · 해 줄 숫자 둘,
+    // 아래 네 묶음 ① 내가 해 줄 차례(갚을 품앗이) ② 해 주는 중(지금 테스트하는 남의 앱 전부) ③ 나에게 해 줄 차례(받을 품앗이) ④ 해 준 테스트(14일 채운 것)
+    const group = (label, n) => `<div class="group"><span class="label">${tr(label)}</span><span class="mono dim">${n}</span></div>`;
+    const none = (t) => `<div class="prow"><span class="dim pm-none">${tr(t)}</span></div>`;
+    const doing = H.testing || [];
+    const fin = P.finished || [];
+    const oweN = (P.owe || []).reduce((n, o) => n + (o.count || 1), 0);
+    const appLink = (rid, app, demo) => (rid ? `<a href="${swapHref(rid, demo)}"><span translate="no">${esc(app)}</span> →</a>` : `<span translate="no">${esc(app)}</span>`);
+    // 내 앱 아래 한 줄 전체: 위에 제목 · 숫자 둘, 아래 네 칸(좁으면 둘 · 하나)
+    const col = (html) => `<div class="pm-col">${html}</div>`;
+    $('#poomasi').innerHTML = '<div class="pm-top"><h2 class="ptitle">품앗이</h2>'
+      + `<div class="pm-sum"><div><b class="mono">${P.kept != null ? P.kept : fin.length}</b><span>${tr('해 준 테스트')}</span></div>`
+      + `<div class="${oweN ? 'due' : ''}"><b class="mono">${oweN}</b><span>${tr('해 줄 차례')}</span></div></div></div>`
+      + '<div class="pm-cols">' + col(group('내가 해 줄 차례', oweN)
       // 지금 갚을 수 있는 사람(모집 중인 앱이 있는 사람)만 한 줄씩, 나머지는 한 줄로 묶는다
       + P.owe.filter((o) => o.app).map((o) => `<div class="prow"><b>${own(o.who)}${o.count > 1 ? ` <span class="mono dim">×${o.count}</span>` : ''}</b>`
         + (o.request_id
@@ -1247,11 +1261,21 @@
       + (P.owe.some((o) => !o.app)
         // 위에 지금 갚을 수 있는 사람이 없으면 '그 밖에' 없이(2026-12-05 실제 계정 점검: 이름 없이 '그 밖에 6명'만 보였다)
         ? `<div class="prow"><span class="muted">${tr(P.owe.some((o) => o.app) ? '그 밖에 {n}명 · 모집 중인 앱이 생기면 알려 줘요' : '{n}명 · 모집 중인 앱이 생기면 알려 줘요', { n: P.owe.filter((o) => !o.app).length })}</span></div>` : '')
-      + group('받을 품앗이', P.receive.length)
-      + P.receive.map((r) => `<div class="prow"><b translate="no">${esc(r.who)}</b><span class="muted">내 다음 앱을 해 줄 차례</span></div>`).join('')
-      + group('갚는 중', P.repaying.length)
-      + P.repaying.map((r) => `<div class="prow"><b translate="no">${esc(r.who)}</b>${r.request_id ? `<a href="${swapHref(r.request_id, 'days')}"><span translate="no">${esc(r.app)}</span> →</a>` : `<span translate="no">${esc(r.app)}</span>`}</div>`
-        + `<div class="prow" style="margin-top:10px">${cells(14, r.days, 'var(--text)', '.9s')}<span class="mono muted" style="font-size:13px">${tr('{n}/14일', { n: r.days })}</span></div>`).join('')
+      + (P.owe.length ? '' : none('지금은 없어요')))
+      + col(group('해 주는 중', doing.length)
+      + doing.map((t) => `<div class="prow"><span class="pm-who"><b translate="no">${esc(t.app)}</b><span class="dim">${own(t.owner)}${t.is_repay ? ` · ${tr('갚는 중')}` : ''}</span></span>`
+        + (t.state === 'todo' ? `<a href="${swapHref(t.request_id, 'install')}" class="pm-st">${tr('설치 전')} →</a>`
+          : `<a href="${swapHref(t.request_id, 'days')}" class="pm-st"><span class="mono">${Math.min(t.days || 0, 14)}/14</span> →</a>`) + '</div>'
+        + (t.state === 'todo' ? '' : `<div class="prow pm-bar">${cells(14, Math.min(t.days || 0, 14), 'var(--text)', '.9s')}</div>`)).join('')
+      + (doing.length ? '' : none('지금 테스트하는 앱이 없어요')))
+      + col(group('나에게 해 줄 차례', P.receive.length)
+      + (P.receive.length ? `<div class="prow"><span class="pm-names" translate="no">${P.receive.map((r) => esc(r.who)).join(' · ')}</span><span class="muted">${tr('내 다음 앱')}</span></div>` : none('지금은 없어요')))
+      + col(group('해 준 테스트', P.kept != null ? P.kept : fin.length)
+      + fin.slice(0, 5).map((f) => `<div class="prow"><span class="pm-who"><b translate="no">${esc(f.app)}</b><span class="dim">${own(f.owner)}</span></span>`
+        + `<span class="pm-st muted"><span class="mono">${mdDot(new Date(f.done_at))}</span> ✓</span></div>`).join('')
+      + (fin.length > 5 ? `<div class="prow"><span class="dim pm-none">${tr('그 밖에 {n}개', { n: (P.kept || fin.length) - 5 })}</span></div>` : '')
+      + (fin.length ? '' : none('14일을 채우면 여기에 쌓여요'))
+      + (P.quit ? `<div class="prow"><span class="dim pm-none">${tr('중간에 그만둔 테스트 {n}개', { n: P.quit })}</span></div>` : '')) + '</div>'
       // 폰 앱 받기는 판 바닥에(2026-12-03 빈 곳 없이: 왼쪽 표가 길면 품앗이 판 아래가 비었다)
       + `<div class="pend">${qrBox(tr('안드메이트 폰 앱'), groupLine('{group} 가입 뒤 받아요'))}</div>`;
   }
