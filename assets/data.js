@@ -61,13 +61,13 @@ window.ANDMATE = {
       },
       {
         key: 'took_part',
-        ko: { q: '테스터들은 어떻게 참여했나요?', a: '14명 가운데 13명은 14일 내내 앱을 설치해 두었고, 9명은 써 본 뒤 한 줄 의견을 남겼어요.', src: '기록에서 가져온 내용이에요 · 설치 기록, 한 줄 의견' },
-        en: { q: 'How did testers take part?', a: '13 of the 14 testers kept the app installed for all 14 days, and 9 left a one-line comment after trying it.', src: 'From your records · installs, one-line comments' },
+        ko: { q: '테스터들은 어떻게 참여했나요?', a: '14명 가운데 13명은 14일 내내 앱을 설치해 두었고, 9명은 써 본 뒤 한 줄 의견을 남겼어요.', src: '기록에서 가져온 내용이에요 · 설치 기록, 한 줄 의견', tip: '콘솔은 테스터가 써 본 기능도 물어요 · 붙여 넣은 뒤 한 줄 덧붙여요' },
+        en: { q: 'How did testers take part?', a: '13 of the 14 testers kept the app installed for all 14 days, and 9 left a one-line comment after trying it.', src: 'From your records · installs, one-line comments', tip: 'The console also asks which features testers used · Add a line after pasting' },
       },
       {
         key: 'feedback',
-        ko: { q: '테스터에게서 어떤 의견을 받았나요?', a: '한 줄 의견 9개를 받았어요. 도착 시간이 1분씩 늦게 보인다는 의견과, 자주 가는 정류장을 맨 위에 두고 싶다는 의견이 많았어요.', src: '테스터가 남긴 한 줄 의견 9개를 모았어요' },
-        en: { q: 'What feedback did you receive?', a: 'We received 9 one-line comments. Many said arrival times showed about one minute late, and that they wanted their usual stops at the top.', src: 'Collected from 9 one-line comments' },
+        ko: { q: '테스터에게서 어떤 의견을 받았나요?', a: '안드메이트 테스트 화면의 한 줄 의견 칸으로 의견 9개를 받았어요. 도착 시간이 1분씩 늦게 보인다는 의견과, 자주 가는 정류장을 맨 위에 두고 싶다는 의견이 많았어요.', src: '테스터가 남긴 한 줄 의견 9개를 모았어요' },
+        en: { q: 'What feedback did you receive?', a: 'We collected 9 one-line comments through the comment box on AndMate\'s test page. Many said arrival times showed about one minute late, and that they wanted their usual stops at the top.', src: 'Collected from 9 one-line comments' },
       },
       {
         key: 'fix',

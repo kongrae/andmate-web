@@ -1123,6 +1123,7 @@ button.rg-row:not(:disabled):hover .rg-t { color: var(--lime); } /* 누르는 �
 .ap-qs .answer { margin-top: 10px; padding: 14px 16px; font-size: 15px; line-height: 25px; }
 .ap-qs .area { margin-top: 10px; min-height: 96px; }
 .ap-act { margin-top: 10px; display: flex; align-items: center; gap: 12px; }
+.ap-tip { margin-top: 8px; } /* 답 아래 덧붙일 것 한 줄(2026-12-09) */
 .ap-act .st, .ap-act .srctag { margin-left: 0; }
 .ap-act .btn2 { margin-left: auto; }
 .ap-act .btn2.on { border-color: var(--lime); color: var(--lime); }

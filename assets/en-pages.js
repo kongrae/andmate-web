@@ -146,7 +146,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '서명한 AAB 올리기와 출시 노트': 'Upload a signed AAB and add release notes',
   '<span>테스트 및 출시</span><i aria-hidden="true">›</i><span>비공개 테스트</span><i aria-hidden="true">›</i><span class="last">테스터</span>':
     '<span>Test and release</span><i aria-hidden="true">›</i><span>Closed testing</span><i aria-hidden="true">›</i><span class="last">Testers</span>',
-  '· 테스터는 이메일 목록과 구글 그룹 중 하나만 돼요. 이미 이메일 목록이면 바꾸는 순간 기존 테스터가 빠져요.': '· Testers can be an email list or a Google Group, not both. If you already use an email list, switching removes your current testers.',
+  '· 내부 테스트가 아니라 비공개 테스트에 넣어요. 내부 테스트에 든 사람은 비공개 테스트에 참여하지 못해요. 테스터는 이메일 목록과 구글 그룹 중 하나만 돼요.': '· Use Closed testing, not Internal testing. People in your internal test can\'t join your closed test. Testers can be an email list or a Google Group, not both.',
   // 04
   '<span class="mono stepno">04</span><h2>첫 검토 통과</h2><span class="zone">준비 · 플레이 콘솔</span><span class="chip">몇 시간~7일</span><i class="g-arr" aria-hidden="true"></i>':
     '<span class="mono stepno">04</span><h2>Pass the first review</h2><span class="zone">Prep · Play Console</span><span class="chip">Hours to 7 days</span><i class="g-arr" aria-hidden="true"></i>',

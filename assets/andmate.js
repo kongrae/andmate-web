@@ -1927,6 +1927,7 @@
     ko: { q: ko, ph: '직접 써 주세요', src: srcKo },
     en: { q: en, ph: 'Write this yourself', src: srcEn },
   });
+  const TIP_FEATURES = { ko: '콘솔은 테스터가 써 본 기능도 물어요 · 붙여 넣은 뒤 한 줄 덧붙여요', en: 'The console also asks which features testers used · Add a line after pasting' };
   function applyFromRecord(rec) {
     const n = rec.testers;
     const m = rec.done;
@@ -1946,13 +1947,14 @@
       },
       {
         key: 'took_part',
-        ko: { q: '테스터들은 어떻게 참여했나요?', a: k ? `${n}명 가운데 ${m}명은 14일 내내 앱을 설치해 두었고, ${k}명은 써 본 뒤 한 줄 의견을 남겼어요.` : `${n}명 가운데 ${m}명은 14일 내내 앱을 설치해 두었어요.`, src: s2.ko },
-        en: { q: 'How did testers take part?', a: k ? `${m} of the ${n} testers kept the app installed for all 14 days, and ${k} left a one-line comment after trying it.` : `${m} of the ${n} testers kept the app installed for all 14 days.`, src: s2.en },
+        // 콘솔은 '모든 기능을 써 봤는지, 실제 사용자와 어떻게 달랐는지'도 묻는다(구글 14151465). 안드메이트는 모르니 덧붙일 것만 한 줄로(tip, 2026-12-09)
+        ko: { q: '테스터들은 어떻게 참여했나요?', a: k ? `${n}명 가운데 ${m}명은 14일 내내 앱을 설치해 두었고, ${k}명은 써 본 뒤 한 줄 의견을 남겼어요.` : `${n}명 가운데 ${m}명은 14일 내내 앱을 설치해 두었어요.`, src: s2.ko, tip: TIP_FEATURES.ko },
+        en: { q: 'How did testers take part?', a: k ? `${m} of the ${n} testers kept the app installed for all 14 days, and ${k} left a one-line comment after trying it.` : `${m} of the ${n} testers kept the app installed for all 14 days.`, src: s2.en, tip: TIP_FEATURES.en },
       },
       k ? {
         key: 'feedback',
-        ko: { q: '테스터에게서 어떤 의견을 받았나요?', a: `한 줄 의견 ${k}개를 받았어요. 예를 들면 ${quotes.map((c) => `'${c}'`).join(', ')} 같은 의견이 있었어요.`, src: `테스터가 남긴 한 줄 의견 ${k}개 가운데 최근 ${quotes.length}개를 옮겼어요` },
-        en: { q: 'What feedback did you receive?', a: `We received ${k} one-line comments, for example ${quotes.map((c) => `"${c}"`).join(' and ')}.`, src: `Quoted from the latest ${quotes.length} of ${k} one-line comments` },
+        ko: { q: '테스터에게서 어떤 의견을 받았나요?', a: `안드메이트 테스트 화면의 한 줄 의견 칸으로 의견 ${k}개를 받았어요. 예를 들면 ${quotes.map((c) => `'${c}'`).join(', ')} 같은 의견이 있었어요.`, src: `테스터가 남긴 한 줄 의견 ${k}개 가운데 최근 ${quotes.length}개를 옮겼어요` },
+        en: { q: 'What feedback did you receive?', a: `We collected ${k} one-line comments through the comment box on AndMate's test page, for example ${quotes.map((c) => `"${c}"`).join(' and ')}.`, src: `Quoted from the latest ${quotes.length} of ${k} one-line comments` },
       } : { key: 'feedback', ...writeQ('테스터에게서 어떤 의견을 받았나요?', 'What feedback did you receive?', '아직 받은 한 줄 의견이 없어요', 'No one-line comments yet') },
       { key: 'fix', ...writeQ('테스트 뒤에 무엇을 고쳤나요?', 'What did you change after the test?', '한 줄 의견을 보고 고친 점을 직접 써 주세요', "AndMate can't know what you changed, so this is left blank. Use the one-line comments as a guide.") },
       // 콘솔에서 고르는 칸(복사할 답 없음). 모집 기간은 고를 때 참고로만 보인다
@@ -2037,6 +2039,7 @@
           + `<div class="ap-act"><span class="st now"><span class="sq" aria-hidden="true"></span>${tr('직접 쓰기')}</span>${copyBtn(q)}</div>`;
       } else {
         body = `<p class="answer" translate="no" lang="${lang}">${esc(t.a)}</p>`
+          + (q[ui].tip ? `<p class="hint ap-tip">${esc(q[ui].tip)}</p>` : '')
           + `<div class="ap-act"><span class="srctag" title="${esc(q[ui].src || '')}">${tr('기록에서')}</span>${copyBtn(q)}</div>`;
       }
       return `<li><span class="mk mono">${i + 1}</span><div class="grow"><div class="t" translate="no" lang="${lang}">${esc(t.q)}</div>${body}</div></li>`;
@@ -2645,6 +2648,22 @@
       + (p.emulator ? `<span class="chip care" style="color:var(--muted)" title="${esc(tr('테스터가 에뮬레이터(가상 폰)에 깔았어요 · 설치와 14일은 그대로 세요'))}">${tr('에뮬레이터')}</span>` : '')
       // 테스터가 '스토어에서 안 보여요'를 알림(폰 앱, 2026-12-05). 설치 전일 때만 온다
       + (p.blocked_at ? `<span class="chip care" title="${esc(tr('{d}에 테스터가 알렸어요 · 테스트 트랙에 안드메이트 그룹이 있는지 확인해 주세요', { d: mdDot(new Date(p.blocked_at)) }))}">${tr('스토어에서 안 보임')}</span>` : '');
+    // 이전 빌드 버전(2026-12-09 사용자 '이전 빌드버전으로 받고 있으면 푸시알림'): 이 앱 테스터 폰에서 본 가장 새 버전보다 이전이면 회색 '이전 버전'.
+    // 하루가 지나도 그대로면 서버가 그 테스터 폰에 업데이트 알림을 보낸다(_update_notices). 견주는 법은 서버 _ver_key와 같다(숫자를 차례로)
+    const verKey = (v) => (String(v || '').match(/\d+/g) || []).map(Number);
+    const verCmp = (a, b) => {
+      for (let i = 0; i < Math.max(a.length, b.length); i++) {
+        const x = i < a.length ? a[i] : -1;
+        const y = i < b.length ? b[i] : -1;
+        if (x !== y) return x < y ? -1 : 1;
+      }
+      return 0;
+    };
+    const vTag = (v) => (/^v/i.test(v) ? v : 'v' + v);
+    let latestVer = '';
+    const oldMark = (p) => (latestVer && p.version && verKey(p.version).length && verCmp(verKey(p.version), verKey(latestVer)) < 0
+      ? `<span class="chip care" style="color:var(--muted)" title="${esc(tr('최신 {v} · 하루가 지나도 그대로면 테스터 폰에 업데이트 알림이 가요', { v: vTag(latestVer) }))}">${tr('이전 버전')}</span>`
+      : '');
     // 챙길 사람(설치 전 사흘째부터)에게 '알려 주기'(2026-12-07 스몰뎁 비교 8-2 라): 하루(한국 날짜)에 한 번, 폰에 설치 알림이 간다
     const kstDay = (d) => new Date(new Date(d).getTime() + 9 * 3600e3).toISOString().slice(0, 10);
     const nudgeMark = (p) => (!p.care || !p.id ? ''
@@ -2656,6 +2675,8 @@
       const quitN = ps.filter((p) => p.state === 'quit').length;
       $('#p-count').textContent = String(ps.length - quitN) + (quitN ? ' ' + tr('· 그만둠 {n}', { n: quitN }) : '');
       const list = all ? ps : ps.slice(0, SHOW);
+      latestVer = ps.filter((p) => p.state !== 'quit' && p.version && verKey(p.version).length)
+        .reduce((m, p) => (!m || verCmp(verKey(p.version), verKey(m)) > 0 ? p.version : m), '');
       $('#p-rows').innerHTML = list.length ? list.map((p) => {
         const st = P_STATE[p.state] || P_STATE.todo;
         const extra = r && r.status === 'retest' && p.round_days != null && p.state !== 'quit' && p.state !== 'todo';
@@ -2665,10 +2686,10 @@
           ? `<div style="display:flex;align-items:center;gap:10px">${d14(Math.min(p.round_days, 14))}<span class="mono muted" style="font-size:13px">+${p.round_days}/14</span></div>`
           : `<div style="display:flex;align-items:center;gap:10px">${d14(Math.min(p.days, 14))}<span class="mono muted" style="font-size:13px">${p.days}/14</span></div>`;
         return `<div class="ptr row${p.state === 'quit' ? ' off' : ''}" role="row">`
-          + `<div role="cell" class="who">${own(p.who)}${p.care ? `<span class="chip care">${tr('챙길 사람')}</span>` : ''}${installMark(p)}${nudgeMark(p)}</div>`
+          + `<div role="cell" class="who">${own(p.who)}${p.care ? `<span class="chip care">${tr('챙길 사람')}</span>` : ''}${installMark(p)}${oldMark(p)}${nudgeMark(p)}</div>`
           + `<span role="cell" class="sub">${md(new Date(p.joined_at))}</span>`
           // 설치된 버전(2026-12-05): 폰 앱이 본 버전 이름. 새 버전을 올렸을 때 누가 받았는지 보인다
-          + `<span role="cell" class="pvst"><span class="chip st-${p.state}" style="color:${st.color}">${tr(st.label)}</span>${p.version ? `<span class="mono pver" translate="no" title="${esc(tr('설치된 버전'))}">${esc(/^v/i.test(p.version) ? p.version : 'v' + p.version)}</span>` : ''}</span>`
+          + `<span role="cell" class="pvst"><span class="chip st-${p.state}" style="color:${st.color}">${tr(st.label)}</span>${p.version ? `<span class="mono pver" translate="no" title="${esc(tr('설치된 버전'))}">${esc(vTag(p.version))}</span>` : ''}</span>`
           + `<div role="cell">${days}</div>`
           + `<span role="cell" style="font-size:14px;color:${p.commented ? 'var(--lime)' : 'var(--dim)'}"><span class="ml">${tr('의견')}</span>${p.commented ? '✓' : '—'}</span>`
           + `<span role="cell" class="rec"><span class="ml">${tr('약속 기록')}</span><span class="rec-v"><span class="rec-k">${tr('14일 채움')}</span> <span class="mono" style="color:var(--text-2)">${p.kept}</span></span>${p.quits ? ` <span class="dim">${tr('· 그만둠 {n}', { n: p.quits })}</span>` : ''}</span></div>`;
@@ -2797,6 +2818,11 @@
     else if (demo === 'hold') { // 14일은 채웠고 앱은 다른 테스터의 14일을 기다리는 중(2026-12-09)
       J.mine = mine({ state: 'done', days: 14, became_tester_at: ago(16), installed_at: ago(16), comment: '룰렛이 빨라서 좋아요' });
       Object.assign(J, { stop: 7, ready_on: new Date(Date.now() + 5 * 86400000).toISOString() });
+    }
+    else if (demo === 'early') { // 14일 전에 앱이 먼저 심사를 통과(2026-12-09)
+      J.mine = mine({ state: 'keeping', days: 9, became_tester_at: ago(9), installed_at: ago(9) });
+      Object.assign(J, { stop: 10, applied_at: ago(6), decided_at: ago(1) });
+      A.open = false;
     }
     else if (demo === 'quit') J.mine = mine({ state: 'quit', days: 3, became_tester_at: ago(6), installed_at: ago(6) });
     else if (demo === 'full') A.testers = A.seats;
@@ -2947,7 +2973,8 @@
       if (!M) return J && A.open && (J.owe || A.testers < A.seats) ? 1 : 0;
       if (M.state === 'quit') return 0;
       if (M.state === 'done') return 6;
-      if (M.installed_at) return 5;
+      // 14일 전에 앱이 심사를 통과하면 06 지워도 돼요(14일 끝나는 날 해 준 테스트로 센다, 2026-12-09 구글 절차 점검)
+      if (M.installed_at) return freeNow() ? 6 : 5;
       return M.became_tester_at ? 4 : group ? 3 : 2;
     }
     const li = (n, html, ok) => `<li${ok ? ' class="ok"' : ''}><span class="mk mono">${ok ? '✓' : n}</span><div class="grow">${html}</div></li>`;
@@ -3007,13 +3034,15 @@
       }
       // 05 14일 유지 · 06 지워도 돼요: 그대로 두기 · 한 줄 의견(선택) · '지워도 돼요' 기다리기
       const done = cur === 6;
-      const days = done ? 14 : Math.min(M.days || 0, 14);
+      const early = done && M.state !== 'done'; // 14일 전에 앱이 먼저 통과
+      const days = done && !early ? 14 : Math.min(M.days || 0, 14);
       const end = mdDot(endOf(M));
       const free = done && freeNow();
       const launched = free && !!J.launched_at;
       const body = '<ol class="rg-ol">'
         // 14일을 채워도 앱이 심사를 통과하기 전엔 지우면 안 된다(다른 테스터의 14일을 기다리는 중, 2026-12-09)
         + (done && !free ? li(1, tt(tr('아직 지우지 마세요'), `${tr('이 앱 {w}', { w: holdWhen(J) })} · ${tr('내 14일 ✓')}`))
+          : early ? li(1, tt(tr('테스트가 끝났어요'), tr('앱이 먼저 통과했어요 · {d}에 해 준 테스트로 세요', { d: end })), true)
           : li(1, tt(tr(done ? '14일 다 채웠어요' : '폰에 그대로 두기'), done ? tr('{d} 끝', { d: end })
             : `${tr('{n}일 남음 · {d} 끝', { n: 14 - days, d: end })} · ${extA(playStore(pkg), '지웠으면 다시 받기', 'tlink')}`), done))
         + li(2, `<label class="t" for="cmt">${tr('한 줄 의견')} <span class="ot-opt">${tr('(선택)')}</span></label>`
@@ -3056,7 +3085,7 @@
           + qrFoot(3, true);
       }
       // 05 · 06: 14일 칸(1) · 앱 주인 출시 신청서의 받은 의견(2) · 이 앱은 지금(3)
-      const days = cur === 6 ? 14 : Math.min(M.days || 0, 14);
+      const days = cur === 6 && M.state === 'done' ? 14 : Math.min(M.days || 0, 14);
       const cells = Array.from({ length: 14 }, (_, i) => `<i class="${i < days ? 'f' : i === days ? 'n' : ''}"><span class="mono">${i + 1}</span></i>`).join('');
       return picHead(tr('14일'), `<span class="ot-calh"><span class="mono">${days}<span class="dim">/14</span></span>${pinOf(1)}</span>`)
         + `<div class="ot-cal" aria-hidden="true">${cells}</div>`
@@ -3085,7 +3114,8 @@
       const sum = (n, done) => {
         if (M && pkg && n === 3) return extA(playTest(pkg), '테스트 페이지', 'tlink');
         if (M && pkg && n === 4) return extA(playStore(pkg), '플레이 스토어', 'tlink');
-        if (done) return n === 5 ? `${tr('다 채움')} · ${mdDot(endOf(M))}` : tr(['', '참여함', '가입함'][n] || '');
+        // 14일 전에 앱이 통과했으면 날 수 그대로(2026-12-09)
+        if (done) return n === 5 ? (M.state === 'done' ? `${tr('다 채움')} · ${mdDot(endOf(M))}` : `<span class="mono">${Math.min(M.days || 0, 14)}/14</span> · ${tr('앱 통과로 끝')}`) : tr(['', '참여함', '가입함'][n] || '');
         if (n === 2 && groupOk()) return tr('가입함');
         return tr(STEP_WHERE[n]);
       };
