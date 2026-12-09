@@ -740,11 +740,11 @@ h1, h2, p { margin: 0; }
 .detail.info { margin-top: 16px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'main status'; grid-template-rows: auto; align-items: stretch; }
 .detail.info > #main > .panel { height: 100%; }
 .detail.info .astat .kv > span:last-child { flex-shrink: 0; text-align: right; } /* 모집 현황이 반 폭: 값은 한 줄, 이름이 줄바꿈 */
-#ot-head .ot-route div { width: 76px; }
+#ot-head .ot-route div, #ut-head .ot-route div { width: 76px; }
 /* 막대 아래 여섯 단계 이름(2026-12-09): 끝난 건 ✓ · 지금은 라임 · 남은 건 흐리게 */
-#ot-head .ot-route span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--sans); font-size: 12px; letter-spacing: 0; }
-#ot-head .rg-prog { align-items: flex-start; }
-#ot-head .rg-no, #ot-head .rg-of { line-height: 22px; }
+#ot-head .ot-route span, #ut-head .ot-route span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--sans); font-size: 12px; letter-spacing: 0; }
+#ot-head .rg-prog, #ut-head .rg-prog { align-items: flex-start; }
+#ot-head .rg-no, #ot-head .rg-of, #ut-head .rg-no, #ut-head .rg-of { line-height: 22px; }
 /* 지금 단계 머리 오른쪽(어디서 · 14일)은 상태라 라임 대신 흰 글(라임은 할 일 버튼에만) */
 .ot-rail.as-rail .rg-step.now .rg-sum { color: var(--text-2); }
 /* 저절로 되는 일: 속 빈 번호 + '아직' */
@@ -754,10 +754,10 @@ h1, h2, p { margin: 0; }
 .ot-get { margin-top: 10px; }
 .ot-clock { margin: -4px 0 16px; font-size: 14px; line-height: 20px; color: var(--text-2); }
 @media (max-width: 760px) {
-  #ot-head .rg-prog { width: 100%; }
-  #ot-head .ot-route { flex: 1; min-width: 0; }
-  #ot-head .ot-route div { width: auto; flex: 1; min-width: 0; }
-  #ot-head .ot-route span { font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
+  #ot-head .rg-prog, #ut-head .rg-prog { width: 100%; }
+  #ot-head .ot-route, #ut-head .ot-route { flex: 1; min-width: 0; }
+  #ot-head .ot-route div, #ut-head .ot-route div { width: auto; flex: 1; min-width: 0; }
+  #ot-head .ot-route span, #ut-head .ot-route span { font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
   #ot-head .ot-route div:not(.cur) span { visibility: hidden; } /* 좁으면 지금 단계 이름만 */
 }
 .ot-rail .rg-step.now { display: flex; flex-direction: column; }
@@ -1387,3 +1387,60 @@ body:has(#td-pic .td-qr) #poomasi .pend .qr { flex-wrap: wrap; }
 }
 /* 할 일을 고르면 펼친 판으로 초점을 옮긴다(키보드). 마우스로 고를 때는 테두리를 그리지 않는다(2026-12-07) */
 .rg-step:focus:not(:focus-visible), #side:focus:not(:focus-visible) { outline: none; }
+
+/* 업데이트 테스트(2026-12-09 사용자 '이 규칙으로 만들어'): 출시 진행의 앱 주인 판(#ut)과 업데이트 테스트 한 쪽(update.html).
+   정식 출시한 앱의 새 버전을 3~12명이 3일 써 보고 한 줄 의견. 클래스 앞이름 ut- */
+#ut-head .ot-route div { width: 104px; } /* 단계가 넷이라 이름이 다 보이게 */
+.ut-lead { margin-top: 6px; font-size: 15px; line-height: 22px; color: var(--text-2); }
+.ut-pre { margin-top: 18px; display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 20px; color: var(--text-2); }
+.ut-form { margin-top: 14px; display: grid; grid-template-columns: 180px auto minmax(0, 1fr) auto; gap: 16px; align-items: end; }
+.ut-f { display: block; min-width: 0; }
+.ut-f .field { margin-top: 8px; height: 48px; }
+.ut-step { margin-top: 8px; display: flex; align-items: center; }
+.ut-step .stp { width: 44px; height: 48px; }
+.ut-count { width: 64px; height: 48px; font-size: 26px; }
+.ut-go { height: 48px; white-space: nowrap; }
+.ut-gate { margin-top: 14px; font-size: 14px; line-height: 22px; color: var(--text-2); }
+.ut-past { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line-soft); display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 20px; font-size: 14px; line-height: 20px; color: var(--muted); }
+.ut-past b { color: var(--text-2); font-weight: 600; }
+.ut-short { margin-top: 14px; font-size: 13px; line-height: 20px; color: var(--dim); }
+.ut-pub { margin-left: auto; font-size: 14px; }
+.ut-stat { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; font-size: 14px; color: var(--text-2); }
+.ut-stat b { margin-left: 4px; font-size: 20px; font-weight: 600; color: var(--text); }
+.ut-bar { flex: 1; min-width: 160px; max-width: 360px; }
+.ut-note { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; font-size: 15px; line-height: 22px; }
+.ut-table { margin-top: 16px; }
+.utr { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, .8fr) minmax(0, 3fr); column-gap: 16px; align-items: center; }
+.utr.head { padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.utr.row { min-height: 56px; padding: 8px 0; border-bottom: 1px solid var(--line-soft); font-size: 15px; line-height: 22px; }
+.utr .who { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-weight: 700; }
+.utr .pver { font-size: 14px; color: var(--text-2); }
+.utc { font-size: 14px; line-height: 20px; color: var(--text-2); }
+.ut-addr { margin-top: 18px; }
+.ut-acts { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: 14px; }
+.ut-d3 { margin-top: 10px; display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.d14.ut-d { grid-template-columns: repeat(3, 22px); }
+.ut-big { margin-top: 18px; font-size: 64px; line-height: 64px; font-weight: 500; }
+.ut-big .dim { font-size: 28px; }
+.rg-pic .d14.ut-d { margin-top: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rg-pic .d14.ut-d i { height: 10px; }
+.ut-ask { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line-soft); }
+.ut-ask p { margin-top: 6px; font-size: 15px; line-height: 23px; color: var(--text-2); }
+.ut-own { margin-top: 12px; padding: 16px 18px; border: 1px solid var(--line); background: rgba(21, 24, 28, .6); } /* 앱 주인 화면 그림(누르는 곳이 아니라 밖의 화면) */
+.ut-own-h { font-size: 15px; line-height: 22px; }
+.ut-own-r { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line-soft); display: grid; grid-template-columns: auto auto auto minmax(0, 1fr); gap: 12px; align-items: center; font-size: 14px; }
+.ut-own-r .pc-line { display: block; height: 8px; width: 80%; background: var(--line); }
+.ut-fin { margin-top: 16px; font-size: 15px; line-height: 22px; font-weight: 700; }
+.ut-cv { margin-left: 4px; font-size: 13px; font-weight: 500; color: var(--text-2); }
+.ut-hv { margin-left: 6px; font-size: .55em; font-weight: 500; color: var(--text-2); letter-spacing: 0; }
+@media (max-width: 1080px) {
+  .ut-form { grid-template-columns: minmax(0, 1fr) auto; }
+  .ut-f.grow, .ut-go { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .utr { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; }
+  .utr.head { display: none; }
+  .utr .pver { text-align: right; }
+  .utr .utc { grid-column: 1 / -1; }
+  .ut-pub { margin-left: 0; }
+}

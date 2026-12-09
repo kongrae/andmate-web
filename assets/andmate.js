@@ -67,7 +67,7 @@
   const PROTECTED = ['my-apps', 'register', 'recruit', 'apply', 'progress', 'ops'];
   let user = null;
   // 로그인 전 머리(소개·둘러보기·이용 순서·자주 묻는 질문)를 쓰는 화면. 도움말은 로그인 전이면 이쪽이다.
-  const startLike = () => page === 'start' || ((page === 'browse' || page === 'help' || page === 'app') && live && !user); // 공개 화면(개발용 안내 줄을 숨긴다)
+  const startLike = () => page === 'start' || ((page === 'browse' || page === 'help' || page === 'app' || page === 'update') && live && !user); // 공개 화면(개발용 안내 줄을 숨긴다)
 
   // 구글 로그인: 구글에서 ID 토큰을 바로 받아(돌아올 곳 my-apps.html) Supabase에 넘긴다. 폰 앱과 같은 방식이다.
   // Supabase를 거쳐 가면 구글 계정 선택 창에 'xxx.supabase.co(으)로 이동'이 보여서, 우리 주소로 돌아오게 바꿨다(2026-12-02).
@@ -80,7 +80,7 @@
   const AFTER_KEY = 'andmate-after-login';
   // 도움말 문의 칸·새 앱 등록(2026-12-03), 로그인이 필요해 소개로 돌려보낸 화면(신청서·진행판 등, 2026-12-03 폰 '신청서 초안 열기 ↗')
   // 주소는 .html 없이(2026-12-04). 예전 .html 주소로 적어 둔 것도 받는다
-  const AFTER_OK = /^(app(?:\.html)?\?r=[0-9a-f-]{36}|help(?:\.html)?#ask|register(?:\.html)?|(apply|progress|recruit|register)(?:\.html)?\?app=[0-9a-f-]{36}|apply(?:\.html)?)$/;
+  const AFTER_OK = /^(app(?:\.html)?\?r=[0-9a-f-]{36}|update(?:\.html)?\?t=[0-9a-f-]{36}|help(?:\.html)?#ask|register(?:\.html)?|(apply|progress|recruit|register)(?:\.html)?\?app=[0-9a-f-]{36}|apply(?:\.html)?)$/;
   // 로그인 안 된 채 신청서 같은 화면을 열면 소개로 보내는데, 그때 열려던 화면을 적어 두고 '구글로 시작하기' 뒤 거기로 간다
   const WANT_KEY = 'andmate-want';
   async function signIn(after) {
@@ -340,6 +340,16 @@
     becameTester: (pid) => run(sb.rpc('mark_became_tester', { p_participation: pid })),
     comment: (pid, text) => run(sb.rpc('leave_comment', { p_participation: pid, p_text: text })),
     quit: (pid) => run(sb.rpc('quit_participation', { p_participation: pid })), // 14일 전 그만두기(폰 앱과 같은 함수)
+    // 출시 뒤 업데이트 테스트(2026-12-09 사용자 '이 규칙으로 만들어'): 정식 출시한 앱만 · 3일 · 3~12명 · 한 줄 의견, 셈은 짧은 품앗이(14일과 따로)
+    myUpdates: (appId) => run(sb.rpc('my_update_tests', { p_app: appId })), // 앱 주인: 열린 테스트와 참여자 · 갚을 것 · 지난 테스트(남의 앱이면 null)
+    openUpdate: (appId, version, note, seats) => run(sb.rpc('open_update_test', { p_app: appId, p_version: version, p_note: note, p_seats: seats })),
+    editUpdate: (testId, version, note, seats) => run(sb.rpc('edit_update_test', { p_test: testId, p_version: version, p_note: note, p_seats: seats })),
+    closeUpdate: (testId) => run(sb.rpc('close_update_test', { p_test: testId })),
+    updates: () => run(sb.rpc('public_updates')), // 참여할 수 있는 업데이트 테스트(로그인 전에도)
+    updateInfo: (testId) => run(sb.rpc('update_info', { p_test: testId })), // 업데이트 테스트 한 쪽(로그인 전에도, 없으면 null)
+    joinUpdate: (testId) => run(sb.rpc('join_update', { p_test: testId })),
+    quitUpdate: (joinId) => run(sb.rpc('quit_update', { p_join: joinId })),
+    commentUpdate: (joinId, text) => run(sb.rpc('comment_update', { p_join: joinId, p_text: text })),
     sendInquiry: (topic, body, shot) => run(sb.rpc('send_inquiry', { p_topic: topic, p_body: body, p_shot: shot })),
     uploadShot: (path, file) => run(sb.storage.from('inquiry-shots').upload(path, file, { contentType: file.type, upsert: false })),
     ops: () => run(sb.rpc('ops_overview')), // 운영 현황(운영자만, 아니면 42501)
@@ -627,6 +637,21 @@
       + `<b style="font-size:14px;color:${color}">${left > 0 ? tr('{n}자리 남음', { n: left }) : tr('다 찼어요')}</b></div>`
       + `<span class="pick">${tr(mine ? '출시 진행 보기 →' : '자세히 보기 →')}</span></a>`;
   }
+  // 업데이트 테스트 카드(모집 중인 앱 아래 묶음, 2026-12-09): 앱 · 버전 · 자리 · 3일
+  function utCard(u, k) {
+    const left = u.seats - u.joined;
+    return `<a href="${utHref(u.test_id)}" class="panel rise" style="display:block;animation-delay:${(k * 0.06).toFixed(2)}s">`
+      + `<div style="display:flex;align-items:center;gap:12px"><span class="tile" translate="no">${tileOf(u.app, u.icon_path)}</span><div style="min-width:0">`
+      + `<b translate="no" style="display:block;font-size:17px;line-height:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(u.app)} <span class="mono ut-cv">${esc(verTag(u.version_name))}</span></b>`
+      + `<div class="muted" style="font-size:13px;line-height:18px">${tr('{owner}님 앱 · {since}', { owner: own(u.owner), since: since(u.started_at) })}</div></div>`
+      + `${u.me_joined ? `<span class="chip first joined">${tr('참여 중')}</span>` : u.owe ? `<span class="chip care first">${tr('갚을 차례')}</span>` : ''}</div>`
+      + `<p class="card-intro" translate="no">${esc(u.note || String(u.intro || '').split('\n')[0])}</p>`
+      + `<div class="sg" aria-hidden="true" style="margin-top:12px;grid-template-columns:repeat(${u.seats},minmax(0,1fr))">${Array.from({ length: u.seats }, (_, i) => `<i${i < u.joined ? ' class="f"' : ''}></i>`).join('')}</div>`
+      + '<div style="margin-top:10px;display:flex;justify-content:space-between;align-items:baseline">'
+      + `<span class="mono" style="font-size:14px">${u.joined}<span class="dim">/${u.seats}</span></span>`
+      + `<b style="font-size:14px">${left > 0 ? tr('{n}자리 남음', { n: left }) : tr('다 찼어요')} · ${tr('3일')}</b></div>`
+      + `<span class="pick">${tr('자세히 보기 →')}</span></a>`;
+  }
   // ---------- 시작하기 ----------
   // 로그인 없이 내 화면 주소를 열어 소개로 온 사람: 시작 단추 바로 아래에 남아 있는 한 줄(잠깐 떴다 사라지는 알림이 아니라)
   function needLogin() {
@@ -782,7 +807,19 @@
       name: h.app, who: tr('{owner}님 앱', { owner: own(h.owner) }), what: `<span class="mono">14/14</span> · ${tr('아직 지우지 마세요')}`,
       when: holdWhen(h), href: swapHref(h.request_id, 'days'),
     }));
+    // 업데이트 테스트(2026-12-09): 받기 전이면 '새 버전 받기', 3일 쓰고 의견 전이면 '한 줄 의견', 쓰는 중이면 기다리기
+    (H.updates || []).forEach((u) => {
+      if (u.state === 'todo') { todo.push({ kind: 'utget', x: u }); return; }
+      if (u.days >= 3 && !u.commented) { todo.push({ kind: 'utnote', x: u }); return; }
+      const end = u.got_at ? new Date(new Date(u.got_at).getTime() + 3 * 86400000) : null;
+      wait.push({
+        name: u.app, who: tr('{owner}님 앱', { owner: own(u.owner) }),
+        what: `${tr('업데이트')} <span class="mono" translate="no">${esc(verTag(u.version_name))}</span> · <span class="mono">${Math.min(u.days || 0, 3)}/3</span>`,
+        when: end ? tr('{d} 끝', { d: mdDot(end) }) : '', href: `${utHref(u.test_id)}${live ? '' : '&demo=using'}`,
+      });
+    });
     (H.owe || []).forEach((o) => todo.push({ kind: 'owe', x: o }));
+    (H.update_owe || []).forEach((o) => todo.push({ kind: 'utowe', x: o }));
     apps.filter((a) => MINE_TODO.includes(a.status) && rowStop(a) !== 7)
       .sort((p, q) => MINE_TODO.indexOf(p.status) - MINE_TODO.indexOf(q.status))
       .forEach((a) => todo.push({ kind: 'mine', x: a }));
@@ -806,6 +843,48 @@
     const win = (url, name, btn, pin, grow) => `<div class="pc pc-win td-win${grow ? ' td-grow' : ''}" aria-hidden="true"><div class="pc-url mono" translate="no">${esc(url)}</div>`
       + `<div class="pc-page"><div class="pc-tname" translate="no">${esc(name)}</div><div class="as-sk"><i style="width:78%"></i><i style="width:56%"></i></div>`
       + `<div class="pc-row" style="margin-top:20px"><span class="pc-btn fill hl">${tr(btn)}</span>${pinOf(pin)}</div></div></div>`;
+    // 업데이트 테스트(2026-12-09): 새 버전 받기 · 한 줄 의견 · 짧은 품앗이 갚기
+    if (it.kind === 'utget' || it.kind === 'utnote' || it.kind === 'utowe') {
+      const x = it.x;
+      const pkg = x.package_name || 'kr.sample.app';
+      const page = `${utHref(x.test_id)}${live ? '' : `&demo=${{ utget: 'get', utnote: 'note', utowe: 'owe' }[it.kind]}`}`;
+      const v = `<span class="mono" translate="no">${esc(verTag(x.version_name))}</span>`;
+      const base = { title: x.app, who: tr('{owner}님 앱', { owner: own(x.owner) }) };
+      const storeWin = (pin, grow) => win(`play.google.com/store/apps/details?id=${pkg}`, x.app, '업데이트', pin, grow);
+      if (it.kind === 'utnote') {
+        return {
+          ...base, tag: tr('업데이트 테스트'), where: tr('업데이트 테스트 페이지에서'),
+          body: '<ol class="rg-ol">'
+            + li(1, t(tr('새 버전 {v} 3일 씀', { v }), ''), true)
+            + li(2, t(tr('한 줄 의견 남기기'), tr('남겨야 끝나요 · 짧은 품앗이 하나로 세요')) + go(page, '의견 남기러 가기'))
+            + '</ol>',
+          pic: picHead(tr('누를 곳')) + win(`andmate.app/update?t=${String(x.test_id).slice(0, 8)}`, x.app, '남기기', 2, true),
+        };
+      }
+      if (it.kind === 'utowe') {
+        return {
+          ...base, tag: tr('갚을 차례'), where: tr('업데이트 테스트 페이지에서'),
+          body: '<ol class="rg-ol">'
+            + li(1, t(tr('업데이트 테스트 페이지에서 ‘참여하기’'), tr('{owner}님이 내 업데이트를 테스트해 줬어요', { owner: own(x.owner) })) + go(page, '업데이트 테스트 열기'))
+            + li(2, t(tr('플레이 스토어에서 새 버전 {v} 받기', { v }), tr('안드메이트 폰 앱이 버전을 확인해요')))
+            + li(3, t(tr('3일 쓰고 한 줄 의견'), tr('남기면 갚은 거예요')))
+            + '</ol>',
+          pic: picHead(tr('누를 곳')) + win(`andmate.app/update?t=${String(x.test_id).slice(0, 8)}`, x.app, '참여하기', 1) + storeWin(2, true),
+        };
+      }
+      return {
+        ...base, tag: tr('업데이트 테스트'), where: tr('폰에서'),
+        body: '<ol class="rg-ol">'
+          + li(1, t(tr('테스트 페이지에서 ‘테스터 되기’'), tr('이미 테스터면 건너뛰어요')) + extA(playTest(pkg), '테스트 페이지 열기', 'btn2 sm'))
+          + li(2, t(tr('플레이 스토어에서 ‘업데이트’'), tr('{v} 이상 · 안 보이면 몇 시간 뒤에 다시', { v })) + extA(playStore(pkg), '플레이 스토어 열기', 'btn2 sm'))
+          + `<li class="wait"><span class="mk mono">3</span><div class="grow"><div class="t">${tr('버전 확인')} <span class="ot-st">${tr('아직')}</span></div>`
+          + `<div class="s">${x.version ? `${tr('지금 폰: {v}', { v: `<span class="mono" translate="no">${esc(verTag(x.version))}</span>` })} · ` : ''}${tr('안드메이트 폰 앱을 열면 바로 확인돼요')}</div>${getApp('btn2 sm')}</div></li>`
+          + '</ol>'
+          + `<p class="hint">${tr('사흘 안에 새 버전을 받지 않으면 자리를 비워요')} · <a class="tlink" href="${page}">${tr('업데이트 테스트 페이지')}</a></p>`,
+        pic: picHead(tr('누를 곳')) + win(`play.google.com/apps/testing/${pkg}`, x.app, '테스터 되기', 1) + storeWin(2, true)
+          + `<div class="td-sp"></div><div class="td-qr">${qrBox(tr('안드메이트 폰 앱'), tr('새 버전을 받았는지 확인해요'), tr('폰 카메라로 비춰 받아요'))}</div>`,
+      };
+    }
     if (it.kind === 'install' || it.kind === 'owe') {
       const x = it.x;
       const pkg = x.package_name || 'kr.sample.app';
@@ -1154,6 +1233,12 @@
       ],
       owe: [{ request_id: 's7', app: '독서 타이머', owner: '나무', package_name: 'kr.sample.reading', seats: 20, testers: 9 }],
       newest: [],
+      // 업데이트 테스트(2026-12-09): 받기 전 하나 · 3일 쓰는 중 하나
+      updates: demo === 'update' ? [
+        { join_id: 'j1', test_id: 'u1', app: '출근 알람', package_name: 'kr.sample.alarm', owner: '바다', version_name: '1.4.0', state: 'todo', days: 0, version: '1.3.2', commented: false, is_repay: false },
+        { join_id: 'j2', test_id: 'u2', app: '물 마시기', package_name: 'kr.sample.drink', owner: '구름', version_name: '2.1.0', state: 'using', days: 1, version: '2.1.0', commented: false, is_repay: false },
+      ] : [],
+      update_owe: [],
     };
   }
   async function initMyApps() {
@@ -2263,6 +2348,25 @@
     if (r.status === 'recruiting') return r.testers >= 12 ? 7 : 6;
     return { retest: 7, ready: 8, review: 9, done: launched ? 11 : 10 }[r.status] || 6;
   }
+  // 예시 모드 업데이트 테스트 판(출시 진행 ?demo=launched&ut=open · wait, 없으면 열기 전)
+  function sampleUt(mode) {
+    const ago = (d) => new Date(Date.now() - d * 86400000 - 3600000).toISOString();
+    const U = { launched: true, gate: [], open: null, short_receive: 2, short_owe: 0,
+      past: [{ id: 's-p1', version_name: '1.2.0', closed_at: ago(20), done: 4, comments: 4 }] };
+    if (mode === 'wait') {
+      U.short_owe = 1;
+      U.gate = [{ who: '바다', app: '출근 알람', test_id: 'u1', repaying: false }];
+      U.open = { id: 's-u1', version_name: '1.3.0', note: '', seats: 5, started_at: null, created_at: ago(0), joins: [] };
+    } else if (mode === 'open') {
+      U.open = { id: 'u1', version_name: '1.3.0', note: '새로 바꾼 설정 화면을 봐 주세요', seats: 5, started_at: ago(4), created_at: ago(4), joins: [
+        { who: '나무', state: 'done', days: 3, version: '1.3.0', comment: '설정이 한눈에 보여요. 글씨만 조금 키워 주세요', is_repay: false, joined_at: ago(4) },
+        { who: '별', state: 'using', days: 3, version: '1.3.0', comment: null, is_repay: true, joined_at: ago(4) },
+        { who: '노을', state: 'using', days: 1, version: '1.3.1', comment: null, is_repay: false, joined_at: ago(2) },
+        { who: '루나', state: 'todo', days: 0, version: '1.2.0', comment: null, is_repay: false, joined_at: ago(0) },
+      ] };
+    }
+    return U;
+  }
   function sampleProgress(demo) {
     const P = JSON.parse(JSON.stringify(D.progress));
     const r = P.request;
@@ -2647,6 +2751,112 @@
       }
     });
     draw();
+    if (k > 10) drawUt().catch((err) => console.warn('업데이트 테스트를 불러오지 못했어요', err));
+
+    // ---- 업데이트 테스트(2026-12-09 사용자 '이 규칙으로 만들어'): 정식 출시한 앱만 ----
+    // 새 버전을 비공개 테스트에 올리고(테스터는 안드메이트 그룹 그대로) 검토를 통과하면 연다. 참여한 사람이 새 버전을 받으면
+    // 폰 앱이 버전을 확인하고, 3일 쓰고 한 줄 의견을 남기면 끝. 받은 만큼 짧은 테스트로 갚는다(짧은 품앗이, 14일 품앗이와 따로)
+    async function drawUt() {
+      const box = $('#ut');
+      if (!box) return;
+      const U = live ? await api.myUpdates(app.id) : sampleUt(new URLSearchParams(location.search).get('ut'));
+      if (!U || !U.launched) return;
+      const O = U.open;
+      const gate = U.gate || [];
+      const help = `<button type="button" class="qi" aria-expanded="false" aria-controls="ut-help" aria-label="${esc(tr('업데이트 테스트 자세히'))}">?</button>`;
+      const helpP = `<p class="qpop" id="ut-help" hidden>${tr('참여한 사람이 플레이 스토어에서 새 버전을 받으면 안드메이트 폰 앱이 버전을 확인해요. 3일 쓰고 한 줄 의견을 남기면 끝나요. 받은 만큼 다른 사람의 업데이트 테스트로 갚아요(14일 품앗이와 따로 세요).')}</p>`;
+      const short = `<p class="ut-short">${tr('짧은 품앗이')} · ${tr('받을 <span class="mono">{r}</span> · 갚을 <span class="mono">{o}</span>', { r: U.short_receive || 0, o: U.short_owe || 0 })}</p>`;
+      // 갚을 짧은 품앗이가 있으면 열어도 기다린다(갚을 사람의 업데이트 테스트로 가는 길)
+      const gateLine = gate.length
+        ? `<p class="ut-gate">${tr(O ? '먼저 갚으면 시작돼요' : '열면 갚은 뒤에 시작돼요')} · ${gate.map((g) => `<a class="tlink" href="${utHref(g.test_id)}">${tr('{who}님 {app}', { who: own(g.who), app: own(g.app) })}${g.repaying ? ` · ${tr('갚는 중')}` : ''}</a>`).join(' · ')}</p>`
+        : '';
+      const past = (U.past || []).length
+        ? `<div class="ut-past"><span class="label">${tr('지난 테스트')}</span>${U.past.map((x) => `<span><b class="mono" translate="no">${esc(verTag(x.version_name))}</b> ${mdDot(new Date(x.closed_at))} · ${tr('끝 <span class="mono">{d}</span> · 의견 <span class="mono">{c}</span>', { d: x.done, c: x.comments })}</span>`).join('')}</div>`
+        : '';
+      // 버전 이름 · 인원(3~12) · 봐 줬으면 하는 것 칸(열기와 고치기가 같이 쓴다)
+      const form = (v, n, note, btn) => '<div class="ut-form">'
+        + `<label class="ut-f"><span class="label">${tr('테스트 버전')}</span><input class="field mono" id="ut-ver" maxlength="40" placeholder="1.3.0" autocomplete="off" spellcheck="false" translate="no" value="${esc(v || '')}"></label>`
+        + `<div class="ut-f"><span class="label" id="ut-n-l">${tr('인원')} <span class="dim">3~12</span></span><div class="ut-step"><button type="button" class="stp" id="ut-dec" aria-label="${esc(tr('한 명 줄이기'))}">−</button>`
+        + `<input class="count ut-count" id="ut-n" type="number" inputmode="numeric" min="3" max="12" step="1" value="${n}" aria-labelledby="ut-n-l"><button type="button" class="stp" id="ut-inc" aria-label="${esc(tr('한 명 늘리기'))}">+</button></div></div>`
+        + `<label class="ut-f grow"><span class="label">${tr('봐 줬으면 하는 것')} <span class="dim">${tr('선택')}</span></span><input class="field" id="ut-note" maxlength="200" placeholder="${esc(tr('예: 새로 바꾼 설정 화면'))}" value="${esc(note || '')}"></label>`
+        + `<button type="button" class="btn ut-go" id="ut-save">${tr(btn)}</button></div>`;
+      let html;
+      if (!O) {
+        html = `<div class="phead"><h2 class="ptitle">${tr('업데이트 테스트')}</h2>${help}</div>${helpP}`
+          + `<p class="ut-lead">${tr('새 버전을 출시 전에 3~12명이 3일 써 봐요 · 한 줄 의견')}</p>`
+          + `<p class="ut-pre">${stepMk('now')}${tr('비공개 테스트에 새 버전을 올리고 검토를 통과하면 열어요 · 테스터는 안드메이트 그룹 그대로')}</p>`
+          + form('', 5, '', '업데이트 테스트 열기') + gateLine + past + short;
+      } else {
+        const js = O.joins || [];
+        const got = js.filter((j) => j.state === 'using' || j.state === 'done').length;
+        const said = js.filter((j) => j.comment).length;
+        const waiting = !O.started_at;
+        const stOf = (j) => (j.state === 'done' ? `<span class="chip" style="color:var(--text-2)">${tr('끝')} ✓</span>`
+          : j.state === 'using' && j.days >= 3 && !j.comment ? `<span class="chip">${tr('의견 기다림')}</span>`
+          : j.state === 'using' ? `<span class="chip">${tr('쓰는 중')}</span> <span class="mono muted">${j.days}/3</span>`
+          : `<span class="chip">${tr('받기 전')}</span>`);
+        const rows = js.length ? js.map((j) => '<div class="utr row" role="row">'
+          + `<span role="cell" class="who">${own(j.who)}${j.is_repay ? `<span class="chip" style="color:var(--muted)">${tr('갚는 중')}</span>` : ''}</span>`
+          + `<span role="cell">${stOf(j)}</span>`
+          + `<span role="cell" class="mono pver" translate="no">${j.version ? esc(verTag(j.version)) : '<span class="dim">—</span>'}</span>`
+          + `<span role="cell" class="utc">${j.comment ? `<span translate="no">“${esc(j.comment)}”</span>` : '<span class="dim">—</span>'}</span></div>`).join('')
+          : `<div class="utr row" role="row"><span role="cell" class="muted" style="grid-column:1/-1">${tr(waiting ? '갚은 뒤 시작하면 참여한 사람이 여기에 보여요' : '아직 참여한 사람이 없어요 · 주소를 보내면 바로 참여 화면이 열려요')}</span></div>`;
+        const link = new URL(utHref(O.id), document.baseURI).href;
+        html = `<div class="phead"><h2 class="ptitle">${tr('업데이트 테스트')} <span class="mono" translate="no">${esc(verTag(O.version_name))}</span></h2>`
+          + `<span class="chip" style="color:${waiting ? 'var(--text-2)' : 'var(--lime)'}">${tr(waiting ? '기다리는 중' : '모집 중')}</span>${help}`
+          + `<a class="tlink ut-pub" href="${utHref(O.id)}" target="_blank" rel="noopener">${tr('테스터에게 보이는 화면')} ↗</a></div>${helpP}`
+          + `<div class="ut-stat"><span>${trc('참여', 'n')} <b class="mono">${js.length}</b><span class="mono dim">/${O.seats}</span></span><span>${tr('받음')} <b class="mono">${got}</b></span><span>${tr('의견')} <b class="mono">${said}</b></span>`
+          + `<div class="sg ut-bar" aria-hidden="true" style="grid-template-columns:repeat(${O.seats},minmax(0,1fr))">${Array.from({ length: O.seats }, (_, i) => `<i${i < js.length ? ' class="f"' : ''}></i>`).join('')}</div></div>`
+          + (O.note ? `<p class="ut-note"><span class="label">${tr('봐 줬으면 하는 것')}</span><span translate="no">${esc(O.note)}</span></p>` : '')
+          + gateLine
+          + `<div role="table" aria-label="${esc(tr('업데이트 테스트 참여자'))}" class="ut-table"><div class="utr head" role="row"><span role="columnheader" class="th">${tr('이름')}</span><span role="columnheader" class="th">${tr('상태')}</span><span role="columnheader" class="th">${tr('버전')}</span><span role="columnheader" class="th">${tr('한 줄 의견')}</span></div>${rows}</div>`
+          + `<div class="rg-addr ut-addr"><div class="field mono" translate="no">${esc(link)}</div><button type="button" class="btn2" id="ut-copy" title="${esc(tr('주소 복사'))}">${COPY}<span>${tr('주소 복사')}</span></button></div>`
+          + `<div class="ut-acts"><button type="button" class="tlink" id="ut-edit" aria-expanded="false">${tr('고치기')}</button><button type="button" class="tlink" id="ut-close">${tr('닫기')}</button><span class="hint" style="margin:0">${tr('닫으면 새로 참여할 수 없어요 · 새 버전을 받은 사람은 그대로 마쳐요')}</span></div>`
+          + `<div id="ut-edit-box" hidden>${form(O.version_name, O.seats, O.note, '저장')}</div>`
+          + past + short;
+      }
+      box.innerHTML = html;
+      box.hidden = false;
+      // 인원 3~12
+      const nIn = $('#ut-n');
+      const setN = (n) => { const v = Math.min(12, Math.max(3, Number.isNaN(n) ? 5 : n)); nIn.value = v; $('#ut-dec').disabled = v <= 3; $('#ut-inc').disabled = v >= 12; };
+      setN(Number(nIn.value));
+      $('#ut-dec').addEventListener('click', () => setN(Number(nIn.value) - 1));
+      $('#ut-inc').addEventListener('click', () => setN(Number(nIn.value) + 1));
+      nIn.addEventListener('change', () => setN(parseInt(nIn.value, 10)));
+      let busy = false;
+      $('#ut-save').addEventListener('click', async () => {
+        const v = $('#ut-ver').value.trim();
+        if (!/\d/.test(v)) { toast(tr('버전 이름을 적어 주세요(예: 1.2.0)')); $('#ut-ver').focus(); return; }
+        if (!live) { demoSay(); return; }
+        if (busy) return;
+        busy = true;
+        try {
+          if (O) { await api.editUpdate(O.id, v, $('#ut-note').value.trim(), Number(nIn.value)); reload(tr('고쳤어요')); }
+          else {
+            await api.openUpdate(app.id, v, $('#ut-note').value.trim(), Number(nIn.value));
+            reload(tr(gate.length ? '열어 뒀어요 · 짧은 품앗이를 갚으면 시작돼요' : '업데이트 테스트를 열었어요 · 모집 중인 앱에 보여요'));
+          }
+        } catch (err) { busy = false; toast(saveError(err, '저장')); }
+      });
+      if (!O) return;
+      $('#ut-copy').addEventListener('click', () => copyText(new URL(utHref(O.id), document.baseURI).href));
+      const ed = $('#ut-edit');
+      ed.addEventListener('click', () => {
+        const b = $('#ut-edit-box');
+        b.hidden = !b.hidden;
+        ed.setAttribute('aria-expanded', String(!b.hidden));
+        if (!b.hidden) $('#ut-ver').focus();
+      });
+      const cl = $('#ut-close');
+      cl.addEventListener('click', async () => {
+        if (cl.disabled || !armTwice(cl, [cl])) return;
+        if (!live) { disarm(cl); demoSay(); return; }
+        cl.disabled = true;
+        try { await api.closeUpdate(O.id); reload(tr('닫았어요')); }
+        catch (err) { cl.disabled = false; disarm(cl); toast(saveError(err, '저장')); }
+      });
+    }
 
     // ---- 아래: 참여자 표 · 한 줄 의견 · 받을 품앗이 (예전 진행판) ----
     const ps = P.participants || [];
@@ -2758,10 +2968,17 @@
     if (shared) { location.replace(`app?r=${encodeURIComponent(shared)}`); return; }
     let rows = D.browse;
     const mineLoad = loadMine();
+    // 업데이트 테스트(2026-12-09): 출시한 앱의 새 버전을 3일 써 보기. 따로 읽어 아래 묶음에(없으면 숨김)
+    const utLoad = live ? api.updates().catch((err) => { console.warn('업데이트 테스트를 불러오지 못했어요', err); return []; }) : Promise.resolve(D.updates || []);
     if (live) {
       try { rows = await api.browse(); } catch (err) { console.warn('모집 중인 앱을 불러오지 못했어요', err); toast(tr('모집 중인 앱을 불러오지 못했어요')); rows = []; }
     }
     await mineLoad;
+    utLoad.then((us) => {
+      if (!us || !us.length) return;
+      $('#ut-cards').innerHTML = us.map((u, k) => utCard(u, k)).join('');
+      $('#ut-list').hidden = false;
+    });
     let sort = 'lack';
     function draw() {
       const list = [...rows].sort(sort === 'new'
@@ -2796,12 +3013,307 @@
     draw();
   }
 
+  // ---------- 업데이트 테스트 한 쪽 (로그인 전에도, 2026-12-09 사용자 '이 규칙으로 만들어') ----------
+  // 정식 출시한 앱의 새 버전을 3일 써 보고 한 줄 의견(꼭). 앱 상세와 같은 틀: 위에 '내 차례 n/4'와 네 칸,
+  // 왼쪽은 지금 단계만 할 일 번호, 오른쪽은 같은 번호가 달린 밖의 화면 그림. 새 버전을 받았는지는 폰 앱만 안다(버전 확인).
+  // 01 참여하기(여기) · 02 새 버전 받기(플레이 스토어, 폰 앱이 버전 확인) · 03 3일 쓰기 · 04 한 줄 의견
+  // 예시 모드: update?t=u1&demo= out · owe · group · get · using · note · done · full · closed · owner (data.js updates)
+  function sampleUpdate(tid, demo) {
+    const row = (D.updates || []).find((x) => x.test_id === tid) || D.updates[0];
+    const ago = (d) => new Date(Date.now() - d * 86400000 - 3600000).toISOString();
+    const U = { ...row, status: 'open', got: 1, mine: false, app_id: null, group_joined: true, me: null };
+    const me = (o) => ({ join_id: 'sample', state: 'todo', days: 0, joined_at: ago(0), got_at: null, version: null, comment: null, is_repay: false, ...o });
+    let out = false;
+    if (demo === 'out') out = true;
+    else if (demo === 'owe') U.owe = true;
+    else if (demo === 'group') { U.group_joined = false; U.me = me({}); }
+    else if (demo === 'get') U.me = me({ version: '1.3.2' });
+    else if (demo === 'using') U.me = me({ state: 'using', days: 1, got_at: ago(1), version: row.version_name });
+    else if (demo === 'note') U.me = me({ state: 'using', days: 3, got_at: ago(3), version: row.version_name });
+    else if (demo === 'done') U.me = me({ state: 'done', days: 3, got_at: ago(4), version: row.version_name, comment: '반복 알람이 잘 울려요. 요일 고르기가 편해졌어요' });
+    else if (demo === 'full') U.joined = U.seats;
+    else if (demo === 'closed') U.status = 'closed';
+    else if (demo === 'owner') { U.mine = true; U.app_id = 'sample'; }
+    return { U, out };
+  }
+  async function initUpdate() {
+    const q = new URLSearchParams(location.search);
+    const tid = q.get('t') || '';
+    let U = null; // update_info: 업데이트 테스트와 내 참여(me)
+    let out = live && !user; // 로그인 전
+    let group = false;
+    let groupDone = false;
+    let busy = false;
+    async function load() {
+      if (!live) { ({ U, out } = sampleUpdate(tid || 'u1', q.get('demo') || '')); group = U.group_joined; return; }
+      U = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tid) ? await api.updateInfo(tid.toLowerCase()) : null;
+      group = groupDone || !!(U && U.group_joined) || !!(me && me.group_joined_at);
+    }
+    const STEP = ['', '참여하기', '새 버전 받기', '3일 쓰기', '한 줄 의견'];
+    const STEP_SHORT = ['', '참여', '새 버전', '3일', '의견'];
+    const STEP_WHERE = ['', '여기', '플레이 스토어', '폰 · 3일', '여기 · 폰 앱'];
+    const STEP_DO = ['', '이 업데이트 테스트에 참여해요', '플레이 스토어에서 새 버전을 받아요', '새 버전을 3일 써 봐요', '한 줄 의견을 남겨요'];
+    const li = (n, html, ok) => `<li${ok ? ' class="ok"' : ''}><span class="mk mono">${ok ? '✓' : n}</span><div class="grow">${html}</div></li>`;
+    const tt = (x, sub) => `<div class="t">${x}</div>${sub ? `<div class="s">${sub}</div>` : ''}`;
+    const liWait = (n, title, sub, more) => `<li class="wait"><span class="mk mono">${n}</span><div class="grow">`
+      + `<div class="t">${title} <span class="ot-st">${tr('아직')}</span></div>${sub ? `<div class="s">${sub}</div>` : ''}${more || ''}</div></li>`;
+    const ver = () => `<span class="mono" translate="no">${esc(verTag(U.version_name))}</span>`;
+    const left = () => U.seats - U.joined;
+    // 지금 단계(1~4). 참여 흐름이 아니면 0
+    function flowAt() {
+      if (!U || U.mine) return 0;
+      const M = U.me;
+      const open = U.status === 'open' && !!U.started_at;
+      if (!M) return open && (U.owe || left() > 0) ? 1 : 0;
+      if (M.state === 'quit') return 0;
+      if (M.state === 'todo') return 2;
+      if (M.state === 'done') return 4;
+      return M.days >= 3 ? 4 : 3;
+    }
+    const quitLine = () => `<i class="qspace" aria-hidden="true"></i><div class="quitrow"><button type="button" class="tlink" data-do="quit">${tr('그만두기')}</button></div>`;
+    function stepBody(cur) {
+      const M = U.me;
+      const pkg = U.package_name;
+      if (cur === 1) {
+        const owe = !out && U.owe;
+        const body = '<ol class="rg-ol">'
+          + li(1, tt(tr(owe ? '‘갚으러 참여하기’ 누르기' : '‘참여하기’ 누르기'), owe ? tr('{owner}님이 내 업데이트를 테스트해 줬어요', { owner: own(U.owner) }) : tr('{n}자리 남음', { n: Math.max(left(), 0) })))
+          + li(2, tt(tr('플레이 스토어에서 새 버전 {v} 받기', { v: ver() }), tr('안드메이트 폰 앱이 버전을 확인해요')))
+          + li(3, tt(tr('3일 쓰고 한 줄 의견'), tr('남기면 짧은 품앗이 하나로 세요')))
+          + '</ol>'
+          + (out
+            ? `<a href="my-apps" class="btn rg-next" data-action="signin" data-after="update?t=${esc(U.test_id)}">${tr('구글로 시작하기')}<span aria-hidden="true">→</span></a><p class="hint">${tr('로그인하면 바로 참여해요')}</p>`
+            : `<button type="button" class="btn rg-next" data-do="join">${tr(owe ? '갚으러 참여하기' : '참여하기')}<span aria-hidden="true">→</span></button>`);
+        return [body, tr(owe ? '갚을 차례' : '여기 · 3일')];
+      }
+      if (cur === 2) {
+        let n = 0;
+        const items = [];
+        if (!group) {
+          items.push(li(++n, tt(tr('안드메이트 그룹 가입'), tr('처음 한 번 · 테스트 버전이 그룹에 열려요'))
+            + extA(GROUP_PAGE, '그룹 페이지 열기', 'btn2 sm', 'group') + lockedCheck(sessionStorage.getItem(GROUP_OPENED) === '1', 'group', tr("'그룹 가입'을 눌렀어요"))));
+        }
+        items.push(li(++n, tt(tr('테스트 페이지에서 ‘테스터 되기’'), tr('이미 테스터면 건너뛰어요')) + extA(playTest(pkg), '테스트 페이지 열기', 'btn2 sm')));
+        items.push(li(++n, tt(tr('플레이 스토어에서 ‘업데이트’'), tr('{v} 이상 · 안 보이면 몇 시간 뒤에 다시', { v: ver() })) + extA(playStore(pkg), '플레이 스토어 열기', 'btn2 sm')));
+        const now = M.version ? tr('지금 폰: {v}', { v: `<span class="mono" translate="no">${esc(verTag(M.version))}</span>` }) + ' · ' : '';
+        items.push(liWait(++n, tr('버전 확인'), now + tr('안드메이트 폰 앱을 열면 바로 확인돼요'), getApp('btn2 sm')));
+        const body = `<ol class="rg-ol">${items.join('')}</ol><p class="hint">${tr('사흘 안에 새 버전을 받지 않으면 자리를 비워요')}</p>${quitLine()}`;
+        return [body, tr('플레이 스토어 · 폰 앱이 확인')];
+      }
+      if (cur === 3) {
+        const opens = new Date(new Date(M.got_at).getTime() + 3 * 86400000);
+        const body = '<ol class="rg-ol">'
+          + li(1, tt(tr('새 버전 {v} 받음', { v: ver() }), mdDot(new Date(M.got_at))), true)
+          + li(2, tt(tr('새 버전 써 보기'), U.note ? `${tr('봐 줬으면 하는 것')}: <span translate="no">${esc(U.note)}</span>` : tr('평소처럼 써 보면 돼요'))
+            + `<div class="ut-d3">${d3(M.days)}<span class="mono muted">${Math.min(M.days, 3)}/3</span></div>`)
+          + (M.comment ? li(3, tt(tr('한 줄 의견'), `<span translate="no">“${esc(M.comment)}”</span>`), true)
+            : liWait(3, tr('한 줄 의견'), tr('{d}부터 남겨요', { d: mdDot(opens) })))
+          + `</ol>${quitLine()}`;
+        return [body, `<span class="mono">${Math.min(M.days, 3)}/3</span> · ${tr('{d} 끝', { d: mdDot(opens) })}`];
+      }
+      // 4: 한 줄 의견(끝났으면 고치기만)
+      const done = M.state === 'done';
+      const body = '<ol class="rg-ol">'
+        + li(1, tt(tr('새 버전 {v} 3일 씀', { v: ver() }), mdDot(new Date(M.got_at))), true)
+        + li(2, `<label class="t" for="ucmt">${tr('한 줄 의견')}${done ? ' ✓' : ''}</label>`
+          + `<div class="s">${tr(done ? '{owner}님에게 갔어요 · 고쳐도 돼요' : '{owner}님에게 바로 가요 · 남겨야 끝나요', { owner: own(U.owner) })}</div>`
+          + `<div class="cmt"><input class="field" id="ucmt" maxlength="300" placeholder="${esc(tr('새 버전을 써 보고 느낀 점 한 줄'))}" value="${esc(M.comment || '')}">`
+          + `<button type="button" class="btn2" data-do="comment" disabled>${tr('남기기')}</button></div>`, done)
+        + '</ol>'
+        + (done ? `<p class="ut-fin">${tr('끝났어요 · 짧은 품앗이 하나로 세요')}</p>` : quitLine());
+      return [body, tr(done ? '끝' : '여기 · 폰 앱')];
+    }
+    const d3 = (n) => `<div class="d14 ut-d" aria-hidden="true">${'<i class="f"></i>'.repeat(Math.min(n, 3))}${'<i></i>'.repeat(3 - Math.min(n, 3))}</div>`;
+    // 밖의 화면: 주소 줄 · 앱 이름 · 누를 단추(pin)
+    const win = (url, name, btn, pin) => `<div class="pc pc-win td-win" aria-hidden="true"><div class="pc-url mono" translate="no">${esc(url)}</div>`
+      + `<div class="pc-page"><div class="pc-tname" translate="no">${esc(name)}</div><div class="as-sk"><i style="width:78%"></i><i style="width:56%"></i></div>`
+      + `<div class="pc-row" style="margin-top:20px"><span class="pc-btn fill hl">${tr(btn)}</span>${pinOf(pin)}</div></div></div>`;
+    const qrFoot = (sub) => `<div class="td-sp"></div><div class="td-qr">${qrBox(tr('안드메이트 폰 앱'), tr(sub), tr('폰 카메라로 비춰 받아요'))}</div>`;
+    function picHtml(cur) {
+      const M = U.me;
+      const pkg = U.package_name;
+      if (cur === 1) {
+        return picHead(tr('새 버전은 여기서 받아요'))
+          + win(`play.google.com/store/apps/details?id=${pkg}`, U.app, '업데이트', 2)
+          + qrFoot('새 버전을 받았는지 확인해요');
+      }
+      if (cur === 2) {
+        const p0 = group ? 0 : 1;
+        return (group ? '' : picGroup(1))
+          + picHead(tr('테스트 페이지에서는 여기예요'), extA(playTest(pkg), '테스트 페이지 열기', 'lime'))
+          + picTestPage(U.app, pkg, 0, p0 + 1)
+          + win(`play.google.com/store/apps/details?id=${pkg}`, U.app, '업데이트', p0 + 2)
+          + qrFoot('새 버전을 받았는지 확인해요');
+      }
+      if (cur === 3) {
+        return picHead(tr('3일 쓰기'))
+          + `<div class="ut-big"><span class="mono">${Math.min(M.days, 3)}</span><span class="mono dim">/3</span></div>${d3(M.days)}`
+          + (U.note ? `<div class="ut-ask"><span class="label">${tr('봐 줬으면 하는 것')}</span><p translate="no">“${esc(U.note)}”</p></div>` : '')
+          + qrFoot('3일이 지나면 의견 알림이 가요');
+      }
+      // 4: 앱 주인 화면에 이렇게 보여요
+      return picHead(tr('{owner}님 화면에 이렇게 보여요', { owner: own(U.owner) }))
+        + `<div class="ut-own" aria-hidden="true"><div class="ut-own-h"><b translate="no">${esc(U.app)}</b> ${ver()}</div>`
+        + `<div class="ut-own-r"><b>${tr('나')}</b><span class="chip">${tr(M.state === 'done' ? '끝' : '의견 기다림')}</span><span class="mono" translate="no">${esc(verTag(M.version || U.version_name))}</span>`
+        + `<span class="utc" translate="no">${M.comment ? `“${esc(M.comment)}”` : '<i class="pc-line"></i>'}</span></div></div>`;
+    }
+    function drawFlow(cur) {
+      const M = U.me;
+      const done = !!(M && M.state === 'done');
+      $('#ut-kick').textContent = tr(M ? '지금 할 일' : !out && U.owe ? '갚을 차례' : '참여 순서');
+      $('#ut-title').textContent = tr(done ? '끝났어요' : cur === 1 && !out && U.owe ? '갚으러 참여해요' : STEP_DO[cur]);
+      $('#ut-no').textContent = cur;
+      $('#ut-prog').setAttribute('aria-label', `${tr(STEP[cur])} ${cur}/4`);
+      $('#ut-route').innerHTML = Array.from({ length: 4 }, (_, i) => {
+        const n = i + 1;
+        const d = n < cur || (n === cur && done);
+        return `<div class="${d ? 'd' : n === cur ? 'cur' : ''}"><i class="${d ? 'on' : n === cur ? 'half' : ''}"></i><span>${d ? '✓ ' : ''}${tr(STEP_SHORT[n])}</span></div>`;
+      }).join('');
+      const sum = (n, isDone) => {
+        if (isDone && n === 1) return tr('참여함');
+        if (isDone && n === 2) return M && M.got_at ? `${mdDot(new Date(M.got_at))} · ${extA(playStore(U.package_name), '플레이 스토어', 'tlink')}` : '';
+        if (isDone && n === 3) return '<span class="mono">3/3</span>';
+        return tr(STEP_WHERE[n]);
+      };
+      const grp = (from, to, ahead) => {
+        const rows = [];
+        for (let n = from; n <= to; n += 1) rows.push(`<div class="rg-row">${stepMk(ahead ? 'ahead' : 'done')}<b class="rg-t">${tr(STEP[n])}</b><span class="rg-sum">${sum(n, !ahead)}</span></div>`);
+        return rows.length ? `<section class="panel rg-step ${ahead ? 'ahead ' : ''}as-grp rise">${rows.join('')}</section>` : '';
+      };
+      const [body, nowSum] = stepBody(cur);
+      $('#ut-rail').innerHTML = `<section class="panel rg-step now rise" style="animation-delay:.05s" aria-label="${esc(tr(STEP[cur]))}">`
+        + `<div class="rg-row">${stepMk(done ? 'done' : 'now')}<b class="rg-t">${tr(STEP[cur])}</b><span class="rg-sum">${nowSum}</span></div>`
+        + `<div class="rg-body">${body}</div></section>`
+        + grp(cur + 1, 4, true) + grp(1, cur - 1, false);
+      $('#ut-pic').innerHTML = picHtml(cur);
+    }
+    const browseBtn = `<a href="browse" class="btn2">${tr('모집 중인 앱 보기')}<span aria-hidden="true">→</span></a>`;
+    function sideHtml() {
+      const label = `<div class="label">${tr('참여')}</div>`;
+      if (U.mine) {
+        return `<div class="label">${trc('내 앱', 'one')}</div><a href="progress?app=${encodeURIComponent(U.app_id || '')}" class="btn">${tr('출시 진행 보기')}<span aria-hidden="true">→</span></a>`
+          + `<p class="hint">${tr(U.status === 'open' ? '내 업데이트 테스트예요 · 이 주소를 보내 테스터를 모아요' : '내 업데이트 테스트예요 · 지금은 닫혔어요')}</p>`;
+      }
+      const M = U.me;
+      if (M && M.state === 'quit') return `<div class="label">${tr('내 참여')}</div><p class="ptext" style="margin-top:12px">${tr('이 업데이트 테스트는 그만뒀어요')}</p>${browseBtn}`;
+      if (U.status !== 'open') return `${label}<p class="ptext" style="margin-top:12px">${tr('끝난 업데이트 테스트예요')}</p>${browseBtn}`;
+      if (!U.started_at) return `${label}<p class="ptext" style="margin-top:12px">${tr('아직 시작 전이에요')}</p>${browseBtn}`;
+      return `${label}<p class="ptext" style="margin-top:12px">${tr('자리가 다 찼어요. 누가 그만두면 자리가 다시 열려요.')}</p>${browseBtn}`
+        + (out ? `<p class="hint">${tr('갚을 차례면 다 차도 참여할 수 있어요')} · <a href="my-apps" class="tlink" data-action="signin" data-after="update?t=${esc(U.test_id)}">${tr('로그인해서 보기')}<span aria-hidden="true"> →</span></a></p>` : '');
+    }
+    function drawAll() {
+      const d = $('#detail');
+      if (!U) {
+        document.title = tr('안드메이트 · 업데이트 테스트를 찾지 못했어요');
+        $('#crumb-app').textContent = tr('찾지 못한 테스트');
+        $('#head').innerHTML = `<div><h1>${tr('업데이트 테스트를 찾지 못했어요')}</h1><div class="sub">${tr('끝났거나 지운 앱일 수 있어요.')}</div></div>`;
+        $('#ut-head').hidden = true;
+        $('#ut-flow').hidden = true;
+        $('#main').innerHTML = '';
+        $('#status').hidden = true;
+        d.classList.remove('info');
+        d.classList.add('wide');
+        $('#side').hidden = false;
+        $('#side').innerHTML = `<div class="label">${tr('모집 중인 앱')}</div>${browseBtn}`;
+        return;
+      }
+      document.title = `${tr('안드메이트')} · ${U.app} ${verTag(U.version_name)}`;
+      $('#crumb-app').innerHTML = `${own(U.app)} <span class="mono" translate="no">${esc(verTag(U.version_name))}</span>`;
+      const chip = U.status !== 'open' ? '끝' : !U.started_at ? '시작 전' : left() <= 0 ? '다 찼어요' : '모집 중';
+      $('#head').innerHTML = `<span class="tile" aria-hidden="true" translate="no">${tileOf(U.app, U.icon_path)}</span>`
+        + `<div style="min-width:0"><h1 translate="no">${esc(U.app)} <span class="mono ut-hv">${esc(verTag(U.version_name))}</span></h1>`
+        + `<div class="sub">${tr('{owner}님 앱 · 업데이트 테스트 · 3일', { owner: U.mine ? ownMe() : own(U.owner) })}</div></div>`
+        + `<span class="chip">${tr(chip)}</span>`;
+      $('#main').innerHTML = `<section class="panel rise" aria-label="${esc(tr('앱 소개'))}" style="padding:26px 30px 28px">`
+        + `<div class="intro-top"><div class="label">${tr('앱 소개')}</div></div>`
+        + (U.intro ? `<p class="intro" translate="no">${esc(U.intro)}</p>` : `<p class="intro empty">${tr('아직 앱 소개가 없어요.')}</p>`)
+        + (U.note ? `<div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line-soft)"><div class="label">${tr('봐 줬으면 하는 것')}</div><p class="say" translate="no">“${esc(U.note)}”</p></div>` : '')
+        + '</section>';
+      $('#status').innerHTML = `<div class="label">${tr('업데이트 테스트')}</div>`
+        + `<div class="dstat"><span class="mono">${U.joined}<span>/${U.seats}</span></span><b>${tr(chip === '모집 중' ? tr('{n}자리 남음', { n: left() }) : chip)}</b></div>`
+        + `<div class="sg big" aria-hidden="true" style="margin-top:14px;grid-template-columns:repeat(${U.seats},minmax(0,1fr))">${Array.from({ length: U.seats }, (_, i) => `<i${i < U.joined ? ' class="f"' : ''}></i>`).join('')}</div>`
+        + '<div class="kvs">'
+        + `<div class="kv"><span class="label">${tr('테스트 버전')}</span><span class="mono" translate="no">${esc(verTag(U.version_name))}</span></div>`
+        + `<div class="kv"><span class="label">${tr('새 버전 받은 사람')}</span><span>${tr('<span class="mono">{n}</span>명', { n: U.got || 0 })}</span></div>`
+        + `<div class="kv kv-span"><span class="label">${tr('셈')}</span><span>${tr('3일 + 한 줄 의견 = 짧은 품앗이 하나 · 14일 품앗이와 따로')}</span></div>`
+        + '</div>';
+      $('#status').hidden = false;
+      const cur = flowAt();
+      $('#ut-head').hidden = !cur;
+      $('#ut-flow').hidden = !cur;
+      $('#side').hidden = !!cur;
+      d.classList.toggle('info', !!cur);
+      d.classList.toggle('wide', !cur);
+      if (cur) { drawFlow(cur); return; }
+      $('#side').innerHTML = sideHtml();
+    }
+    async function act(kind, el) {
+      if (!live) { toast(tr('예시 화면이에요')); if (el && el.type === 'checkbox') el.checked = false; return; }
+      if (busy) return;
+      busy = true;
+      try {
+        if (kind === 'join') {
+          await api.joinUpdate(U.test_id);
+          toast(tr(U.owe ? '갚으러 참여했어요 · 새 버전을 받아요' : '참여했어요 · 새 버전을 받아요'));
+        } else if (kind === 'group') {
+          await api.groupJoined();
+          groupDone = true;
+          if (me) me.group_joined_at = new Date().toISOString();
+          toast(tr('적었어요 · 이제 테스트 페이지에서 테스터가 돼요'));
+        } else if (kind === 'comment') {
+          await api.commentUpdate(U.me.join_id, $('#ucmt').value.trim());
+          toast(tr('의견을 남겼어요 · {owner}님에게 갔어요', { owner: U.owner }));
+        } else if (kind === 'quit') {
+          await api.quitUpdate(U.me.join_id);
+          toast(tr('그만뒀어요'));
+        }
+      } catch (err) {
+        if (el && el.type === 'checkbox') el.checked = false;
+        toast(saveError(err, kind === 'join' ? '참여' : '저장'));
+      }
+      try { await load(); } catch (err) { console.warn('업데이트 테스트를 다시 불러오지 못했어요', err); }
+      drawAll();
+      busy = false;
+    }
+    $('main').addEventListener('click', (e) => {
+      if (e.target.closest('a[data-open="group"]')) {
+        sessionStorage.setItem(GROUP_OPENED, '1');
+        const c = $('main input[data-do="group"]');
+        if (c) { c.disabled = false; c.closest('.check').classList.remove('off'); }
+        return;
+      }
+      const b = e.target.closest('button[data-do]');
+      if (!b || b.disabled) return;
+      if (b.dataset.do === 'quit') {
+        if (!armTwice(b, [b])) return;
+        act('quit', b);
+        return;
+      }
+      act(b.dataset.do, b);
+    });
+    $('main').addEventListener('change', (e) => {
+      const c = e.target.closest('input[type="checkbox"][data-do]');
+      if (c && c.checked) act(c.dataset.do, c);
+    });
+    // 의견: 바꾼 게 있을 때만 '남기기'가 켜진다
+    $('main').addEventListener('input', (e) => {
+      if (e.target.id !== 'ucmt') return;
+      const b = $('main button[data-do="comment"]');
+      if (b) b.disabled = !e.target.value.trim() || e.target.value.trim() === ((U.me && U.me.comment) || '');
+    });
+    try { await load(); } catch (err) { console.warn('업데이트 테스트를 불러오지 못했어요', err); toast(tr('업데이트 테스트를 불러오지 못했어요')); }
+    drawAll();
+  }
+
   // ---------- 앱 상세 (로그인 전에도) ----------
   // 둘러보기에서 앱을 누르면 연다(app.html?r=요청 id, 2026-12-02 '이대로 만들어').
   // 왼쪽은 앱 소개, 오른쪽 판은 모집 현황과 지금 할 일 하나.
   // 웹에서 신청 → 그룹 가입(처음 한 번) → 테스터 되기까지 하고, 설치 확인만 폰 앱에서 한다(앱이 깔렸는지는 폰만 안다).
   const playTest = (pkg) => `https://play.google.com/apps/testing/${encodeURIComponent(pkg)}`;
   const playStore = (pkg) => `https://play.google.com/store/apps/details?id=${encodeURIComponent(pkg)}`;
+  // 업데이트 테스트 한 쪽 주소와 버전 이름표(v1.3.0). 출시 진행 · 오늘 · 모집 중인 앱 · 업데이트 테스트 한 쪽이 같이 쓴다(2026-12-09)
+  const utHref = (tid) => `update?t=${encodeURIComponent(tid)}`;
+  const verTag = (v) => (/^v/i.test(String(v)) ? String(v) : 'v' + v);
   const particle = (w, a, b) => josa(w, a, b).slice(String(w).length); // '물 한 잔' → '을'
   // 예시 모드: ?demo= 로 오른쪽 판 상태를 바꿔 본다(data.js detail 설명)
   function sampleDetail(rid, demo) {
@@ -3567,7 +4079,7 @@
     loadTodoBadge().catch((err) => console.warn('할 일 수를 불러오지 못했어요', err));
     await ({
       start: initStart, guide: initGuide, 'my-apps': initMyApps, register: initRegister, recruit: initRecruit, apply: initApply,
-      progress: initProgress, browse: initBrowse, app: initApp, help: initHelp, ops: initOps,
+      progress: initProgress, browse: initBrowse, app: initApp, update: initUpdate, help: initHelp, ops: initOps,
     })[page]?.();
     if (page === 'start' && new URLSearchParams(location.search).get('login') === 'fail') {
       toast(tr('로그인하지 못했어요 · 다시 해 주세요'));

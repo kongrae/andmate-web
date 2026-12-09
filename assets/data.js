@@ -137,6 +137,13 @@ window.ANDMATE = {
     { request_id: 'sample', app: '물 한 잔', owner: '하늘', seats: 20, keep_open: false, started_at: '2026-11-24T10:00:00+09:00', testers: 12, intro: '물 마신 잔 수를 하루 목표와 함께 적어요.' },
   ],
 
+  // 업데이트 테스트(2026-12-09, 서버 public_updates()와 같은 모양): 정식 출시한 앱의 새 버전을 3일 써 보고 한 줄 의견.
+  // 한 쪽(update.html?t=u1)은 이 줄로 만든다. ?demo=out(로그인 전) · owe(갚을 차례) · group · get(받기 전) · using · note(의견 차례) · done · full · closed · owner
+  updates: [
+    { test_id: 'u1', app: '출근 알람', package_name: 'kr.sample.alarm', icon_path: null, owner: '바다', version_name: '1.4.0', note: '새로 바꾼 반복 알람 설정을 봐 주세요', seats: 5, joined: 2, started_at: new Date(Date.now() - 86400000).toISOString(), me_joined: false, owe: false, intro: '출근 시간에 맞춰 알람과 날씨를 같이 알려 줘요.' },
+    { test_id: 'u2', app: '물 마시기', package_name: 'kr.sample.drink', icon_path: null, owner: '구름', version_name: '2.1.0', note: '', seats: 3, joined: 0, started_at: new Date(Date.now() - 3 * 3600000).toISOString(), me_joined: false, owe: false, intro: '물 마신 잔 수를 하루 목표와 함께 적어요.' },
+  ],
+
   // 앱 상세 (서버 public_app()과 같은 모양). 없는 앱은 둘러보기 줄로 만든다.
   // 예시 모드에서는 주소에 ?demo= 를 붙여 오른쪽 판 상태를 바꿔 볼 수 있다:
   // out(로그인 전) · owe(갚을 차례) · group · tester · install · days · done · quit · full · closed · owner

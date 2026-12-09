@@ -49,6 +49,11 @@
 <a href="my-apps" class="btn" id="phone-go" data-action="signin">구글로 시작하기<span aria-hidden="true">→</span></a>
 </aside>
 <div class="cards four" id="cards" aria-label="모집 중인 앱" style="margin-top:16px"></div>
+<!-- 업데이트 테스트(2026-12-09): 정식 출시한 앱의 새 버전을 3일 써 보기. 있을 때만 보인다 -->
+<section id="ut-list" aria-label="업데이트 테스트" style="margin-top:48px" hidden>
+<div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap"><h2 style="font-size:22px;line-height:30px;font-weight:800;letter-spacing:-0.02em">업데이트 테스트</h2><span class="muted" style="font-size:15px">출시한 앱의 새 버전 · 3일 · 한 줄 의견</span></div>
+<div class="cards four" id="ut-cards" style="margin-top:18px"></div>
+</section>
 </main>
 <footer class="wrap foot" id="foot"></footer>
 <script src="vendor/supabase.js"></script>
