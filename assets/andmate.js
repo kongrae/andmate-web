@@ -225,6 +225,32 @@
     wireWho();
   }
   const myName = () => (live ? ownerName() : D.me.name);
+  // 머리 메뉴 숫자(2026-12-10 사용자 '운영자이면 메뉴를 더 두던 볼 수 있게'): 운영자에게만 맨 끝 '운영'(운영 현황)과 답할 문의 수,
+  // 누구나 아직 안 본 문의 답이 있으면 '도움말' 옆 숫자. 서버 web_badges() 한 번으로 읽는다. 운영 현황은 한국어만이라 영어 화면에도 '운영'.
+  function navBadge(a, n, title) {
+    a.querySelector('.nv-n')?.remove();
+    if (n > 0) a.insertAdjacentHTML('beforeend', `<span class="nv-n mono" title="${esc(title)}">${n}</span>`);
+  }
+  function setBadges(b) {
+    const nav = document.querySelector('#top .menu');
+    if (!nav || !b) return;
+    let op = nav.querySelector('.navi[href="ops"]');
+    nav.classList.toggle('op', b.op != null);
+    if (b.op == null) op?.remove();
+    else {
+      if (!op) {
+        nav.insertAdjacentHTML('beforeend', `<a href="ops" class="navi${page === 'ops' ? ' on' : ''}"${page === 'ops' ? ' aria-current="page"' : ''} translate="no">운영</a>`);
+        op = nav.querySelector('.navi[href="ops"]');
+      }
+      navBadge(op, b.op, '답할 문의');
+    }
+    const help = nav.querySelector('.navi[href="help"]');
+    if (help) navBadge(help, page === 'help' ? 0 : b.answers || 0, tr('새 문의 답'));
+  }
+  async function loadBadges() {
+    if (!signedIn()) return;
+    setBadges(live ? await api.webBadges() : D.badges);
+  }
   // 메뉴 '오늘' 옆 할 일 수(2026-12-07 스몰뎁 비교 3-9): 웹만 쓰는 앱 주인도 새 할 일이 생긴 걸 안다.
   // 셈은 오늘 화면과 같은 todayLists. 오늘 화면에서는 drawToday가 직접 단다.
   function setTodoBadge(n) {
@@ -313,7 +339,7 @@
     recruit: '요청을 올리면 실제로 저장돼요 · 참여는 폰 앱을 만든 뒤에 생겨요',
     apply: '숫자와 의견은 실제 기록이에요 · 테스터 알림은 알림 단계에서 붙여요',
     progress: '출시 진행은 실제 기록이에요',
-    help: '문의는 실제로 저장돼요 · 운영자가 이메일로 답해요',
+    help: '문의는 실제로 저장돼요 · 답은 폰 앱 알림과 내 문의로 와요',
     app: '신청과 테스터 되기는 실제로 저장돼요 · 설치 확인은 폰 앱에서',
     ops: '운영 현황은 실제 기록이에요 · 운영자 표(operators)에 있는 계정만 봐요',
   };
@@ -386,6 +412,12 @@
     quitUpdate: (joinId) => run(sb.rpc('quit_update', { p_join: joinId })),
     commentUpdate: (joinId, text) => run(sb.rpc('comment_update', { p_join: joinId, p_text: text })),
     sendInquiry: (topic, body, shot) => run(sb.rpc('send_inquiry', { p_topic: topic, p_body: body, p_shot: shot })),
+    // 문의 답(2026-12-10): 운영자가 답하거나 답 없이 닫음(null) · 내 문의 · 본 답 적기 · 머리 메뉴 숫자 · 운영자가 문의 사진 열기
+    answerInquiry: (id, answer) => run(sb.rpc('answer_inquiry', { p_inquiry: id, p_answer: answer })),
+    myInquiries: () => run(sb.rpc('my_inquiries')),
+    seenAnswers: () => run(sb.rpc('seen_inquiry_answers')),
+    webBadges: () => run(sb.rpc('web_badges')),
+    shotUrl: async (path) => (await run(sb.storage.from('inquiry-shots').createSignedUrl(path, 600))).signedUrl,
     uploadShot: (path, file) => run(sb.storage.from('inquiry-shots').upload(path, file, { contentType: file.type, upsert: false })),
     ops: () => run(sb.rpc('ops_overview')), // 운영 현황(운영자만, 아니면 42501)
   };
@@ -4071,8 +4103,26 @@
       $('#ask-login').hidden = false;
       return;
     }
-    $('#ask-email').textContent = live ? (user.email || '') : D.me.email;
-    $('#ask-email').setAttribute('translate', 'no');
+    // 내 문의와 답(2026-12-10): 새 답이 있으면 보는 순간 본 것으로 적는다(머리 '도움말' 숫자가 사라진다)
+    const TOPIC = { join: '참여·설치', poomasi: '품앗이 계산', apps: '내 앱·신청서', other: '그 밖에' };
+    const drawMine = async () => {
+      const list = live ? await api.myInquiries() : D.myInquiries;
+      $('#mine').hidden = !list.length;
+      if (!list.length) return;
+      $('#mine-list').innerHTML = list.map((q) => {
+        const st = q.answer
+          ? `<span class="chip ${q.new ? 'lime' : 'dim'}">${tr(q.new ? '새 답' : '답 옴')}</span>`
+          : `<span class="chip dim">${tr(q.answered_at ? '확인했어요' : '답을 기다려요')}</span>`;
+        return `<div class="myq"><div class="myq-h"><span class="mono">${mdDot(new Date(q.created_at))}</span><span>${tr(TOPIC[q.topic] || '그 밖에')}</span>${st}</div>`
+          + `<p class="myq-b" translate="no">${esc(q.body)}</p>`
+          + (q.answer ? `<div class="myq-a"><div class="label">${tr('운영자 답')} · <span class="mono">${mdDot(new Date(q.answered_at))}</span></div><p translate="no">${esc(q.answer)}</p></div>` : '')
+          + '</div>';
+      }).join('');
+      if (live && list.some((q) => q.new)) api.seenAnswers().catch((err) => console.warn('본 답을 적지 못했어요', err));
+    };
+    drawMine().then(() => {
+      if (location.hash === '#mine' && !$('#mine').hidden) $('#mine').scrollIntoView({ block: 'start' });
+    }).catch((err) => console.warn('내 문의를 불러오지 못했어요', err));
     let topic = 'join';
     let shot = null;
     $('#topic').addEventListener('click', (e) => {
@@ -4114,7 +4164,8 @@
         $('#ask-body').value = '';
         shot = null;
         showShot();
-        toast(tr('문의를 보냈어요 · 보통 하루 안에 이메일로 답해요'));
+        toast(tr('문의를 보냈어요 · 답은 폰 앱 알림과 아래 내 문의로 와요'));
+        drawMine().catch(() => {});
       } catch (err) {
         console.warn('문의를 보내지 못했어요', err);
         toast(err && err.code === 'P0001' && err.message ? err.message : tr('문의를 보내지 못했어요 · 잠시 뒤 다시 해 주세요'));
@@ -4239,12 +4290,57 @@
       $('#ops-ask').classList.toggle('now', n > 0);
       $('#ops-ask-n').className = `mono ${n > 0 ? 'lime' : 'dim'}`;
       $('#ops-ask-n').textContent = String(n);
+      const opNav = document.querySelector('#top .navi[href="ops"]');
+      if (opNav) navBadge(opNav, n, '답할 문의');
+      // 답 쓰는 중이면 1분마다 다시 그리지 않는다(쓴 글이 지워지지 않게)
+      if ([...document.querySelectorAll('#ops-asks textarea')].some((t) => t.value.trim() || t === document.activeElement)) return;
+      const qWhen = (s) => { const d = new Date(s); return sameDay(d, now) ? hm(d) : `${mdDot(d)} ${hm(d)}`; };
       const more = n - o.inquiries.length;
+      // 문의 한 개: 언제 · 주제 · 보낸 사람(과 그 사람 앱), 글 전체, 화면 사진, 답 칸(2026-12-10 사용자 '문의에 답하는 기능')
       $('#ops-asks').innerHTML = (o.inquiries.length
-        ? o.inquiries.map((q) => `<div class="ev q"><span class="t mono">${when(q.created_at)}</span><span><b>${topic(q.topic)}</b> · ${esc(q.body)}</span></div>`).join('')
+        ? o.inquiries.map((q) => `<div class="oq" data-id="${esc(q.id)}">`
+          + `<div class="oq-h"><span class="mono">${qWhen(q.created_at)}</span><b>${topic(q.topic)}</b><span>${esc(q.who)}${q.apps && q.apps.length ? ` · ${q.apps.map(esc).join(', ')}` : ''}</span></div>`
+          + `<p class="oq-b">${esc(q.body)}</p>`
+          + (q.shot_path ? `<button type="button" class="tlink oq-shot" data-shot="${esc(q.shot_path)}">화면 사진 보기 ↗</button>` : '')
+          + '<textarea class="area" maxlength="2000" aria-label="답" placeholder="답을 적어 주세요 · 폰 앱 알림과 도움말 \'내 문의\'로 가요"></textarea>'
+          + '<div class="oq-act"><button type="button" class="btn sm" data-ans>답 보내기<span aria-hidden="true">→</span></button>'
+          + '<button type="button" class="oq-close" data-close>답 없이 닫기</button></div></div>').join('')
         : '<p class="dim" style="padding-top:10px;font-size:14px">답할 문의가 없어요</p>')
         + (more > 0 ? `<p class="dim" style="padding-top:10px;font-size:14px">그 밖에 ${more}개</p>` : '');
     };
+    let reload = async () => {};
+    // 답 보내기 · 답 없이 닫기(두 번 눌러야 닫힘, 카톡·메일로 따로 답했을 때) · 화면 사진 열기
+    $('#ops-asks').addEventListener('click', async (e) => {
+      const row = e.target.closest('.oq');
+      if (!row) return;
+      const shot = e.target.closest('[data-shot]');
+      if (shot) {
+        if (!live) { toast('예시 화면이라 사진이 없어요'); return; }
+        const w = window.open('', '_blank'); // 기다린 뒤에 열면 팝업이 막힌다
+        try { w.location = await api.shotUrl(shot.dataset.shot); } catch (err) { w?.close(); toast('사진을 열지 못했어요'); }
+        return;
+      }
+      const send = e.target.closest('[data-ans]');
+      const close = e.target.closest('[data-close]');
+      if (!send && !close) return;
+      const ta = row.querySelector('textarea');
+      const text = ta.value.trim();
+      if (send && !text) { toast('답을 적어 주세요'); ta.focus(); return; }
+      if (close && close.dataset.armed !== '1') { close.dataset.armed = '1'; close.textContent = '한 번 더 누르면 답 없이 닫혀요'; return; }
+      if (!live) { toast('예시 화면이라 보내지 않아요'); return; }
+      const btns = row.querySelectorAll('button');
+      btns.forEach((b) => { b.disabled = true; });
+      try {
+        await api.answerInquiry(row.dataset.id, send ? text : null);
+        ta.value = '';
+        toast(send ? '답을 보냈어요 · 폰 앱 알림과 도움말 내 문의에 보여요' : '답 없이 닫았어요');
+        await reload();
+      } catch (err) {
+        console.warn('문의에 답하지 못했어요', err);
+        toast(err && err.message ? err.message : '보내지 못했어요 · 잠시 뒤 다시 해 주세요');
+        btns.forEach((b) => { b.disabled = false; });
+      }
+    });
     const show = () => { $('#ops-wait').hidden = true; $('#ops').hidden = false; };
     if (!live) { draw(D.ops); show(); return; }
     const load = async () => {
@@ -4257,6 +4353,7 @@
         if ($('#ops').hidden) $('#ops-wait').textContent = '불러오지 못했어요 · 잠시 뒤 다시 열어 주세요';
       }
     };
+    reload = load;
     await load();
     setInterval(() => { if (!document.hidden) load(); }, 60000);
   }
@@ -4317,6 +4414,7 @@
     drawFoot();
     if (live && user) drawLoginNotice();
     loadTodoBadge().catch((err) => console.warn('할 일 수를 불러오지 못했어요', err));
+    loadBadges().catch((err) => console.warn('메뉴 숫자를 불러오지 못했어요', err));
     await ({
       start: initStart, guide: initGuide, 'my-apps': initMyApps, register: initRegister, recruit: initRecruit, apply: initApply,
       progress: initProgress, browse: initBrowse, app: initApp, update: initUpdate, help: initHelp, ops: initOps,

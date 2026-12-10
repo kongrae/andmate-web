@@ -197,6 +197,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '숫자와 의견은 실제 기록이에요 · 테스터 알림은 알림 단계에서 붙여요': 'Numbers and feedback are real records · Tester notices come later',
   '출시 진행은 실제 기록이에요': 'Launch progress is a real record',
   '문의는 실제로 저장돼요 · 운영자가 이메일로 답해요': 'Messages are saved for real · We reply by email',
+  '문의는 실제로 저장돼요 · 답은 폰 앱 알림과 내 문의로 와요': 'Messages are saved for real · Replies come to the phone app and My messages',
   '신청과 테스터 되기는 실제로 저장돼요 · 설치 확인은 폰 앱에서': 'Joining and becoming a tester save for real · Install check is in the phone app',
 
   // ---------- 공통 ----------
@@ -887,6 +888,16 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '어떤 일이 있었는지 적어 주세요': 'Tell us what happened',
   '예시 화면이라 보내지 않아요': 'Sample page · Not sent',
   '문의를 보냈어요 · 보통 하루 안에 이메일로 답해요': 'Sent · We usually reply by email within a day',
+  // 문의 답(2026-12-10)
+  '문의를 보냈어요 · 답은 폰 앱 알림과 아래 내 문의로 와요': 'Sent · The reply comes to the phone app and My messages below',
+  '답은 폰 앱 알림과 아래 내 문의로 와요': 'Replies come to the phone app and My messages below',
+  '내 문의': 'My messages',
+  '새 답': 'New reply',
+  '답 옴': 'Replied',
+  '확인했어요': 'Seen',
+  '답을 기다려요': 'Waiting for a reply',
+  '운영자 답': 'Reply from AndMate',
+  '새 문의 답': 'New reply to your message',
   '문의를 보내지 못했어요 · 잠시 뒤 다시 해 주세요': "Couldn't send · Try again in a moment",
   '앱을 등록하면 내 앱이 지금 어느 단계인지 여기에 보여요': 'Register an app to see which step it is at',
   '앱 등록 →': 'Register an app\u00a0→',

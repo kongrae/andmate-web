@@ -203,9 +203,19 @@ window.ANDMATE = {
         { kind: 'inquiry', at: ago(325), who: 'join', app: null },
       ],
       inquiries: [
-        { created_at: ago(325), topic: 'join', body: '설치 버튼이 안 보여요. 테스트 페이지에서 계속 기다리라고만 나와요' },
-        { created_at: ago(60 * 26), topic: 'poomasi', body: '갚을 품앗이가 두 개로 나와요. 하나는 이미 끝낸 것 같아요' },
+        { id: 'q1', created_at: ago(325), topic: 'join', who: '바다', apps: ['오늘 뭐 먹지'], shot_path: 'x/1.png', body: '설치 버튼이 안 보여요. 테스트 페이지에서 계속 기다리라고만 나와요.\n그룹에는 가입했어요.' },
+        { id: 'q2', created_at: ago(60 * 26), topic: 'poomasi', who: '구름', apps: null, shot_path: null, body: '갚을 차례가 두 개로 나와요. 하나는 이미 끝낸 것 같아요' },
       ],
     };
+  })(),
+  // 머리 메뉴 숫자(2026-12-10): 예시 모드는 운영자처럼 '운영'이 보이고, 도움말에 새 답 하나
+  badges: { op: 2, answers: 1 },
+  // 도움말 내 문의(2026-12-10)
+  myInquiries: (() => {
+    const ago = (min) => new Date(Date.now() - min * 60000).toISOString();
+    return [
+      { id: 'm1', created_at: ago(60 * 20), topic: 'join', body: '테스터 되기를 눌렀는데 앱을 찾을 수 없다고 나와요', answer: '구글 그룹에 가입한 계정으로 테스트 페이지를 열어 주세요. 가입하고 몇 분 지나야 보이기도 해요.', answered_at: ago(60 * 3), new: true },
+      { id: 'm2', created_at: ago(60 * 50), topic: 'other', body: '앱 이름을 바꾸고 싶어요', answer: null, answered_at: null, new: false },
+    ];
   })(),
 };

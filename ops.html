@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="assets/andmate.css">
 </head>
 <body data-page="ops">
-<!-- 운영자만 보는 화면(2026-12-02 캔버스 '운영 현황'). 메뉴에는 없다. 운영자가 아니면 내 앱으로 돌려보낸다.
+<!-- 운영자만 보는 화면(2026-12-02 캔버스 '운영 현황'). 운영자에게만 머리 메뉴 '운영'이 보인다(2026-12-10). 운영자가 아니면 내 앱으로 돌려보낸다.
      숫자는 서버 ops_overview()가 센다(운영자 표 operators에 있는 계정만 부를 수 있다). -->
 <header class="top" id="top" style="min-height:72px"></header>
 <main class="wrap" style="padding-top:44px">
@@ -24,6 +24,11 @@
 <a href="https://analytics.google.com/analytics/web/#/p566696240/reports/intelligenthome" target="_blank" rel="noopener" style="font-size:15px;font-weight:600;color:var(--text-2)">방문 수는 구글 애널리틱스 ↗</a>
 </div>
 <section class="panel ops-tiles" id="ops-tiles" aria-label="지금 숫자"></section>
+<!-- 답할 문의는 운영자 할 일이라 맨 위 숫자 바로 아래에 둔다(2026-12-10 사용자 '문의에 답하는 기능': 오른쪽 아래에 있어 못 찾았다) -->
+<section class="panel" id="ops-ask" style="margin-top:16px;padding:24px 28px 22px" aria-labelledby="ops-ask-h">
+<div style="display:flex;align-items:baseline;justify-content:space-between"><h2 class="ptitle" id="ops-ask-h">답할 문의</h2><span class="mono" id="ops-ask-n" style="font-size:14px"></span></div>
+<div id="ops-asks"></div>
+</section>
 <div class="ops-grid">
 <section class="panel" style="padding:24px 28px 18px" aria-labelledby="ops-rows-h">
 <h2 class="ptitle" id="ops-rows-h">오늘 일어난 일</h2>
@@ -33,10 +38,6 @@
 <section class="panel" style="padding:24px 26px 16px" aria-labelledby="ops-recent-h">
 <h2 class="ptitle" id="ops-recent-h">최근 활동</h2>
 <div style="margin-top:8px" id="ops-recent"></div>
-</section>
-<section class="panel" id="ops-ask" style="padding:24px 26px 20px" aria-labelledby="ops-ask-h">
-<div style="display:flex;align-items:baseline;justify-content:space-between"><h2 class="ptitle" id="ops-ask-h">답할 문의</h2><span class="mono" id="ops-ask-n" style="font-size:14px"></span></div>
-<div id="ops-asks"></div>
 </section>
 </div>
 </div>

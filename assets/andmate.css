@@ -1483,3 +1483,27 @@ body:has(#td-pic .td-qr) #poomasi .pend .qr { flex-wrap: wrap; }
   .utr .utc { grid-column: 1 / -1; }
   .ut-pub { margin-left: 0; }
 }
+
+/* 문의 답(2026-12-10 사용자 '문의에 대한 답변하는 기능'): 운영 현황 답할 문의 한 개(.oq)와 도움말 내 문의(.myq) */
+.oq { padding: 18px 0 20px; border-bottom: 1px solid var(--line-soft); }
+.oq:first-child { padding-top: 12px; }
+.oq:last-child { border-bottom: 0; padding-bottom: 4px; }
+.oq-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 14px; line-height: 20px; color: var(--muted); }
+.oq-h b { color: var(--text-2); font-weight: 600; }
+.oq-b { margin-top: 8px; font-size: 16px; line-height: 26px; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; max-width: 880px; }
+.oq-shot { margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--text-2); background: none; border: 0; padding: 0; border-bottom: 1px solid var(--faint); cursor: pointer; }
+.oq .area { margin-top: 14px; min-height: 96px; max-width: 880px; }
+.oq-act { margin-top: 12px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.oq-close { padding: 0; border: 0; background: none; font-size: 14px; color: var(--muted); border-bottom: 1px solid var(--faint); cursor: pointer; }
+.oq-close[data-armed="1"] { color: var(--text); }
+.myqs { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line-soft); scroll-margin-top: 90px; }
+.myq { padding: 14px 0; border-bottom: 1px solid var(--line-soft); }
+.myq:last-child { border-bottom: 0; padding-bottom: 0; }
+.myq-h { display: flex; align-items: baseline; gap: 10px; font-size: 13px; line-height: 18px; color: var(--muted); }
+.myq-h .chip { margin-left: auto; }
+.myq-b { margin-top: 6px; font-size: 14px; line-height: 22px; color: var(--text-2); white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.myq-a { margin-top: 10px; } /* 테두리는 누르는 것에만(디자인 규칙) */
+.myq-a p { margin-top: 4px; font-size: 15px; line-height: 24px; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+/* 운영자는 머리 메뉴가 여섯 칸('운영' 더함, 2026-12-10): 좁은 폰에서 넘치지 않게 간격만 줄인다 */
+@media (max-width: 760px) { .menu.op { gap: 12px; } .lang-en .menu.op { gap: 8px; } }
+@media (max-width: 380px) { .menu.op { gap: 9px; } .lang-en .menu.op { gap: 6px; } }
