@@ -117,6 +117,7 @@ window.ANDMATE = {
       { who: '가람', joined_at: '2026-11-26T12:00:00+09:00', state: 'quit', days: 2, commented: false, care: false, kept: 4, quits: 2 },
       // 설치가 안 돼 취소함(2026-12-10): 그만둠과 따로 '설치 안 됨 · 이유'
       { who: '별', joined_at: '2026-11-28T15:00:00+09:00', state: 'quit', days: 0, commented: false, care: false, kept: 3, quits: 0, cant: 'country' },
+      { who: '달', joined_at: '2026-11-29T10:00:00+09:00', state: 'quit', days: 0, commented: false, care: false, kept: 1, quits: 0, cant: 'other', cant_note: '설치 버튼이 회색으로 눌리지 않아요' },
     ],
     comment_count: 3,
     comments: [
