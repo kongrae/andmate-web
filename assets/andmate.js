@@ -741,7 +741,7 @@
   // 다음 할 일 링크는 모두 그 앱의 출시 비서(진행판)로 간다(2026-12-04 'C로 만들어': 앱 하나 = 한 쪽)
   const STATUS = {
     registered: { label: '모집 전', color: 'var(--muted)', meter: 'var(--text)', next: '테스터 모으기 →', nextColor: 'var(--lime)', href: 'progress', w: 700 },
-    waiting: { label: '시작 전', color: 'var(--muted)', meter: 'var(--text)', next: '갚을 품앗이 보기 →', nextColor: 'var(--lime)', href: 'progress', w: 700 },
+    waiting: { label: '시작 전', color: 'var(--muted)', meter: 'var(--text)', next: '갚을 차례 보기 →', nextColor: 'var(--lime)', href: 'progress', w: 700 },
     // unchecked: 요청은 올렸지만 내 테스트 페이지를 아직 확인하지 않아 멈춘 요청(2026-12-03)
     unchecked: { label: '시작 전', color: 'var(--muted)', meter: 'var(--text)', next: '테스트 페이지 확인 →', nextColor: 'var(--lime)', href: 'progress', w: 700 },
     ready: { label: '신청 가능', color: 'var(--lime)', meter: 'var(--lime)', next: '출시 신청 →', href: 'progress', w: 700 },
@@ -1949,7 +1949,7 @@
         $('#owe-panel').classList.remove('now');
         $('#owe-st').className = 'st done';
         $('#owe-st').textContent = tr('✓ 없음');
-        $('#owe-text').textContent = tr('갚을 품앗이가 없어요');
+        $('#owe-text').textContent = tr('갚을 차례가 없어요');
         $('#owe-bar').hidden = true;
         $('#phone').hidden = true;
       }
@@ -2592,7 +2592,7 @@
         after = `<button type="button" class="btn rg-next" id="as-post">${tr('모집 시작')}<span aria-hidden="true">→</span></button>`
           + (gate.length ? `<p class="hint">${tr('갚을 앱을 설치하면 시작돼요')}</p>` : !pageOk ? `<p class="hint">${tr('테스트 페이지를 확인하면 모집이 시작돼요')}</p>` : '');
       } else if (gate.length) {
-        items.push(li(++n, t(tr('갚을 품앗이 먼저'), tr('그 앱을 설치하면 모집이 저절로 시작돼요'))
+        items.push(li(++n, t(tr('갚을 차례 먼저'), tr('그 앱을 설치하면 모집이 저절로 시작돼요'))
           + `<div class="as-owe">${gate.map((g) => `<div class="row"><b>${own(g.who)}</b><span class="muted" translate="no">${esc(g.app_name)}</span>`
             + `<span class="dim">${tr(g.joined ? '설치 전' : '참여 전')}</span><a href="${swapHref(g.request_id, g.joined ? 'install' : 'owe')}" class="lime">${tr(g.joined ? '그 앱 보기' : '갚으러 가기')} →</a></div>`).join('')}</div>`));
       } else if (!pageOk) {
@@ -2727,7 +2727,7 @@
       const stat = (v, u, label) => `<div><b class="mono">${v}${u ? `<small class="muted" style="font-size:15px;font-weight:500">${u}</small>` : ''}</b><span>${tr(label)}</span></div>`;
       const pic = picHead(tr('이 앱의 기록'))
         + `<div class="as-stats">${stat(days, unit(days, '일'), '등록부터 출시까지')}${stat(r.done, unit(0, '명'), '14일 채운 테스터')}`
-        + `${stat(P.comment_count || 0, unit(0, '개'), '받은 한 줄 의견')}${stat((P.receive || []).length, unit(0, '명'), '받을 품앗이')}</div>`;
+        + `${stat(P.comment_count || 0, unit(0, '개'), '받은 한 줄 의견')}${stat((P.receive || []).length, unit(0, '명'), '받을 차례')}</div>`;
       return [body, pic];
     }
 
@@ -3527,16 +3527,13 @@
         // 참여한 사람 중 설치까지 확인된 사람(2026-12-05 스몰뎁 비교: 실제로 돌아가는지 숫자로). 옛 서버라 칸이 없으면 줄을 뺀다
         + (A.installed === undefined ? ''
           : `<div class="kv"><span class="label">설치한 사람</span><span>${tr('<span class="mono">{i}</span>명 · 설치 전 <span class="mono">{t}</span>명', { i: A.installed, t: Math.max(A.testers - A.installed, 0) })}</span></div>`)
-        + `<div class="kv"><span class="label">구글 기준 12명까지</span><span>${toGoogle ? tr('<span class="mono">{n}</span>명 더', { n: toGoogle }) : tr('다 모였어요')}</span></div>`
-        + `<div class="kv${A.installed === undefined ? '' : ' kv-span'}"><span class="label">${tr('{owner}님 약속 기록', { owner: A.mine ? ownMe() : own(A.owner) })}</span><span>${tr('14일 채움 <span class="mono">{k}</span> · 그만둠 <span class="mono">{q}</span>', { k: A.kept, q: A.quit })}`
+        // 약속 기록은 숫자 셋이라 늘 한 줄 전체(2026-12-10). 설치한 사람 칸이 없으면(옛 서버) 구글 기준도 한 줄 전체로 둬 옆이 비지 않게 한다
+        + `<div class="kv${A.installed === undefined ? ' kv-span' : ''}"><span class="label">구글 기준 12명까지</span><span>${toGoogle ? tr('<span class="mono">{n}</span>명 더', { n: toGoogle }) : tr('다 모였어요')}</span></div>`
+        + `<div class="kv kv-span"><span class="label">${tr('{owner}님 약속 기록', { owner: A.mine ? ownMe() : own(A.owner) })}</span><span>${tr('14일 채움 <span class="mono">{k}</span> · 그만둠 <span class="mono">{q}</span>', { k: A.kept, q: A.quit })}`
           // 2일을 넘긴 갚을 차례 수(2026-12-10 갚을 시계). 있으면 주황. 옛 서버라 칸이 없으면 뺀다
           + (A.late === undefined ? '' : ` · <span${A.late ? ' class="amber"' : ''}>${tr('밀린 갚기 <span class="mono">{n}</span>', { n: A.late })}</span>`) + '</span></div>'
-        // 받은 만큼 갚는 사람인지(2026-12-03 사용자 '그렇게 추가해줘'). 옛 서버라 칸이 없으면 줄을 뺀다.
-        + (A.received === undefined ? ''
-          : `<div class="kv kv-span"><span class="label">${tr('{owner}님 품앗이', { owner: A.mine ? ownMe() : own(A.owner) })}`
-            + `<button type="button" class="qi" aria-expanded="false" aria-controls="swap-help" aria-label="${esc(tr('품앗이 기록 자세히'))}" style="margin-left:8px;width:18px;height:18px;font-size:11px;vertical-align:1px">?</button></span>`
-            + `<span>${tr('받은 테스트 <span class="mono">{r}</span> · 갚은 테스트 <span class="mono">{p}</span>', { r: A.received, p: A.repaid })}</span></div>`
-            + `<p class="qpop kv-span" id="swap-help" hidden>${tr('받은 테스트는 다른 사람이 먼저 14일 채워 준 수예요(갚을 앱이 있는 사람만). 갚은 테스트는 갚으러 가서 14일 채운 수예요.')}</p>`)
+        // 받은 테스트 · 갚은 테스트 줄은 뺐다(2026-12-10 사용자 '네, 고쳐': 주인 기록은 '14일 채움 · 그만둠 · 밀린 갚기' 셋,
+        // 받는 만큼 갚는지는 밀린 갚기가 바로 보인다. 폰 참여 화면도 같다)
         + '</div>';
     }
     // 테스터가 보는 '이 앱은 지금'(2026-12-03 캔버스 quitroute 'A로 만들어', 폰 RoutePanel과 같은 셈):
@@ -3576,7 +3573,7 @@
       const days = Math.min(M.days || 0, 14);
       const lines = [
         tr('14일 전에 그만두면 해 준 테스트로 세지 않아요. 약속 기록에 <b>중간에 그만둔 테스트</b>로 남아요.'),
-        tr(M.is_repay ? '{owner}님에게 갚을 품앗이는 그대로 남아요.' : '{owner}님이 내 앱을 해 줄 차례(받을 품앗이)도 없어져요.', { owner: own(A.owner) }),
+        tr(M.is_repay ? '{owner}님에게 갚을 차례는 그대로 남아요.' : '{owner}님에게 받을 차례도 없어져요.', { owner: own(A.owner) }),
         tr('앱을 지워도 그만둔 걸로 세요.') + (M.installed_at ? ' ' + tr('<b class="mono">{n}</b>일만 더 두면 끝나요.', { n: 14 - days }) : ''),
       ];
       const bg = document.createElement('div');
@@ -4114,7 +4111,7 @@
     // 요청은 올렸는데 아직 시작 전(테스트 페이지 확인·갚을 품앗이를 기다림)이면 '모집을 올리라'고 하지 않는다(2026-12-07 전수 점검)
     const held = app.status === 'recruiting' && !app.started_at;
     const detail = {
-      5: tr(held ? '요청을 올렸어요 · 확인과 갚을 품앗이 뒤 시작돼요' : '모집을 올리면 시작돼요'),
+      5: tr(held ? '요청을 올렸어요 · 확인하고 갚으면 시작돼요' : '모집을 올리면 시작돼요'),
       6: tr('테스터 {n}/12', { n: app.testers }),
       7: app.status === 'retest' ? tr('추가 14일 · 채운 사람 {n}/12', { n: app.done }) : tr('14일 채운 사람 {n}/12', { n: app.done }),
       8: tr('지금 신청할 수 있어요'),

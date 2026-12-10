@@ -162,7 +162,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '테스터 모으기: 12명에 여유 두세 명': 'Find testers: 12 plus two or three spare',
   '<span>andmate.app</span><i aria-hidden="true">›</i><span>오늘</span><i aria-hidden="true">›</i><span class="last">새 앱 등록</span>':
     '<span>andmate.app</span><i aria-hidden="true">›</i><span>Today</span><i aria-hidden="true">›</i><span class="last">Register a new app</span>',
-  '· 갚을 품앗이가 남아 있으면 그 사람 앱을 설치한 뒤에 모집이 시작돼요.': "· If you still owe a swap back, recruiting starts once you install that person's app.",
+  '· 갚을 차례가 남아 있으면 그 사람 앱을 설치한 뒤에 모집이 시작돼요.': "· If you still owe a swap back, recruiting starts once you install that person's app.",
   '앱 등록 →': 'Register an app\u00a0→',
   // 06
   '<span class="mono stepno">06</span><h2>테스터 12명 모으기</h2><span class="zone">함께 · 안드메이트</span><span class="chip">며칠</span><i class="g-arr" aria-hidden="true"></i>':
@@ -208,7 +208,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
 
   // ---------- 도움말(help) ----------
   '안드메이트 · 도움말 · 자주 묻는 질문': 'AndMate · Help · FAQ',
-  '안드메이트 비공개 테스트 품앗이 도움말이에요. 구글 계정이 다를 때, 테스터 되기 페이지가 안 열릴 때, 설치 버튼이 안 보일 때, 14일을 세는 법, 갚을 품앗이, 테스트를 그만두면 어떻게 되는지 답해요.':
+  '안드메이트 비공개 테스트 품앗이 도움말이에요. 구글 계정이 다를 때, 테스터 되기 페이지가 안 열릴 때, 설치 버튼이 안 보일 때, 14일을 세는 법, 갚을 차례, 테스트를 그만두면 어떻게 되는지 답해요.':
     "Help for AndMate, the closed testing swap. What to do when your Google accounts don't match, the Become a tester page won't open or there's no install button, plus how the 14 days are counted, swap backs, and what happens if you quit a test.",
   '도움말': 'Help',
   '자주 막히는 것부터 모았어요. 답이 없으면 오른쪽에서 문의를 남겨 주세요.': "The most common snags come first. If your answer isn't here, send us a message on the right.",
@@ -239,8 +239,8 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '14일은 언제부터 세나요?': 'When do the 14 days start?',
   "테스터 되기를 한 때부터 꼭 14×24시간을 세요. 설치는 안드메이트 폰 앱이 확인해요. 14일을 채운 뒤에 지운 것은 그만둔 것으로 치지 않지만, '지워도 돼요' 알림이 올 때까지 두면 요청자에게 큰 도움이 돼요.":
     "We count exactly 14×24 hours from when you became a tester. The AndMate phone app checks the install. Uninstalling after 14 days doesn't count as quitting, but keeping the app until the 'You can uninstall now' notification really helps the app owner.",
-  '갚을 품앗이가 뭐예요?': 'What is a swap back?',
-  '누가 내 앱에 참여하면, 나도 그 사람 앱 하나를 14일 테스트해 줄 차례가 돼요. 이게 갚을 품앗이예요. 서로 테스트해 준 만큼은 맞셈해요. 그 사람이 내 앱을 설치하면 2일 안에 그 사람의 모집 중인 앱을 설치해 주세요. 2일을 넘기면 내 앱 모집이 잠깐 멈추고 출시 신청 답 초안도 갚은 뒤에 열려요. 설치하면 바로 다시 열려요. 갚을 품앗이가 남았고 그 사람에게 모집 중인 앱이 있으면, 내 새 요청은 멈춰 있다가 그 사람 앱을 설치하면 바로 시작돼요. 14일은 그대로 채워야 하고, 중간에 그만두면 다시 갚을 차례가 돼요. 그 사람이 14일 전에 그만두면 갚지 않아도 돼요.':
+  '갚을 차례가 뭐예요?': 'What is a swap back?',
+  '누가 내 앱에 참여하면, 나도 그 사람 앱 하나를 14일 테스트해 줄 차례가 돼요. 이게 갚을 차례예요. 서로 테스트해 준 만큼은 맞셈해요. 그 사람이 내 앱을 설치하면 2일 안에 그 사람의 모집 중인 앱을 설치해 주세요. 2일을 넘기면 내 앱 모집이 잠깐 멈추고 출시 신청 답 초안도 갚은 뒤에 열려요. 설치하면 바로 다시 열려요. 갚을 차례가 남았고 그 사람에게 모집 중인 앱이 있으면, 내 새 요청은 멈춰 있다가 그 사람 앱을 설치하면 바로 시작돼요. 14일은 그대로 채워야 하고, 중간에 그만두면 다시 갚을 차례가 돼요. 그 사람이 14일 전에 그만두면 갚지 않아도 돼요.':
     "When someone joins your app's test, it's your turn to test one of their apps for 14 days. That's a swap back. Tests you did for each other cancel out. Once they install your app, install their recruiting app within 2 days. If you go past 2 days, recruiting for your apps pauses and the application answer drafts open only after you test back. Installing opens everything again right away. If you still owe one and that person has an app recruiting testers, your new request waits until you install their app, then starts right away. You still keep it for the full 14 days; if you quit early, you owe it again. If they quit before 14 days, you don't need to test back.",
   '테스트를 그만두면 어떻게 되나요?': 'What happens if I quit a test?',
   "14일을 채우기 전에 앱을 지우거나 '그만두기'를 누르면 그만둔 것이 돼요. 채운 날은 해 준 테스트로 세지 않고, 약속 기록에 '그만둔 테스트' 하나가 남아요. 요청자가 앱을 지워서 끝난 것은 그만둔 것으로 치지 않아요.":
