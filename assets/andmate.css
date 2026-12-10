@@ -105,7 +105,7 @@ h1, h2, p { margin: 0; }
 .btn2:hover { border-color: var(--lime); }
 .btn.sm, .btn2.sm { height: 40px; padding: 0 16px; font-size: 14px; line-height: 20px; gap: 8px; }
 .btn.sm { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); }
-.btn[aria-disabled="true"] { filter: grayscale(1) brightness(.6); cursor: not-allowed; }
+.btn[aria-disabled="true"], .btn:disabled { filter: grayscale(1) brightness(.6); cursor: not-allowed; }
 .add { height: 56px; border: 1px dashed var(--line-strong); display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 600; color: var(--text-2); background: transparent; width: 100%; transition: border-color .15s, color .15s; }
 .add:hover { border-color: var(--lime); color: var(--text); }
 /* 내 앱 없이 테스트만 하는 사람: 빈 표 대신 등록 상자가 판을 채운다(2026-12-07) */
@@ -554,6 +554,7 @@ h1, h2, p { margin: 0; }
 .ptr .chip.st-todo::before, .ptr .chip.care::before { background: none; box-shadow: inset 0 0 0 1.5px currentColor; width: 7px; height: 7px; }
 .ptr .chip.st-quit::before { height: 2px; }
 .ptr .pver { max-width: 100%; font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* 설치된 버전(2026-12-05) */
+.ptr .pwhy { font-size: 13px; color: var(--muted); } /* 설치가 안 돼 취소한 이유(2026-12-10) */
 .chip.care { font-size: 13px; color: var(--lime); }
 .ptr .chip.care { color: var(--amber); } /* 참여자 표의 문제 표시는 주황(계기판 경고등), 라임은 할 일·버튼에만(2026-12-07 사용자 결정 B). '본인 체크'는 글 안 색(회색)이 이긴다 */
 /* 설치 전 테스터에게 '알려 주기'(2026-12-07): 참여자 표 이름 옆 작은 단추 */
@@ -608,6 +609,8 @@ h1, h2, p { margin: 0; }
 .dialog ul { margin: 18px 0 0; padding: 0; list-style: none; }
 .dialog li { padding: 13px 0; border-top: 1px solid var(--line-soft); font-size: 15px; line-height: 23px; color: var(--text-2); }
 .dialog li b { color: var(--text); }
+/* 설치가 안 돼요 창의 이유 셋(네모 고르기, 2026-12-10) */
+.cant-why { margin-top: 18px; display: grid; gap: 14px; }
 
 @media (max-width: 1080px) {
   .pstats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; }

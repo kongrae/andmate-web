@@ -115,6 +115,8 @@ window.ANDMATE = {
       { who: '다래', joined_at: '2026-11-30T12:00:00+09:00', state: 'keeping', days: 1, commented: false, care: false, kept: 7, quits: 0 },
       { who: '소라', joined_at: '2026-11-30T13:00:00+09:00', state: 'todo', days: 0, commented: false, care: false, kept: 2, quits: 0 },
       { who: '가람', joined_at: '2026-11-26T12:00:00+09:00', state: 'quit', days: 2, commented: false, care: false, kept: 4, quits: 2 },
+      // 설치가 안 돼 취소함(2026-12-10): 그만둠과 따로 '설치 안 됨 · 이유'
+      { who: '별', joined_at: '2026-11-28T15:00:00+09:00', state: 'quit', days: 0, commented: false, care: false, kept: 3, quits: 0, cant: 'country' },
     ],
     comment_count: 3,
     comments: [

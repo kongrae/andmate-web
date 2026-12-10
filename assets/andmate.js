@@ -374,6 +374,7 @@
     becameTester: (pid) => run(sb.rpc('mark_became_tester', { p_participation: pid })),
     comment: (pid, text) => run(sb.rpc('leave_comment', { p_participation: pid, p_text: text })),
     quit: (pid) => run(sb.rpc('quit_participation', { p_participation: pid })), // 14일 전 그만두기(폰 앱과 같은 함수)
+    cantInstall: (pid, why) => run(sb.rpc('cant_install', { p_participation: pid, p_reason: why })), // 설치가 안 돼요: 설치 전 참여를 이유와 함께 취소(그만둠으로 안 남음)
     // 출시 뒤 업데이트 테스트(2026-12-09 사용자 '이 규칙으로 만들어'): 정식 출시한 앱만 · 3일 · 3~12명 · 한 줄 의견, 셈은 짧은 품앗이(14일과 따로)
     myUpdates: (appId) => run(sb.rpc('my_update_tests', { p_app: appId })), // 앱 주인: 열린 테스트와 참여자 · 갚을 것 · 지난 테스트(남의 앱이면 null)
     openUpdate: (appId, version, note, seats) => run(sb.rpc('open_update_test', { p_app: appId, p_version: version, p_note: note, p_seats: seats })),
@@ -947,7 +948,10 @@
             + li(2, t(tr('‘설치’ 누르기'), tr('플레이 스토어') + ' · ' + tr('스토어에 뜨기까지 몇 분~몇 시간 걸릴 수 있어요')) + extA(playStore(pkg), '플레이 스토어에서 받기', 'btn2 sm'))
             // 설치 확인은 내가 누를 일이 아니라 저절로 되는 일: 속 빈 번호 + '아직'(2026-12-09, 남의 앱 한 쪽과 같게)
             + waitCheck(3))
-        + '</ol>' + dueHint(x, ctx.rec);
+        + '</ol>'
+        // 'App not available'·나라·기기 때문에 안 받아지면 앱 페이지에서 이유를 골라 참여를 취소(2026-12-10)
+        + (owe ? '' : `<p class="hint"><a href="${swapHref(x.request_id, 'tester')}&cant=1" class="tlink">${tr('설치가 안 돼요')}<span aria-hidden="true"> →</span></a></p>`)
+        + dueHint(x, ctx.rec);
       const pic = picHead(tr('누를 곳'))
         + (owe ? win(`andmate.app/app?r=${String(x.request_id).slice(0, 8)}`, x.app, '참여하기', 1) : '')
         + win(`play.google.com/apps/testing/${pkg}`, x.app, '테스터 되기', owe ? 2 : 1, owe)
@@ -2412,6 +2416,9 @@
     done: { label: '끝', color: 'var(--text-2)' },
     quit: { label: '그만둠', color: 'var(--faint)' },
   };
+  // 설치가 안 돼요(2026-12-10 사용자 '네, 만들어'): 테스터가 고르는 이유와, 앱 주인 표·참여 화면에 보이는 짧은 이름
+  const CANT_WHY = [['not_available', '‘App not available’이 떠요'], ['country', '내 나라에서는 받을 수 없대요'], ['device', '내 폰과 맞지 않는대요']];
+  const CANT_SHORT = { not_available: '테스트 버전 없음', country: '이 나라에서 안 됨', device: '폰과 안 맞음' };
   const d14 = (n, lime) => `<div class="d14${lime ? ' l' : ''}" aria-hidden="true">${'<i class="f"></i>'.repeat(n)}${'<i></i>'.repeat(14 - n)}</div>`;
   // 출시 비서(2026-12-04 사용자 'C로 만들어', 캔버스 assistc): 앱 하나 = 한 쪽. 위에 출시까지 열 정거장,
   // 끝난 정거장은 ✓ 한 줄로 묶고 지금 정거장만 펼쳐 할 일 번호(1·2·3), 오른쪽은 지금 볼 화면 그림(같은 번호).
@@ -3029,15 +3036,18 @@
     };
     function drawPeople() {
       // 위 '참여한 사람'과 같게 그만둔 사람은 빼고 세고, 있으면 뒤에 따로 적는다(2026-12-03 점검: 13 vs 12)
-      const quitN = ps.filter((p) => p.state === 'quit').length;
-      $('#p-count').textContent = String(ps.length - quitN) + (quitN ? ' ' + tr('· 그만둠 {n}', { n: quitN }) : '');
+      const quitN = ps.filter((p) => p.state === 'quit' && !p.cant).length;
+      const cantN = ps.filter((p) => p.state === 'quit' && p.cant).length; // 설치가 안 돼 취소한 사람(그만둠과 따로)
+      $('#p-count').textContent = String(ps.length - quitN - cantN) + (quitN ? ' ' + tr('· 그만둠 {n}', { n: quitN }) : '')
+        + (cantN ? ' ' + tr('· 설치 안 됨 {n}', { n: cantN }) : '');
       const list = all ? ps : ps.slice(0, SHOW);
       latestVer = ps.filter((p) => p.state !== 'quit' && p.version && verKey(p.version).length)
         .reduce((m, p) => (!m || verCmp(verKey(p.version), verKey(m)) > 0 ? p.version : m), '');
       $('#p-rows').innerHTML = list.length ? list.map((p) => {
-        const st = P_STATE[p.state] || P_STATE.todo;
+        // 설치가 안 돼 취소한 사람은 '설치 안 됨 · 이유'(주황, 앱 주인이 고칠 문제)
+        const st = p.cant ? { label: '설치 안 됨', color: 'var(--amber)' } : P_STATE[p.state] || P_STATE.todo;
         const extra = r && r.status === 'retest' && p.round_days != null && p.state !== 'quit' && p.state !== 'todo';
-        const days = p.state === 'todo'
+        const days = p.state === 'todo' || p.cant
           ? '<span class="dim">—</span>'
           : extra // 추가 테스트 중에는 검토일부터 며칠째인지
           ? `<div style="display:flex;align-items:center;gap:10px">${d14(Math.min(p.round_days, 14))}<span class="mono muted" style="font-size:13px">+${p.round_days}/14</span></div>`
@@ -3046,7 +3056,7 @@
           + `<div role="cell" class="who">${own(p.who)}${p.care ? `<span class="chip care">${tr('챙길 사람')}</span>` : ''}${installMark(p)}${oldMark(p)}${nudgeMark(p)}</div>`
           + `<span role="cell" class="sub">${md(new Date(p.joined_at))}</span>`
           // 설치된 버전(2026-12-05): 폰 앱이 본 버전 이름. 새 버전을 올렸을 때 누가 받았는지 보인다
-          + `<span role="cell" class="pvst"><span class="chip st-${p.state}" style="color:${st.color}">${tr(st.label)}</span>${p.version ? `<span class="mono pver" translate="no" title="${esc(tr('설치된 버전'))}">${esc(vTag(p.version))}</span>` : ''}</span>`
+          + `<span role="cell" class="pvst"><span class="chip st-${p.state}" style="color:${st.color}">${tr(st.label)}</span>${p.cant ? `<span class="pwhy">${tr(CANT_SHORT[p.cant] || '')}</span>` : ''}${p.version ? `<span class="mono pver" translate="no" title="${esc(tr('설치된 버전'))}">${esc(vTag(p.version))}</span>` : ''}</span>`
           + `<div role="cell">${days}</div>`
           + `<span role="cell" style="font-size:14px;color:${p.commented ? 'var(--lime)' : 'var(--dim)'}"><span class="ml">${tr('의견')}</span>${p.commented ? '✓' : '—'}</span>`
           + `<span role="cell" class="rec"><span class="ml">${tr('약속 기록')}</span><span class="rec-v"><span class="rec-k">${tr('14일 채움')}</span> <span class="mono" style="color:var(--text-2)">${p.kept}</span></span>${p.quits ? ` <span class="dim">${tr('· 그만둠 {n}', { n: p.quits })}</span>` : ''}</span>`
@@ -3495,6 +3505,7 @@
       A.open = false;
     }
     else if (demo === 'quit') J.mine = mine({ state: 'quit', days: 3, became_tester_at: ago(6), installed_at: ago(6) });
+    else if (demo === 'cant') J.mine = mine({ state: 'quit', became_tester_at: ago(1), cant: 'country' }); // 설치가 안 돼 취소함
     else if (demo === 'full') A.testers = A.seats;
     else if (demo === 'closed') A.open = false;
     else if (demo === 'owner') { A.mine = true; A.app_id = 'sample'; J = null; }
@@ -3568,9 +3579,62 @@
     }
     // 그만두기(폰 앱과 같이 참여 중·14일 전이면 지금 단계 판 맨 아래 작은 글 → 확인 창)
     // 설치 전이면 왼쪽에 '테스터 된 날'을 같이 둔다
-    const quitRow = (when) => '<i class="qspace" aria-hidden="true"></i><div class="quitrow">'
+    // 테스터 되기 · 설치 단계엔 '설치가 안 돼요'(이유를 골라 참여 취소, 그만둠으로 안 남음)를 그만두기 앞에 둔다(2026-12-10)
+    const quitRow = (when, cant) => '<i class="qspace" aria-hidden="true"></i><div class="quitrow">'
       + (when ? `<span class="qwhen"><span class="label">테스터 된 날</span><span class="mono">${mdDot(when)}</span></span>` : '')
+      + (cant ? `<button type="button" class="tlink" data-do="cant" id="cant-open">${tr('설치가 안 돼요')}</button>` : '')
       + '<button type="button" class="tlink" data-do="quit" id="quit-open">그만두기</button></div>';
+    // 설치가 안 돼요 창: 그룹 계정 먼저 보기 · 이유 셋 · 취소하면 어떻게 되는지 두 줄
+    function openCant() {
+      const M = J && J.mine;
+      if (!M || M.state !== 'todo' || $('.dim-bg')) return;
+      const lines = [
+        tr('참여를 취소해요 · 그만둔 걸로 세지 않아요'),
+        tr('{owner}님에게 이유를 알려요 · 고치면 다시 참여할 수 있어요', { owner: own(A.owner) }),
+      ].concat(J.owe ? [tr('갚을 차례는 {owner}님 다른 앱으로 넘어가요', { owner: own(A.owner) })] : []);
+      const bg = document.createElement('div');
+      bg.className = 'dim-bg';
+      bg.innerHTML = '<section class="panel dialog" role="dialog" aria-modal="true" aria-labelledby="cant-title">'
+        + `<div class="today"><span class="dot" aria-hidden="true"></span>${tr('설치가 안 돼요')}</div>`
+        + `<h2 id="cant-title" style="margin-top:12px;font-size:28px;line-height:38px;font-weight:800;letter-spacing:-0.03em">${tr('{app} 설치가 안 되나요?', { app: own(A.app) })}</h2>`
+        + `<p class="hint">${tr('그룹에 가입한 계정으로 열었는지 먼저 봐요')}${email ? ` · <span class="mono" translate="no">${esc(email)}</span>` : ''}</p>`
+        + `<div class="cant-why" role="radiogroup" aria-label="${esc(tr('어떻게 떠요?'))}">`
+        + CANT_WHY.map(([v, l]) => `<label class="check"><input type="radio" name="cant-why" value="${v}">${tr(l)}</label>`).join('') + '</div>'
+        + `<ul>${lines.map((l) => `<li>${l}</li>`).join('')}</ul>`
+        + '<div style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:12px">'
+        + `<button type="button" class="btn2" data-cant="keep">${tr('돌아가기')}</button><button type="button" class="btn" data-cant="go" disabled>${tr('참여 취소하기')}</button></div></section>`;
+      document.body.appendChild(bg);
+      bg.querySelector('input[name="cant-why"]').focus();
+      const close = () => { bg.remove(); document.removeEventListener('keydown', onKey); const o = $('#cant-open'); if (o) o.focus(); };
+      const onKey = (e) => { if (e.key === 'Escape') close(); };
+      document.addEventListener('keydown', onKey);
+      bg.addEventListener('change', () => { bg.querySelector('[data-cant="go"]').disabled = !bg.querySelector('input[name="cant-why"]:checked'); });
+      let going = false;
+      bg.addEventListener('click', async (e) => {
+        if (e.target === bg) { close(); return; }
+        const b = e.target.closest('[data-cant]');
+        if (!b) return;
+        if (b.dataset.cant === 'keep') { close(); return; }
+        const why = (bg.querySelector('input[name="cant-why"]:checked') || {}).value;
+        if (!why) return;
+        if (!live) { toast(tr('예시 화면이에요')); close(); return; }
+        if (going) return;
+        going = true;
+        b.textContent = tr('취소하는 중…');
+        try {
+          await api.cantInstall(M.participation_id, why);
+          toast(tr('참여를 취소했어요 · {owner}님에게 알렸어요', { owner: A.owner }));
+        } catch (err) {
+          console.warn('참여를 취소하지 못했어요', err);
+          toast(err && err.code === 'P0001' && err.message ? err.message : tr('취소하지 못했어요 · 잠시 뒤 다시 해 주세요'));
+        }
+        close();
+        try { await load(); } catch (err) { console.warn('앱을 다시 불러오지 못했어요', err); }
+        drawAll();
+        const to = document.querySelector('#side:not([hidden])');
+        if (to) { to.setAttribute('tabindex', '-1'); to.focus({ preventScroll: true }); }
+      });
+    }
     function openQuit() {
       const M = J && J.mine;
       if (!M || $('.dim-bg')) return;
@@ -3689,7 +3753,7 @@
           + li(3, `<label class="check"><input type="checkbox" data-do="became">${tr('테스터 되기를 했어요')}</label>`)
           + '</ol>'
           + `<p class="hint ot-hint"><button type="button" class="tlink" data-do="regroup">${tr('페이지가 안 열리면 그룹 가입부터')}</button></p>`
-          + quitRow(null), tr(STEP_WHERE[3])];
+          + quitRow(null, true), tr(STEP_WHERE[3])];
       }
       if (cur === 4) {
         const days = Math.min(M.days || 0, 14);
@@ -3700,7 +3764,7 @@
           + liWait(3, tr('설치 확인'), tr('안드메이트 폰 앱을 열면 바로 확인돼요 · 안 열어도 몇 시간 안에 저절로 돼요'), getApp('btn2 sm ot-get'))
           + '</ol>'
           + `<p class="hint ot-hint">${tr('스토어에서 안 보이면')} ${extA(playTest(pkg), '테스트 페이지', 'tlink')} · ${extA(GROUP_PAGE, '그룹 가입', 'tlink')}</p>`
-          + quitRow(null), `<span class="mono">${days}/14</span> · ${tr('{d} 끝', { d: mdDot(endOf(M)) })}`];
+          + quitRow(null, true), `<span class="mono">${days}/14</span> · ${tr('{d} 끝', { d: mdDot(endOf(M)) })}`];
       }
       // 05 14일 유지 · 06 지워도 돼요: 그대로 두기 · 한 줄 의견(선택) · '지워도 돼요' 기다리기
       const done = cur === 6;
@@ -3834,6 +3898,15 @@
           + `<p class="hint">${tr(A.open ? '내 앱이에요 · 이 주소를 보내 테스터를 모아요' : '내 앱이에요 · 지금은 모집 중이 아니에요')}</p>`, false];
       }
       const M = J && J.mine;
+      // 설치가 안 돼 취소한 앱: 이유와 다시 참여(앱 주인이 고쳤으면, 서버가 옛 줄을 지우고 새로 넣는다)
+      if (M && M.state === 'quit' && M.cant) {
+        const again = A.open && (J.owe || (!A.paused && A.testers < A.seats));
+        return [`<div class="label">${tr('내 참여')}</div><h2 class="h3">${tr('설치가 안 돼 참여를 취소했어요')}</h2>`
+          + `<p class="ptext">${tr(CANT_SHORT[M.cant] || '')} · ${tr('그만둔 걸로 세지 않아요')}</p>`
+          + (again ? `<button type="button" class="btn" data-do="join">${tr('다시 참여하기')}<span aria-hidden="true">→</span></button>`
+            + `<p class="hint">${tr('앱 주인이 고쳤으면 다시 참여해요')}</p>` : '')
+          + browseBtn, false];
+      }
       if (M && M.state === 'quit') {
         return ['<div class="label">내 참여</div><h2 class="h3">이 앱 테스트는 그만뒀어요</h2>'
           + '<p class="ptext">그만둔 앱은 다시 참여할 수 없어요. 다른 앱을 둘러봐 주세요.</p>' + browseBtn, false];
@@ -3954,6 +4027,7 @@
         return;
       }
       if (b && b.dataset.do === 'quit') { openQuit(); return; }
+      if (b && b.dataset.do === 'cant') { openCant(); return; }
       if (b) act(b.dataset.do, b);
     });
     $('main').addEventListener('change', (e) => {
@@ -3967,6 +4041,8 @@
     });
     try { await load(); } catch (err) { console.warn('앱을 불러오지 못했어요', err); toast(tr('앱을 불러오지 못했어요')); A = null; }
     drawAll();
+    // 오늘 할 일의 '설치가 안 돼요'로 왔으면 바로 창을 연다(설치 전일 때만)
+    if (q.get('cant') === '1' && J && J.mine && J.mine.state === 'todo') openCant();
     // 다른 앱 셋(모자란 순)
     try {
       // 내 앱 카드는 출시 진행으로 가게 내 앱 목록도 같이 읽는다(2026-12-05 실제 계정 점검: 앱 상세에서는 내 앱이 남의 앱처럼 보였다)
