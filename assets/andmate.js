@@ -2449,8 +2449,8 @@
     quit: { label: '그만둠', color: 'var(--faint)' },
   };
   // 설치가 안 돼요(2026-12-10 사용자 '네, 만들어'): 테스터가 고르는 이유와, 앱 주인 표·참여 화면에 보이는 짧은 이름
-  const CANT_WHY = [['not_available', '‘App not available’이 떠요'], ['country', '내 나라에서는 받을 수 없대요'], ['device', '내 폰과 맞지 않는대요']];
-  const CANT_SHORT = { not_available: '테스트 버전 없음', country: '이 나라에서 안 됨', device: '폰과 안 맞음' };
+  const CANT_WHY = [['not_available', '‘App not available’이 떠요'], ['not_found', '‘항목을 찾을 수 없습니다’가 떠요'], ['country', '내 나라에서는 받을 수 없대요'], ['device', '내 폰과 맞지 않는대요']];
+  const CANT_SHORT = { not_available: '테스트 버전 없음', not_found: '항목을 찾을 수 없음', country: '이 나라에서 안 됨', device: '폰과 안 맞음' };
   const d14 = (n, lime) => `<div class="d14${lime ? ' l' : ''}" aria-hidden="true">${'<i class="f"></i>'.repeat(n)}${'<i></i>'.repeat(14 - n)}</div>`;
   // 출시 비서(2026-12-04 사용자 'C로 만들어', 캔버스 assistc): 앱 하나 = 한 쪽. 위에 출시까지 열 정거장,
   // 끝난 정거장은 ✓ 한 줄로 묶고 지금 정거장만 펼쳐 할 일 번호(1·2·3), 오른쪽은 지금 볼 화면 그림(같은 번호).
@@ -3616,7 +3616,8 @@
       + (when ? `<span class="qwhen"><span class="label">테스터 된 날</span><span class="mono">${mdDot(when)}</span></span>` : '')
       + (cant ? `<button type="button" class="tlink" data-do="cant" id="cant-open">${tr('설치가 안 돼요')}</button>` : '')
       + '<button type="button" class="tlink" data-do="quit" id="quit-open">그만두기</button></div>';
-    // 설치가 안 돼요 창: 그룹 계정 먼저 보기 · 이유 셋 · 취소하면 어떻게 되는지 두 줄
+    // 설치가 안 돼요 창: 그룹 계정 먼저 보기 · 이유 넷 · 취소하면 어떻게 되는지 두 줄
+    // '항목을 찾을 수 없습니다'를 고르면 플레이 스토어 앱 계정·막 테스터가 된 때를 한 줄 더 보인다(2026-12-10)
     function openCant() {
       const M = J && J.mine;
       if (!M || M.state !== 'todo' || $('.dim-bg')) return;
@@ -3632,6 +3633,7 @@
         + `<p class="hint">${tr('그룹에 가입한 계정으로 열었는지 먼저 봐요')}${email ? ` · <span class="mono" translate="no">${esc(email)}</span>` : ''}</p>`
         + `<div class="cant-why" role="radiogroup" aria-label="${esc(tr('어떻게 떠요?'))}">`
         + CANT_WHY.map(([v, l]) => `<label class="check"><input type="radio" name="cant-why" value="${v}">${tr(l)}</label>`).join('') + '</div>'
+        + `<p class="hint" id="cant-nf" hidden>${tr('플레이 스토어 앱도 그 계정인지 봐요 · 테스터 되기를 막 눌렀다면 조금 뒤 다시 열어요')}</p>`
         + `<ul>${lines.map((l) => `<li>${l}</li>`).join('')}</ul>`
         + '<div style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:12px">'
         + `<button type="button" class="btn2" data-cant="keep">${tr('돌아가기')}</button><button type="button" class="btn" data-cant="go" disabled>${tr('참여 취소하기')}</button></div></section>`;
@@ -3640,7 +3642,11 @@
       const close = () => { bg.remove(); document.removeEventListener('keydown', onKey); const o = $('#cant-open'); if (o) o.focus(); };
       const onKey = (e) => { if (e.key === 'Escape') close(); };
       document.addEventListener('keydown', onKey);
-      bg.addEventListener('change', () => { bg.querySelector('[data-cant="go"]').disabled = !bg.querySelector('input[name="cant-why"]:checked'); });
+      bg.addEventListener('change', () => {
+        const on = bg.querySelector('input[name="cant-why"]:checked');
+        bg.querySelector('[data-cant="go"]').disabled = !on;
+        bg.querySelector('#cant-nf').hidden = !(on && on.value === 'not_found');
+      });
       let going = false;
       bg.addEventListener('click', async (e) => {
         if (e.target === bg) { close(); return; }
