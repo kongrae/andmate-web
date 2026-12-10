@@ -28,9 +28,10 @@ window.ANDMATE = {
 
   // 품앗이 · 갚을(내가 테스트해 줄 차례) · 받을(내 다음 앱을 해 줄 사람) · 갚는 중
   poomasi: {
-    owe: [{ who: '나무', app: '독서 타이머', request_id: 's7' }],
+    // 갚을 차례에는 갚을 시계(2026-12-10): 그 사람이 내 앱을 설치하고 2일 안. due_at이 지나면 late
+    owe: [{ who: '나무', app: '독서 타이머', request_id: 's7', due_at: new Date(Date.now() + 1.21 * 86400000).toISOString(), late: false }],
     receive: [{ who: '윤슬' }, { who: '새벽' }],
-    repaying: [{ who: '별', app: '영수증 정리', days: 3, request_id: 's8' }],
+    repaying: [{ who: '별', app: '영수증 정리', days: 3, request_id: 's8', state: 'keeping' }],
     // 해 준 테스트(14일 채운 것, app_record finished) · 약속 기록
     kept: 3, quit: 0,
     finished: [
@@ -99,15 +100,17 @@ window.ANDMATE = {
     app: { id: 'sample', name: '물 한 잔', package_name: 'kr.sample.water' },
     request: { id: 'sample', status: 'recruiting', seats: 20, keep_open: false, started_at: '2026-11-24T10:00:00+09:00', applied_at: null, testers: 12, done: 0, ready_on: '2026-12-14T10:00:00+09:00' },
     participants: [
-      { who: '나무', joined_at: '2026-11-24T10:00:00+09:00', state: 'keeping', days: 6, commented: true, care: false, kept: 12, quits: 0, version: '1.2.0' },
-      { who: '바다', joined_at: '2026-11-25T10:00:00+09:00', state: 'keeping', days: 6, commented: true, care: false, kept: 8, quits: 0, version: '1.2.0' },
+      // swap: 맞품앗이(2026-12-10 갚을 시계) — due 내 차례(swap_at까지) · late 밀림 · done 갚음 · 없으면 갚을 것 없음
+      { who: '나무', joined_at: '2026-11-24T10:00:00+09:00', state: 'keeping', days: 6, commented: true, care: false, kept: 12, quits: 0, version: '1.2.0',
+        swap: 'due', swap_at: new Date(Date.now() + 1.21 * 86400000).toISOString(), swap_req: 's7', swap_joined: false },
+      { who: '바다', joined_at: '2026-11-25T10:00:00+09:00', state: 'keeping', days: 6, commented: true, care: false, kept: 8, quits: 0, version: '1.2.0', swap: 'done' },
       { who: '해', joined_at: '2026-11-26T10:00:00+09:00', state: 'keeping', days: 5, commented: false, care: false, kept: 3, quits: 1, install: 'self' },
-      { who: '구름', joined_at: '2026-11-27T10:00:00+09:00', state: 'keeping', days: 4, commented: true, care: false, kept: 5, quits: 0, install: 'missing', missing_at: '2026-12-02T09:00:00+09:00' },
+      { who: '구름', joined_at: '2026-11-27T10:00:00+09:00', state: 'keeping', days: 4, commented: true, care: false, kept: 5, quits: 0, install: 'missing', missing_at: '2026-12-02T09:00:00+09:00', swap: 'done' },
       { who: '달', joined_at: '2026-11-27T11:00:00+09:00', state: 'todo', days: 0, commented: false, care: true, kept: 0, quits: 0, id: 'demo-dal' },
-      { who: '하람', joined_at: '2026-11-28T10:00:00+09:00', state: 'keeping', days: 3, commented: false, care: false, kept: 9, quits: 0, version: '1.1.0', emulator: true },
+      { who: '하람', joined_at: '2026-11-28T10:00:00+09:00', state: 'keeping', days: 3, commented: false, care: false, kept: 9, quits: 0, version: '1.1.0', emulator: true, swap: 'done' },
       { who: '윤슬', joined_at: '2026-11-29T10:00:00+09:00', state: 'keeping', days: 2, commented: false, care: false, kept: 2, quits: 0, version: '1.2.0' },
       { who: '새벽', joined_at: '2026-11-30T09:00:00+09:00', state: 'todo', days: 0, commented: false, care: false, kept: 1, quits: 0, blocked_at: '2026-12-01T10:20:00+09:00' },
-      { who: '이슬', joined_at: '2026-11-30T10:00:00+09:00', state: 'keeping', days: 1, commented: false, care: false, kept: 6, quits: 0 },
+      { who: '이슬', joined_at: '2026-11-30T10:00:00+09:00', state: 'keeping', days: 1, commented: false, care: false, kept: 6, quits: 0, swap: 'done' },
       { who: '노을', joined_at: '2026-11-30T11:00:00+09:00', state: 'keeping', days: 1, commented: false, care: false, kept: 4, quits: 0 },
       { who: '다래', joined_at: '2026-11-30T12:00:00+09:00', state: 'keeping', days: 1, commented: false, care: false, kept: 7, quits: 0 },
       { who: '소라', joined_at: '2026-11-30T13:00:00+09:00', state: 'todo', days: 0, commented: false, care: false, kept: 2, quits: 0 },
@@ -152,20 +155,20 @@ window.ANDMATE = {
       request_id: 's3', app: '오늘 뭐 먹지', owner: '가을', seats: 20, testers: 5, started_at: '2026-11-28T10:00:00+09:00',
       intro: '점심 메뉴가 고민될 때 버튼 한 번으로 골라 주는 앱이에요. 회사 근처 식당을 저장해 두고 룰렛처럼 돌려요.',
       note: '점심 한 번 돌려 보고, 고르기 어려웠던 점을 한 줄로 남겨 주세요.',
-      open: true, mine: false, app_id: null, installed: 3, kept: 6, quit: 0, received: 7, repaid: 5,
+      open: true, mine: false, app_id: null, installed: 3, kept: 6, quit: 0, received: 7, repaid: 5, late: 0,
     },
     // 갚을 품앗이(나무)·갚는 중(별) 앱. 내 앱 품앗이 판과 테스터 모으기에서 누르면 온다.
     s7: {
       request_id: 's7', app: '독서 타이머', owner: '나무', seats: 20, testers: 9, started_at: '2026-11-26T10:00:00+09:00',
       intro: '읽은 쪽수와 시간을 재서 하루 독서량을 막대로 보여 주는 앱이에요.',
       note: '책 한 권을 등록하고 10분만 재 봐 주세요.',
-      open: true, mine: false, app_id: null, kept: 5, quit: 0, received: 4, repaid: 4,
+      open: true, mine: false, app_id: null, kept: 5, quit: 0, received: 4, repaid: 4, late: 0,
     },
     s8: {
       request_id: 's8', app: '영수증 정리', owner: '별', seats: 15, testers: 13, started_at: '2026-11-29T10:00:00+09:00',
       intro: '영수증 사진을 찍으면 날짜와 금액을 읽어 달마다 모아 주는 앱이에요.',
       note: '영수증 한 장만 찍어 보고, 잘못 읽은 곳이 있으면 알려 주세요.',
-      open: true, mine: false, app_id: null, kept: 2, quit: 0, received: 3, repaid: 1,
+      open: true, mine: false, app_id: null, kept: 2, quit: 0, received: 3, repaid: 1, late: 0,
     },
   },
 

@@ -355,6 +355,23 @@ h1, h2, p { margin: 0; }
 .prow.pm-bar { margin-top: 6px; }
 .pm-none { font-size: 14px; }
 .pm-names { min-width: 0; font-weight: 700; }
+/* 품앗이 판 숫자 칸(2026-12-10, 폰 내 기록과 같은 말): 누르는 칸이라 테두리, 고른 칸은 라임 밑줄(지금 메뉴처럼).
+   갚을 차례 수는 있으면 라임(할 일), 밀린 것이 있으면 주황(문제) */
+.pm-tiles { margin-top: 16px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); }
+.pm-tile { min-width: 0; padding: 14px 16px 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; border: 0; border-bottom: 2px solid transparent; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.pm-tile + .pm-tile { border-left: 1px solid var(--line); }
+.pm-tile b { font-size: 28px; line-height: 34px; font-weight: 700; }
+.pm-tile span { font-size: 13px; line-height: 18px; color: var(--muted); }
+.pm-tile.due b { color: var(--lime); }
+.pm-tile.late b { color: var(--amber); }
+.pm-tile.on { border-bottom-color: var(--lime); }
+.pm-tile.on span, .pm-tile:hover span { color: var(--text); }
+.pm-list { margin-top: 4px; }
+@media (max-width: 640px) {
+  .pm-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pm-tile:nth-child(3) { border-left: 0; }
+  .pm-tile:nth-child(n+3) { border-top: 1px solid var(--line); }
+}
 .qr { margin-top: 14px; display: flex; gap: 14px; align-items: center; }
 .qr p { font-size: 14px; line-height: 22px; color: var(--muted); }
 .qr .qr-what { color: var(--text); font-weight: 600; }
@@ -519,7 +536,9 @@ h1, h2, p { margin: 0; }
 .pstat b { display: block; margin-top: 6px; font-size: 34px; line-height: 40px; font-weight: 600; letter-spacing: -0.03em; }
 .pstat small { margin-left: 4px; font-family: var(--sans); font-size: 15px; font-weight: 500; color: var(--muted); }
 /* 줄마다 따로 그리는 그리드라 칸 너비가 글에 따라 달라지지 않게 고정(며칠째 칸은 막대+숫자 180px) */
-.ptr { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) minmax(180px, 1.6fr) minmax(0, .7fr) minmax(0, 1.7fr); column-gap: 16px; align-items: center; }
+.ptr { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .9fr) minmax(0, 1fr) minmax(160px, 1.5fr) minmax(0, .5fr) minmax(0, 1.5fr) minmax(0, 1.3fr); column-gap: 16px; align-items: center; }
+.ptr .swap { font-size: 14px; line-height: 20px; } /* 맞품앗이 칸(2026-12-10): 내 차례는 라임 링크, 밀림은 주황 링크 */
+.ptr .swap a { white-space: nowrap; }
 .ptr.row { min-height: 65px; border-bottom: 1px solid var(--line-soft); font-size: 15px; line-height: 22px; }
 .ptr.row.off { opacity: .55; }
 .ptr .who { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-weight: 700; }
@@ -1256,6 +1275,11 @@ button.rg-row:not(:disabled):hover .rg-t { color: var(--lime); } /* 누르는 �
 .as-two .btn, .as-two .btn2 { height: 44px; padding: 0 16px; font-size: 14px; }
 .as-two .armed { border-color: var(--lime); color: var(--lime); }
 .as-owe { margin-top: 10px; }
+/* 06·07 판 맨 위 밀린 갚기(2026-12-10): 주황 한 줄 + 갚을 사람 줄 */
+.as-late { margin-bottom: 20px; padding-bottom: 6px; border-bottom: 1px solid var(--line-soft); font-size: 14px; line-height: 20px; }
+.as-late > b { margin-right: 10px; font-size: 15px; }
+.as-late > span { color: var(--muted); }
+.as-late .as-owe { margin-top: 6px; }
 .as-owe .row { display: flex; align-items: center; gap: 12px; min-height: 44px; border-top: 1px solid var(--line-soft); font-size: 14px; line-height: 20px; }
 .as-owe .row:first-child { border-top: 0; }
 .as-owe .row a { margin-left: auto; font-weight: 700; white-space: nowrap; }
