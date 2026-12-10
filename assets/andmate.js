@@ -3470,6 +3470,12 @@
     else if (demo === 'tester') J.mine = mine({});
     else if (demo === 'install') J.mine = mine({ became_tester_at: ago(0) });
     else if (demo === 'days') J.mine = mine({ state: 'keeping', days: 5, became_tester_at: ago(5), installed_at: ago(5) });
+    // 이어서 갚기(2026-12-10): 방금 설치를 확인했고 다음 갚을 차례가 남은 때(next) · 밀린 때(nextlate)
+    else if (demo === 'next' || demo === 'nextlate') {
+      J.mine = mine({ state: 'keeping', days: 0, is_repay: true, became_tester_at: ago(0), installed_at: ago(0) });
+      J.next_owe = { request_id: 's7', app: '독서 타이머', owner: '나무', joined: false, icon_path: null,
+        due_at: demo === 'next' ? new Date(Date.now() + 1.21 * 86400000).toISOString() : ago(0.1), late: demo === 'nextlate' };
+    }
     else if (demo === 'done') { // 14일 다 채우고 심사도 통과(이제 지워도 돼요)
       J.mine = mine({ state: 'done', days: 14, became_tester_at: ago(15), installed_at: ago(15), comment: '룰렛이 빨라서 좋아요' });
       Object.assign(J, { stop: 10, applied_at: ago(6), decided_at: ago(1) });
@@ -3759,6 +3765,17 @@
         + '<div class="as-sk" style="margin-top:22px"><i style="width:72%"></i><i style="width:54%"></i></div></div></div>'
         + appNowHtml(3);
     }
+    // 이어서 갚기(2026-12-10 사용자 '이어서 갚기 만들기'): 설치를 확인한 뒤(05·06)엔 이 앱은 두기만 하면 되니,
+    // 지금 판 바로 아래에 다음 갚을 차례 하나(app_join_info의 next_owe: 밀린 것 → 남은 때가 짧은 것)와 그 앱으로 가는 단추
+    function nextOwe(cur) {
+      const N = !out && J && J.next_owe;
+      if (!N || cur < 5) return '';
+      return `<section class="panel ot-next rise" style="animation-delay:.08s" aria-label="${esc(tr('다음 갚을 차례'))}">`
+        + `<div class="ot-next-h"><span class="label">${tr('다음 갚을 차례')}</span>${N.due_at ? `<span class="ot-next-d">${dueBit(N)}</span>` : ''}</div>`
+        + `<div class="ot-next-r"><span class="tile" aria-hidden="true" translate="no">${tileOf(N.app, N.icon_path)}</span>`
+        + `<div class="grow"><b translate="no">${esc(N.app)}</b><span>${tr('{owner}님 앱', { owner: own(N.owner) })}</span></div>`
+        + `<a href="${swapHref(N.request_id, N.joined ? 'install' : 'owe')}" class="btn sm">${tr(N.joined ? '설치하러 가기' : '갚으러 가기')}<span aria-hidden="true">→</span></a></div></section>`;
+    }
     function drawFlow(cur) {
       const M = J && J.mine;
       const free = cur === 6 && freeNow();
@@ -3799,6 +3816,7 @@
       $('#ot-rail').innerHTML = `<section class="panel rg-step now rise" style="animation-delay:.05s" aria-label="${esc(tr(STEP[cur]))}">`
         + `<div class="rg-row">${stepMk('now')}<b class="rg-t">${tr(STEP[cur])}</b><span class="rg-sum">${nowSum}</span></div>`
         + `<div class="rg-body">${body}</div></section>`
+        + nextOwe(cur)
         + grp(cur + 1, 6, true) + grp(1, cur - 1, false);
       $('#ot-pic').innerHTML = picHtml(cur);
     }
