@@ -3113,7 +3113,7 @@
       $('#ut-cards').innerHTML = us.map((u, k) => utCard(u, k)).join('');
       $('#ut-list').hidden = false;
     });
-    let sort = 'lack';
+    let sort = 'new'; // 기본은 새로 올라온 순(2026-12-10 사용자 '새로 올라온 순이 기본값이 좋을 듯', 전에는 모자란 순)
     function draw() {
       const list = [...rows].sort(sort === 'new'
         ? (a, b) => new Date(b.started_at) - new Date(a.started_at)
