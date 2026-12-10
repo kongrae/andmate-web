@@ -983,7 +983,7 @@
         return {
           ...base, where: tr('테스트 페이지'),
           // 갚을 품앗이가 남았으면 확인해도 바로 시작하지 않는다(서버 _start_waiting, 2026-12-07 전수 점검)
-          body: `<ol class="rg-ol">${items.join('')}</ol><p class="hint" style="margin-top:14px">${tr(gated ? '확인해도 갚을 앱을 설치한 뒤 시작돼요' : '확인하면 바로 모집이 시작돼요')}</p>`,
+          body: `<ol class="rg-ol">${items.join('')}</ol>${notShown()}<p class="hint" style="margin-top:14px">${tr(gated ? '확인해도 갚을 앱을 설치한 뒤 시작돼요' : '확인하면 바로 모집이 시작돼요')}</p>`,
           pic: !group ? picGroup(1) : picHead(tr('내 테스트 페이지에서는 여기예요'), extA(playTest(a.pkg), '테스트 페이지 열기', 'lime', 'page')) + picTestPage(a.name, a.pkg, pinOpen, pinCheck),
         };
       }
@@ -1471,6 +1471,9 @@
   // 그룹 주소 넣기는 본인 체크라 실제로 넣었는지 모른다. 앱 주인도 서비스 그룹에 가입하면 내 테스트 페이지를 열어 볼 수 있으니,
   // '테스터 되기'가 보이는 걸 확인한 앱만 모집을 시작한다(서버 mark_page_ok). 그룹·테스트 페이지를 열기 전엔 체크를 잠근다.
   const PAGE_OPENED = 'andmate-page-opened'; // 테스트 페이지를 연 앱의 패키지명
+  // '테스터 되기'가 안 보일 때 볼 것(2026-12-10 멈춘 앱 셋 점검: 하나는 하루가 지나도 테스트 페이지가 'App not available'이었다).
+  // 앱 등록 03(register.html에 같은 글) · 오늘 · 출시 진행 05 · 테스터 모으기에서 확인 전일 때만
+  const notShown = () => `<details class="warn1"><summary>${tr("'테스터 되기'가 안 보이면")}<b>${tr('자세히 ›')}</b></summary><p>${tr('플레이 검토 중이면 보통 하루, 길면 7일 걸려요 · 나중에 확인해도 돼요. 오래 안 보이면 플레이 콘솔 비공개 테스트 ‘테스터’에 안드메이트 그룹이 있는지, 그룹에 가입한 계정으로 열었는지 봐요.')}</p></details>`;
   const vurl = (pkg) => `<div class="vurl mono" translate="no">play.google.com/apps/testing/${esc(pkg)}</div>`;
   // 잠긴 동안은 옆에 왜 잠겼는지 작게 적는다(2026-12-04 점검 12번: 이미 가입한 사람이 체크부터 누르려다 멈췄다). 풀리면 CSS가 숨긴다
   const lockedCheck = (open, key, text) => `<label class="check${open ? '' : ' off'}"><input type="checkbox" data-do="${key}"${open ? '' : ' disabled'}>${text}`
@@ -1988,6 +1991,7 @@
           + `<a href="${playTest(pkg)}" target="_blank" rel="noopener" class="btn2" data-open="page">테스트 페이지 열기<span aria-hidden="true">↗</span></a></div>`
           + `<div class="vact" style="margin-top:16px">${lockedCheck(sessionStorage.getItem(PAGE_OPENED) === pkg, 'vpage', "'테스터 되기'가 보여요")}</div>`
         : say + `<ol class="steps4">${verifyRows({ group, pageOk: false, pkg })}</ol>`; // 그룹 가입 전이면 두 줄로
+      $('#verify-body').insertAdjacentHTML('beforeend', notShown());
     }
     const vp = $('#verify-panel');
     vp.addEventListener('click', (e) => verifyOpen(e, vp, app.package_name));
@@ -2598,7 +2602,7 @@
       } else if (!pageOk) {
         after = `<p class="hint" style="margin-top:14px">${tr('확인하면 바로 모집이 시작돼요')}</p>`;
       }
-      const body = `<ol class="rg-ol">${items.join('')}</ol>${after}`;
+      const body = `<ol class="rg-ol">${items.join('')}</ol>${pageOk ? '' : notShown()}${after}`;
       // 그림: 그룹 가입 전이면 그룹 페이지, 아니면 내 테스트 페이지 + 테스터에게 보이는 카드
       let pic;
       if (!pageOk && !group) {
