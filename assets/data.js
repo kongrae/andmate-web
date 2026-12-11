@@ -35,7 +35,7 @@ window.ANDMATE = {
     // 해 준 테스트(14일 채운 것, app_record finished) · 약속 기록
     kept: 3, quit: 0,
     finished: [
-      { app: '출근 알람', owner: '바다', done_at: new Date(Date.now() - 2 * 86400000).toISOString(), request_id: 's4', free: true },
+      { app: '출근 알람', owner: '바다', done_at: new Date(Date.now() - 2 * 86400000).toISOString(), request_id: 's4', free: true, launched: true, package_name: 'kr.sample.alarm' },
       { app: '물 마시기', owner: '구름', done_at: new Date(Date.now() - 9 * 86400000).toISOString(), request_id: 's5', free: true },
       { app: '하루 한 컷', owner: '솔', done_at: new Date(Date.now() - 15 * 86400000).toISOString(), request_id: 's6', free: false },
     ],

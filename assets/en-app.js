@@ -45,6 +45,21 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   "나머지 {n}개 보기": "See {n} more",
   "{owner}님 답장": "Reply from {owner}",
   "내 답장 · 참고": "My replies · for reference",
+  // ---------- 남은 작은 기능(2026-12-11): 이 앱 신고 · 해 준 테스트 출시 표시 ----------
+  "이 앱 신고": "Report this app",
+  "{app} 신고": "Report {app}",
+  "운영자에게만 가요 · 앱 주인에게는 알리지 않아요": "Only the AndMate team sees this · The owner isn't told",
+  "신고 이유": "Reason",
+  "광고·도배": "Spam or ads",
+  "불쾌한 내용": "Offensive content",
+  "남의 앱·가짜": "Not their app or fake",
+  "자세히": "Details",
+  "자세히 적기 · 선택": "Add details · optional",
+  "신고하기": "Report",
+  "보내는 중…": "Sending…",
+  "신고를 받았어요 · 살펴볼게요": "Thanks. We'll take a look",
+  "신고하지 못했어요 · 잠시 뒤 다시 해 주세요": "Couldn't send the report · Please try again soon",
+  "그중 <b class=\"mono\">{n}</b>개가 출시했어요": "<b class=\"mono\">{n}</b> of them launched",
   // ---------- 이어서 갚기(2026-12-10 사용자 '이어서 갚기 만들기'): 앱 상세 05·06 아래 다음 갚을 차례 ----------
   "다음 갚을 차례": "Next to test back",
   // ---------- 갚을 시계(2026-12-10 사용자 '네, 추천대로'): 남은 때 · 밀림 · 모집 멈춤 · 맞품앗이 칸 · 품앗이 숫자 칸 ----------

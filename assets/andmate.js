@@ -462,6 +462,8 @@
     joinUpdate: (testId) => run(sb.rpc('join_update', { p_test: testId })),
     quitUpdate: (joinId) => run(sb.rpc('quit_update', { p_join: joinId })),
     commentUpdate: (joinId, text) => run(sb.rpc('comment_update', { p_join: joinId, p_text: text })),
+    reportApp: (requestId, why, note) => run(sb.rpc('report_request', { p_request: requestId, p_reason: why, ...(note ? { p_body: note } : {}) })), // 이 앱 신고(운영자 문의함으로, 2026-12-11 웹에도)
+    replyUpdate: (joinId, text) => run(sb.rpc('reply_update', { p_join: joinId, p_text: text })), // 앱 주인: 업데이트 테스트 의견에 답장 한 줄(빈 글이면 지움, 2026-12-11)
     sendInquiry: (topic, body, shot) => run(sb.rpc('send_inquiry', { p_topic: topic, p_body: body, p_shot: shot })),
     // 문의 답(2026-12-10): 운영자가 답하거나 답 없이 닫음(null) · 내 문의 · 본 답 적기 · 머리 메뉴 숫자 · 운영자가 문의 사진 열기
     answerInquiry: (id, answer) => run(sb.rpc('answer_inquiry', { p_inquiry: id, p_answer: answer })),
@@ -1568,14 +1570,18 @@
       receive: () => (receive.length
         ? receive.map((x) => `<div class="prow"><b>${own(x.who)}${x.count > 1 ? ` <span class="mono dim">×${x.count}</span>` : ''}</b><span class="muted">${tr('내 다음 앱')}</span></div>`).join('')
         : none('받을 차례가 없어요')),
-      kept: () => fin.slice(0, 5).map((f) => `<div class="prow"><span class="pm-who"><b translate="no">${esc(f.app)}</b><span class="dim">${own(f.owner)}</span></span>`
-          + `<span class="pm-st muted"><span class="mono">${mdDot(new Date(f.done_at))}</span> ✓</span></div>`).join('')
-        + (fin.length > 5 ? `<div class="prow"><span class="dim pm-none">${tr('그 밖에 {n}개', { n: keptN - 5 })}</span></div>` : '')
+      // 해 준 테스트(2026-12-11 사용자 '남은 작은 기능'): 그 앱이 스토어에 출시했으면 '출시 ↗'(플레이 스토어), 다섯 넘으면 '나머지 n개 보기'(서버는 최근 20개)
+      kept: () => (fin.some((f) => f.launched) ? `<div class="prow"><span class="muted pm-none">${tr('그중 <b class="mono">{n}</b>개가 출시했어요', { n: fin.filter((f) => f.launched).length })}</span></div>` : '')
+        + (pmAll ? fin : fin.slice(0, 5)).map((f) => `<div class="prow"><span class="pm-who"><b translate="no">${esc(f.app)}</b><span class="dim">${own(f.owner)}</span></span>`
+          + `<span class="pm-st muted">${f.launched && f.package_name ? extA(playStore(f.package_name), trc('출시', 'rec'), 'tlink pm-out') + ' · ' : ''}<span class="mono">${mdDot(new Date(f.done_at))}</span> ✓</span></div>`).join('')
+        + (fin.length > 5 ? `<div class="prow"><button type="button" class="tlink pm-none" data-pm-all>${pmAll ? tr('접기') : tr('나머지 {n}개 보기', { n: fin.length - 5 })}</button></div>` : '')
+        + (pmAll && keptN > fin.length ? `<div class="prow"><span class="dim pm-none">${tr('그 밖에 {n}개', { n: keptN - fin.length })}</span></div>` : '')
         + (fin.length ? '' : none('14일을 채우면 여기에 쌓여요'))
         + (P.quit ? `<div class="prow"><span class="dim pm-none">${tr('중간에 그만둔 테스트 {n}개', { n: P.quit })}</span></div>` : ''),
     };
     const pmTiles = [['owe', '갚을 차례', oweN], ['repaying', '갚는 중', repaying.length], ['receive', '받을 차례', receive.length], ['kept', '해 준 테스트', keptN]];
     let pmOn = (pmTiles.find(([, , n]) => n > 0) || pmTiles[0])[0];
+    let pmAll = false; // 해 준 테스트 모두 보기
     const oweTone = owes.some((o) => o.late) ? ' late' : oweN ? ' due' : '';
     function drawPm() {
       $('#poomasi').innerHTML = '<div class="pm-top"><h2 class="ptitle">품앗이</h2></div>'
@@ -1587,6 +1593,13 @@
     }
     drawPm();
     $('#poomasi').addEventListener('click', (e) => {
+      if (e.target.closest('[data-pm-all]')) {
+        pmAll = !pmAll;
+        drawPm();
+        const nb = $('#poomasi [data-pm-all]');
+        if (nb) nb.focus();
+        return;
+      }
       const b = e.target.closest('[data-pm]');
       if (!b || b.dataset.pm === pmOn) return;
       pmOn = b.dataset.pm;
@@ -2551,6 +2564,8 @@
     quit: { label: '그만둠', color: 'var(--faint)' },
   };
   // 설치가 안 돼요(2026-12-10 사용자 '네, 만들어'): 테스터가 고르는 이유와, 앱 주인 표·참여 화면에 보이는 짧은 이름
+  // 이 앱 신고 이유(서버 report_request: spam · bad · fake · other, 폰 ReportSheet와 같은 말)
+  const REPORT_WHY = [['spam', '광고·도배'], ['bad', '불쾌한 내용'], ['fake', '남의 앱·가짜'], ['other', '그 밖에']];
   const CANT_WHY = [['not_available', '‘App not available’이 떠요'], ['not_found', '‘항목을 찾을 수 없습니다’가 떠요'], ['country', '내 나라에서는 받을 수 없대요'], ['device', '내 폰과 맞지 않는대요'], ['other', '그 밖에']];
   const CANT_SHORT = { not_available: '테스트 버전 없음', not_found: '항목을 찾을 수 없음', country: '이 나라에서 안 됨', device: '폰과 안 맞음', other: '그 밖에' };
   const d14 = (n, lime) => `<div class="d14${lime ? ' l' : ''}" aria-hidden="true">${'<i class="f"></i>'.repeat(n)}${'<i></i>'.repeat(14 - n)}</div>`;
@@ -2586,10 +2601,10 @@
       U.open = { id: 's-u1', version_name: '1.3.0', note: '', seats: 5, started_at: null, created_at: ago(0), joins: [] };
     } else if (mode === 'open') {
       U.open = { id: 'u1', version_name: '1.3.0', note: '새로 바꾼 설정 화면을 봐 주세요', seats: 5, started_at: ago(4), created_at: ago(4), joins: [
-        { who: '나무', state: 'done', days: 3, version: '1.3.0', comment: '설정이 한눈에 보여요. 글씨만 조금 키워 주세요', is_repay: false, joined_at: ago(4) },
-        { who: '별', state: 'using', days: 3, version: '1.3.0', comment: null, is_repay: true, joined_at: ago(4) },
-        { who: '노을', state: 'using', days: 1, version: '1.3.1', comment: null, is_repay: false, joined_at: ago(2) },
-        { who: '루나', state: 'todo', days: 0, version: '1.2.0', comment: null, is_repay: false, joined_at: ago(0) },
+        { id: 's-j1', who: '나무', state: 'done', days: 3, version: '1.3.0', comment: '설정이 한눈에 보여요. 글씨만 조금 키워 주세요', is_repay: false, joined_at: ago(4) },
+        { id: 's-j2', who: '별', state: 'done', days: 3, version: '1.3.0', comment: '알림 끄기가 바로 보여서 좋아요', reply: '고마워요! 1.3.1에서 글씨도 키웠어요', replied_at: ago(1), is_repay: true, joined_at: ago(4) },
+        { id: 's-j3', who: '노을', state: 'using', days: 1, version: '1.3.1', comment: null, is_repay: false, joined_at: ago(2) },
+        { id: 's-j4', who: '루나', state: 'todo', days: 0, version: '1.2.0', comment: null, is_repay: false, joined_at: ago(0) },
       ] };
     }
     return U;
@@ -3062,6 +3077,8 @@
       const U = live ? await api.myUpdates(app.id) : sampleUt(new URLSearchParams(location.search).get('ut'));
       if (!U || !U.launched) return;
       const O = U.open;
+      let utEdit = null; // 답장을 쓰는 참여 id
+      let ucHtml = () => '';
       const gate = U.gate || [];
       const help = `<button type="button" class="qi" aria-expanded="false" aria-controls="ut-help" aria-label="${esc(tr('업데이트 테스트 자세히'))}">?</button>`;
       const helpP = `<p class="qpop" id="ut-help" hidden>${tr('참여한 사람이 플레이 스토어에서 새 버전을 받으면 안드메이트 폰 앱이 버전을 확인해요. 3일 쓰고 한 줄 의견을 남기면 끝나요. 받은 만큼 다른 사람의 업데이트 테스트로 갚아요(14일 품앗이와 따로 세요).')}</p>`;
@@ -3100,11 +3117,27 @@
           : j.state === 'using' && j.days >= 3 && !j.comment ? `<span class="chip">${tr('의견 기다림')}</span>`
           : j.state === 'using' ? `<span class="chip">${tr('쓰는 중')}</span> <span class="mono muted">${j.days}/3</span>`
           : `<span class="chip">${tr('받기 전')}</span>`);
+        // 의견에 답장 한 줄(2026-12-11 사용자 '남은 작은 기능 구현해줘', 14일 한 줄 의견 답장과 같은 모양 .rp · .rp-form): 처음 단 답장만 테스터에게 알림
+        ucHtml = (j) => {
+          if (!j.comment) return '<span class="dim">—</span>';
+          const said = `<span translate="no">“${esc(j.comment)}”</span>`;
+          if (!j.id) return said;
+          if (utEdit === j.id) {
+            return said + `<div class="rp-form"><input class="field" id="urp-in" maxlength="100" value="${esc(j.reply || '')}" placeholder="${esc(tr('{who}님에게 보낼 답장 한 줄', { who: j.who }))}" aria-label="${esc(tr('답장'))}">`
+              + `<button type="button" class="btn2 sm" data-urp-send="${esc(j.id)}" disabled>${tr(j.reply ? '고치기' : '보내기')}</button>`
+              + `<button type="button" class="tlink" data-urp-cancel>${tr('취소')}</button></div>`;
+          }
+          if (j.reply) {
+            return said + `<div class="rp"><div class="rp-h"><b>${tr('내 답장')}</b>${j.replied_at ? ` · ${md(new Date(j.replied_at))}` : ''}`
+              + `<button type="button" class="tlink" data-urp-open="${esc(j.id)}">${tr('고치기')}</button></div><p translate="no">${esc(j.reply)}</p></div>`;
+          }
+          return said + ` <button type="button" class="tlink utc-rp" data-urp-open="${esc(j.id)}">${tr('답장')}</button>`;
+        };
         const rows = js.length ? js.map((j) => '<div class="utr row" role="row">'
           + `<span role="cell" class="who">${own(j.who)}${j.is_repay ? `<span class="chip" style="color:var(--muted)">${tr('갚는 중')}</span>` : ''}</span>`
           + `<span role="cell">${stOf(j)}</span>`
           + `<span role="cell" class="mono pver" translate="no">${j.version ? esc(verTag(j.version)) : '<span class="dim">—</span>'}</span>`
-          + `<span role="cell" class="utc">${j.comment ? `<span translate="no">“${esc(j.comment)}”</span>` : '<span class="dim">—</span>'}</span></div>`).join('')
+          + `<span role="cell" class="utc"${j.id ? ` data-uc="${esc(j.id)}"` : ''}>${ucHtml(j)}</span></div>`).join('')
           : `<div class="utr row" role="row"><span role="cell" class="muted" style="grid-column:1/-1">${tr(waiting ? '갚은 뒤 시작하면 참여한 사람이 여기에 보여요' : '아직 참여한 사람이 없어요 · 주소를 보내면 바로 참여 화면이 열려요')}</span></div>`;
         const link = new URL(utHref(O.id), document.baseURI).href;
         html = `<div class="phead"><h2 class="ptitle">${tr('업데이트 테스트')} <span class="mono" translate="no">${esc(verTag(O.version_name))}</span></h2>`
@@ -3146,6 +3179,61 @@
       });
       if (!O) return;
       $('#ut-copy').addEventListener('click', () => copyText(new URL(utHref(O.id), document.baseURI).href));
+      // 답장 쓰기 · 보내기(Enter) · 취소(Esc)
+      const ujs = O.joins || [];
+      const paintUc = (id) => {
+        const j = ujs.find((x) => x.id === id);
+        const cell = j && box.querySelector(`[data-uc="${CSS.escape(id)}"]`);
+        if (cell) cell.innerHTML = ucHtml(j);
+      };
+      const openUc = (id) => {
+        const was = utEdit;
+        utEdit = id;
+        if (was) paintUc(was);
+        paintUc(id);
+        const inp = $('#urp-in');
+        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+      };
+      const closeUc = () => { const was = utEdit; utEdit = null; if (was) paintUc(was); };
+      const sendUc = async () => {
+        const j = ujs.find((x) => x.id === utEdit);
+        const inp = $('#urp-in');
+        const b = box.querySelector('[data-urp-send]');
+        if (!j || !inp || !b || b.disabled) return;
+        const text = inp.value.trim();
+        const first = !j.reply;
+        b.disabled = true;
+        try {
+          if (live) await api.replyUpdate(j.id, text);
+          j.reply = text || null;
+          j.replied_at = text ? new Date().toISOString() : null;
+          closeUc();
+          toast(!text ? tr('답장을 지웠어요') : first ? tr('답장을 보냈어요 · {who}님에게 알렸어요', { who: j.who }) : tr('답장을 고쳤어요'));
+        } catch (err) {
+          b.disabled = false;
+          console.warn('reply_update', err);
+          toast(saveError(err, '저장'));
+        }
+      };
+      box.addEventListener('click', (e) => {
+        const o = e.target.closest('[data-urp-open]');
+        if (o) { openUc(o.dataset.urpOpen); return; }
+        if (e.target.closest('[data-urp-cancel]')) { closeUc(); return; }
+        if (e.target.closest('[data-urp-send]')) sendUc();
+      });
+      box.addEventListener('input', (e) => {
+        if (e.target.id !== 'urp-in') return;
+        const j = ujs.find((x) => x.id === utEdit);
+        const b = box.querySelector('[data-urp-send]');
+        if (!j || !b) return;
+        const v = e.target.value.trim();
+        b.disabled = v === (j.reply || '');
+        b.textContent = j.reply && !v ? tr('지우기') : tr(j.reply ? '고치기' : '보내기');
+      });
+      box.addEventListener('keydown', (e) => {
+        if (e.target.id !== 'urp-in') return;
+        if (e.key === 'Escape') closeUc(); else if (e.key === 'Enter' && !e.isComposing) sendUc();
+      });
       const ed = $('#ut-edit');
       ed.addEventListener('click', () => {
         const b = $('#ut-edit-box');
@@ -3694,6 +3782,7 @@
     else if (demo === 'using') U.me = me({ state: 'using', days: 1, got_at: ago(1), version: row.version_name });
     else if (demo === 'note') U.me = me({ state: 'using', days: 3, got_at: ago(3), version: row.version_name });
     else if (demo === 'done') U.me = me({ state: 'done', days: 3, got_at: ago(4), version: row.version_name, comment: '반복 알람이 잘 울려요. 요일 고르기가 편해졌어요' });
+    else if (demo === 'reply') U.me = me({ state: 'done', days: 3, got_at: ago(4), version: row.version_name, comment: '반복 알람이 잘 울려요. 요일 고르기가 편해졌어요', reply: '고마워요! 요일 순서도 다음 판에 바꿀게요', replied_at: ago(0) });
     else if (demo === 'full') U.joined = U.seats;
     else if (demo === 'closed') U.status = 'closed';
     else if (demo === 'owner') { U.mine = true; U.app_id = 'sample'; }
@@ -3769,7 +3858,7 @@
           + li(1, tt(tr('새 버전 {v} 받음', { v: ver() }), mdDot(new Date(M.got_at))), true)
           + li(2, tt(tr('새 버전 써 보기'), U.note ? `${tr('봐 줬으면 하는 것')}: <span translate="no">${esc(U.note)}</span>` : tr('평소처럼 써 보면 돼요'))
             + `<div class="ut-d3">${d3(M.days)}<span class="mono muted">${Math.min(M.days, 3)}/3</span></div>`)
-          + (M.comment ? li(3, tt(tr('한 줄 의견'), `<span translate="no">“${esc(M.comment)}”</span>`), true)
+          + (M.comment ? li(3, tt(tr('한 줄 의견'), `<span translate="no">“${esc(M.comment)}”</span>`) + utReply(M), true)
             : liWait(3, tr('한 줄 의견'), tr('{d}부터 남겨요', { d: mdDot(opens) })))
           + `</ol>${quitLine()}`;
         return [body, `<span class="mono">${Math.min(M.days, 3)}/3</span> · ${tr('{d} 끝', { d: mdDot(opens) })}`];
@@ -3781,11 +3870,15 @@
         + li(2, `<label class="t" for="ucmt">${tr('한 줄 의견')}${done ? ' ✓' : ''}</label>`
           + `<div class="s">${tr(done ? '{owner}님에게 갔어요 · 고쳐도 돼요' : '{owner}님에게 바로 가요 · 남겨야 끝나요', { owner: own(U.owner) })}</div>`
           + `<div class="cmt"><input class="field" id="ucmt" maxlength="300" placeholder="${esc(tr('새 버전을 써 보고 느낀 점 한 줄'))}" value="${esc(M.comment || '')}">`
-          + `<button type="button" class="btn2" data-do="comment" disabled>${tr('남기기')}</button></div>`, done)
+          + `<button type="button" class="btn2" data-do="comment" disabled>${tr('남기기')}</button></div>` + utReply(M), done)
         + '</ol>'
         + (done ? `<p class="ut-fin">${tr('끝났어요 · 짧은 품앗이 하나로 세요')}</p>` : quitLine());
       return [body, tr(done ? '끝' : '여기 · 폰 앱')];
     }
+    // 앱 주인 답장(2026-12-11): 내 의견 아래 한 칸 들여 써서(앱 상세 05·06과 같은 .rp)
+    const utReply = (M) => (M.comment && M.reply
+      ? `<div class="rp"><div class="rp-h"><b>${tr('{owner}님 답장', { owner: own(U.owner) })}</b>${M.replied_at ? ` · ${md(new Date(M.replied_at))}` : ''}</div><p translate="no">${esc(M.reply)}</p></div>`
+      : '');
     const d3 = (n) => `<div class="d14 ut-d" aria-hidden="true">${'<i class="f"></i>'.repeat(Math.min(n, 3))}${'<i></i>'.repeat(3 - Math.min(n, 3))}</div>`;
     // 밖의 화면: 주소 줄 · 앱 이름 · 누를 단추(pin)
     const win = (url, name, btn, pin) => `<div class="pc pc-win td-win" aria-hidden="true"><div class="pc-url mono" translate="no">${esc(url)}</div>`
@@ -4173,6 +4266,52 @@
         if (to) { to.setAttribute('tabindex', '-1'); to.focus({ preventScroll: true }); }
       });
     }
+    // 이 앱 신고 창(2026-12-11, 폰 ReportSheet와 같은 이유 넷): 운영자 문의함에 '앱 신고'로 쌓이고 운영자에게 알림이 간다. 앱 주인에게는 안 간다
+    function openReport() {
+      if (!A || A.mine || $('.dim-bg')) return;
+      const bg = document.createElement('div');
+      bg.className = 'dim-bg';
+      bg.innerHTML = '<section class="panel dialog" role="dialog" aria-modal="true" aria-labelledby="rep-title">'
+        + `<div class="today"><span class="dot" aria-hidden="true"></span>${tr('이 앱 신고')}</div>`
+        + `<h2 id="rep-title" style="margin-top:12px;font-size:28px;line-height:38px;font-weight:800;letter-spacing:-0.03em">${tr('{app} 신고', { app: own(A.app) })}</h2>`
+        + `<p class="hint">${tr('운영자에게만 가요 · 앱 주인에게는 알리지 않아요')}</p>`
+        + `<div class="cant-why" role="radiogroup" aria-label="${esc(tr('신고 이유'))}">`
+        + REPORT_WHY.map(([v, l]) => `<label class="check"><input type="radio" name="rep-why" value="${v}">${tr(l)}</label>`).join('') + '</div>'
+        + `<textarea class="area" id="rep-note" maxlength="500" rows="2" style="margin-top:16px;min-height:76px" aria-label="${esc(tr('자세히'))}" placeholder="${esc(tr('자세히 적기 · 선택'))}"></textarea>`
+        + '<div style="margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:12px">'
+        + `<button type="button" class="btn2" data-rep="keep">${tr('돌아가기')}</button><button type="button" class="btn" data-rep="go" disabled>${tr('신고하기')}</button></div></section>`;
+      document.body.appendChild(bg);
+      bg.querySelector('input[name="rep-why"]').focus();
+      const close = () => { bg.remove(); document.removeEventListener('keydown', onKey); const o = $('#rep-open'); if (o) o.focus(); };
+      const onKey = (e) => { if (e.key === 'Escape') close(); };
+      document.addEventListener('keydown', onKey);
+      bg.addEventListener('change', () => { bg.querySelector('[data-rep="go"]').disabled = !bg.querySelector('input[name="rep-why"]:checked'); });
+      let going = false;
+      bg.addEventListener('click', async (e) => {
+        if (e.target === bg) { close(); return; }
+        const b = e.target.closest('[data-rep]');
+        if (!b) return;
+        if (b.dataset.rep === 'keep') { close(); return; }
+        const why = (bg.querySelector('input[name="rep-why"]:checked') || {}).value;
+        if (!why) return;
+        if (!live) { toast(tr('예시 화면이에요')); close(); return; }
+        if (going) return;
+        going = true;
+        b.disabled = true;
+        b.textContent = tr('보내는 중…');
+        try {
+          await api.reportApp(A.request_id || rid.toLowerCase(), why, bg.querySelector('#rep-note').value.trim());
+          toast(tr('신고를 받았어요 · 살펴볼게요'));
+          close();
+        } catch (err) {
+          console.warn('신고하지 못했어요', err);
+          toast(err && err.code === 'P0001' && err.message ? err.message : tr('신고하지 못했어요 · 잠시 뒤 다시 해 주세요'));
+          going = false;
+          b.disabled = false;
+          b.textContent = tr('신고하기');
+        }
+      });
+    }
     function openQuit() {
       const M = J && J.mine;
       if (!M || $('.dim-bg')) return;
@@ -4492,6 +4631,8 @@
         + `<div class="intro-top"><div class="label">앱 소개</div>${introTr()}</div>`
         + (A.intro ? `<p class="intro" translate="no">${esc(A.intro)}</p>` : '<p class="intro empty">아직 앱 소개가 없어요.</p>')
         + (A.note ? `<div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line-soft)"><div class="label">테스터에게 할 말</div><p class="say" translate="no">“${esc(A.note)}”</p></div>` : '')
+        // 이 앱 신고(2026-12-11, 폰 참여 화면 맨 아래와 같이): 로그인했고 남의 앱일 때만
+        + ((live ? user : true) && !A.mine ? `<div class="rep-row"><button type="button" class="tlink" data-do="report" id="rep-open">${tr('이 앱 신고')}</button></div>` : '')
         + '</section>';
       $('#status').innerHTML = statusHtml();
       $('#status').hidden = false;
@@ -4569,6 +4710,7 @@
       }
       if (b && b.dataset.do === 'quit') { openQuit(); return; }
       if (b && b.dataset.do === 'cant') { openCant(); return; }
+      if (b && b.dataset.do === 'report') { openReport(); return; }
       if (b) act(b.dataset.do, b);
     });
     $('main').addEventListener('change', (e) => {

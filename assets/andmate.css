@@ -1514,6 +1514,11 @@ body:has(#td-pic .td-qr) #poomasi .pend .qr { flex-wrap: wrap; }
 .utr .who { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-weight: 700; }
 .utr .pver { font-size: 14px; color: var(--text-2); }
 .utc { font-size: 14px; line-height: 20px; color: var(--text-2); }
+.utc .utc-rp { margin-left: 6px; font-size: 13px; } /* 업데이트 테스트 의견 답장(2026-12-11): 의견 뒤 '답장', 아래 .rp · .rp-form */
+.utc .rp, .utc .rp-form { margin-top: 8px; }
+/* 앱 상세 맨 아래 '이 앱 신고'(2026-12-11, 폰 참여 화면과 같은 자리): 작은 글 하나, 누르면 이유 고르는 창 */
+.rep-row { margin-top: 18px; display: flex; justify-content: flex-end; }
+.rep-row .tlink { font-size: 13px; color: var(--dim); }
 .ut-addr { margin-top: 18px; }
 .ut-acts { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: 14px; }
 .ut-d3 { margin-top: 10px; display: flex; align-items: center; gap: 10px; font-size: 13px; }
