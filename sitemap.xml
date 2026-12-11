@@ -106,11 +106,11 @@
   <!-- 한국어 글(2026-12-06, scripts/build-articles.js가 만든다). 영어 짝은 아래 영어 질문 페이지라 주소를 따로 둔다 -->
   <url>
     <loc>https://andmate.app/articles/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://andmate.app/articles/find-12-testers</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://andmate.app/articles/production-access-answers</loc>
@@ -123,6 +123,10 @@
   <url>
     <loc>https://andmate.app/articles/google-group-tester-list</loc>
     <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://andmate.app/articles/paid-testers-vs-free</loc>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <!-- 영어 질문 페이지(2026-12-05, scripts/build-answers.js가 만든다). 한국어 짝이 없어 영어 주소 하나만 -->
   <url>
@@ -154,6 +158,14 @@
     <lastmod>2026-12-05</lastmod>
   </url>
   <!-- 앱마다 공개 쪽(scripts/prod/build-app-pages.js가 넣는다) -->
+  <url>
+    <loc>https://andmate.app/apps/ai.kindecho.app</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://andmate.app/apps/ai.kindecho.garden</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
   <url>
     <loc>https://andmate.app/apps/app.breezebrowser</loc>
     <lastmod>2026-12-11</lastmod>
@@ -187,6 +199,10 @@
     <lastmod>2026-12-11</lastmod>
   </url>
   <url>
+    <loc>https://andmate.app/apps/com.moadiary.mobile</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
     <loc>https://andmate.app/apps/com.naekan.voicekeyboard</loc>
     <lastmod>2026-12-11</lastmod>
   </url>
@@ -196,6 +212,10 @@
   </url>
   <url>
     <loc>https://andmate.app/apps/com.scv1982.testapp</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://andmate.app/apps/com.ssenpapa.echotime</loc>
     <lastmod>2026-12-11</lastmod>
   </url>
   <url>
@@ -216,6 +236,10 @@
   </url>
   <url>
     <loc>https://andmate.app/apps/kr.oneulstore.app</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://andmate.app/apps/kr.rdh.spot</loc>
     <lastmod>2026-12-11</lastmod>
   </url>
   <url>

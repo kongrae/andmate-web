@@ -1,4 +1,6 @@
 [
+{"r":"a00b2359-6746-441a-ad42-0ec36cfba5c9","p":"ai.kindecho.app","m":"2026-12-11","h":"21b803559805"},
+{"r":"3f6c1988-6d43-46f6-bfb8-ffab1b7f514d","p":"ai.kindecho.garden","m":"2026-12-11","h":"128fe9bc031c"},
 {"r":"dd182cb0-147e-433f-b703-2869b44c788e","p":"app.breezebrowser","m":"2026-12-11","h":"ab5e9429014c"},
 {"r":"7e2ca2c4-d2cb-4753-8602-265f53e8f281","p":"app.runee.game","m":"2026-12-11","h":"7aefbf3bbab8"},
 {"r":"8badbfa1-ef61-40ee-a158-7f7d7afabb17","p":"com.angalle.sunmoonshuttle","m":"2026-12-11","h":"0907399b1caa"},
@@ -7,13 +9,16 @@
 {"r":"f4c79727-946f-4020-9d1e-d0d66a0f829d","p":"com.jiangshidaesodong.game","m":"2026-12-11","h":"1b41a362a641"},
 {"r":"1d2306c3-da9f-4e00-8be4-7ae85622813b","p":"com.koojeonghoi.arcade","m":"2026-12-11","h":"54a58ae5a118"},
 {"r":"a90c19e7-e1e2-44ca-982f-99e6e4cddfb5","p":"com.memodig.app","m":"2026-12-11","h":"711f97b6eabe"},
+{"r":"65301616-2477-48df-82e0-e8a127432371","p":"com.moadiary.mobile","m":"2026-12-11","h":"983fe3ca3fc1"},
 {"r":"3b73a424-3b09-41ad-aa4c-f73c338894df","p":"com.naekan.voicekeyboard","m":"2026-12-11","h":"18b9dd2c93e1"},
 {"r":"5624ea23-a617-41b3-9622-3a9f24da69ed","p":"com.pickonlove.app","m":"2026-12-11","h":"d5cf67a51599"},
 {"r":"c2d0d236-6c1b-441f-b6b1-4d92be0b3126","p":"com.scv1982.testapp","m":"2026-12-11","h":"099920262d93"},
+{"r":"41a5a44f-2ec3-416a-93e7-5ee9acc467ce","p":"com.ssenpapa.echotime","m":"2026-12-11","h":"d97f10eb9032"},
 {"r":"8380253f-055a-4dac-bc33-7e83771b8110","p":"com.todaywater.android","m":"2026-12-11","h":"0afb5def30e0"},
 {"r":"3e84ef88-ae6c-4229-a80e-26ed03b399a0","p":"kr.hongrae.andmate","m":"2026-12-11","h":"36c8cca26d14"},
 {"r":"fa53fda9-a6de-48b1-b41c-2f5d3d3e26be","p":"kr.hongrae.capturedetox","m":"2026-12-11","h":"797751c69f04"},
 {"r":"509b9b80-a244-4a14-a565-515930aa0f93","p":"kr.hongrae.omi","m":"2026-12-11","h":"3f11b66b1537"},
 {"r":"50124aea-9644-431c-8d53-6b9257529bc6","p":"kr.oneulstore.app","m":"2026-12-11","h":"e9b68a2462fb"},
+{"r":"b3491761-6cdf-4a40-8e67-ae3d7b910a01","p":"kr.rdh.spot","m":"2026-12-11","h":"c6836e69435e"},
 {"r":"639c72fc-40a3-45b2-a3f0-16927292759f","p":"lab.mudo.training","m":"2026-12-11","h":"e40a1a27c974"}
 ]
