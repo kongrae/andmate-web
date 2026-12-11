@@ -684,6 +684,20 @@
     : `app?r=${encodeURIComponent(rid)}`);
   // 둘러보기 카드(앱 상세의 '다른 앱'도 같은 카드). 누르면 앱 상세로, 내 앱이면 진행판으로 간다.
   // 막대 칸이 셋 이하로 찬 앱(아직 많이 모자란 앱)은 라임으로 보여 준다.
+  // 앱 주인이 해 준 테스트(남의 앱을 설치해 유지 중이거나 14일 채운 수)를 네 칸 신호 막대로(2026-12-11 사용자 '신뢰도가 보여야' → '글 말고 시각화').
+  // 1~2 한 칸 · 3~5 두 칸 · 6~9 세 칸 · 10 이상 네 칸. 성공률(%)은 수가 작아(1/1 = 100%) 쓰지 않는다. 옛 서버라 수가 없으면 줄을 뺀다
+  function gaveSig(n) {
+    const lv = n >= 10 ? 4 : n >= 6 ? 3 : n >= 3 ? 2 : n >= 1 ? 1 : 0;
+    let h = '';
+    for (let i = 1; i <= 4; i++) h += `<i${i <= lv ? ' class="on"' : ''}></i>`;
+    return `<span class="tsig" aria-hidden="true">${h}</span>`;
+  }
+  // name: 앱 주인 이름(글자 그대로, 마우스를 올리면 보이는 설명에 씀). 내 앱이면 null
+  function gaveRow(n, name) {
+    if (n == null) return '';
+    const tip = esc(name == null ? tr('내가 남의 앱을 설치해 준 수') : tr('{owner}님이 남의 앱을 설치해 준 수', { owner: name }));
+    return `<div class="gv${n ? '' : ' zero'}" title="${tip}">${gaveSig(n)}<b class="mono">${n}</b><span class="gv-l">${trc('해 준 테스트', 'owner')}</span></div>`;
+  }
   function appCard(b, k) {
     const left = b.seats - b.testers;
     const lime = b.testers <= 3;
@@ -695,6 +709,7 @@
       + `<div class="muted" style="font-size:13px;line-height:18px">${mine ? `${trc('내 앱', 'one')} · ${since(b.started_at)}` : tr('{owner}님 앱 · {since}', { owner: own(b.owner), since: since(b.started_at) })}${b.regions === 'kr' ? ` · ${regionText('kr')}` : ''}</div></div>`
       + `${b.joined ? `<span class="chip first joined">${tr('참여 중')}</span>` : b.testers === 0 ? `<span class="chip care first">${tr('첫 테스터')}</span>` : ''}</div>`
       // 앱 소개 첫 줄(2026-12-05 스몰뎁 비교: 카드만 보고 무슨 앱인지 알게). 없는 앱도 한 줄 높이는 비워 둬서 막대가 나란하다
+      + gaveRow(b.gave, mine ? null : b.owner)
       + `<p class="card-intro" translate="no">${esc(String(b.intro || '').split('\n')[0])}</p>`
       + `<div style="margin-top:12px">${seatBar(b.seats, b.testers, { lime })}</div>`
       + '<div style="margin-top:10px;display:flex;justify-content:space-between;align-items:baseline">'
@@ -3500,6 +3515,7 @@
         intro: '', note: '', open: true, mine: D.myApps.some((a) => a.request_id === row.request_id), app_id: null, kept: 3, quit: 0, received: 2, repaid: 2, late: 0,
       }),
     };
+    if (A.gave == null) A.gave = row.gave; // 해 준 테스트(2026-12-11): 예시는 둘러보기 줄 값
     const ago = (d) => new Date(Date.now() - d * 86400000 - 3600000).toISOString();
     const mine = (o) => ({ participation_id: 'sample', state: 'todo', days: 0, is_repay: false, became_tester_at: null, installed_at: null, comment: null, ...o });
     let J = { request_id: A.request_id, package_name: 'kr.sample.lunch', owe: false, their: null, mine: null, stop: 6, applied_at: null, decided_at: null, launched_at: null };
@@ -3576,9 +3592,10 @@
           : `<div class="kv"><span class="label">설치한 사람</span><span>${tr('<span class="mono">{i}</span>명 · 설치 전 <span class="mono">{t}</span>명', { i: A.installed, t: Math.max(A.testers - A.installed, 0) })}</span></div>`)
         // 약속 기록은 숫자 셋이라 늘 한 줄 전체(2026-12-10). 설치한 사람 칸이 없으면(옛 서버) 구글 기준도 한 줄 전체로 둬 옆이 비지 않게 한다
         + `<div class="kv${A.installed === undefined ? ' kv-span' : ''}"><span class="label">구글 기준 12명까지</span><span>${toGoogle ? tr('<span class="mono">{n}</span>명 더', { n: toGoogle }) : tr('다 모였어요')}</span></div>`
-        + `<div class="kv kv-span"><span class="label">${tr('{owner}님 약속 기록', { owner: A.mine ? ownMe() : own(A.owner) })}</span><span>${tr('14일 채움 <span class="mono">{k}</span> · 그만둠 <span class="mono">{q}</span>', { k: A.kept, q: A.quit })}`
+        // 해 준 테스트 신호 막대를 앞에(2026-12-11, 카드와 같은 그림), 기록 셋은 그 옆에 작게
+        + `<div class="kv kv-span"><span class="label">${tr('{owner}님 약속 기록', { owner: A.mine ? ownMe() : own(A.owner) })}</span><span class="kv-gv">${gaveRow(A.gave, A.mine ? null : A.owner)}<span class="kv-rec">${tr('14일 채움 <span class="mono">{k}</span> · 그만둠 <span class="mono">{q}</span>', { k: A.kept, q: A.quit })}`
           // 2일을 넘긴 갚을 차례 수(2026-12-10 갚을 시계). 있으면 주황. 옛 서버라 칸이 없으면 뺀다
-          + (A.late === undefined ? '' : ` · <span${A.late ? ' class="amber"' : ''}>${tr('밀린 갚기 <span class="mono">{n}</span>', { n: A.late })}</span>`) + '</span></div>'
+          + (A.late === undefined ? '' : ` · <span${A.late ? ' class="amber"' : ''}>${tr('밀린 갚기 <span class="mono">{n}</span>', { n: A.late })}</span>`) + '</span></span></div>'
         // 받은 테스트 · 갚은 테스트 줄은 뺐다(2026-12-10 사용자 '네, 고쳐': 주인 기록은 '14일 채움 · 그만둠 · 밀린 갚기' 셋,
         // 받는 만큼 갚는지는 밀린 갚기가 바로 보인다. 폰 참여 화면도 같다)
         + '</div>';

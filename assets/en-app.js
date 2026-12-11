@@ -210,6 +210,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '{d}쯤': '~{d}',
   '월요일': 'Monday', // 예시 데이터의 요일
   '14일': '14 days',
+  '2일': '2 days', // 맞품앗이 약속 줄(2026-12-11)
   '7일': '7 days',
   '{n}일': '{n} {n|day|days}',
   '{n}/14일': '{n}/14 days',
@@ -1065,6 +1066,9 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   // 남의 앱 한 쪽 지금 할 일(2026-12-09)
   '지금 할 일': 'To do now',
   '해 준 테스트': 'Tests I did',
+  '해 준 테스트#owner': 'Tests given', // 앱 주인이 해 준 테스트(카드 신호 막대, 2026-12-11)
+  '{owner}님이 남의 앱을 설치해 준 수': 'Apps {owner} installed for others',
+  '내가 남의 앱을 설치해 준 수': 'Apps you installed for others',
   '해 줄 차례': 'To test back',
   '내가 해 줄 차례': 'My turn to test back',
   '해 주는 중': 'Testing now',

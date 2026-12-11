@@ -133,14 +133,14 @@ window.ANDMATE = {
 
   // 둘러보기 (서버 public_browse()와 같은 모양, 모자란 순)
   browse: [
-    { request_id: 's1', app: '알람 메모', owner: '바다', seats: 15, keep_open: false, started_at: '2026-11-29T10:00:00+09:00', testers: 1, intro: '알람마다 메모를 붙여 두고, 울릴 때 같이 보여 주는 앱이에요.' },
-    { request_id: 's2', app: '단어 카드', owner: '해', seats: 20, keep_open: false, started_at: '2026-11-29T09:00:00+09:00', testers: 3, intro: '하루 열 장씩 넘기며 외우는 영어 단어 카드예요.' },
-    { request_id: 's3', app: '오늘 뭐 먹지', owner: '가을', seats: 20, keep_open: false, started_at: '2026-11-28T10:00:00+09:00', testers: 5, intro: '점심 메뉴가 고민될 때 버튼 한 번으로 골라 주는 앱이에요. 회사 근처 식당을 저장해 두고 룰렛처럼 돌려요.' },
-    { request_id: 's4', app: '식물 물주기', owner: '구름', seats: 30, keep_open: false, started_at: '2026-11-27T10:00:00+09:00', testers: 7, joined: true, intro: '화분마다 물 주는 날을 알려 줘요.' },
-    { request_id: 's5', app: '가계부 한 줄', owner: '달', seats: 15, keep_open: false, started_at: '2026-11-25T10:00:00+09:00', testers: 10 },
-    { request_id: 's6', app: '타자 연습', owner: '하람', seats: 20, keep_open: false, started_at: '2026-11-24T10:00:00+09:00', testers: 11, intro: '짧은 글을 따라 치며 타자 속도를 재요.' },
+    { request_id: 's1', app: '알람 메모', gave: 4, owner: '바다', seats: 15, keep_open: false, started_at: '2026-11-29T10:00:00+09:00', testers: 1, intro: '알람마다 메모를 붙여 두고, 울릴 때 같이 보여 주는 앱이에요.' },
+    { request_id: 's2', app: '단어 카드', gave: 0, owner: '해', seats: 20, keep_open: false, started_at: '2026-11-29T09:00:00+09:00', testers: 3, intro: '하루 열 장씩 넘기며 외우는 영어 단어 카드예요.' },
+    { request_id: 's3', app: '오늘 뭐 먹지', gave: 12, owner: '가을', seats: 20, keep_open: false, started_at: '2026-11-28T10:00:00+09:00', testers: 5, intro: '점심 메뉴가 고민될 때 버튼 한 번으로 골라 주는 앱이에요. 회사 근처 식당을 저장해 두고 룰렛처럼 돌려요.' },
+    { request_id: 's4', app: '식물 물주기', gave: 7, owner: '구름', seats: 30, keep_open: false, started_at: '2026-11-27T10:00:00+09:00', testers: 7, joined: true, intro: '화분마다 물 주는 날을 알려 줘요.' },
+    { request_id: 's5', app: '가계부 한 줄', gave: 1, owner: '달', seats: 15, keep_open: false, started_at: '2026-11-25T10:00:00+09:00', testers: 10 },
+    { request_id: 's6', app: '타자 연습', gave: 9, owner: '하람', seats: 20, keep_open: false, started_at: '2026-11-24T10:00:00+09:00', testers: 11, intro: '짧은 글을 따라 치며 타자 속도를 재요.' },
     // 내 앱(하늘의 물 한 잔): 둘러보기에서 누르면 진행판으로 간다(2026-12-04 B)
-    { request_id: 'sample', app: '물 한 잔', owner: '하늘', seats: 20, keep_open: false, started_at: '2026-11-24T10:00:00+09:00', testers: 12, intro: '물 마신 잔 수를 하루 목표와 함께 적어요.' },
+    { request_id: 'sample', app: '물 한 잔', gave: 5, owner: '하늘', seats: 20, keep_open: false, started_at: '2026-11-24T10:00:00+09:00', testers: 12, intro: '물 마신 잔 수를 하루 목표와 함께 적어요.' },
   ],
 
   // 업데이트 테스트(2026-12-09, 서버 public_updates()와 같은 모양): 정식 출시한 앱의 새 버전을 3일 써 보고 한 줄 의견.
