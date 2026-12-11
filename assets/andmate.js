@@ -52,7 +52,7 @@
   const MENU = [['my-apps', '오늘', 'my-apps'], ['guide', '출시 가이드', 'guide'], // 영어 'Recruiting apps'는 폰 너비에서 로그인 메뉴 다섯 개가 한 줄을 넘어 'Help'가 잘렸다 → 좁은 화면에선 'Recruiting'만(2026-12-07)
     ['browse', EN ? '<span class="nv-l">Recruiting apps</span><span class="nv-s">Recruiting</span>' : '모집 중인 앱', 'browse'],
     EN ? ['answers', 'Answers', '/answers/'] : ['articles', '팁', '/articles/'], ['help', '도움말', 'help']];
-  const UNDER_MY_APPS = ['progress', 'register', 'recruit', 'apply'];
+  const UNDER_MY_APPS = ['progress', 'register', 'recruit', 'apply', 'record'];
   const signedIn = () => !live || !!user; // 예시 모드는 로그인한 것처럼 보인다
 
   // ---------- 로그인 (Supabase) ----------
@@ -78,7 +78,7 @@
       global: { headers: { 'Accept-Language': window.AM_LANG || 'ko' } },
     })
     : null;
-  const PROTECTED = ['my-apps', 'register', 'recruit', 'apply', 'progress', 'ops'];
+  const PROTECTED = ['my-apps', 'register', 'recruit', 'apply', 'progress', 'ops', 'record'];
   let user = null;
   // 로그인 전 머리(소개·둘러보기·이용 순서·자주 묻는 질문)를 쓰는 화면. 도움말은 로그인 전이면 이쪽이다.
   const startLike = () => page === 'start' || ((page === 'browse' || page === 'help' || page === 'app' || page === 'update') && live && !user); // 공개 화면(개발용 안내 줄을 숨긴다)
@@ -94,7 +94,7 @@
   const AFTER_KEY = 'andmate-after-login';
   // 도움말 문의 칸·새 앱 등록(2026-12-03), 로그인이 필요해 소개로 돌려보낸 화면(신청서·진행판 등, 2026-12-03 폰 '신청서 초안 열기 ↗')
   // 주소는 .html 없이(2026-12-04). 예전 .html 주소로 적어 둔 것도 받는다
-  const AFTER_OK = /^(app(?:\.html)?\?r=[0-9a-f-]{36}|update(?:\.html)?\?t=[0-9a-f-]{36}|help(?:\.html)?#ask|register(?:\.html)?|(apply|progress|recruit|register)(?:\.html)?\?app=[0-9a-f-]{36}|apply(?:\.html)?)$/;
+  const AFTER_OK = /^(app(?:\.html)?\?r=[0-9a-f-]{36}|update(?:\.html)?\?t=[0-9a-f-]{36}|help(?:\.html)?#ask|register(?:\.html)?|(apply|progress|recruit|register|record)(?:\.html)?\?app=[0-9a-f-]{36}|apply(?:\.html)?)$/;
   // 로그인 안 된 채 신청서 같은 화면을 열면 소개로 보내는데, 그때 열려던 화면을 적어 두고 '구글로 시작하기' 뒤 거기로 간다
   const WANT_KEY = 'andmate-want';
   async function signIn(after) {
@@ -376,6 +376,7 @@
     recruit: '요청을 올리면 실제로 저장돼요 · 참여는 폰 앱을 만든 뒤에 생겨요',
     apply: '숫자와 의견은 실제 기록이에요 · 테스터 알림은 알림 단계에서 붙여요',
     progress: '출시 진행은 실제 기록이에요',
+    record: '테스트 기록은 실제 기록이에요',
     help: '문의는 실제로 저장돼요 · 답은 폰 앱 알림과 내 문의로 와요',
     app: '신청과 테스터 되기는 실제로 저장돼요 · 설치 확인은 폰 앱에서',
     ops: '운영 현황은 실제 기록이에요 · 운영자 표(operators)에 있는 계정만 봐요',
@@ -425,6 +426,7 @@
     createRequest: (row) => run(sb.from('requests').insert(row).select('id').single()),
     updateRequest: (id, row) => run(sb.from('requests').update(row).eq('id', id).select('id').single()),
     progress: (appId) => run(sb.rpc('my_progress', { p_app: appId })), // 진행판 한 번에(없거나 남의 앱이면 null)
+    record: (appId) => run(sb.rpc('my_test_record', { p_app: appId })), // 테스트 기록 한 장(2026-12-11, 남의 앱이면 null)
     deleteApp: (appId) => run(sb.rpc('delete_app', { p_app: appId })), // 알림을 보낸 테스터 수
     browse: () => run(sb.rpc('public_browse')), // 로그인 전에도 부른다
     pulse: () => run(sb.rpc('public_pulse')), // 메인 숫자(지금 테스트 중인 사람 수, 모집 앱 주인 수). 로그인 전에도
@@ -2658,7 +2660,9 @@
     const pub = $('#app-public');
     pub.hidden = !(r && r.id && r.started_at);
     if (!pub.hidden) pub.href = appLink(r.id);
-    $('#app-actions').innerHTML = `<a href="register${q}" class="btn2">${tr('앱 정보 고치기')}</a>`;
+    // 테스트 기록 한 장(2026-12-11 개선점 8번): 모집을 시작한 앱만. 날마다 유지 수 · 테스터 · 의견과 답장을 복사하거나 PDF로
+    $('#app-actions').innerHTML = (r && r.started_at ? `<a href="record${q}" class="btn2">${tr('테스트 기록')}</a>` : '')
+      + `<a href="register${q}" class="btn2">${tr('앱 정보 고치기')}</a>`;
 
     // ---- 머리: 출시까지 0n/10과 열 칸 ----
     $('#as-title').textContent = k > 10 ? tr('정식 출시 ✓') : `${two(k)} ${tr(STOP_SHORT[k])}`;
@@ -3349,6 +3353,220 @@
           : tr('{app} · {n}/14일', { app: own(x.app), n: x.days });
       return `<div class="kv"><b translate="no">${esc(x.who)}</b><span class="muted" style="font-size:14px;text-align:right">${what}</span></div>`;
     }).join('') : `<p class="muted" style="padding:10px 0 0;font-size:14px">${tr('지금은 없어요')}</p>`;
+  }
+
+  // ---------- 테스트 기록 한 장(record?app=, 2026-12-11 경쟁 비교 개선점 8번 → 사용자 '네, 8번부터') ----------
+  // 서버 my_test_record() 하나로 읽는다: 요약 숫자 · 날마다 유지 수(막대, 구글 기준 12명 점선) · 테스터마다 기간·14일·버전·기기 · 의견과 답장.
+  // '글로 복사'는 메모·메신저에 그대로 붙여 넣는 글, 'PDF로 저장'은 인쇄 창(흰 종이 모양은 CSS @media print). 출시 진행 머리 단추로 들어온다.
+  // 막대 값은 마지막 날만 막대 위에 쓰고, 나머지는 올려 보기(폰은 누르기, 키보드는 화살표)와 '표로 보기'에 있다.
+  const kstYmd = (t) => new Date(new Date(t).getTime() + 9 * 3600e3).toISOString().slice(0, 10);
+  const ymdDate = (s) => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
+  // 예시(로그인 없이): data.js record.testers(b 며칠 전에 테스터가 됨 · q 며칠 전에 그만둠)를 오늘 기준 날짜로 바꾸고,
+  // 날마다 유지 수도 서버와 같은 셈(테스터가 된 날부터 그만둔 날 전날까지, 한국 날짜)으로 낸다. ?demo=empty는 설치한 테스터가 아직 없을 때
+  function sampleRecord(demo) {
+    const now = Date.now();
+    const ago = (d) => new Date(now - d * 86400e3).toISOString();
+    const P = D.progress;
+    const testers = demo === 'empty' ? [] : D.record.testers.map((t) => ({
+      who: t.who, became_at: ago(t.b), ends_at: t.q == null ? ago(t.b - 14) : null,
+      days: Math.min(14, t.q == null ? t.b : t.b - t.q), quit_at: t.q == null ? null : ago(t.q),
+      version: t.v || null, emulator: t.emu == null ? false : t.emu,
+    }));
+    const today = kstYmd(now);
+    const days = [];
+    if (testers.length) {
+      const first = testers.map((t) => kstYmd(t.became_at)).sort()[0];
+      for (let ms = Date.parse(`${first}T00:00:00Z`); ; ms += 86400e3) {
+        const d = new Date(ms).toISOString().slice(0, 10);
+        if (d > today) break;
+        const on = testers.filter((t) => kstYmd(t.became_at) <= d && (!t.quit_at || kstYmd(t.quit_at) > d));
+        days.push({ d, n: on.length, emu: on.filter((t) => t.emulator).length });
+      }
+    }
+    const ends = testers.map((t) => t.ends_at).filter(Boolean).sort();
+    return {
+      app: P.app,
+      request: { id: 'sample', status: 'recruiting', seats: 20, started_at: ago(18), ready_on: ends[11] || null, applied_at: null, decided_at: null, retest_from: null, launched_at: null },
+      today, days, testers,
+      comments: demo === 'empty' ? [] : P.comments.map((c, i) => ({ ...c, at: ago(6 + i * 3), replied_at: c.replied_at ? ago(5 + i * 3) : null }))
+        .sort((a, b) => (a.at < b.at ? -1 : 1)),
+    };
+  }
+  async function initRecord() {
+    const demo = live ? null : new URLSearchParams(location.search).get('demo');
+    let R = null;
+    if (live) {
+      const id = appParam();
+      if (!id) { location.replace('my-apps'); return; }
+      try { R = await api.record(id); } catch (err) {
+        console.warn('테스트 기록을 불러오지 못했어요', err);
+        toast(tr('테스트 기록을 불러오지 못했어요'));
+        return;
+      }
+      if (!R) { location.replace('my-apps'); return; }
+    } else R = sampleRecord(demo);
+    const app = R.app;
+    const r = R.request;
+    const now = Date.now();
+    const q = live ? `?app=${encodeURIComponent(app.id)}` : '';
+    const ts = R.testers || [];
+    const days = R.days || [];
+    const cms = R.comments || [];
+    const todayKey = R.today || kstYmd(now);
+    const today = ymdDate(todayKey);
+    const fullDay = (d) => (EN ? `${MON[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}` : `${d.getFullYear()}.${two(d.getMonth() + 1)}.${two(d.getDate())}`);
+    const dm = EN ? '' : ' class="mono"'; // 날짜 칸: 한국어 12.11은 숫자라 고정폭, 영어 Dec 11은 보통 글꼴
+    document.title = `${tr('테스트 기록')} · ${app.name} · ${todayKey}`; // 'PDF로 저장'의 파일 이름이 된다
+    $('#crumb-app').textContent = app.name;
+    $('#crumb-app').href = `progress${q}`;
+    $('#app-tile').innerHTML = tileOf(app.name);
+    if (live) api.app(app.id).then((a) => { if (a && a.icon_path) $('#app-tile').innerHTML = tileOf(app.name, a.icon_path); }).catch(() => {});
+    $('#app-name').textContent = app.name;
+    $('#app-pkg').textContent = app.package_name;
+
+    // 머리 한 줄: 모집 시작 · 추가 테스트 · 출시 신청(전이면 신청 가능일) · 심사 통과 · 출시 · 만든 날
+    const meta = [];
+    if (r && r.started_at) meta.push([trc('모집 시작', 'rec'), r.started_at]);
+    if (r && r.retest_from) meta.push([trc('추가 테스트', 'rec'), r.retest_from]);
+    if (r && r.applied_at) meta.push([trc('출시 신청', 'rec'), r.applied_at]);
+    else if (r && r.ready_on && r.status !== 'done') meta.push([tr('신청 가능일'), r.ready_on]);
+    if (r && r.status === 'done' && r.decided_at) meta.push([tr('심사 통과'), r.decided_at]);
+    if (r && r.launched_at) meta.push([trc('출시', 'rec'), r.launched_at]);
+    $('#tl-meta').innerHTML = [...meta.map(([k, v]) => `<span class="tl-mi">${esc(k)} <span${dm}>${esc(mdDot(new Date(v)))}</span></span>`),
+      `<span class="tl-mi">${tr('만든 날')} <span${dm}>${esc(fullDay(today))}</span></span>`].join(' · ');
+
+    // 요약 숫자: 설치 · 14일 채움 · 유지 중 · 그만둠 · 에뮬레이터(따로)
+    const stOf = (t) => (!t.ends_at ? 'quit' : new Date(t.ends_at) <= now ? 'done' : 'keeping');
+    const cnt = (s) => ts.filter((t) => stOf(t) === s).length;
+    const stats = [[trc('설치', 'rec'), ts.length], [tr('14일 채움'), cnt('done')], [tr('유지 중'), cnt('keeping')], [tr('그만둠'), cnt('quit')],
+      [tr('에뮬레이터'), ts.filter((t) => t.emulator).length]];
+    $('#tl-stats').innerHTML = stats.map(([k, n]) => `<div class="tl-stat"><div class="label">${esc(k)}</div><span class="mono${n ? '' : ' dim'}">${n}</span></div>`).join('');
+
+    // 날마다 유지 수
+    const over = days.filter((d) => d.n >= 12).length;
+    const emuAny = days.some((d) => d.emu);
+    const last = days.length - 1;
+    $('#tl-keys').innerHTML = days.length
+      ? `<span class="tl-key"><i aria-hidden="true"></i><span>${tr('구글 기준 12명')}</span></span><span class="tl-key"><s aria-hidden="true"></s><span>${tr('12명 이상 {n}일', { n: `<b class="mono">${over}</b>` })}</span></span>`
+      : '';
+    const chart = $('#tl-chart');
+    if (!days.length) {
+      chart.innerHTML = `<p class="tl-empty">${tr('설치를 확인한 테스터가 생기면 날마다 쌓여요')}</p>`;
+    } else {
+      const top = Math.max(16, Math.ceil(Math.max(12, ...days.map((d) => d.n)) / 4) * 4);
+      const pct = (n) => `${((Math.min(n, top) / top) * 100).toFixed(2)}%`;
+      chart.innerHTML = `<div class="tl-plot" id="tl-plot" tabindex="0" role="group" aria-label="${esc(tr('날마다 유지 수 · 화살표 키로 날짜를 옮겨요'))}">`
+        + `<div class="tl-y" aria-hidden="true"><span class="mono" style="bottom:0">0</span><span class="mono th12" style="bottom:${pct(12)}">12</span><span class="mono" style="bottom:100%">${top}</span></div>`
+        + `<div class="tl-area"><div class="tl-top" aria-hidden="true"></div><div class="tl-cols" aria-hidden="true">${days.map((d, i) => `<div class="tl-col${d.n >= 12 ? ' ok' : ''}" style="--h:${pct(d.n)}">${i === last ? `<span class="v mono">${d.n}</span>` : ''}<i></i></div>`).join('')}</div>`
+        + `<div class="tl-line" style="bottom:${pct(12)}" aria-hidden="true"></div></div>`
+        + '<div class="tl-x" id="tl-x" aria-hidden="true"></div><div class="tl-tip" id="tl-tip" role="status" hidden></div></div>'
+        + `<details class="tl-tbl"><summary>${tr('표로 보기')}</summary><table class="tl-dt"><thead><tr><th>${tr('날짜')}</th><th>${tr('유지')}</th>${emuAny ? `<th>${tr('에뮬레이터')}</th>` : ''}</tr></thead><tbody>`
+        + days.map((d) => `<tr><td${dm}>${esc(mdDot(ymdDate(d.d)))}</td><td class="mono">${d.n}${d.n >= 12 ? ' ✓' : ''}</td>${emuAny ? `<td class="mono">${d.emu || ''}</td>` : ''}</tr>`).join('')
+        + '</tbody></table></details>';
+      const plot = $('#tl-plot');
+      const area = plot.querySelector('.tl-area');
+      const tip = $('#tl-tip');
+      const cols = [...plot.querySelectorAll('.tl-col')];
+      // 날짜 글: 마지막 날부터 7일마다(짧으면 날마다, 좁으면 더 띄엄띄엄), 첫날은 자리가 남을 때만
+      const drawX = () => {
+        const slot = area.clientWidth / days.length;
+        const minW = EN ? 60 : 52; // 글 너비(11.24 ≈ 36px, Nov 24 ≈ 44px) + 띄울 자리
+        let step = days.length <= 8 ? 1 : 7;
+        while (step * slot < minW) step = step === 1 ? 2 : step * 2;
+        const idx = [];
+        for (let i = last; i >= 0; i -= step) idx.push(i);
+        if (idx[idx.length - 1] !== 0 && idx[idx.length - 1] * slot >= minW) idx.push(0);
+        $('#tl-x').innerHTML = idx.map((i) => `<span${dm} style="left:${(((i + 0.5) / days.length) * 100).toFixed(2)}%">${esc(mdDot(ymdDate(days[i].d)))}</span>`).join('');
+      };
+      drawX();
+      let rt;
+      window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawX, 150); });
+      // PDF로 저장: 종이에는 '표로 보기'를 펼쳐 날짜마다 수를 함께 찍고(CSS @media print), 끝나면 되돌린다
+      const det = chart.querySelector('details.tl-tbl');
+      let wasOpen = false;
+      window.addEventListener('beforeprint', () => { wasOpen = det.open; det.open = true; show(-1); drawX(); });
+      window.addEventListener('afterprint', () => { det.open = wasOpen; drawX(); });
+      // 올려 보기: 그날 유지 수(큰 숫자) · 날짜 · 에뮬레이터 수. 사람이 쓴 글이 없어도 textContent로만 넣는다
+      let on = -1;
+      const show = (i) => {
+        if (on >= 0 && cols[on]) cols[on].classList.remove('on');
+        on = i;
+        if (i < 0) { tip.hidden = true; return; }
+        cols[i].classList.add('on');
+        const d = days[i];
+        const day = ymdDate(d.d);
+        const b = document.createElement('b'); // 큰 숫자만 고정폭, 뒤 '명'은 보통 글꼴(영어는 제목이 말해 주니 숫자만)
+        const num = document.createElement('span');
+        num.className = 'mono';
+        num.textContent = String(d.n);
+        b.append(num, unit(d.n, '명'));
+        tip.replaceChildren(b, document.createTextNode(`${md(day)} ${WEEK[day.getDay()]}${d.emu ? ` · ${tr('에뮬레이터 {n}', { n: d.emu })}` : ''}`));
+        tip.hidden = false;
+        const half = tip.offsetWidth / 2;
+        const x = area.offsetLeft + ((i + 0.5) / days.length) * area.clientWidth;
+        tip.style.left = `${Math.max(half, Math.min(plot.clientWidth - half, x))}px`;
+        tip.style.top = `${area.offsetTop + area.clientHeight * (1 - Math.min(d.n, top) / top)}px`;
+      };
+      const colAt = (e) => {
+        const a = area.getBoundingClientRect();
+        return Math.max(0, Math.min(last, Math.floor(((e.clientX - a.left) / a.width) * days.length)));
+      };
+      plot.addEventListener('pointermove', (e) => show(colAt(e)));
+      plot.addEventListener('pointerdown', (e) => show(colAt(e)));
+      plot.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && document.activeElement !== plot) show(-1); });
+      plot.addEventListener('focus', () => { if (on < 0) show(last); });
+      plot.addEventListener('blur', () => show(-1));
+      plot.addEventListener('keydown', (e) => {
+        const k = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+        if (k) { e.preventDefault(); show(Math.max(0, Math.min(last, (on < 0 ? last : on) + k))); } else if (e.key === 'Home') { e.preventDefault(); show(0); } else if (e.key === 'End') { e.preventDefault(); show(last); } else if (e.key === 'Escape') show(-1);
+      });
+    }
+
+    // 테스터: 기간(테스터가 된 날 → 14일 끝, 유지 중이면 끝날 날은 흐리게, 그만뒀으면 그만둔 날) · 14일 · 버전 · 기기
+    const ST = { done: trc('14일 채움', 'rec'), keeping: tr('유지 중'), quit: tr('그만둠') };
+    const endOf = (t) => (stOf(t) === 'quit' ? t.quit_at : t.ends_at);
+    $('#tl-pc').textContent = ts.length;
+    $('#tl-people .tl-tr.head').style.display = ts.length ? '' : 'none';
+    $('#tl-rows').innerHTML = ts.length ? ts.map((t) => {
+      const s = stOf(t);
+      const end = endOf(t);
+      const per = `${esc(mdDot(new Date(t.became_at)))} → ${end ? `<span${s === 'keeping' ? ' class="dim"' : ''}>${esc(mdDot(new Date(end)))}</span>` : '—'}`;
+      return `<div class="tl-tr" role="row"><span class="tl-who" role="cell">${own(t.who)}</span>`
+        + `<span class="tl-per${EN ? '' : ' mono'}" role="cell">${per}</span>`
+        + `<span class="tl-14" role="cell"><b class="mono">${t.days}/14</b><span class="tl-st${s === 'done' ? ' done' : ''}">${esc(ST[s])}</span></span>`
+        + `<span class="tl-ver mono" role="cell">${t.version ? esc(t.version) : '<span class="dim">—</span>'}</span>`
+        + `<span class="tl-dev" role="cell">${t.emulator ? `<span class="chip care" style="color:var(--muted)">${tr('에뮬레이터')}</span>` : t.emulator === false ? tr('폰') : '<span class="dim">—</span>'}</span></div>`;
+    }).join('') : `<p class="tl-empty" style="margin:0 0 12px">${tr('아직 설치를 확인한 테스터가 없어요')}</p>`;
+
+    // 의견과 답장: 남긴 순서, 답장은 의견 아래(출시 진행 한 줄 의견 판과 같은 모양)
+    $('#tl-cc').textContent = cms.length;
+    $('#tl-clist').innerHTML = cms.length ? cms.map((c) => `<div class="q"><p translate="no">“${esc(c.comment)}”</p><span>${own(c.who)} · ${md(new Date(c.at))}</span>`
+      + (c.reply ? `<div class="rp"><div class="rp-h"><b>${tr('내 답장')}</b>${c.replied_at ? ` · ${md(new Date(c.replied_at))}` : ''}</div><p translate="no">${esc(c.reply)}</p></div>` : '')
+      + '</div>').join('') : `<p class="tl-empty" style="margin:6px 0 14px">${tr('아직 의견이 없어요')}</p>`;
+
+    // 글로 복사: 화면과 같은 차례로 한 장
+    const textOf = () => {
+      const L = [`${tr('안드메이트 테스트 기록')} · ${app.name} (${app.package_name})`];
+      L.push([...meta.map(([k, v]) => `${k} ${mdDot(new Date(v))}`), `${tr('만든 날')} ${fullDay(today)}`].join(' · '));
+      L.push('', stats.map(([k, n]) => `${k} ${n}`).join(' · '));
+      if (days.length) {
+        L.push('', `[${tr('날마다 유지 수')}] ${tr('12명 이상 {n}일', { n: over })}`);
+        days.forEach((d) => L.push(`${mdDot(ymdDate(d.d))}  ${tr('{n}명', { n: d.n })}${d.emu ? ` (${tr('에뮬레이터 {n}', { n: d.emu })})` : ''}${d.n >= 12 ? ' ✓' : ''}`));
+      }
+      L.push('', `[${tr('테스터')}] ${ts.length}`);
+      ts.forEach((t) => {
+        const end = endOf(t);
+        L.push([t.who, `${mdDot(new Date(t.became_at))} → ${end ? mdDot(new Date(end)) : ''}`.trim(), `${t.days}/14 ${ST[stOf(t)]}`, t.version || '', t.emulator ? tr('에뮬레이터') : ''].filter(Boolean).join(' · '));
+      });
+      L.push('', `[${tr('의견과 답장')}] ${cms.length}`);
+      cms.forEach((c) => {
+        L.push(`${mdDot(new Date(c.at))} ${c.who}: ${c.comment}`);
+        if (c.reply) L.push(`  → ${tr('내 답장')}: ${c.reply}`);
+      });
+      return L.join('\n');
+    };
+    $('#tl-copy').addEventListener('click', () => copyText(textOf()));
+    $('#tl-print').addEventListener('click', () => window.print());
   }
 
   // ---------- 둘러보기 (로그인 전에도) ----------
@@ -4689,7 +4907,7 @@
     await Promise.race([appPagesLoad, new Promise((ok) => setTimeout(ok, 1500))]);
     await ({
       start: initStart, guide: initGuide, 'my-apps': initMyApps, register: initRegister, recruit: initRecruit, apply: initApply,
-      progress: initProgress, browse: initBrowse, app: initApp, update: initUpdate, help: initHelp, ops: initOps,
+      progress: initProgress, record: initRecord, browse: initBrowse, app: initApp, update: initUpdate, help: initHelp, ops: initOps,
       'email-off': initEmailOff,
     })[page]?.();
     if (page === 'start' && new URLSearchParams(location.search).get('login') === 'fail') {
