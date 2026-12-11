@@ -603,7 +603,7 @@ h1, h2, p { margin: 0; }
 .pl-ar { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 86px; height: 20px; }
 .pl-ar::before { content: ''; position: absolute; left: 0; right: 3px; top: 50%; height: 1px; background: var(--line-strong); }
 .pl-ar::after { content: ''; position: absolute; right: 0; top: calc(50% - 4px); border-left: 6px solid var(--line-strong); border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
-.pl-ar .mono { position: relative; padding: 0 6px; background: var(--bg); font-size: 13px; color: var(--text); }
+.pl-ar .pl-d { position: relative; padding: 0 6px; background: var(--bg); font-size: 13px; color: var(--text); } /* 한글이 섞여 고정폭 글꼴은 안 씀 */
 .pledge .qi { width: 20px; height: 20px; font-size: 11px; }
 .card-intro { margin: 12px 0 0; min-height: 20px; font-size: 14px; line-height: 20px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cards .panel.newapp { display: flex; flex-direction: column; justify-content: center; border-style: dashed; border-color: var(--line-strong); background: transparent; }
