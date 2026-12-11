@@ -233,6 +233,49 @@ window.ANDMATE = {
       ],
     };
   })(),
+  // 운영 현황 최근 활동(2026-12-11, 서버 ops_activity()의 items와 같은 모양). 예시는 20개씩 보여서 '더 보기'가 보인다
+  opsActivity: (() => {
+    const ago = (m) => new Date(Date.now() - m * 60000).toISOString();
+    let n = 0;
+    const ev = (kind, m, who, target, more) => ({
+      kind, key: `${kind}:d${String(++n).padStart(2, '0')}`, at: ago(m), who, me: who === '하늘', target,
+      app: null, icon: null, gone: false, owner: null, to_who: null, detail: null, tag: null, req: 's1', ut: null, ...more,
+    });
+    return [
+      ev('installed', 6, '바다', 'app', { app: '오늘 뭐 먹지', owner: '구름', detail: '폰 앱이 확인' }),
+      ev('inquiry', 12, '구름', 'ops', { detail: '품앗이 계산 · 갚을 차례가 두 개로 나와요. 하나는 이미 끝낸 것 같아요', req: null }),
+      ev('became', 14, '바다', 'app', { app: '오늘 뭐 먹지', owner: '구름' }),
+      ev('join', 18, '바다', 'app', { app: '오늘 뭐 먹지', owner: '구름', tag: '갚으러' }),
+      ev('group', 27, '하람', 'group', { req: null }),
+      ev('signup', 30, '하람', 'service', { req: null }),
+      ev('cant', 45, '윤슬', 'app', { app: '가계부 한 줄', owner: '달', detail: '테스트 버전 없음' }),
+      ev('reply', 50, '바다', 'person', { app: '알람 메모', to_who: '해', detail: '“다음 버전에 넣을게요”' }),
+      ev('comment', 62, '해', 'app', { app: '알람 메모', owner: '바다', detail: '“알람 소리를 고를 수 있으면 좋겠어요”' }),
+      ev('answer', 70, '하늘', 'person', { to_who: '구름', detail: '“이름 창에서 바꿀 수 있어요”', req: null }),
+      ev('recruit', 99, '달', 'app', { app: '버스 언제 와', detail: '20명 모집' }),
+      ev('page_ok', 100, '달', 'app', { app: '버스 언제 와' }),
+      ev('app', 110, '달', 'app', { app: '버스 언제 와', detail: 'kr.sample.bus' }),
+      ev('quit', 130, '나무', 'app', { app: '단어 카드', owner: '해', detail: '6일째' }),
+      ev('installed', 150, '하늘', 'app', { app: '식물 물주기', owner: '구름', detail: '폰 앱이 확인' }),
+      ev('missing', 170, '구름', 'app', { app: '하루 한 줄', owner: '윤슬' }),
+      ev('nudge', 190, '구름', 'person', { app: '식물 물주기', to_who: '바다' }),
+      ev('report', 220, '해', 'app', { app: '타자 연습', owner: '별', detail: '남의 앱·가짜 · 다른 회사 앱 이름을 그대로 썼어요' }),
+      ev('done', 60 * 26, '윤슬', 'app', { app: '물 한 잔', owner: '하늘' }),
+      ev('applied', 60 * 27, '구름', 'app', { app: '식물 물주기' }),
+      ev('ut_open', 60 * 28, '해', 'app', { app: '단어 카드', detail: '1.3.0 · 5명', req: null, ut: 'u1' }),
+      ev('ut_join', 60 * 29, '바다', 'app', { app: '단어 카드', owner: '해', detail: '1.3.0', tag: '갚으러', req: null, ut: 'u1' }),
+      ev('ut_got', 60 * 30, '바다', 'app', { app: '단어 카드', owner: '해', detail: '1.3.0', req: null, ut: 'u1' }),
+      ev('ut_comment', 60 * 31, '바다', 'app', { app: '단어 카드', owner: '해', detail: '1.3.0 · “목록이 빨라졌어요”', req: null, ut: 'u1' }),
+      ev('version', 60 * 32, '하늘', 'app', { app: '물 한 잔', detail: '1.2.1' }),
+      ev('installed', 60 * 33, '하람', 'app', { app: '가계부 한 줄', owner: '달', detail: '본인 체크', tag: '에뮬레이터' }),
+      ev('launched', 60 * 34, '윤슬', 'app', { app: '하루 한 줄' }),
+      ev('passed', 60 * 35, '윤슬', 'app', { app: '하루 한 줄' }),
+      ev('retest', 60 * 50, '별', 'app', { app: '타자 연습' }),
+      ev('blocked', 60 * 52, '하람', 'app', { app: '타자 연습', owner: '별' }),
+      ev('deleted', 60 * 58, '별', 'app', { app: '메모 한 장', gone: true, req: null }),
+      ev('signup', 60 * 62, '별', 'service', { req: null }),
+    ];
+  })(),
   // 머리 메뉴 숫자(2026-12-10): 예시 모드는 운영자처럼 '운영'이 보이고, 도움말에 새 답 하나
   badges: { op: 2, answers: 1 },
   // 도움말 내 문의(2026-12-10)

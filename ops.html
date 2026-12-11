@@ -29,18 +29,18 @@
 <div style="display:flex;align-items:baseline;justify-content:space-between"><h2 class="ptitle" id="ops-ask-h">답할 문의</h2><span class="mono" id="ops-ask-n" style="font-size:14px"></span></div>
 <div id="ops-asks"></div>
 </section>
-<div class="ops-grid">
-<section class="panel" style="padding:24px 28px 18px" aria-labelledby="ops-rows-h">
+<section class="panel" style="margin-top:16px;padding:24px 28px 18px" aria-labelledby="ops-rows-h">
 <h2 class="ptitle" id="ops-rows-h">오늘 일어난 일</h2>
 <div style="margin-top:14px" id="ops-rows" role="table" aria-label="활동 수"></div>
 </section>
-<div style="display:flex;flex-direction:column;gap:16px">
-<section class="panel" style="padding:24px 26px 16px" aria-labelledby="ops-recent-h">
-<h2 class="ptitle" id="ops-recent-h">최근 활동</h2>
-<div style="margin-top:8px" id="ops-recent"></div>
+<!-- 최근 활동(2026-12-11 사용자 '더 자세하게 · 더 많이 · ○○ → A 테스터 이런 식의 약간의 시각화'): 서버 ops_activity()로 100개씩, 줄마다 누가 ─한 일→ 무엇에.
+     길어져서 오른쪽 좁은 칸에서 판 너비 전체로 옮겼다(나란히 두면 옆 판 아래가 빈다) -->
+<section class="panel" style="margin-top:16px;padding:24px 28px 22px" aria-labelledby="ops-recent-h">
+<div class="oa-head"><h2 class="ptitle" id="ops-recent-h">최근 활동</h2>
+<div class="seg oa-seg" id="ops-groups" role="group" aria-label="활동 묶음"><button type="button" data-g="" aria-pressed="true">전체</button><button type="button" data-g="join" aria-pressed="false">참여·설치</button><button type="button" data-g="app" aria-pressed="false">앱</button><button type="button" data-g="signup" aria-pressed="false">가입</button><button type="button" data-g="talk" aria-pressed="false">의견·문의</button><button type="button" data-g="problem" aria-pressed="false">문제</button></div></div>
+<div id="ops-recent"></div>
+<button type="button" class="btn2 sm oa-more" id="ops-more" hidden>더 보기</button>
 </section>
-</div>
-</div>
 </div>
 </main>
 <footer class="wrap foot" id="foot"></footer>

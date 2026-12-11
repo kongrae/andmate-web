@@ -473,6 +473,10 @@
     shotUrl: async (path) => (await run(sb.storage.from('inquiry-shots').createSignedUrl(path, 600))).signedUrl,
     uploadShot: (path, file) => run(sb.storage.from('inquiry-shots').upload(path, file, { contentType: file.type, upsert: false })),
     ops: () => run(sb.rpc('ops_overview')), // 운영 현황(운영자만, 아니면 42501)
+    // 운영 현황 최근 활동(운영자만): 묶음 · 앞 쪽 마지막 줄(at · key)부터 n개 → { items, more }
+    opsActivity: (group, before, limit) => run(sb.rpc('ops_activity', {
+      p_group: group || null, p_before_at: before ? before.at : null, p_before_key: before ? before.key : null, p_limit: limit,
+    })),
   };
   // 저장이 안 됐을 때 보여 줄 말. 같은 값이 이미 있으면(23505) dup을 쓴다.
   function saveError(err, what, dup) {
@@ -4912,14 +4916,32 @@
   // 열어 둔 동안 1분마다 다시 읽는다. 예시 모드는 data.js의 ops를 쓴다.
   const OPS_KIND = { signup: '가입', app: '앱 등록', recruit: '모집 시작', join: '테스터 신청', became: '테스터 되기', installed: '설치 확인', done: '14일 채움', quit: '그만둠', comment: '한 줄 의견', inquiry: '문의' };
   const OPS_TOPIC = { join: '참여·설치', poomasi: '품앗이 계산', apps: '내 앱·신청서', other: '그 밖에', report: '앱 신고' }; // help.html 문의 주제와 같은 이름
+  // 최근 활동(2026-12-11 사용자 '최근활동을 더 자세하게 · 더 많이 · ○○ → A 테스터 이런 식의 약간의 시각화'): 서버 ops_activity()로 100개씩 읽는다(바쁜 날은 다섯 시간에 200개쯤).
+  // 줄마다 누가 ─한 일→ 무엇에(앱은 아이콘과 이름, 누르면 그 앱 쪽) · 오른쪽에 자세히(앱 주인 · 방법 · 글). 날마다 묶고,
+  // 위에서 묶음을 고르고, 아래 '더 보기'로 이어 본다. 1분마다 맨 앞 쪽만 다시 읽는다(더 본 뒤쪽은 그대로 둔다). 문제(그만둠 · 설치 안 됨 · 안 보임 · 신고)만 주황.
+  const OA_KIND = {
+    signup: '가입', group: '그룹 가입', app: '앱 등록', page_ok: '페이지 확인', deleted: '앱 지움',
+    recruit: '모집 시작', applied: '출시 신청', passed: '심사 통과', retest: '추가 테스트', launched: '정식 출시', version: '새 버전 알림',
+    join: '참여', became: '테스터 되기', installed: '설치 확인', done: '14일 채움', quit: '그만둠', cant: '설치 안 됨',
+    missing: '폰에서 안 보임', blocked: '스토어에서 안 보임', nudge: '설치 알려 주기',
+    comment: '한 줄 의견', reply: '의견 답장', inquiry: '문의', report: '앱 신고', answer: '문의 답',
+    ut_open: '업데이트 테스트', ut_join: '업데이트 참여', ut_got: '새 버전 받음', ut_comment: '업데이트 의견',
+  };
+  // 서버와 같은 묶음(예시 모드에서만 쓴다)
+  const OA_GROUP = {
+    join: ['join', 'became', 'installed', 'done', 'quit', 'cant', 'missing', 'blocked', 'nudge', 'ut_join', 'ut_got'],
+    app: ['app', 'page_ok', 'recruit', 'applied', 'passed', 'retest', 'launched', 'version', 'deleted', 'ut_open'],
+    signup: ['signup', 'group'],
+    talk: ['comment', 'reply', 'ut_comment', 'inquiry', 'report', 'answer'],
+    problem: ['quit', 'cant', 'missing', 'blocked', 'report'],
+  };
+  const OA_WARN = new Set(OA_GROUP.problem);
   async function initOps() {
     const kind = (k) => OPS_KIND[k] || esc(k);
     const topic = (t) => OPS_TOPIC[t] || esc(t || '');
+    const hm = (d) => `${two(d.getHours())}:${two(d.getMinutes())}`;
     const draw = (o) => {
       const now = new Date(o.now);
-      const hm = (d) => `${two(d.getHours())}:${two(d.getMinutes())}`;
-      const yest = new Date(now); yest.setDate(yest.getDate() - 1);
-      const when = (s) => { const d = new Date(s); return sameDay(d, now) ? hm(d) : sameDay(d, yest) ? '어제' : mdDot(d); };
       $('#ops-time').textContent = `${fmtToday(now)} · ${hm(now)}`;
       const T = o.totals;
       const tile = (label, n, unit, hot) => (hot
@@ -4933,10 +4955,6 @@
         + o.rows.map((r) => `<div class="orow" role="row"><span role="rowheader">${kind(r.kind)}</span><span class="num mono" role="cell">${r.today}</span>`
           + `<span class="num mono" role="cell" style="color:var(--muted)">${r.yesterday}</span><span class="num mono" role="cell">${r.week}</span>`
           + `<span role="cell" title="${r.days.join(' · ')}" aria-label="6일 전부터 오늘까지 ${r.days.join(', ')}">${spark(r.days)}</span></div>`).join('');
-      const who = (e) => (e.kind === 'inquiry' ? topic(e.who) : [e.who, e.app].filter(Boolean).map(esc).join(' · '));
-      $('#ops-recent').innerHTML = o.recent.length
-        ? o.recent.map((e) => `<div class="ev"><span class="t mono">${when(e.at)}</span><span class="k">${kind(e.kind)}</span><span>${who(e)}</span></div>`).join('')
-        : '<p class="dim" style="padding:10px 0;font-size:14px">아직 기록이 없어요</p>';
       const n = T.inquiries;
       $('#ops-ask').classList.toggle('now', n > 0);
       $('#ops-ask-n').className = `mono ${n > 0 ? 'lime' : 'dim'}`;
@@ -4992,8 +5010,112 @@
         btns.forEach((b) => { b.disabled = false; });
       }
     });
+    // ---- 최근 활동 ----
+    const OA_PAGE = live ? 100 : 20; // 예시는 '더 보기'가 보이게 20개씩
+    const oaLogo = LOGO.replace('width="28" height="28"', 'width="18" height="18"');
+    let oaGroup = '';
+    let acts = [];
+    let oaMore = false;
+    // 예시 모드: data.js의 opsActivity를 서버처럼 묶음 · 이어 보기로 자른다
+    const demoActs = (g, before) => {
+      const kinds = OA_GROUP[g];
+      const list = (D.opsActivity || [])
+        .filter((e) => (!kinds || kinds.includes(e.kind)) && (!before || e.at < before.at || (e.at === before.at && e.key < before.key)))
+        .sort((a, b) => (a.at === b.at ? (a.key < b.key ? 1 : -1) : a.at < b.at ? 1 : -1));
+      return { items: list.slice(0, OA_PAGE), more: list.length > OA_PAGE };
+    };
+    const getActs = (before) => (live ? api.opsActivity(oaGroup, before, OA_PAGE) : Promise.resolve(demoActs(oaGroup, before)));
+    const oaRow = (e) => {
+      const warn = OA_WARN.has(e.kind);
+      // 앱은 아이콘 + 이름, 누르면 그 앱 쪽(업데이트 테스트는 그 쪽). 지운 앱은 흐리게, 링크 없이
+      const href = e.gone ? '' : e.ut ? `update?t=${encodeURIComponent(e.ut)}` : e.req ? appLink(e.req) : '';
+      const name = (t) => (href ? `<a class="oa-n" href="${href}" translate="no">${esc(t)}</a>` : `<b class="oa-n" translate="no">${esc(t)}</b>`);
+      const to = e.target === 'app'
+        ? `<span class="oa-to${e.gone ? ' gone' : ''}"${e.gone ? ' title="지운 앱"' : ''}><span class="oa-tile" aria-hidden="true">${tileOf(e.app || '?', e.icon)}</span>${name(e.app || '')}</span>`
+        : e.target === 'person'
+          ? `<span class="oa-to"><b class="oa-n" translate="no">${esc(e.to_who || '')}</b></span>`
+          : `<span class="oa-to"><span class="oa-tile oa-mark" aria-hidden="true">${oaLogo}</span><b class="oa-n">${e.target === 'group' ? '안드메이트 그룹' : e.target === 'ops' ? '운영' : '안드메이트'}</b></span>`;
+      // 자세히: 테스터가 한 일은 앱 주인, 사람에게 한 일은 어느 앱인지, 그다음 방법 · 글 · 딱지
+      const bits = [];
+      if (e.target === 'app' && e.owner) bits.push(`<span translate="no">${esc(e.owner)}</span>님 앱`);
+      if (e.target === 'person' && e.app) bits.push(`<span translate="no">${esc(e.app)}</span>`);
+      if (e.detail) bits.push(`<span class="oa-txt" translate="no">${esc(e.detail)}</span>`);
+      return `<div class="oa-row"><span class="oa-t mono">${hm(new Date(e.at))}</span>`
+        + `<div class="oa-flow"><span class="oa-wire${warn ? ' oa-prob' : ''}"><span class="oa-who"><span translate="no">${esc(e.who)}</span>${e.me ? '<span class="oa-me">나</span>' : ''}</span>`
+        + `<i></i><b>${OA_KIND[e.kind] || esc(e.kind)}</b><i></i></span>${to}</div>`
+        + `<div class="oa-d">${bits.join(' · ')}${e.tag ? `<span class="oa-tag">${esc(e.tag)}</span>` : ''}</div></div>`;
+    };
+    const drawActs = () => {
+      const now = new Date();
+      const yest = new Date(now); yest.setDate(yest.getDate() - 1);
+      let html = '';
+      let day = '';
+      acts.forEach((e) => {
+        const d = new Date(e.at);
+        if (d.toDateString() !== day) {
+          day = d.toDateString();
+          const name = sameDay(d, now) ? '오늘' : sameDay(d, yest) ? '어제' : '';
+          html += `<div class="oa-day">${name ? `<b>${name}</b>` : ''}<span class="mono">${mdDot(d)}</span><span>${WEEK[d.getDay()]}</span></div>`;
+        }
+        html += oaRow(e);
+      });
+      $('#ops-recent').innerHTML = html || `<p class="dim" style="padding:18px 0 6px;font-size:14px">${oaGroup ? '이 묶음에는 아직 기록이 없어요' : '아직 기록이 없어요'}</p>`;
+      $('#ops-more').hidden = !oaMore;
+    };
+    // fresh: 처음부터 다시(묶음을 바꿨을 때). 아니면 맨 앞 쪽만 새로 읽고 '더 보기'로 본 뒤쪽은 그대로 잇는다
+    const loadActs = async (fresh) => {
+      const g = oaGroup;
+      let page;
+      try { page = await getActs(null); } catch (err) {
+        console.warn('최근 활동을 불러오지 못했어요', err);
+        if (!acts.length) $('#ops-recent').innerHTML = '<p class="dim" style="padding:18px 0 6px;font-size:14px">불러오지 못했어요 · 잠시 뒤 다시 열어 주세요</p>';
+        return;
+      }
+      if (g !== oaGroup) return; // 그사이 다른 묶음을 골랐다
+      if (fresh || !page.items.length || acts.length <= page.items.length) {
+        acts = page.items;
+        oaMore = page.more;
+      } else {
+        const keys = new Set(page.items.map((e) => e.key));
+        const tail = page.items[page.items.length - 1];
+        const tt = new Date(tail.at).getTime();
+        acts = page.items.concat(acts.filter((e) => !keys.has(e.key)
+          && (new Date(e.at).getTime() < tt || (new Date(e.at).getTime() === tt && e.key < tail.key))));
+      }
+      drawActs();
+    };
+    $('#ops-groups').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-g]');
+      if (!b || b.getAttribute('aria-pressed') === 'true') return;
+      $('#ops-groups').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      oaGroup = b.dataset.g;
+      acts = [];
+      oaMore = false;
+      $('#ops-more').hidden = true;
+      $('#ops-recent').innerHTML = '<p class="dim" style="padding:18px 0 6px;font-size:14px">불러오는 중…</p>';
+      loadActs(true);
+    });
+    $('#ops-more').addEventListener('click', async () => {
+      const btn = $('#ops-more');
+      const g = oaGroup;
+      btn.disabled = true;
+      try {
+        const page = await getActs(acts[acts.length - 1]);
+        if (g === oaGroup) {
+          const keys = new Set(acts.map((e) => e.key));
+          acts = acts.concat(page.items.filter((e) => !keys.has(e.key)));
+          oaMore = page.more;
+          drawActs();
+        }
+      } catch (err) {
+        console.warn('최근 활동을 더 불러오지 못했어요', err);
+        toast('더 불러오지 못했어요 · 잠시 뒤 다시 해 주세요');
+      }
+      btn.disabled = false;
+    });
+
     const show = () => { $('#ops-wait').hidden = true; $('#ops').hidden = false; };
-    if (!live) { draw(D.ops); show(); return; }
+    if (!live) { draw(D.ops); show(); loadActs(true); return; }
     const load = async () => {
       try {
         draw(await api.ops());
@@ -5002,7 +5124,9 @@
         if (err && err.code === '42501') { location.replace('my-apps'); return; }
         console.warn('운영 현황을 불러오지 못했어요', err);
         if ($('#ops').hidden) $('#ops-wait').textContent = '불러오지 못했어요 · 잠시 뒤 다시 열어 주세요';
+        return;
       }
+      await loadActs(false);
     };
     reload = load;
     await load();
