@@ -30,6 +30,8 @@
   // 폰 앱 받기: AndMate 비공개 테스트 참여 링크와 서비스 구글 그룹(그룹 가입자만 테스트 페이지가 열린다).
   const PLAY_TEST = 'https://play.google.com/apps/testing/kr.hongrae.andmate';
   const GROUP_PAGE = 'https://groups.google.com/g/andmate-testers';
+  // 이메일 알림을 보내기 시작하는 때(서버 run_email과 같음, 2026-12-11 처리방침에 알림)
+  const EMAIL_START = Date.parse('2026-12-18T00:00:00+09:00');
   const GROUP_OPENED = 'andmate-group-opened'; // 앱 상세에서 그룹 페이지를 열었는지(열어야 '그룹 가입'을 눌렀어요 체크가 풀린다)
   // QR 내용은 PLAY_TEST다(2026-12-02 만듦, 버전 4·오류 정정 M, macOS CoreImage로 읽힘 확인). 주소를 바꾸면 QR도 다시 만든다.
   const QR = '<a href="' + PLAY_TEST + '" target="_blank" rel="noopener" aria-label="안드메이트 테스트 참여 페이지 열기" style="flex-shrink:0;display:block"><svg aria-hidden="true" width="84" height="84" viewBox="-2 -2 37 37" shape-rendering="crispEdges" style="display:block;background:#F2F3F5"><path fill="#0B0C0E" d="M0 0h7v1h-7zM9 0h2v1h-2zM12 0h1v1h-1zM14 0h1v1h-1zM16 0h1v1h-1zM18 0h4v1h-4zM23 0h1v1h-1zM26 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM15 1h2v1h-2zM18 1h1v1h-1zM20 1h1v1h-1zM24 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h1v1h-1zM10 2h3v1h-3zM14 2h1v1h-1zM16 2h1v1h-1zM19 2h1v1h-1zM21 2h1v1h-1zM23 2h1v1h-1zM26 2h1v1h-1zM28 2h3v1h-3zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h5v1h-5zM17 3h1v1h-1zM22 3h2v1h-2zM26 3h1v1h-1zM28 3h3v1h-3zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h1v1h-1zM12 4h1v1h-1zM14 4h4v1h-4zM19 4h3v1h-3zM23 4h1v1h-1zM26 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM14 5h1v1h-1zM17 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h7v1h-7zM8 7h1v1h-1zM16 7h1v1h-1zM20 7h4v1h-4zM0 8h1v1h-1zM2 8h5v1h-5zM11 8h1v1h-1zM13 8h2v1h-2zM17 8h1v1h-1zM19 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h5v1h-5zM1 9h1v1h-1zM4 9h1v1h-1zM7 9h2v1h-2zM11 9h3v1h-3zM18 9h4v1h-4zM23 9h2v1h-2zM26 9h2v1h-2zM29 9h2v1h-2zM32 9h1v1h-1zM0 10h1v1h-1zM2 10h1v1h-1zM6 10h2v1h-2zM10 10h7v1h-7zM21 10h1v1h-1zM28 10h1v1h-1zM30 10h2v1h-2zM0 11h2v1h-2zM5 11h1v1h-1zM8 11h1v1h-1zM10 11h4v1h-4zM18 11h5v1h-5zM24 11h1v1h-1zM26 11h1v1h-1zM28 11h3v1h-3zM2 12h2v1h-2zM5 12h3v1h-3zM10 12h2v1h-2zM14 12h4v1h-4zM19 12h1v1h-1zM22 12h3v1h-3zM28 12h2v1h-2zM31 12h1v1h-1zM0 13h2v1h-2zM3 13h1v1h-1zM5 13h1v1h-1zM10 13h1v1h-1zM15 13h1v1h-1zM17 13h4v1h-4zM23 13h1v1h-1zM26 13h1v1h-1zM31 13h2v1h-2zM1 14h2v1h-2zM4 14h1v1h-1zM6 14h1v1h-1zM8 14h5v1h-5zM14 14h3v1h-3zM22 14h1v1h-1zM24 14h3v1h-3zM28 14h4v1h-4zM2 15h1v1h-1zM4 15h1v1h-1zM7 15h1v1h-1zM10 15h3v1h-3zM15 15h1v1h-1zM20 15h4v1h-4zM25 15h6v1h-6zM0 16h4v1h-4zM5 16h4v1h-4zM13 16h1v1h-1zM15 16h4v1h-4zM22 16h2v1h-2zM25 16h1v1h-1zM27 16h2v1h-2zM32 16h1v1h-1zM0 17h1v1h-1zM3 17h2v1h-2zM7 17h1v1h-1zM10 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM18 17h2v1h-2zM21 17h1v1h-1zM23 17h1v1h-1zM25 17h3v1h-3zM29 17h4v1h-4zM1 18h6v1h-6zM10 18h4v1h-4zM15 18h1v1h-1zM20 18h3v1h-3zM25 18h4v1h-4zM30 18h2v1h-2zM1 19h2v1h-2zM4 19h2v1h-2zM12 19h2v1h-2zM15 19h1v1h-1zM20 19h3v1h-3zM24 19h1v1h-1zM26 19h7v1h-7zM1 20h1v1h-1zM6 20h5v1h-5zM13 20h3v1h-3zM18 20h1v1h-1zM24 20h2v1h-2zM27 20h3v1h-3zM0 21h1v1h-1zM5 21h1v1h-1zM7 21h1v1h-1zM10 21h1v1h-1zM12 21h1v1h-1zM14 21h7v1h-7zM23 21h1v1h-1zM26 21h1v1h-1zM29 21h1v1h-1zM32 21h1v1h-1zM0 22h1v1h-1zM3 22h1v1h-1zM6 22h3v1h-3zM11 22h4v1h-4zM17 22h1v1h-1zM22 22h1v1h-1zM28 22h1v1h-1zM31 22h1v1h-1zM0 23h1v1h-1zM5 23h1v1h-1zM10 23h1v1h-1zM12 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM19 23h5v1h-5zM28 23h5v1h-5zM0 24h1v1h-1zM2 24h2v1h-2zM6 24h1v1h-1zM10 24h2v1h-2zM13 24h2v1h-2zM16 24h2v1h-2zM19 24h1v1h-1zM22 24h7v1h-7zM31 24h1v1h-1zM8 25h1v1h-1zM11 25h4v1h-4zM16 25h5v1h-5zM24 25h1v1h-1zM28 25h1v1h-1zM30 25h3v1h-3zM0 26h7v1h-7zM10 26h1v1h-1zM12 26h1v1h-1zM15 26h1v1h-1zM17 26h1v1h-1zM22 26h3v1h-3zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h2v1h-2zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h2v1h-2zM11 27h5v1h-5zM17 27h2v1h-2zM20 27h2v1h-2zM23 27h2v1h-2zM28 27h4v1h-4zM0 28h1v1h-1zM2 28h3v1h-3zM6 28h1v1h-1zM8 28h1v1h-1zM12 28h5v1h-5zM19 28h1v1h-1zM22 28h1v1h-1zM24 28h6v1h-6zM31 28h1v1h-1zM0 29h1v1h-1zM2 29h3v1h-3zM6 29h1v1h-1zM8 29h1v1h-1zM10 29h3v1h-3zM14 29h2v1h-2zM18 29h4v1h-4zM24 29h2v1h-2zM28 29h5v1h-5zM0 30h1v1h-1zM2 30h3v1h-3zM6 30h1v1h-1zM8 30h1v1h-1zM11 30h2v1h-2zM14 30h3v1h-3zM18 30h1v1h-1zM20 30h1v1h-1zM22 30h2v1h-2zM26 30h2v1h-2zM29 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM9 31h1v1h-1zM11 31h2v1h-2zM15 31h1v1h-1zM21 31h2v1h-2zM26 31h1v1h-1zM28 31h1v1h-1zM30 31h1v1h-1zM0 32h7v1h-7zM8 32h1v1h-1zM10 32h2v1h-2zM15 32h3v1h-3zM22 32h3v1h-3zM27 32h1v1h-1zM31 32h1v1h-1z"/></svg></a>';
@@ -228,8 +230,12 @@
         + '<div class="who-row"><input class="field" id="who-name" maxlength="30" autocomplete="nickname" translate="no"><button type="submit" class="btn sm">저장</button></div>'
         + '<p class="hint">모집 중인 앱·출시 진행에 이 이름이 보여요</p>'
         + `<div class="kv"><span class="label">로그인</span><span class="mono" translate="no">${esc(email)}</span></div>`
-        // 새 앱 알림 켜고 끄기(2026-12-05): 알림은 폰 앱으로 간다. 폰 앱 '내 기록'에도 같은 스위치가 있다
-        + '<label class="kv who-chk"><span class="label">새 앱 알림 · 폰 앱</span><input type="checkbox" id="who-newapps"></label>'
+        // 새 앱 알림 켜고 끄기(2026-12-05): 폰 앱 '내 기록'에도 같은 스위치가 있다. 폰 앱이 없으면 이메일 알림으로 간다
+        + '<label class="kv who-chk"><span class="label">새 앱 알림</span><input type="checkbox" id="who-newapps"></label>'
+        // 이메일 알림(2026-12-11 사용자 '이메일 알림부터'): 폰 앱이 없는 회원에게만 아침에 한 번 메일로 모아 보낸다(폰 앱이 있으면 푸시만).
+        // 처리방침의 '7일 전에 알림'에 맞춰 12월 18일부터 보내서 그 전에는 시작 날을 한 줄 보인다
+        + '<label class="kv who-chk"><span class="label">이메일 알림 · 폰 앱이 없을 때</span><input type="checkbox" id="who-email"></label>'
+        + (Date.now() < EMAIL_START ? '<p class="hint">12월 18일부터 · 아침에 한 번</p>' : '')
         + '<a href="./" class="who-out" data-action="signout">로그아웃</a></form>'
       : '';
     top.innerHTML = `<div class="wrap"><a href="./" class="logo">${LOGO}<span>AndMate</span></a>`
@@ -289,7 +295,26 @@
       const open = p.hidden;
       p.hidden = !open;
       b.setAttribute('aria-expanded', String(open));
-      if (open) { input.value = myName(); input.focus(); input.select(); if (news) news.checked = live ? !me || me.notify_new_apps !== false : D.me.notify_new_apps !== false; }
+      if (open) {
+        input.value = myName(); input.focus(); input.select();
+        if (news) news.checked = live ? !me || me.notify_new_apps !== false : D.me.notify_new_apps !== false;
+        if (mail) mail.checked = live ? !me || me.notify_email !== false : D.me.notify_email !== false;
+      }
+    });
+    const mail = $('#who-email');
+    if (mail) mail.addEventListener('change', async () => {
+      const on = mail.checked;
+      mail.disabled = true;
+      try {
+        if (live) { await run(sb.rpc('set_email_notice', { p_on: on })); if (me) me.notify_email = on; }
+        else D.me.notify_email = on;
+        toast(tr(on ? '이메일 알림을 켰어요' : '이메일 알림을 껐어요'));
+      } catch (err) {
+        mail.checked = !on;
+        toast(saveError(err, '저장'));
+      } finally {
+        mail.disabled = false;
+      }
     });
     const news = $('#who-newapps');
     if (news) news.addEventListener('change', async () => {
@@ -369,7 +394,8 @@
   const APP_COLS = 'id, name, package_name, intro, page_ok_at, icon_path, regions'; // page_ok_at: 앱 주인이 내 테스트 페이지를 확인한 때(확인해야 모집이 시작된다)
   const api = {
     // lang: 서버에 적힌 화면 언어(알림·오류 문구용). 서버에 lang 칸이 아직 없으면 빼고 다시 읽는다.
-    profile: () => run(sb.from('profiles').select('name, email, group_joined_at, lang, notify_new_apps').eq('id', user.id).maybeSingle())
+    profile: () => run(sb.from('profiles').select('name, email, group_joined_at, lang, notify_new_apps, notify_email').eq('id', user.id).maybeSingle())
+      .catch(() => run(sb.from('profiles').select('name, email, group_joined_at, lang, notify_new_apps').eq('id', user.id).maybeSingle()))
       .catch(() => run(sb.from('profiles').select('name, email, group_joined_at, lang').eq('id', user.id).maybeSingle()))
       .catch(() => run(sb.from('profiles').select('name, email, group_joined_at').eq('id', user.id).maybeSingle())),
     myApps: () => run(sb.rpc('my_apps')), // 테스터 수, 신청 가능일까지 서버가 센다
@@ -418,6 +444,9 @@
     openUpdate: (appId, version, note, seats) => run(sb.rpc('open_update_test', { p_app: appId, p_version: version, p_note: note, p_seats: seats })),
     editUpdate: (testId, version, note, seats) => run(sb.rpc('edit_update_test', { p_test: testId, p_version: version, p_note: note, p_seats: seats })),
     closeUpdate: (testId) => run(sb.rpc('close_update_test', { p_test: testId })),
+    // 새 버전(2026-12-11): 테스트 중인 앱 주인이 플레이 콘솔에 올린 버전을 알린다(빈 값이면 지움) · 알린 버전과 받은 사람 수
+    myVersion: (requestId) => run(sb.rpc('my_version', { p_request: requestId })),
+    announceVersion: (requestId, version) => run(sb.rpc('announce_version', { p_request: requestId, p_version: version })),
     updates: () => run(sb.rpc('public_updates')), // 참여할 수 있는 업데이트 테스트(로그인 전에도)
     updateInfo: (testId) => run(sb.rpc('update_info', { p_test: testId })), // 업데이트 테스트 한 쪽(로그인 전에도, 없으면 null)
     joinUpdate: (testId) => run(sb.rpc('join_update', { p_test: testId })),
@@ -914,6 +943,9 @@
     });
     (H.owe || []).forEach((o) => todo.push({ kind: 'owe', x: o }));
     (H.update_owe || []).forEach((o) => todo.push({ kind: 'utowe', x: o }));
+    // 새 버전(2026-12-11 사용자 '업데이트 가능한 앱이면 화면에 표기'): 폰 앱이 알려 온 버전이 받을 수 있는 버전보다 이전인 테스트.
+    // 폰에서 받으면 폰 앱이 새 버전을 알려 사라진다(폰 홈은 이 폰 버전으로 바로 견준다)
+    (H.new_versions || []).filter((n) => n.behind).forEach((n) => todo.push({ kind: 'newver', x: n }));
     apps.filter((a) => MINE_TODO.includes(a.status) && rowStop(a) !== 7)
       .sort((p, q) => MINE_TODO.indexOf(p.status) - MINE_TODO.indexOf(q.status))
       .forEach((a) => todo.push({ kind: 'mine', x: a }));
@@ -939,6 +971,23 @@
     const win = (url, name, btn, pin, grow) => `<div class="pc pc-win td-win${grow ? ' td-grow' : ''}" aria-hidden="true"><div class="pc-url mono" translate="no">${esc(url)}</div>`
       + `<div class="pc-page"><div class="pc-tname" translate="no">${esc(name)}</div><div class="as-sk"><i style="width:78%"></i><i style="width:56%"></i></div>`
       + `<div class="pc-row" style="margin-top:20px"><span class="pc-btn fill hl">${tr(btn)}</span>${pinOf(pin)}</div></div></div>`;
+    // 새 버전(2026-12-11): 테스트 중인 앱 · 플레이 스토어 '업데이트' → 폰 앱이 버전 확인
+    if (it.kind === 'newver') {
+      const x = it.x;
+      const pkg = x.package_name || 'kr.sample.app';
+      const vv = (s) => `<span class="mono" translate="no">${esc(verTag(s))}</span>`;
+      return {
+        title: x.app, who: tr('{owner}님 앱', { owner: own(x.owner) }), tag: tr('새 버전'), where: tr('폰에서'),
+        body: '<ol class="rg-ol">'
+          + li(1, t(tr('새 버전이 나왔어요'), tr('지금 폰 {old} → {v}', { old: vv(x.installed), v: vv(x.latest) })))
+          + li(2, t(tr('플레이 스토어에서 ‘업데이트’'), tr('{v} 이상 · 안 보이면 몇 시간 뒤에 다시', { v: vv(x.latest) })) + extA(playStore(pkg), '플레이 스토어 열기', 'btn2 sm'))
+          + `<li class="wait"><span class="mk mono">3</span><div class="grow"><div class="t">${tr('버전 확인')} <span class="ot-st">${tr('아직')}</span></div>`
+          + `<div class="s">${tr('안드메이트 폰 앱을 열면 바로 확인돼요')}</div>${getApp('btn2 sm')}</div></li>`
+          + '</ol>',
+        pic: picHead(tr('누를 곳')) + win(`play.google.com/store/apps/details?id=${pkg}`, x.app, '업데이트', 2, true)
+          + `<div class="td-sp"></div><div class="td-qr">${qrBox(tr('안드메이트 폰 앱'), tr('새 버전을 받았는지 확인해요'), tr('폰 카메라로 비춰 받아요'))}</div>`,
+      };
+    }
     // 업데이트 테스트(2026-12-09): 새 버전 받기 · 한 줄 의견 · 짧은 품앗이 갚기
     if (it.kind === 'utget' || it.kind === 'utnote' || it.kind === 'utowe') {
       const x = it.x;
@@ -1347,6 +1396,8 @@
         // 14일은 채웠고 앱은 아직 신청 전(2026-12-09)
         holding: [{ request_id: 's9', app: '걷기 기록', owner: '바람', package_name: 'kr.sample.walk', stop: 7, ready_on: iso(5), applied_at: null }],
         owe: [], newest: D.browse.slice(0, 6), helped: 2,
+        // 새 버전(2026-12-11): 세는 중인 앱에 받을 수 있는 새 버전
+        new_versions: [{ request_id: 's8', app: '영수증 정리', owner: '별', package_name: 'kr.sample.receipt', latest: '1.1.0', installed: '1.0.9', behind: true }],
       };
     }
     return {
@@ -1364,6 +1415,8 @@
         { join_id: 'j2', test_id: 'u2', app: '물 마시기', package_name: 'kr.sample.drink', owner: '구름', version_name: '2.1.0', state: 'using', days: 1, version: '2.1.0', commented: false, is_repay: false },
       ] : [],
       update_owe: [],
+      // 새 버전(2026-12-11): ?demo=newver
+      new_versions: demo === 'newver' ? [{ request_id: 's8', app: '영수증 정리', owner: '별', package_name: 'kr.sample.receipt', latest: '1.1.0', installed: '1.0.9', behind: true }] : [],
     };
   }
   async function initMyApps() {
@@ -3072,8 +3125,9 @@
     };
     const vTag = (v) => (/^v/i.test(v) ? v : 'v' + v);
     let latestVer = '';
+    let availVer = ''; // 받을 수 있는 버전(서버 my_version avail: 앱 주인이 알렸거나 테스터 둘 이상이 받음). 있으면 이것으로 견준다
     const oldMark = (p) => (latestVer && p.version && verKey(p.version).length && verCmp(verKey(p.version), verKey(latestVer)) < 0
-      ? `<span class="chip care" style="color:var(--muted)" title="${esc(tr('최신 {v} · 하루가 지나도 그대로면 테스터 폰에 업데이트 알림이 가요', { v: vTag(latestVer) }))}">${tr('이전 버전')}</span>`
+      ? `<span class="chip care" style="color:var(--muted)" title="${esc(tr('최신 {v} · 테스터 화면에 새 버전 할 일로 떠요', { v: vTag(latestVer) }))}">${tr('이전 버전')}</span>`
       : '');
     // 챙길 사람(설치 전 사흘째부터)에게 '알려 주기'(2026-12-07 스몰뎁 비교 8-2 라): 하루(한국 날짜)에 한 번, 폰에 설치 알림이 간다
     const kstDay = (d) => new Date(new Date(d).getTime() + 9 * 3600e3).toISOString().slice(0, 10);
@@ -3099,7 +3153,7 @@
       $('#p-count').textContent = String(ps.length - quitN - cantN) + (quitN ? ' ' + tr('· 그만둠 {n}', { n: quitN }) : '')
         + (cantN ? ' ' + tr('· 설치 안 됨 {n}', { n: cantN }) : '');
       const list = all ? ps : ps.slice(0, SHOW);
-      latestVer = ps.filter((p) => p.state !== 'quit' && p.version && verKey(p.version).length)
+      latestVer = availVer || ps.filter((p) => p.state !== 'quit' && p.version && verKey(p.version).length)
         .reduce((m, p) => (!m || verCmp(verKey(p.version), verKey(m)) > 0 ? p.version : m), '');
       $('#p-rows').innerHTML = list.length ? list.map((p) => {
         // 설치가 안 돼 취소한 사람은 '설치 안 됨 · 이유'(주황, 앱 주인이 고칠 문제)
@@ -3144,6 +3198,60 @@
       }
     });
     drawPeople();
+    // 새 버전 알리기(2026-12-11 사용자 '알림은 많이 안 볼 것 같다 · 업데이트 가능한 앱이면 화면에 표기'): 플레이 콘솔에 올린 버전을 적으면
+    // 이전 버전인 테스터의 폰 홈·웹 오늘에 '새 버전' 할 일이 뜬다(받으면 사라짐, 알림도 한 번). 테스트 중(모집 중 ~ 심사 중)인 앱만
+    if (r && ['recruiting', 'counting', 'ready', 'retest', 'review'].includes(r.status)) {
+      drawNewv().catch((err) => console.warn('새 버전을 불러오지 못했어요', err));
+    }
+    async function drawNewv() {
+      // 예시 모드: 참여자 표의 버전으로 센다
+      const demoV = () => {
+        const vs = ps.filter((p) => p.state !== 'quit' && p.version && verKey(p.version).length);
+        return { version: null, at: null, avail: latestVer || null, known: vs.length,
+          got: vs.filter((p) => verCmp(verKey(p.version), verKey(latestVer)) >= 0).length };
+      };
+      let V = live ? await api.myVersion(r.id) : demoV();
+      if (!V) return;
+      const box = $('#newv');
+      const paint = () => {
+        availVer = V.avail || '';
+        drawPeople();
+        const st = V.avail
+          ? `<span class="mono" translate="no">${esc(vTag(V.avail))}</span> · ${tr('받은 사람')} <span class="mono">${V.got}/${V.known}</span>`
+          : `<span class="dim">${tr('아직 없어요')}</span>`;
+        box.innerHTML = `<div class="newv-row"><span class="label">${tr('새 버전')}</span><span class="newv-st">${st}</span>`
+          + `<button type="button" class="btn2 sm" id="newv-open" aria-expanded="false" aria-controls="newv-form">${tr('새 버전 알리기')}</button></div>`
+          + `<div class="newv-form" id="newv-form" hidden><input class="field mono" id="newv-ver" maxlength="40" placeholder="1.2.0" autocomplete="off" spellcheck="false" translate="no" aria-label="${esc(tr('새 버전 이름'))}" value="${esc(V.version || '')}">`
+          + `<button type="button" class="btn sm" id="newv-go">${tr('알리기')}</button>`
+          + `<p class="hint">${tr('플레이 콘솔에서 ‘게시됨’이 된 뒤에 눌러요 · 이전 버전인 테스터 화면에 할 일로 떠요')}</p></div>`;
+        box.hidden = false;
+        $('#newv-open').addEventListener('click', (e) => {
+          const f = $('#newv-form');
+          f.hidden = !f.hidden;
+          e.currentTarget.setAttribute('aria-expanded', String(!f.hidden));
+          if (!f.hidden) $('#newv-ver').focus();
+        });
+        const go = $('#newv-go');
+        const send = async () => {
+          const v = $('#newv-ver').value.trim();
+          // 빈 값은 잘못 알린 버전을 지울 때만
+          if (!(v === '' && V.version) && !/\d/.test(v)) { toast(tr('버전 이름에 숫자가 있어야 해요 · 예: 1.2.0')); return; }
+          if (!live) { demoSay(); return; }
+          go.disabled = true;
+          try {
+            V = await api.announceVersion(r.id, v || null);
+            toast(tr(v ? '알렸어요 · 이전 버전인 테스터 화면에 할 일로 떠요' : '알린 버전을 지웠어요'));
+            paint();
+          } catch (err) {
+            go.disabled = false;
+            toast(saveError(err, '저장'));
+          }
+        };
+        go.addEventListener('click', send);
+        $('#newv-ver').addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
+      };
+      paint();
+    }
     // 한 줄 의견
     $('#c-count').textContent = P.comment_count || 0;
     $('#c-apply').hidden = !r;
@@ -4421,6 +4529,43 @@
       window['ga-disable-G-QM83YD0V8W'] = true;
     }, () => {});
   }
+  // 이메일 알림 끄기(email-off, 2026-12-11 사용자 '이메일 알림부터'): 알림 메일 맨 아래 링크(?t=열쇠)로 와서 로그인 없이 끄고 켠다.
+  // 메일 보안 검사기가 링크를 미리 열어 볼 수 있어서 들어오자마자 끄지 않고 단추를 눌러야 끈다.
+  async function initEmailOff() {
+    // 열쇠는 email-off.html 머리가 주소창에서 지우고 넘겨준다(방문 통계에 안 남게)
+    let t = window.AM_EO_T || new URLSearchParams(location.search).get('t') || '';
+    try { t = t || sessionStorage.getItem('am_eo_t') || ''; } catch (e) { /* 그대로 */ }
+    const act = $('#eo-act');
+    const S = {
+      ask: ['이메일 알림을 끌까요?', '폰 앱이 없을 때 아침에 한 번 오는 알림 메일이에요.', 'off'],
+      off: ['이메일 알림을 껐어요', '할 일은 안드메이트 오늘에서 볼 수 있어요.', 'on'],
+      on: ['이메일 알림을 켰어요', '폰 앱이 없을 때 아침에 한 번 메일로 알려요.', 'off'],
+      bad: ['링크가 맞지 않아요', '로그인한 뒤 오른쪽 위 이름 단추에서 끌 수 있어요.', ''],
+    };
+    const draw = (state) => {
+      const [title, sub, next] = S[state];
+      $('#eo-title').textContent = tr(title);
+      $('#eo-sub').textContent = tr(sub);
+      act.innerHTML = (next === 'off' ? `<button type="button" class="btn" data-eo="off">${tr('이메일 알림 끄기')}</button>` : '')
+        + (next === 'on' ? `<button type="button" class="btn2" data-eo="on">${tr('다시 켜기')}</button>` : '')
+        + `<a href="my-apps" class="btn2">${tr('오늘 열기')}</a>`;
+    };
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(t)) { draw('bad'); return; }
+    draw('ask');
+    act.addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-eo]');
+      if (!b) return;
+      const on = b.dataset.eo === 'on';
+      b.disabled = true;
+      try {
+        const ok = live ? await run(sb.rpc('email_notice_by_token', { p_token: t, p_on: on })) : true;
+        draw(ok ? (on ? 'on' : 'off') : 'bad');
+      } catch (err) {
+        b.disabled = false;
+        toast(saveError(err, '저장'));
+      }
+    });
+  }
   async function boot() {
     cleanAddress();
     if (live) {
@@ -4462,6 +4607,7 @@
     await ({
       start: initStart, guide: initGuide, 'my-apps': initMyApps, register: initRegister, recruit: initRecruit, apply: initApply,
       progress: initProgress, browse: initBrowse, app: initApp, update: initUpdate, help: initHelp, ops: initOps,
+      'email-off': initEmailOff,
     })[page]?.();
     if (page === 'start' && new URLSearchParams(location.search).get('login') === 'fail') {
       toast(tr('로그인하지 못했어요 · 다시 해 주세요'));

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0B0C0E">
+<title>안드메이트 · 이메일 알림</title>
+<meta name="description" content="안드메이트 이메일 알림을 끄고 켜요.">
+<!-- 알림 메일 맨 아래 링크로만 오는 쪽이라 검색에 넣지 않는다(주소의 열쇠가 남지 않게) -->
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="assets/andmate.css">
+<script src="assets/en-app.js"></script>
+<script src="assets/en-pages.js"></script>
+<script src="assets/i18n.js"></script>
+<script>
+// 주소의 열쇠(?t=)는 방문 통계에 남지 않게 ga.js보다 먼저 주소창에서 지우고, 이 탭 안에서만 기억한다(새로 고쳐도 쓰게)
+(function () {
+  var q = new URLSearchParams(location.search), t = q.get('t');
+  if (!t) return;
+  try { sessionStorage.setItem('am_eo_t', t); } catch (e) { window.AM_EO_T = t; }
+  window.AM_EO_T = t;
+  q.delete('t');
+  history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
+})();
+</script>
+<script src="assets/ga.js"></script>
+</head>
+<body data-page="email-off">
+<header class="top" id="top" style="min-height:72px"></header>
+<main class="wrap" style="padding:96px 0 120px">
+<!-- 이메일 알림 끄기(2026-12-11 사용자 '이메일 알림부터'): 알림 메일 맨 아래 링크(?t=열쇠)로 와서 로그인 없이 끄고 켠다(andmate.js initEmailOff) -->
+<div class="rise" aria-live="polite">
+<div class="today"><span class="sq" aria-hidden="true"></span><span>이메일 알림</span></div>
+<h1 class="h44" style="margin-top:18px" id="eo-title">이메일 알림을 끌까요?</h1>
+<p class="lead" id="eo-sub">폰 앱이 없을 때 아침에 한 번 오는 알림 메일이에요.</p>
+<div style="margin-top:32px;display:flex;flex-wrap:wrap;gap:14px" id="eo-act"></div>
+</div>
+</main>
+<footer class="wrap foot" id="foot"></footer>
+<script src="vendor/supabase.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/andmate.js"></script>
+</body>
+</html>

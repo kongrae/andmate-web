@@ -42,6 +42,8 @@
 <section class="panel rise" id="people" aria-label="참여자" style="animation-delay:.12s;margin-top:16px;padding:26px 28px 14px">
 <div class="phead"><h2 class="ptitle">참여자<span class="mono dim" id="p-count" style="margin-left:10px;font-size:14px;font-weight:500"></span></h2><button type="button" class="qi" aria-expanded="false" aria-controls="p-help" aria-label="참여자 자세히">?</button></div>
 <p class="qpop" id="p-help" hidden data-i18n><b class="amber">챙길 사람</b>은 참여하고 사흘이 지나도 설치 전인 테스터예요. 안드메이트가 알림을 저절로 보내고, 알려 주기로 하루 한 번 더 보낼 수 있어요. 약속 기록은 그 사람이 다른 앱 테스트를 14일 채운 수예요. 요청자는 테스터를 내보내지 않아요. 맞품앗이는 그 사람이 내 앱을 설치하면 2일 안에 내가 그 사람 앱을 설치하는 거예요. 넘기면 내 앱 모집이 잠깐 멈춰요.</p>
+<!-- 새 버전 알리기(2026-12-11): 테스트 중인 앱만 JS가 채워 보인다 -->
+<div class="newv" id="newv" hidden></div>
 <div role="table" aria-label="참여자" style="margin-top:18px">
 <div class="ptr head" role="row" style="padding-bottom:12px;border-bottom:1px solid var(--line)"><span role="columnheader" class="th">이름</span><span role="columnheader" class="th">참여한 날</span><span role="columnheader" class="th">상태</span><span role="columnheader" class="th">며칠째</span><span role="columnheader" class="th">의견</span><span role="columnheader" class="th">약속 기록</span><span role="columnheader" class="th">맞품앗이</span></div>
 <div id="p-rows"></div>

@@ -144,6 +144,13 @@ h1, h2, p { margin: 0; }
 .flabel { display: block; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text-2); }
 .field { display: block; width: 100%; margin-top: 8px; height: 52px; padding: 0 16px; border: 1px solid var(--line-strong); background: var(--field); font-size: 16px; line-height: 22px; color: var(--text); outline: none; border-radius: 0; }
 .field:focus, .area:focus { border-color: var(--lime); }
+/* 새 버전 알리기(출시 진행 참여자 판, 2026-12-11): 한 줄 상태 + 펼치는 칸 */
+.newv { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.newv-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.newv-st { flex: 1; min-width: 0; font-size: 14px; line-height: 20px; color: var(--text-2); }
+.newv-form { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.newv-form .field { width: 150px; height: 40px; margin-top: 0; font-size: 15px; }
+.newv-form .hint { flex-basis: 100%; margin-top: 2px; }
 .area { display: block; width: 100%; min-height: 108px; padding: 16px 18px; border: 1px solid var(--line-strong); background: var(--field); font-size: 16px; line-height: 26px; color: var(--text); outline: none; resize: vertical; border-radius: 0; }
 .area::placeholder, .field::placeholder { color: var(--dim); }
 .check { display: flex; align-items: center; gap: 12px; font-size: 16px; line-height: 22px; font-weight: 600; cursor: pointer; }
