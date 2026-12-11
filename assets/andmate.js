@@ -32,6 +32,8 @@
   const GROUP_PAGE = 'https://groups.google.com/g/andmate-testers';
   // 이메일 알림을 보내기 시작하는 때(서버 run_email과 같음, 2026-12-11 처리방침에 알림)
   const EMAIL_START = Date.parse('2026-12-18T00:00:00+09:00');
+  // 앱 주인 최근 접속을 적고 보이기 시작하는 때(서버 _seen_from과 같음, 2026-12-11 처리방침에 알림)
+  const SEEN_START = EMAIL_START;
   const GROUP_OPENED = 'andmate-group-opened'; // 앱 상세에서 그룹 페이지를 열었는지(열어야 '그룹 가입'을 눌렀어요 체크가 풀린다)
   // QR 내용은 PLAY_TEST다(2026-12-02 만듦, 버전 4·오류 정정 M, macOS CoreImage로 읽힘 확인). 주소를 바꾸면 QR도 다시 만든다.
   const QR = '<a href="' + PLAY_TEST + '" target="_blank" rel="noopener" aria-label="안드메이트 테스트 참여 페이지 열기" style="flex-shrink:0;display:block"><svg aria-hidden="true" width="84" height="84" viewBox="-2 -2 37 37" shape-rendering="crispEdges" style="display:block;background:#F2F3F5"><path fill="#0B0C0E" d="M0 0h7v1h-7zM9 0h2v1h-2zM12 0h1v1h-1zM14 0h1v1h-1zM16 0h1v1h-1zM18 0h4v1h-4zM23 0h1v1h-1zM26 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM15 1h2v1h-2zM18 1h1v1h-1zM20 1h1v1h-1zM24 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h1v1h-1zM10 2h3v1h-3zM14 2h1v1h-1zM16 2h1v1h-1zM19 2h1v1h-1zM21 2h1v1h-1zM23 2h1v1h-1zM26 2h1v1h-1zM28 2h3v1h-3zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h5v1h-5zM17 3h1v1h-1zM22 3h2v1h-2zM26 3h1v1h-1zM28 3h3v1h-3zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h1v1h-1zM12 4h1v1h-1zM14 4h4v1h-4zM19 4h3v1h-3zM23 4h1v1h-1zM26 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM14 5h1v1h-1zM17 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h7v1h-7zM8 7h1v1h-1zM16 7h1v1h-1zM20 7h4v1h-4zM0 8h1v1h-1zM2 8h5v1h-5zM11 8h1v1h-1zM13 8h2v1h-2zM17 8h1v1h-1zM19 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h5v1h-5zM1 9h1v1h-1zM4 9h1v1h-1zM7 9h2v1h-2zM11 9h3v1h-3zM18 9h4v1h-4zM23 9h2v1h-2zM26 9h2v1h-2zM29 9h2v1h-2zM32 9h1v1h-1zM0 10h1v1h-1zM2 10h1v1h-1zM6 10h2v1h-2zM10 10h7v1h-7zM21 10h1v1h-1zM28 10h1v1h-1zM30 10h2v1h-2zM0 11h2v1h-2zM5 11h1v1h-1zM8 11h1v1h-1zM10 11h4v1h-4zM18 11h5v1h-5zM24 11h1v1h-1zM26 11h1v1h-1zM28 11h3v1h-3zM2 12h2v1h-2zM5 12h3v1h-3zM10 12h2v1h-2zM14 12h4v1h-4zM19 12h1v1h-1zM22 12h3v1h-3zM28 12h2v1h-2zM31 12h1v1h-1zM0 13h2v1h-2zM3 13h1v1h-1zM5 13h1v1h-1zM10 13h1v1h-1zM15 13h1v1h-1zM17 13h4v1h-4zM23 13h1v1h-1zM26 13h1v1h-1zM31 13h2v1h-2zM1 14h2v1h-2zM4 14h1v1h-1zM6 14h1v1h-1zM8 14h5v1h-5zM14 14h3v1h-3zM22 14h1v1h-1zM24 14h3v1h-3zM28 14h4v1h-4zM2 15h1v1h-1zM4 15h1v1h-1zM7 15h1v1h-1zM10 15h3v1h-3zM15 15h1v1h-1zM20 15h4v1h-4zM25 15h6v1h-6zM0 16h4v1h-4zM5 16h4v1h-4zM13 16h1v1h-1zM15 16h4v1h-4zM22 16h2v1h-2zM25 16h1v1h-1zM27 16h2v1h-2zM32 16h1v1h-1zM0 17h1v1h-1zM3 17h2v1h-2zM7 17h1v1h-1zM10 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM18 17h2v1h-2zM21 17h1v1h-1zM23 17h1v1h-1zM25 17h3v1h-3zM29 17h4v1h-4zM1 18h6v1h-6zM10 18h4v1h-4zM15 18h1v1h-1zM20 18h3v1h-3zM25 18h4v1h-4zM30 18h2v1h-2zM1 19h2v1h-2zM4 19h2v1h-2zM12 19h2v1h-2zM15 19h1v1h-1zM20 19h3v1h-3zM24 19h1v1h-1zM26 19h7v1h-7zM1 20h1v1h-1zM6 20h5v1h-5zM13 20h3v1h-3zM18 20h1v1h-1zM24 20h2v1h-2zM27 20h3v1h-3zM0 21h1v1h-1zM5 21h1v1h-1zM7 21h1v1h-1zM10 21h1v1h-1zM12 21h1v1h-1zM14 21h7v1h-7zM23 21h1v1h-1zM26 21h1v1h-1zM29 21h1v1h-1zM32 21h1v1h-1zM0 22h1v1h-1zM3 22h1v1h-1zM6 22h3v1h-3zM11 22h4v1h-4zM17 22h1v1h-1zM22 22h1v1h-1zM28 22h1v1h-1zM31 22h1v1h-1zM0 23h1v1h-1zM5 23h1v1h-1zM10 23h1v1h-1zM12 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM19 23h5v1h-5zM28 23h5v1h-5zM0 24h1v1h-1zM2 24h2v1h-2zM6 24h1v1h-1zM10 24h2v1h-2zM13 24h2v1h-2zM16 24h2v1h-2zM19 24h1v1h-1zM22 24h7v1h-7zM31 24h1v1h-1zM8 25h1v1h-1zM11 25h4v1h-4zM16 25h5v1h-5zM24 25h1v1h-1zM28 25h1v1h-1zM30 25h3v1h-3zM0 26h7v1h-7zM10 26h1v1h-1zM12 26h1v1h-1zM15 26h1v1h-1zM17 26h1v1h-1zM22 26h3v1h-3zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h2v1h-2zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h2v1h-2zM11 27h5v1h-5zM17 27h2v1h-2zM20 27h2v1h-2zM23 27h2v1h-2zM28 27h4v1h-4zM0 28h1v1h-1zM2 28h3v1h-3zM6 28h1v1h-1zM8 28h1v1h-1zM12 28h5v1h-5zM19 28h1v1h-1zM22 28h1v1h-1zM24 28h6v1h-6zM31 28h1v1h-1zM0 29h1v1h-1zM2 29h3v1h-3zM6 29h1v1h-1zM8 29h1v1h-1zM10 29h3v1h-3zM14 29h2v1h-2zM18 29h4v1h-4zM24 29h2v1h-2zM28 29h5v1h-5zM0 30h1v1h-1zM2 30h3v1h-3zM6 30h1v1h-1zM8 30h1v1h-1zM11 30h2v1h-2zM14 30h3v1h-3zM18 30h1v1h-1zM20 30h1v1h-1zM22 30h2v1h-2zM26 30h2v1h-2zM29 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM9 31h1v1h-1zM11 31h2v1h-2zM15 31h1v1h-1zM21 31h2v1h-2zM26 31h1v1h-1zM28 31h1v1h-1zM30 31h1v1h-1zM0 32h7v1h-7zM8 32h1v1h-1zM10 32h2v1h-2zM15 32h3v1h-3zM22 32h3v1h-3zM27 32h1v1h-1zM31 32h1v1h-1z"/></svg></a>';
@@ -229,6 +231,8 @@
       ? '<form class="panel who-pop" id="who-pop" hidden><label class="label" for="who-name">보이는 이름</label>'
         + '<div class="who-row"><input class="field" id="who-name" maxlength="30" autocomplete="nickname" translate="no"><button type="submit" class="btn sm">저장</button></div>'
         + '<p class="hint">모집 중인 앱·출시 진행에 이 이름이 보여요</p>'
+        // 앱 주인 최근 접속(2026-12-11 개선점 9번): 내 앱 카드·앱 상세에 '오늘 접속 · n일 전 접속'이 보인다는 것도 여기서 알린다
+        + `<p class="hint">${Date.now() < SEEN_START ? '12월 18일부터 내 앱에 최근 접속일도 보여요' : '내 앱에는 최근 접속일도 보여요'}</p>`
         + `<div class="kv"><span class="label">로그인</span><span class="mono" translate="no">${esc(email)}</span></div>`
         // 새 앱 알림 켜고 끄기(2026-12-05): 폰 앱 '내 기록'에도 같은 스위치가 있다. 폰 앱이 없으면 이메일 알림으로 간다
         + '<label class="kv who-chk"><span class="label">새 앱 알림</span><input type="checkbox" id="who-newapps"></label>'
@@ -738,11 +742,16 @@
     for (let i = 1; i <= 4; i++) h += `<i${i <= lv ? ' class="on"' : ''}></i>`;
     return `<span class="tsig" aria-hidden="true">${h}</span>`;
   }
-  // name: 앱 주인 이름(글자 그대로, 마우스를 올리면 보이는 설명에 씀). 내 앱이면 null
-  function gaveRow(n, name) {
+  // 앱 주인 최근 접속(2026-12-11 경쟁 비교 개선점 9번): 서버 seen = 한국 날짜로 며칠 전(0 오늘 · 1 어제). 웹이나 폰 앱을 연 날이다.
+  // 12월 18일 전이거나 한 번도 안 왔으면 null이라 아무것도 안 보인다. 시각은 서버가 주지 않는다
+  const seenText = (n) => (n == null ? '' : n <= 0 ? tr('오늘 접속') : n === 1 ? tr('어제 접속') : tr('<span class="mono">{n}</span>일 전 접속', { n }));
+  // name: 앱 주인 이름(글자 그대로, 마우스를 올리면 보이는 설명에 씀). 내 앱이면 null. seen: 최근 접속(있으면 줄 오른쪽 끝)
+  function gaveRow(n, name, seen) {
     if (n == null) return '';
     const tip = esc(name == null ? tr('내가 남의 앱을 설치해 준 수') : tr('{owner}님이 남의 앱을 설치해 준 수', { owner: name }));
-    return `<div class="gv${n ? '' : ' zero'}" title="${tip}">${gaveSig(n)}<b class="mono">${n}</b><span class="gv-l">${trc('해 준 테스트', 'owner')}</span></div>`;
+    // 좁은 카드(네 줄 칸·영어)에서 최근 접속이 안 들어가면 다음 줄 왼쪽으로 내려간다(.gv-g 묶음 + space-between)
+    return `<div class="gv${n ? '' : ' zero'}" title="${tip}"><span class="gv-g">${gaveSig(n)}<b class="mono">${n}</b><span class="gv-l">${trc('해 준 테스트', 'owner')}</span></span>`
+      + (seen == null || name == null ? '' : `<span class="gv-seen" title="${esc(tr('{owner}님 최근 접속', { owner: name }))}">${seenText(seen)}</span>`) + '</div>';
   }
   function appCard(b, k) {
     const left = b.seats - b.testers;
@@ -755,7 +764,7 @@
       + `<div class="muted" style="font-size:13px;line-height:18px">${mine ? `${trc('내 앱', 'one')} · ${since(b.started_at)}` : tr('{owner}님 앱 · {since}', { owner: own(b.owner), since: since(b.started_at) })}${b.regions === 'kr' ? ` · ${regionText('kr')}` : ''}</div></div>`
       + `${b.joined ? `<span class="chip first joined">${tr('참여 중')}</span>` : b.testers === 0 ? `<span class="chip care first">${tr('첫 테스터')}</span>` : ''}</div>`
       // 앱 소개 첫 줄(2026-12-05 스몰뎁 비교: 카드만 보고 무슨 앱인지 알게). 없는 앱도 한 줄 높이는 비워 둬서 막대가 나란하다
-      + gaveRow(b.gave, mine ? null : b.owner)
+      + gaveRow(b.gave, mine ? null : b.owner, b.seen)
       + `<p class="card-intro" translate="no">${esc(String(b.intro || '').split('\n')[0])}</p>`
       + `<div style="margin-top:12px">${seatBar(b.seats, b.testers, { lime })}</div>`
       + '<div style="margin-top:10px;display:flex;justify-content:space-between;align-items:baseline">'
@@ -3935,6 +3944,7 @@
       }),
     };
     if (A.gave == null) A.gave = row.gave; // 해 준 테스트(2026-12-11): 예시는 둘러보기 줄 값
+    if (A.seen === undefined) A.seen = row.seen; // 최근 접속(2026-12-11)도
     const ago = (d) => new Date(Date.now() - d * 86400000 - 3600000).toISOString();
     const mine = (o) => ({ participation_id: 'sample', state: 'todo', days: 0, is_repay: false, became_tester_at: null, installed_at: null, comment: null, ...o });
     let J = { request_id: A.request_id, package_name: 'kr.sample.lunch', owe: false, their: null, mine: null, stop: 6, applied_at: null, decided_at: null, launched_at: null };
@@ -4014,7 +4024,9 @@
         // 해 준 테스트 신호 막대를 앞에(2026-12-11, 카드와 같은 그림), 기록 셋은 그 옆에 작게
         + `<div class="kv kv-span"><span class="label">${tr('{owner}님 약속 기록', { owner: A.mine ? ownMe() : own(A.owner) })}</span><span class="kv-gv">${gaveRow(A.gave, A.mine ? null : A.owner)}<span class="kv-rec">${tr('14일 채움 <span class="mono">{k}</span> · 그만둠 <span class="mono">{q}</span>', { k: A.kept, q: A.quit })}`
           // 2일을 넘긴 갚을 차례 수(2026-12-10 갚을 시계). 있으면 주황. 옛 서버라 칸이 없으면 뺀다
-          + (A.late === undefined ? '' : ` · <span${A.late ? ' class="amber"' : ''}>${tr('밀린 갚기 <span class="mono">{n}</span>', { n: A.late })}</span>`) + '</span></span></div>'
+          + (A.late === undefined ? '' : ` · <span${A.late ? ' class="amber"' : ''}>${tr('밀린 갚기 <span class="mono">{n}</span>', { n: A.late })}</span>`)
+          // 최근 접속(2026-12-11 개선점 9번, 카드와 같은 글). 내 앱이거나 모르면 뺀다
+          + (A.mine || A.seen == null ? '' : ` · ${seenText(A.seen)}`) + '</span></span></div>'
         // 받은 테스트 · 갚은 테스트 줄은 뺐다(2026-12-10 사용자 '네, 고쳐': 주인 기록은 '14일 채움 · 그만둠 · 밀린 갚기' 셋,
         // 받는 만큼 갚는지는 밀린 갚기가 바로 보인다. 폰 참여 화면도 같다)
         + '</div>';

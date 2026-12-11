@@ -1140,6 +1140,13 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '해 준 테스트#owner': 'Tests given', // 앱 주인이 해 준 테스트(카드 신호 막대, 2026-12-11)
   '{owner}님이 남의 앱을 설치해 준 수': 'Apps {owner} installed for others',
   '내가 남의 앱을 설치해 준 수': 'Apps you installed for others',
+  // 앱 주인 최근 접속(2026-12-11 개선점 9번): 카드 신호 막대 줄 끝 · 앱 상세 약속 기록 끝 · 이름 창
+  '오늘 접속': 'Active today',
+  '어제 접속': 'Active yesterday',
+  '<span class="mono">{n}</span>일 전 접속': 'Active <span class="mono">{n}</span> days ago',
+  '{owner}님 최근 접속': "{owner}'s last active day",
+  '12월 18일부터 내 앱에 최근 접속일도 보여요': 'From Dec 18, your apps also show the last day you were active',
+  '내 앱에는 최근 접속일도 보여요': 'Your apps also show the last day you were active',
   '해 줄 차례': 'To test back',
   '내가 해 줄 차례': 'My turn to test back',
   '해 주는 중': 'Testing now',
