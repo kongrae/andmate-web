@@ -206,6 +206,25 @@ window.ANDMATE = {
     return {
       now: new Date().toISOString(),
       totals: { users: 42, recruiting: 6, testing: 23, inquiries: 3 },
+      // 운영 현황 A(2026-12-11 캔버스 opsfeed와 같은 숫자): 지금 챙길 것 · 출시까지 흐름 · 지금 상태 · 이번 주
+      dash: {
+        todo: {
+          asks: 3, reports: 1, waiting: 2, paused: 1, cant: 2, quit: 1, missing: 0,
+          waiting_list: [
+            { name: '하루 한 줄', icon: null, owner: '별', request_id: 's9', page: true, since: ago(60 * 50) },
+            { name: '물 한 잔', icon: null, owner: '새벽', request_id: 's10', page: false, since: ago(60 * 30) },
+          ],
+          paused_list: [{ name: '단어 카드', icon: null, owner: '해', request_id: 's2', page: false, since: null }],
+        },
+        funnel: [17, 13, 7, 4, 3, 2, 1],
+        now: { recruiting: 6, counting: 3, ready: 1, review: 1 },
+        week: {
+          from: new Date(Date.now() - 6 * 86400000 + 9 * 3600000).toISOString().slice(0, 10),
+          users: 42, signups: 9, signup_days: [0, 1, 2, 1, 1, 1, 3],
+          joins: 31, joins_installed: 23, install_days: [2, 3, 4, 3, 5, 4, 2],
+          fill_days: 4.5, fill_n: 6, owes: 5, owes_late: 1, empty: 63, to12: 29, phone: 29,
+        },
+      },
       rows: [
         row('signup', 3, 1, 9, [0, 1, 2, 1, 1, 1, 3]),
         row('app', 1, 0, 4, [0, 1, 1, 0, 1, 0, 1]),

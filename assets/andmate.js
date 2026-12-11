@@ -5038,7 +5038,8 @@
   // ---------- 운영 현황 (운영자만, ops.html) ----------
   // 서버 ops_overview()가 센 숫자를 그린다(날은 한국 시간으로 끊는다). 운영자가 아니면(42501) 내 앱으로 돌려보낸다.
   // 열어 둔 동안 1분마다 다시 읽는다. 예시 모드는 data.js의 ops를 쓴다.
-  const OPS_KIND = { signup: '가입', app: '앱 등록', recruit: '모집 시작', join: '테스터 신청', became: '테스터 되기', installed: '설치 확인', done: '14일 채움', quit: '그만둠', comment: '한 줄 의견', inquiry: '문의' };
+  // 출시까지 흐름 일곱 칸(dash.funnel과 같은 순서)
+  const OD_FUN = ['앱 등록', '모집 시작', '12명 채움', '14일 끝', '출시 신청', '심사 통과', '정식 출시'];
   const OPS_TOPIC = { join: '참여·설치', poomasi: '품앗이 계산', apps: '내 앱·신청서', other: '그 밖에', report: '앱 신고' }; // help.html 문의 주제와 같은 이름
   // 최근 활동(2026-12-11 사용자 '최근활동을 더 자세하게 · 더 많이 · ○○ → A 테스터 이런 식의 약간의 시각화'): 서버 ops_activity()로 100개씩 읽는다(바쁜 날은 다섯 시간에 200개쯤).
   // 줄마다 누가 ─한 일→ 무엇에(앱은 아이콘과 이름, 누르면 그 앱 쪽) · 오른쪽에 자세히(앱 주인 · 방법 · 글). 날마다 묶고,
@@ -5060,25 +5061,122 @@
     problem: ['quit', 'cant', 'missing', 'blocked', 'report', 'takedown'],
   };
   const OA_WARN = new Set(OA_GROUP.problem);
+  // 한 일마다 16px 선 그림(운영 현황 A, 2026-12-11). 색은 글자색을 따른다(문제만 주황)
+  const OA_ICON = (() => {
+    const plus = '<path d="M8 3v10M3 8h10"/>';
+    const check = '<path d="M3 8.5l3 3 7-7"/>';
+    const down = '<path d="M8 2v8M4.5 6.5L8 10l3.5-3.5M3 13.5h10"/>';
+    const bubble = '<path d="M2.5 3h11v7.5H7.5L4.5 13v-2.5h-2z"/>';
+    const back = '<path d="M6 4L2.5 7.5 6 11M2.5 7.5H10c2 0 3.5 1.5 3.5 3.5v1.5"/>';
+    const cycle = '<path d="M2.5 8a5.5 5.5 0 0 1 9.5-3.8M13.5 8a5.5 5.5 0 0 1-9.5 3.8M12 1.5v2.7H9.3M4 14.5v-2.7h2.7"/>';
+    return {
+      signup: '<circle cx="8" cy="5.5" r="2.5"/><path d="M3 14c0-3 2.2-4.5 5-4.5s5 1.5 5 4.5"/>',
+      group: '<circle cx="6" cy="6" r="2.1"/><circle cx="11.2" cy="6.6" r="1.6"/><path d="M1.8 13.5c0-2.5 1.8-3.8 4.2-3.8s4.2 1.3 4.2 3.8M11 9.8c1.9 0 3.3 1.2 3.3 3.7"/>',
+      app: '<rect x="4.5" y="1.5" width="7" height="13"/><path d="M7 12h2"/>',
+      page_ok: '<path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/>',
+      deleted: '<path d="M2.5 4.5h11M6 4.5V2.5h4v2M4 4.5l.8 9h6.4l.8-9"/>',
+      recruit: '<path d="M2.5 6.2v3.6H5l5.5 3.2V3L5 6.2zM13 6v4"/>',
+      applied: '<path d="M2.5 13.5h11M8 11V2.5M4.5 6L8 2.5 11.5 6"/>',
+      passed: '<circle cx="8" cy="8" r="6"/><path d="M5.2 8.2l2 2 3.8-4"/>',
+      retest: cycle,
+      launched: '<path d="M8 1.8l1.8 3.9 4.2.5-3.1 2.9.8 4.2L8 11.2l-3.7 2.1.8-4.2L2 6.2l4.2-.5z"/>',
+      version: '<rect x="2.5" y="2.5" width="11" height="11"/><path d="M8 11V5.5M5.5 8L8 5.5 10.5 8"/>',
+      join: plus,
+      cancel: '<path d="M3.5 8h9"/>',
+      became: check,
+      installed: down,
+      done: '<rect x="2.5" y="3" width="11" height="10.5"/><path d="M2.5 6h11M5.5 9.6l1.8 1.8 3.4-3.4"/>',
+      quit: '<path d="M4 4l8 8M12 4l-8 8"/>',
+      cant: '<path d="M8 2.5v7.5M8 12.6v1"/>',
+      missing: '<path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8zM2.5 13.5l11-11"/>',
+      blocked: '<circle cx="8" cy="8" r="5.5"/><path d="M4.1 11.9l7.8-7.8"/>',
+      nudge: '<path d="M4 11.5V7a4 4 0 0 1 8 0v4.5zM2.5 11.5h11M6.5 13.5h3"/>',
+      comment: bubble,
+      reply: back,
+      inquiry: '<path d="M5.8 6a2.2 2.2 0 1 1 3.2 2c-.7.4-1 .9-1 1.6v.6M8 12.6v.8"/>',
+      report: '<path d="M3.5 14.5V2.5M3.5 3h8.5l-2 3 2 3H3.5"/>',
+      answer: back,
+      takedown: '<rect x="2.5" y="2.5" width="11" height="11"/><path d="M5.5 5.5l5 5M10.5 5.5l-5 5"/>',
+      ut_open: cycle,
+      ut_join: plus,
+      ut_got: down,
+      ut_comment: bubble,
+    };
+  })();
+  const oaIcon = (k) => `<svg class="oa-ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true">${OA_ICON[k] || ''}</svg>`;
   async function initOps() {
-    const kind = (k) => OPS_KIND[k] || esc(k);
     const topic = (t) => OPS_TOPIC[t] || esc(t || '');
     const hm = (d) => `${two(d.getHours())}:${two(d.getMinutes())}`;
+    // ---- 지금 챙길 것 · 출시까지 흐름 · 이번 주 (운영 현황 A, 서버 ops_overview()의 dash) ----
+    let pick = ''; // 펼친 목록: '' · waiting(시작 전 앱) · paused(모집 멈춤)
+    let dash = null;
+    const ago = (s, now) => { const d = Math.floor((now - new Date(s)) / 86400000); return d < 1 ? '오늘' : `${d}일째`; };
+    const drawPick = () => {
+      const box = $('#ops-pick');
+      const list = dash && pick ? (pick === 'waiting' ? dash.todo.waiting_list : dash.todo.paused_list) || [] : [];
+      box.hidden = !list.length;
+      $('#ops-todo').querySelectorAll('[data-pick]').forEach((b) => b.setAttribute('aria-expanded', String(b.dataset.pick === pick && !box.hidden)));
+      if (box.hidden) { box.innerHTML = ''; return; }
+      const now = new Date();
+      box.innerHTML = list.map((w) => {
+        const href = pick === 'paused' && w.request_id ? appLink(w.request_id) : '';
+        const nm = href ? `<a class="oa-n" href="${href}" translate="no">${esc(w.name)}</a>` : `<b class="oa-n" translate="no">${esc(w.name)}</b>`;
+        const why = pick === 'paused' ? '갚기 2일 넘김' : w.page ? '테스트 페이지 확인 전' : '갚은 뒤 시작';
+        return `<div class="od-pr"><span class="oa-to"><span class="oa-tile" aria-hidden="true">${tileOf(w.name, w.icon)}</span>${nm}</span>`
+          + `<span class="od-pw" translate="no">${esc(w.owner)}</span><span class="${pick === 'paused' ? 'amber' : 'muted'}">${why}</span>`
+          + `<span class="dim">${w.since ? ago(w.since, now) : ''}</span></div>`;
+      }).join('') + (list.length < (pick === 'waiting' ? dash.todo.waiting : dash.todo.paused) ? '<p class="dim od-pm">오래된 것부터 8개만 보여요</p>' : '');
+    };
+    const drawDash = (d, T, now) => {
+      dash = d;
+      const t = d.todo;
+      const num = (n, unit, cls) => `<div class="od-n mono${n > 0 ? cls : ' zero'}">${n}<small>${unit}</small></div>`;
+      const go = (attr, label = '보기') => `<button type="button" class="od-go" ${attr}>${label}<span aria-hidden="true"> →</span></button>`;
+      const probs = [['설치 안 됨', t.cant], ['그만둠', t.quit], ['폰에서 안 보임', t.missing]].filter((x) => x[1] > 0);
+      $('#ops-todo').innerHTML = `<div class="od-c${t.asks > 0 ? ' hot' : ''}"><div class="od-l">${t.asks > 0 ? '<span class="sq" aria-hidden="true"></span>' : ''}답할 문의</div>${num(t.asks, '개', ' lime')}`
+        + `<div class="od-s">${t.reports ? `앱 신고 ${t.reports}` : '앱 신고 없음'}${t.asks > 0 ? `<a class="od-go" href="#ops-ask">보기<span aria-hidden="true"> →</span></a>` : ''}</div></div>`
+        + `<div class="od-c"><div class="od-l">시작 전 앱</div>${num(t.waiting, '개', '')}<div class="od-s">하루 넘게 모집 시작 전${t.waiting > 0 ? go('data-pick="waiting" aria-controls="ops-pick"') : ''}</div></div>`
+        + `<div class="od-c"><div class="od-l">모집 멈춤</div>${num(t.paused, '개', ' amber')}<div class="od-s">갚기 2일 넘김${t.paused > 0 ? go('data-pick="paused" aria-controls="ops-pick"') : ''}</div></div>`
+        + `<div class="od-c"><div class="od-l">오늘 문제</div>${num(t.cant + t.quit + t.missing, '건', ' amber')}<div class="od-s">${probs.length ? probs.map((x) => `${x[0]} ${x[1]}`).join(' · ') : '없음'}${probs.length ? go('data-feed="problem"', '활동 보기') : ''}</div></div>`;
+      drawPick();
+      // 출시까지 흐름: 막대 길이는 앱 등록 수에 맞추고, 오른쪽 끝은 앞 단계에서 넘어온 비율
+      const f = d.funnel;
+      const top = Math.max(1, f[0]);
+      $('#ops-fun').innerHTML = f.map((n, i) => {
+        const pct = i && f[i - 1] ? `${Math.round((n / f[i - 1]) * 100)}%` : '';
+        return `<div class="od-fr${i === f.length - 1 ? ' last' : ''}" title="${OD_FUN[i]} ${n}${pct ? ` · ${OD_FUN[i - 1]}의 ${pct}` : ''}"><span>${OD_FUN[i]}</span>`
+          + `<span class="od-fb" aria-hidden="true"><i style="width:${((n / top) * 100).toFixed(1)}%"></i></span><b class="mono">${n}</b><em class="mono">${pct}</em></div>`;
+      }).join('')
+        + `<div class="od-fn">지금 <b class="mono">${d.now.recruiting}</b> 모집 중 · <b class="mono">${d.now.counting}</b> 14일 세는 중 · <b class="mono">${d.now.ready}</b> 신청 가능 · <b class="mono">${d.now.review}</b> 심사 중</div>`;
+      // 이번 주 여섯 칸: 오늘을 넣은 7일. 7일 막대는 오른쪽 끝이 오늘(라임)
+      const w = d.week;
+      const from = new Date(`${w.from}T00:00:00+09:00`);
+      $('#ops-week-d').textContent = `${mdDot(from)} ~ ${mdDot(now)}`;
+      const spark = (v) => { const m = Math.max(1, ...v); return `<span class="od-sp" aria-hidden="true">${v.map((x, k) => `<i class="${x ? (k === v.length - 1 ? 't' : 'f') : ''}" style="height:${Math.max(3, Math.round((x / m) * 24))}px"></i>`).join('')}</span>`; };
+      const cell = (label, n, unit, sub, v, title) => `<div class="od-wc"${title ? ` title="${title}"` : ''}><div class="od-wl">${label}</div><div class="od-wn"><span class="mono">${n}</span><small>${unit}</small>${v ? spark(v) : ''}</div><div class="od-ws">${sub}</div></div>`;
+      const fill = w.fill_days == null ? null : Number(w.fill_days);
+      $('#ops-week').innerHTML = cell('가입', w.signups, '명', `전체 ${w.users}명`, w.signup_days, `6일 전부터 오늘까지 ${w.signup_days.join(' · ')}`)
+        + cell('참여 → 설치', w.joins ? Math.round((w.joins_installed / w.joins) * 100) : '—', w.joins ? '%' : '', `참여 ${w.joins}건 중 ${w.joins_installed}건`, w.install_days, `설치 확인 6일 전부터 오늘까지 ${w.install_days.join(' · ')}`)
+        + cell('12명까지', fill == null ? '—' : String(fill % 1 ? fill.toFixed(1) : fill), fill == null ? '' : '일', fill == null ? '최근 30일 12명 찬 앱 없음' : `가운데 값 · 최근 30일 앱 ${w.fill_n}개`, null, '모집 시작부터 설치 확인 12명까지')
+        + cell('갚을 차례', w.owes, '건', w.owes_late ? `<span class="amber">밀림 ${w.owes_late}</span>` : '밀림 없음', null, '지금 갚을 차례가 있는 사람 대 사람')
+        + cell('빈 자리', w.empty, '', `12명까지 ${w.to12}명 더`, null, '모집 중인 앱의 남은 자리')
+        + cell('폰 앱 쓰는 사람', w.phone, '명', `가입 ${T.users}명 중`, null, '');
+    };
+    $('#ops-todo').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-pick]');
+      if (b) { pick = pick === b.dataset.pick ? '' : b.dataset.pick; drawPick(); return; }
+      const f = e.target.closest('[data-feed]');
+      if (f) {
+        const seg = $('#ops-groups').querySelector(`button[data-g="${f.dataset.feed}"]`);
+        if (seg && seg.getAttribute('aria-pressed') !== 'true') seg.click();
+        $('#ops-recent-h').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
     const draw = (o) => {
       const now = new Date(o.now);
       $('#ops-time').textContent = `${fmtToday(now)} · ${hm(now)}`;
       const T = o.totals;
-      const tile = (label, n, unit, hot) => (hot
-        ? `<div class="otile hot"><div class="today"><span class="sq" aria-hidden="true"></span>${label}</div><div class="n mono lime">${n}<small>${unit}</small></div></div>`
-        : `<div class="otile"><div class="label">${label}</div><div class="n mono">${n}<small>${unit}</small></div></div>`);
-      $('#ops-tiles').innerHTML = tile('전체 가입', T.users, '명') + tile('모집 중인 앱', T.recruiting, '개')
-        + tile('테스트하는 중', T.testing, '건') + tile('답할 문의', T.inquiries, '개', T.inquiries > 0);
-      // 7일 흐름: 왼쪽이 6일 전, 오른쪽 끝이 오늘. 있는 날만 흰 막대.
-      const spark = (v) => { const m = Math.max(1, ...v); return `<div class="spark" aria-hidden="true">${v.map((x) => `<i${x ? ' class="f"' : ''} style="height:${Math.max(3, Math.round((x / m) * 22))}px"></i>`).join('')}</div>`; };
-      $('#ops-rows').innerHTML = '<div class="orow h" role="row"><span role="columnheader">활동</span><span class="num" role="columnheader">오늘</span><span class="num" role="columnheader">어제</span><span class="num" role="columnheader">7일</span><span class="num" role="columnheader">7일 흐름</span></div>'
-        + o.rows.map((r) => `<div class="orow" role="row"><span role="rowheader">${kind(r.kind)}</span><span class="num mono" role="cell">${r.today}</span>`
-          + `<span class="num mono" role="cell" style="color:var(--muted)">${r.yesterday}</span><span class="num mono" role="cell">${r.week}</span>`
-          + `<span role="cell" title="${r.days.join(' · ')}" aria-label="6일 전부터 오늘까지 ${r.days.join(', ')}">${spark(r.days)}</span></div>`).join('');
+      if (o.dash) drawDash(o.dash, T, now);
       const n = T.inquiries;
       $('#ops-ask').classList.toggle('now', n > 0);
       $('#ops-ask-n').className = `mono ${n > 0 ? 'lime' : 'dim'}`;
@@ -5188,9 +5286,10 @@
       if (e.target === 'app' && e.owner) bits.push(`<span translate="no">${esc(e.owner)}</span>님 앱`);
       if (e.target === 'person' && e.app) bits.push(`<span translate="no">${esc(e.app)}</span>`);
       if (e.detail) bits.push(`<span class="oa-txt" translate="no">${esc(e.detail)}</span>`);
+      // 칸을 맞춘 줄(운영 현황 A): 시각 | 그림 + 한 일 | 누가 | 무엇에 | 자세히
       return `<div class="oa-row"><span class="oa-t mono">${hm(new Date(e.at))}</span>`
-        + `<div class="oa-flow"><span class="oa-wire${warn ? ' oa-prob' : ''}"><span class="oa-who"><span translate="no">${esc(e.who)}</span>${e.me ? '<span class="oa-me">나</span>' : ''}</span>`
-        + `<i></i><b>${OA_KIND[e.kind] || esc(e.kind)}</b><i></i></span>${to}</div>`
+        + `<span class="oa-k${warn ? ' oa-prob' : ''}">${oaIcon(e.kind)}<b>${OA_KIND[e.kind] || esc(e.kind)}</b></span>`
+        + `<span class="oa-who"><span translate="no">${esc(e.who)}</span>${e.me ? '<span class="oa-me">나</span>' : ''}</span>${to}`
         + `<div class="oa-d">${bits.join(' · ')}${e.tag ? `<span class="oa-tag">${esc(e.tag)}</span>` : ''}</div></div>`;
     };
     const drawActs = () => {

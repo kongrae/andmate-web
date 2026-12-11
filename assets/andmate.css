@@ -1027,43 +1027,68 @@ details.g-st .g-body li::before { content: counter(gi); width: 24px; height: 24p
   details.g-st .g-body { padding: 0 18px 18px; }
 }
 
-/* 운영 현황(ops.html, 운영자만 · 2026-12-02 캔버스 '운영 현황') — 맨 위 네 칸, 활동 표와 7일 흐름 막대, 최근 활동·답할 문의 줄 */
-.ops-tiles { margin-top: 24px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.otile { padding: 20px 22px; border-left: 1px solid var(--line-soft); }
-.otile:first-child { border-left: 0; }
-.otile.hot { border-left: 2px solid var(--lime); }
-.otile .n { margin-top: 8px; font-size: 40px; line-height: 46px; font-weight: 600; }
-.otile .n small { margin-left: 4px; font-family: var(--sans); font-size: 16px; font-weight: 500; color: var(--dim); }
-.orow { display: grid; grid-template-columns: minmax(0, 1.4fr) 80px 80px 80px 150px; align-items: center; min-height: 46px; border-bottom: 1px solid var(--line-soft); font-size: 15px; }
-.orow:last-child { border-bottom: 0; }
-.orow.h { min-height: 36px; font-size: 13px; font-weight: 600; color: var(--muted); }
-.orow .num { text-align: right; }
-.spark { display: flex; align-items: flex-end; justify-content: flex-end; gap: 3px; height: 22px; }
-.spark i { display: block; width: 12px; background: var(--line); }
-.spark i.f { background: var(--text); }
-/* 최근 활동(2026-12-11 사용자 '○○ → A 테스터 이런 식의 약간의 시각화'): 시각 | 누가 ─한 일→ 무엇에 | 자세히. 날마다 묶음 머리, 위에 묶음 고르기, 아래 더 보기.
-   화살표 줄은 문제(그만둠 · 설치 안 됨 · 안 보임 · 신고)만 주황 */
+/* 운영 현황(ops.html, 운영자만). 2026-12-11 운영 현황 A(사용자 '화살표 말고 보기 좋은 표현 · 운영자에게 필요한 지표로' → 캔버스 opsfeed 'A로 만들어'):
+   맨 위 손댈 일 네 칸(od-c), 출시까지 흐름(od-fr)과 이번 주 여섯 칸(od-wc)이 나란히, 답할 문의, 칸을 맞춘 최근 활동 줄(oa-row) */
+.od-todo { margin-top: 24px; }
+.od-cs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.od-c { padding: 22px 24px 20px; border-left: 1px solid var(--line-soft); min-width: 0; }
+.od-c:first-child { border-left: 0; }
+.od-c.hot { border-left: 2px solid var(--lime); margin-left: -1px; }
+.od-l { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text-2); }
+.od-n { margin-top: 6px; font-size: 44px; line-height: 50px; font-weight: 600; }
+.od-n.zero { color: var(--dim); }
+.od-n small { margin-left: 4px; font-family: var(--sans); font-size: 16px; font-weight: 500; color: var(--dim); }
+.od-s { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-top: 4px; font-size: 13px; line-height: 20px; color: var(--muted); }
+.od-go { padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--text-2); cursor: pointer; text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: 4px; }
+.od-go:hover, .od-go[aria-expanded="true"] { color: var(--text); text-decoration-color: var(--text-2); }
+.od-pick { border-top: 1px solid var(--line-soft); padding: 6px 24px 10px; }
+.od-pr { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 120px) minmax(0, 1fr) 64px; gap: 14px; align-items: center; min-height: 44px; border-bottom: 1px solid var(--line-soft); font-size: 14px; }
+.od-pr:last-of-type { border-bottom: 0; }
+.od-pr > span:last-child { text-align: right; font-size: 13px; }
+.od-pw { font-weight: 600; color: var(--text-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.od-pm { padding-top: 6px; font-size: 13px; }
+.od-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin: 16px 0; }
+.od-p { display: flex; flex-direction: column; padding: 24px 28px 22px; }
+.od-ph { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+.od-sub { font-size: 13px; color: var(--dim); }
+#ops-fun { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+.od-fr { display: grid; grid-template-columns: 84px minmax(0, 1fr) 40px 44px; align-items: center; gap: 12px; min-height: 34px; font-size: 14px; color: var(--text-2); }
+.od-fb { position: relative; height: 12px; background: var(--line-soft); }
+.od-fb i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--text); }
+.od-fr.last .od-fb i { background: var(--lime); }
+.od-fr b { text-align: right; font-size: 16px; font-weight: 600; color: var(--text); }
+.od-fr em { font-style: normal; text-align: right; font-size: 12px; color: var(--dim); }
+.od-fn { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line-soft); font-size: 13px; line-height: 20px; color: var(--muted); }
+.od-fn b { font-size: 15px; font-weight: 600; color: var(--text); }
+.od-wg { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; border-top: 1px solid var(--line-soft); border-left: 1px solid var(--line-soft); }
+.od-wc { min-width: 0; padding: 16px; border-right: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); }
+.od-wl { font-size: 13px; line-height: 18px; color: var(--muted); }
+.od-wn { display: flex; align-items: flex-end; gap: 4px; margin-top: 6px; }
+.od-wn .mono { font-size: 30px; line-height: 34px; font-weight: 600; }
+.od-wn small { margin-bottom: 3px; font-size: 14px; color: var(--dim); }
+.od-sp { display: flex; align-items: flex-end; gap: 2px; height: 24px; margin-left: auto; }
+.od-sp i { display: block; width: 5px; background: var(--line); }
+.od-sp i.f { background: var(--text); }
+.od-sp i.t { background: var(--lime); }
+.od-ws { margin-top: 4px; font-size: 12px; line-height: 18px; color: var(--dim); }
+/* 최근 활동(2026-12-11 사용자 '○○ → A 테스터 이런 식의 약간의 시각화' → 같은 날 운영 현황 A로 칸을 맞춘 줄): 시각 | 그림 + 한 일 | 누가 | 무엇에 | 자세히.
+   날마다 묶음 머리, 위에 묶음 고르기, 아래 더 보기. 문제(그만둠 · 설치 안 됨 · 안 보임 · 신고)만 주황 */
 .oa-head { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; }
 .oa-seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; } /* 좁으면 옆으로 밀어 본다(판을 넘지 않게) */
 .oa-seg::-webkit-scrollbar { display: none; }
 .oa-seg button { flex: none; height: 34px; padding: 0 14px; font-size: 13px; }
 .oa-day { display: flex; align-items: baseline; gap: 8px; padding: 22px 0 9px; border-bottom: 1px solid var(--line); font-size: 13px; line-height: 18px; color: var(--muted); }
 .oa-day b { color: var(--text); font-weight: 700; }
-.oa-row { display: grid; grid-template-columns: 52px minmax(0, 620px) minmax(0, 1fr); gap: 4px 20px; align-items: center; min-height: 50px; padding: 9px 0; border-bottom: 1px solid var(--line-soft); font-size: 14px; line-height: 20px; }
+.oa-row { display: grid; grid-template-columns: 52px 150px 110px minmax(0, 250px) minmax(0, 1fr); gap: 4px 16px; align-items: center; min-height: 48px; padding: 8px 0; border-bottom: 1px solid var(--line-soft); font-size: 14px; line-height: 20px; }
 .oa-row:last-child { border-bottom: 0; }
 .oa-t { font-size: 13px; color: var(--dim); }
-.oa-flow { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); align-items: center; gap: 0 10px; min-width: 0; }
-/* 누가 ─한 일→ : 줄은 이름 바로 뒤에서 시작해 화살표 끝까지(앱 칸은 줄마다 같은 자리) */
-.oa-wire { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--text-2); }
-.oa-who { display: flex; align-items: baseline; min-width: 0; max-width: 150px; font-size: 15px; font-weight: 600; color: var(--text); }
+.oa-k { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--muted); }
+.oa-k b { font-size: 13px; font-weight: 600; color: var(--text-2); white-space: nowrap; }
+.oa-k.oa-prob, .oa-k.oa-prob b { color: var(--amber); }
+.oa-ic { width: 16px; height: 16px; flex: none; }
+.oa-who { display: flex; align-items: baseline; min-width: 0; font-size: 15px; font-weight: 600; color: var(--text); }
 .oa-who > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .oa-me { flex: none; margin-left: 6px; font-size: 12px; font-weight: 600; color: var(--dim); }
-.oa-wire i { flex: 1 1 14px; min-width: 14px; height: 1px; background: var(--line-strong); }
-.oa-wire b { flex: none; font-size: 13px; font-weight: 600; white-space: nowrap; }
-.oa-wire::after { content: ''; flex: none; margin-left: -8px; border-left: 7px solid var(--line-strong); border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
-.oa-wire.oa-prob b { color: var(--amber); }
-.oa-wire.oa-prob i { background: var(--amber); }
-.oa-wire.oa-prob::after { border-left-color: var(--amber); }
 .oa-to { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .oa-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 600; color: var(--text); }
 a.oa-n { text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: 4px; }
@@ -1079,21 +1104,25 @@ a.oa-n:hover { text-decoration-color: var(--text-2); }
 .oa-d > .oa-tag:first-child { margin-left: 0; }
 .oa-more { margin-top: 18px; }
 @media (max-width: 1180px) {
-  .oa-row { grid-template-columns: 52px minmax(0, 1fr); }
-  .oa-d { grid-column: 2; }
+  .od-two { grid-template-columns: minmax(0, 1fr); }
+  .oa-row { grid-template-columns: 52px 150px 110px minmax(0, 1fr); }
+  .oa-d { grid-column: 2 / -1; }
 }
 @media (max-width: 760px) {
-  .ops-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .otile:nth-child(3) { border-left: 0; }
-  .otile:nth-child(n+3) { border-top: 1px solid var(--line-soft); }
-  .otile .n { font-size: 32px; line-height: 38px; }
-  .orow { grid-template-columns: minmax(0, 1fr) 40px 40px 44px 76px; font-size: 14px; }
-  .spark { gap: 2px; }
-  .spark i { width: 8px; }
-  .oa-row { grid-template-columns: 42px minmax(0, 1fr); gap: 4px 10px; }
-  .oa-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .od-cs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .od-c:nth-child(3) { border-left: 0; }
+  .od-c:nth-child(n+3) { border-top: 1px solid var(--line-soft); }
+  .od-c { padding: 18px 16px; }
+  .od-n { font-size: 34px; line-height: 40px; }
+  .od-pick { padding: 6px 16px 10px; }
+  .od-pr { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 8px 0; }
+  .od-pr > .od-pw, .od-pr > span:nth-child(3) { font-size: 13px; }
+  .od-p { padding: 20px 16px 18px; }
+  .od-wg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .od-fr { grid-template-columns: 72px minmax(0, 1fr) 32px 38px; gap: 8px; }
+  .oa-row { grid-template-columns: 42px auto minmax(0, 1fr); gap: 4px 10px; }
+  .oa-row > .oa-to, .oa-d { grid-column: 2 / -1; }
   .oa-seg button { padding: 0 11px; }
-  .oa-wire i { flex: 0 0 14px; }
 }
 
 /* 영어 화면(2026-12-03 다국어, html.lang-en): 영어 글이 길어 깨지는 곳만 고친다. 한국어 모양은 그대로 */
