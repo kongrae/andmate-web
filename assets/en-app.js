@@ -3,6 +3,17 @@
 // andmate.js의 tr()로 부르는 글은 {n|단수|복수}도 쓸 수 있다: '{n} {n|spot|spots} left'(n이 1이면 spot).
 // 같은 한국어가 자리마다 다른 영어일 때는 열쇠 뒤에 #자리를 붙인다: '신청#join'(andmate.js trc()).
 window.AM_EN = Object.assign(window.AM_EN || {}, {
+  // ---------- 한 줄 의견 답장(2026-12-11 사용자 '의견 답장부터'): 출시 진행 한 줄 의견 판 · 앱 상세 05·06 · 출시 신청 ----------
+  "답장": "Reply",
+  "내 답장": "My reply",
+  "보내기": "Send",
+  "{who}님에게 보낼 답장 한 줄": "A one-line reply to {who}",
+  "답장을 보냈어요 · {who}님에게 알렸어요": "Reply sent · {who} was notified",
+  "답장을 고쳤어요": "Reply updated",
+  "답장을 지웠어요": "Reply deleted",
+  "나머지 {n}개 보기": "See {n} more",
+  "{owner}님 답장": "Reply from {owner}",
+  "내 답장 · 참고": "My replies · for reference",
   // ---------- 이어서 갚기(2026-12-10 사용자 '이어서 갚기 만들기'): 앱 상세 05·06 아래 다음 갚을 차례 ----------
   "다음 갚을 차례": "Next to test back",
   // ---------- 갚을 시계(2026-12-10 사용자 '네, 추천대로'): 남은 때 · 밀림 · 모집 멈춤 · 맞품앗이 칸 · 품앗이 숫자 칸 ----------

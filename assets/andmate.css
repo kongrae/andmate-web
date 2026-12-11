@@ -574,6 +574,23 @@ h1, h2, p { margin: 0; }
 .q:last-child { border-bottom: 0; }
 .q p { font-size: 15px; line-height: 23px; color: #E3E5E8; }
 .q span { display: block; margin-top: 6px; font-size: 13px; line-height: 18px; color: var(--dim); }
+/* 한 줄 의견 답장(2026-12-11): 이름 줄 오른쪽 '답장', 한 칸 들여 쓴 답장, 쓰는 칸. 앱 상세 05·06 내 의견 아래에도 .rp */
+.q .q-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.q .q-row .tlink { flex: none; font-size: 13px; line-height: 18px; }
+.rp { margin-top: 10px; padding-left: 16px; }
+.rp-h { display: flex; align-items: baseline; gap: 6px; font-size: 13px; line-height: 18px; color: var(--dim); }
+.rp-h b { font-weight: 600; color: var(--muted); }
+.rp-h .tlink { margin-left: auto; font-size: 13px; }
+.q .rp p, .rp p { margin-top: 4px; font-size: 14px; line-height: 21px; color: var(--text-2); }
+.rp-form { margin-top: 10px; display: flex; align-items: center; gap: 8px; }
+.rp-form .field { margin-top: 0; flex: 1; min-width: 0; height: 40px; font-size: 14px; }
+.rp-form .tlink { flex: none; font-size: 13px; }
+@media (max-width: 760px) { .rp-form { flex-wrap: wrap; } .rp-form .field { flex: 1 1 100%; } }
+/* 출시 신청 '테스트 뒤 고친 점' 아래 내 답장(참고) */
+.ap-refs { margin-top: 10px; }
+.ap-refs .label { font-size: 13px; line-height: 18px; color: var(--dim); }
+.ap-refs p { margin-top: 6px; font-size: 14px; line-height: 21px; color: var(--text-2); }
+.ap-refs p .dim { color: var(--dim); }
 .pdesc { margin-top: 6px; font-size: 13px; line-height: 19px; color: var(--dim); }
 .sharebox { margin-top: 14px; padding: 14px 16px; border: 1px solid #2A2E35; background: var(--bg); font-size: 14px; line-height: 22px; color: var(--text-2); white-space: pre-line; word-break: break-all; }
 

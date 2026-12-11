@@ -67,14 +67,19 @@ window.ANDMATE = {
       },
       {
         key: 'feedback',
-        ko: { q: '테스터에게서 어떤 의견을 받았나요?', a: '안드메이트 테스트 화면의 한 줄 의견 칸으로 의견 9개를 받았어요. 도착 시간이 1분씩 늦게 보인다는 의견과, 자주 가는 정류장을 맨 위에 두고 싶다는 의견이 많았어요.', src: '테스터가 남긴 한 줄 의견 9개를 모았어요' },
-        en: { q: 'What feedback did you receive?', a: 'We collected 9 one-line comments through the comment box on AndMate\'s test page. Many said arrival times showed about one minute late, and that they wanted their usual stops at the top.', src: 'Collected from 9 one-line comments' },
+        ko: { q: '테스터에게서 어떤 의견을 받았나요?', a: '안드메이트 테스트 화면의 한 줄 의견 칸으로 의견 9개를 받았어요. 도착 시간이 1분씩 늦게 보인다는 의견과, 자주 가는 정류장을 맨 위에 두고 싶다는 의견이 많았어요. 그 가운데 2개에는 직접 답장했어요.', src: '테스터가 남긴 한 줄 의견 9개를 모았어요' },
+        en: { q: 'What feedback did you receive?', a: 'We collected 9 one-line comments through the comment box on AndMate\'s test page. Many said arrival times showed about one minute late, and that they wanted their usual stops at the top. We replied to 2 of them.', src: 'Collected from 9 one-line comments' },
       },
       {
         key: 'fix',
         write: true,
         ko: { q: '테스트 뒤에 무엇을 고쳤나요?', ph: '직접 써 주세요', src: '한 줄 의견을 보고 고친 점을 직접 써 주세요' },
         en: { q: 'What did you change after the test?', ph: 'Write this yourself', src: 'AndMate can\'t know what you changed, so this is left blank. Use the one-line comments as a guide.' },
+        // 내가 단 답장(참고, 2026-12-11)
+        refs: [
+          { comment: '도착 시간이 1분씩 늦게 보여요.', reply: '1.0.3에서 새로 고침 간격을 줄여 바로 보이게 고쳤어요.' },
+          { comment: '자주 가는 정류장을 맨 위에 두고 싶어요.', reply: '즐겨찾기 정류장을 맨 위에 고정하는 기능을 넣었어요.' },
+        ],
       },
       {
         key: 'ease',
@@ -121,9 +126,10 @@ window.ANDMATE = {
     ],
     comment_count: 3,
     comments: [
-      { who: '구름', comment: '목표 잔 수를 바꾸는 곳을 찾기 어려웠어요.', at: '2026-12-01T10:00:00+09:00' },
-      { who: '바다', comment: '위젯이 있으면 더 자주 쓸 것 같아요.', at: '2026-11-30T10:00:00+09:00' },
-      { who: '나무', comment: '알림이 두 번 울려요. 한 번이면 좋겠어요.', at: '2026-11-29T10:00:00+09:00' },
+      // 한 줄 의견 답장(2026-12-11): id는 참여 id, 답장한 의견엔 reply · replied_at
+      { id: 'c1', who: '구름', comment: '목표 잔 수를 바꾸는 곳을 찾기 어려웠어요.', at: '2026-12-01T10:00:00+09:00' },
+      { id: 'c2', who: '바다', comment: '위젯이 있으면 더 자주 쓸 것 같아요.', at: '2026-11-30T10:00:00+09:00' },
+      { id: 'c3', who: '나무', comment: '알림이 두 번 울려요. 한 번이면 좋겠어요.', at: '2026-11-29T10:00:00+09:00', reply: '1.2.1에서 알림을 한 번만 울리게 고쳤어요. 고마워요!', replied_at: '2026-11-30T09:00:00+09:00' },
     ],
     receive: [
       { who: '별', app: '영수증 정리', state: 'done', days: 14 },
