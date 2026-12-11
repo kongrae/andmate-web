@@ -151,6 +151,11 @@ window.ANDMATE = {
 
   // 둘러보기 (서버 public_browse()와 같은 모양, 모자란 순)
   // seen: 앱 주인 최근 접속(2026-12-11, 0 오늘 · 1 어제 · n일 전, 없으면 안 보임. 가계부 한 줄 주인은 없음)
+  // 안드메이트로 출시한 앱(2026-12-11, launched 쪽 예시): 지어낸 앱. 주인 이름은 서버도 주지 않는다
+  launched: [
+    { app: '걸음 수 일기', package_name: 'kr.sample.steps', icon_path: null, intro: '하루 걸음 수를 한 줄 일기와 함께 남겨요.', launched_at: '2026-12-10T15:00:00+09:00', testers: 14 },
+    { app: '분리수거 알림', package_name: 'kr.sample.recycle', icon_path: null, intro: '동네 분리수거 요일을 전날 저녁에 알려 줘요.', launched_at: '2026-12-06T11:00:00+09:00', testers: 12 },
+  ],
   browse: [
     { request_id: 's1', app: '알람 메모', gave: 4, seen: 0, owner: '바다', seats: 15, keep_open: false, started_at: '2026-11-29T10:00:00+09:00', testers: 1, intro: '알람마다 메모를 붙여 두고, 울릴 때 같이 보여 주는 앱이에요.' },
     { request_id: 's2', app: '단어 카드', gave: 0, seen: 3, owner: '해', seats: 20, keep_open: false, started_at: '2026-11-29T09:00:00+09:00', testers: 3, intro: '하루 열 장씩 넘기며 외우는 영어 단어 카드예요.' },

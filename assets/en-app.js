@@ -1142,6 +1142,23 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '해 준 테스트#owner': 'Tests given', // 앱 주인이 해 준 테스트(카드 신호 막대, 2026-12-11)
   '{owner}님이 남의 앱을 설치해 준 수': 'Apps {owner} installed for others',
   '내가 남의 앱을 설치해 준 수': 'Apps you installed for others',
+  // 안드메이트로 출시한 앱 쪽과 배지(2026-12-11 개선점 4번)
+  '안드메이트 · 안드메이트로 출시한 앱': 'AndMate · Apps launched with AndMate',
+  '안드메이트로 출시한 앱': 'Apps launched with AndMate',
+  '여기서 테스터 12명과 14일 테스트를 마치고 구글 플레이에 출시했어요.': 'They finished the 12-tester, 14-day test here and launched on Google Play.',
+  '출시한 앱': 'Launched apps',
+  '{d} 출시': 'Launched {d}',
+  '안드메이트 테스터': 'AndMate testers',
+  '플레이 스토어에서 보기': 'View on Google Play',
+  '출시하면 여기에 떠요': 'Launch it and it shows up here',
+  '아직 없어요 · 첫 출시가 여기에 떠요': 'None yet · The first launch will show up here',
+  '불러오지 못했어요 · 잠시 뒤 다시 열어 주세요': "Couldn't load · Please try again in a moment",
+  '배지': 'Badge',
+  '배지 언어': 'Badge language',
+  'HTML 복사': 'Copy HTML',
+  '마크다운 복사': 'Copy Markdown',
+  '스토어 설명 글 복사': 'Copy store text',
+  '블로그·깃허브·홈페이지에 붙여요 · 누르면 출시한 앱 쪽으로 와요': 'For your blog, GitHub or website · It links to Launched apps',
   // 앱 주인 최근 접속(2026-12-11 개선점 9번): 카드 신호 막대 줄 끝 · 앱 상세 약속 기록 끝 · 이름 창
   '오늘 접속': 'Active today',
   '어제 접속': 'Active yesterday',

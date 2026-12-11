@@ -433,6 +433,7 @@
     record: (appId) => run(sb.rpc('my_test_record', { p_app: appId })), // 테스트 기록 한 장(2026-12-11, 남의 앱이면 null)
     deleteApp: (appId) => run(sb.rpc('delete_app', { p_app: appId })), // 알림을 보낸 테스터 수
     browse: () => run(sb.rpc('public_browse')), // 로그인 전에도 부른다
+    launched: () => run(sb.rpc('public_launched')), // 안드메이트로 출시한 앱(로그인 전에도, 2026-12-11)
     pulse: () => run(sb.rpc('public_pulse')), // 메인 숫자(지금 테스트 중인 사람 수, 모집 앱 주인 수). 로그인 전에도
     publicApp: (requestId) => run(sb.rpc('public_app', { p_request: requestId })), // 앱 상세(로그인 전에도). 없으면 null
     // 웹에서 참여하기(앱 상세). 설치 확인(mark_installed)만 폰 앱에서 한다.
@@ -510,7 +511,7 @@
         ? `<b lang="${k}" aria-current="true">${n}</b>`
         : `<a href="?lang=${k}" lang="${k}" hreflang="${k}" data-action="setlang" data-to="${k}">${n}</a>`)).join(sep)}</span>`
       : '';
-    f.innerHTML = `<span class="mono">© 2026 AndMate</span><span><a href="guide">출시 가이드</a>${sep}<a href="help">도움말</a>${sep}${EN ? '<a href="/answers/">Answers</a>' : '<a href="/articles/">팁</a>'}${sep}<a href="help#ask">문의</a>${sep}<a href="terms">이용 약관</a>${sep}<a href="privacy">개인정보처리방침</a>${langs}</span>`;
+    f.innerHTML = `<span class="mono">© 2026 AndMate</span><span><a href="guide">출시 가이드</a>${sep}<a href="launched">출시한 앱</a>${sep}<a href="help">도움말</a>${sep}${EN ? '<a href="/answers/">Answers</a>' : '<a href="/articles/">팁</a>'}${sep}<a href="help#ask">문의</a>${sep}<a href="terms">이용 약관</a>${sep}<a href="privacy">개인정보처리방침</a>${langs}</span>`;
   }
   const md = (d) => (window.AM_I18N ? window.AM_I18N.md(d) : `${d.getMonth() + 1}월 ${d.getDate()}일`);
   const mdDot = (d) => (EN ? md(d) : `${d.getMonth() + 1}.${two(d.getDate())}`);
@@ -2861,6 +2862,44 @@
       const pic = picProd(app.name);
       return [body, pic];
     }
+    // 배지(2026-12-11 경쟁 비교 개선점 4번 → 사용자 '네, 작게 만들어'): 출시한 앱 주인이 블로그·깃허브·홈페이지에 붙이는 그림.
+    // 누르면 '안드메이트로 출시한 앱' 쪽(launched)으로 온다. 플레이 스토어 설명에는 그림이 안 들어가서 글 한 줄을 따로 복사한다.
+    // 그림 주소(badge-ko.svg · badge-en.svg)는 밖에 박히니 바꾸지 않는다
+    const BADGE = {
+      ko: { src: 'badge-ko.svg', w: 220, alt: 'AndMate에서 테스트했어요', link: 'https://andmate.app/launched', text: 'AndMate(andmate.app)에서 구글 플레이 비공개 테스트를 했어요.' },
+      en: { src: 'badge-en.svg', w: 186, alt: 'Tested on AndMate', link: 'https://andmate.app/launched?lang=en', text: 'Closed-tested on AndMate (andmate.app).' },
+    };
+    const badgeBox = () => `<div class="bdg" id="as-badge"><div class="bdg-h"><span class="label">${tr('배지')}</span>`
+      + `<div class="seg2 bdg-lang" role="group" aria-label="${esc(tr('배지 언어'))}" translate="no"><button type="button" data-bl="ko" aria-pressed="false">한국어</button><button type="button" data-bl="en" aria-pressed="false">English</button></div></div>`
+      + '<img class="bdg-img" alt="" width="220" height="44">'
+      + `<div class="bdg-acts"><button type="button" class="btn2 sm" data-bc="html">${tr('HTML 복사')}</button><button type="button" class="btn2 sm" data-bc="md">${tr('마크다운 복사')}</button>`
+      + `<button type="button" class="btn2 sm" data-bc="text">${tr('스토어 설명 글 복사')}</button></div>`
+      + `<p class="hint">${tr('블로그·깃허브·홈페이지에 붙여요 · 누르면 출시한 앱 쪽으로 와요')}</p></div>`;
+    function wireBadge(box) {
+      let lang = EN ? 'en' : 'ko';
+      const img = box.querySelector('.bdg-img');
+      const show = () => {
+        const b = BADGE[lang];
+        img.src = b.src;
+        img.alt = b.alt;
+        img.width = b.w;
+        box.querySelectorAll('[data-bl]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.bl === lang)));
+      };
+      show();
+      box.addEventListener('click', (e) => {
+        const l = e.target.closest('[data-bl]');
+        if (l) { lang = l.dataset.bl; show(); return; }
+        const c = e.target.closest('[data-bc]');
+        if (!c) return;
+        const b = BADGE[lang];
+        const src = `https://andmate.app/${b.src}`;
+        copyText({
+          html: `<a href="${b.link}"><img src="${src}" alt="${b.alt}" width="${b.w}" height="44"></a>`,
+          md: `[![${b.alt}](${src})](${b.link})`,
+          text: b.text,
+        }[c.dataset.bc]);
+      });
+    }
     function launched() {
       const l = new Date(row.launched_at);
       const days = Math.max(1, Math.round((l - new Date(row.created_at || l)) / 86400000));
@@ -2868,7 +2907,8 @@
       const body = `<div class="rg-addr" style="margin-top:0"><div class="field mono" translate="no">${esc(url.replace('https://', ''))}</div>`
         + `<button type="button" class="btn2" id="as-store-copy" title="${esc(tr('복사'))}">${COPY}<span>${tr('복사')}</span></button></div>`
         + `<div class="as-two" style="margin-top:18px"><a href="${url}" target="_blank" rel="noopener" class="btn">${tr('스토어에서 보기')}<span aria-hidden="true">↗</span></a><a href="register" class="btn2">${tr('다음 앱 등록')}</a></div>`
-        + `<p class="hint" style="margin-top:14px">${tr('테스터들에게 알렸어요')} · <button type="button" class="tlink" id="as-unlaunch">${tr('잘못 적혔어요')}</button></p>`;
+        + `<p class="hint" style="margin-top:14px">${tr('테스터들에게 알렸어요')} · <button type="button" class="tlink" id="as-unlaunch">${tr('잘못 적혔어요')}</button></p>`
+        + badgeBox();
       const stat = (v, u, label) => `<div><b class="mono">${v}${u ? `<small class="muted" style="font-size:15px;font-weight:500">${u}</small>` : ''}</b><span>${tr(label)}</span></div>`;
       const pic = picHead(tr('이 앱의 기록'))
         + `<div class="as-stats">${stat(days, unit(days, '일'), '등록부터 출시까지')}${stat(r.done, unit(0, '명'), '14일 채운 테스터')}`
@@ -2975,6 +3015,8 @@
       });
       const sc = $('#as-store-copy');
       if (sc) sc.addEventListener('click', () => copyText(storeUrl(pkg)));
+      const bb = $('#as-badge');
+      if (bb) wireBadge(bb);
     }
     // 열 안·그림에서 그룹·테스트 페이지 링크를 누르면 그 체크를 풀고, 체크하면 적는다(한 번만 단다)
     const rail = $('#as-rail');
@@ -4827,6 +4869,31 @@
     setInterval(() => { if (!document.hidden) load(); }, 60000);
   }
 
+  // ---------- 안드메이트로 출시한 앱(launched, 2026-12-11 경쟁 비교 개선점 4번 → 사용자 '네, 작게 만들어') ----------
+  // 서버 public_launched(): 앱 이름 · 아이콘 · 소개 · 패키지명 · 출시한 날 · 안드메이트로 들어와 설치한 테스터 수(주인 이름은 없다).
+  // 카드를 누르면 플레이 스토어. 끝에는 모집 중인 앱처럼 '내 앱 등록' 상자. 배지를 누른 사람이 이 쪽으로 온다
+  async function initLaunched() {
+    const box = $('#launched');
+    let list;
+    try { list = live ? await api.launched() : D.launched || []; }
+    catch (err) {
+      console.warn('출시한 앱을 불러오지 못했어요', err);
+      box.innerHTML = `<p class="muted" style="grid-column:1/-1;font-size:15px;line-height:24px">${tr('불러오지 못했어요 · 잠시 뒤 다시 열어 주세요')}</p>`;
+      return;
+    }
+    const card = (l, k) => `<a href="${storeUrl(l.package_name)}" target="_blank" rel="noopener" class="panel rise" style="display:block;animation-delay:${(k * 0.06).toFixed(2)}s">`
+      + `<div style="display:flex;align-items:center;gap:12px"><span class="tile" translate="no">${tileOf(l.app, l.icon_path)}</span><div style="min-width:0">`
+      + `<b translate="no" style="display:block;font-size:17px;line-height:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(l.app)}</b>`
+      + `<div class="muted" style="font-size:13px;line-height:18px">${tr('{d} 출시', { d: md(new Date(l.launched_at)) })}</div></div></div>`
+      + `<div class="gv${l.testers ? '' : ' zero'}"><span class="gv-g"><b class="mono">${l.testers}</b><span class="gv-l">${tr('안드메이트 테스터')}</span></span></div>`
+      + `<p class="card-intro" translate="no">${esc(String(l.intro || '').split('\n')[0])}</p>`
+      + `<span class="pick">${tr('플레이 스토어에서 보기')} <span aria-hidden="true">↗</span></span></a>`;
+    const add = `<a ${signedIn() ? 'href="register"' : 'href="my-apps" data-action="signin" data-after="register"'} class="panel newapp">`
+      + `<span class="tile" aria-hidden="true">+</span><b>${tr('내 앱 등록')}</b><span class="muted">${tr('출시하면 여기에 떠요')}</span><span class="pick">${tr('시작하기 →')}</span></a>`;
+    box.innerHTML = (list.length ? list.map(card).join('')
+      : `<p class="muted" style="grid-column:1/-1;font-size:15px;line-height:24px">${tr('아직 없어요 · 첫 출시가 여기에 떠요')}</p>`) + add;
+  }
+
   // ---------- 시작 ----------
   // 주소창의 .html을 지운다(2026-12-04 사용자 '.html이 아마추어 같다'): guide.html → /guide, index.html → /.
   // 예전 .html 링크와 구글 로그인 돌아올 곳(my-apps.html)으로 들어와도 깔끔하게 보인다. # 뒤(구글 토큰)와 ? 뒤는 그대로 둔다.
@@ -4925,6 +4992,7 @@
     await ({
       start: initStart, guide: initGuide, 'my-apps': initMyApps, register: initRegister, recruit: initRecruit, apply: initApply,
       progress: initProgress, record: initRecord, browse: initBrowse, app: initApp, update: initUpdate, help: initHelp, ops: initOps,
+      launched: initLaunched,
       'email-off': initEmailOff,
     })[page]?.();
     if (page === 'start' && new URLSearchParams(location.search).get('login') === 'fail') {

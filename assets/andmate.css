@@ -610,6 +610,12 @@ h1, h2, p { margin: 0; }
 .gv b { font-size: 18px; line-height: 18px; font-weight: 700; color: var(--text); margin-left: 2px; }
 .gv.zero b { color: var(--muted); }
 .gv-seen { white-space: nowrap; } /* 앱 주인 최근 접속(2026-12-11 개선점 9번): 신호 막대 줄 오른쪽 끝, 안 들어가면 다음 줄 왼쪽 */
+/* 배지(2026-12-11 개선점 4번): 출시 진행 출시 뒤 판. 언어 고르기 · 그림 · 복사 셋 */
+.bdg { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line-soft); }
+.bdg-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.bdg-lang button { height: 32px; padding: 0 12px; font-size: 13px; }
+.bdg-img { display: block; margin-top: 14px; max-width: 100%; height: auto; }
+.bdg-acts { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
 .tsig { display: inline-flex; align-items: flex-end; gap: 3px; height: 18px; flex: none; }
 .tsig i { display: block; width: 5px; background: var(--line); }
 .tsig i:nth-child(1) { height: 6px; }

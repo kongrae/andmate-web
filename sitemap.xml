@@ -44,6 +44,10 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/browse"/>
   </url>
   <url>
+    <loc>https://andmate.app/launched</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
     <loc>https://andmate.app/help</loc>
     <lastmod>2026-12-04</lastmod>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/help"/>
