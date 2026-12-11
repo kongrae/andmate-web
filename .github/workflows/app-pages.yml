@@ -1,0 +1,56 @@
+# 앱마다 공개 쪽(https://andmate.app/apps/<패키지명>)을 30분마다 다시 만든다(2026-12-11 사용자 '앱 공개 쪽부터').
+# 웹을 다시 올리지 않아도 새로 모집을 시작한 앱 · 고친 이름·소개·아이콘 · 지운 앱이 반영된다.
+# 원본은 andmate 저장소의 scripts/prod/app-pages.yml(이 파일)과 scripts/prod/build-app-pages.js다.
+# scripts/prod/deploy-web.sh가 웹을 올릴 때 웹 저장소 .github/로 복사한다. 웹 저장소에서 고치지 않는다.
+name: app-pages
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/app-pages.js'
+      - '.github/workflows/app-pages.yml'
+permissions:
+  contents: write
+concurrency:
+  group: app-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: 앱 쪽 만들기
+        run: node .github/app-pages.js .
+      - name: 바뀐 것 올리기
+        id: push
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then echo "바뀐 것이 없어요"; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -q -m "앱 쪽 다시 만듦"
+          # 그새 웹을 올렸으면(deploy-web.sh도 앱 쪽을 만든다) 이번 것은 버리고 다음 번에 새로 만든다
+          git push -q || { echo "그새 웹 저장소가 바뀌었어요. 다음 번에 다시 만들어요"; exit 0; }
+          echo "pushed=1" >> "$GITHUB_OUTPUT"
+      - name: 새로 생기거나 바뀐 쪽을 검색엔진에 알리기(IndexNow)
+        if: steps.push.outputs.pushed == '1'
+        run: |
+          KEY=$(ls | sed -n -E 's/^([0-9a-f]{32})\.txt$/\1/p' | head -1)
+          FILES=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'apps/*.html')
+          if [ -z "$KEY" ] || [ -z "$FILES" ]; then echo "알릴 쪽이 없어요"; exit 0; fi
+          # 사이트에 새 내용이 보일 때까지(최대 3분) 기다렸다 알린다. 안 보이면 알리지 않는다(다음에 웹을 올릴 때 알린다)
+          FIRST=$(echo "$FILES" | head -1)
+          WANT=$(sha1sum < "$FIRST" | cut -d' ' -f1)
+          LIVE=0
+          for i in $(seq 1 18); do
+            if [ "$(curl -s "https://andmate.app/${FIRST%.html}" | sha1sum | cut -d' ' -f1)" = "$WANT" ]; then LIVE=1; break; fi
+            sleep 10
+          done
+          if [ "$LIVE" != 1 ]; then echo "사이트에 아직 안 보여요. 알리지 않아요"; exit 0; fi
+          BODY=$(echo "$FILES" | sed -E 's#^(.*)\.html$#https://andmate.app/\1#' | jq -R . | jq -sc --arg k "$KEY" '{host: "andmate.app", key: $k, keyLocation: ("https://andmate.app/" + $k + ".txt"), urlList: .}')
+          curl -s -o /dev/null -w 'IndexNow %{http_code}\n' -X POST https://api.indexnow.org/indexnow \
+            -H 'Content-Type: application/json; charset=utf-8' --data-binary "$BODY" || true

@@ -1140,4 +1140,6 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '내 참여를 불러오지 못했어요 · 잠시 뒤 다시 열어 주세요': "Couldn't load your progress · Please reopen in a moment",
   '요청을 올렸어요 · 확인하고 갚으면 시작돼요': 'Request posted · Starts after the page check and your swap back',
   '오늘 보기 →': 'Go to Today →',
+  // 앱마다 공개 쪽(apps/<패키지명>, 2026-12-11)의 정적 머리 한 줄(scripts/prod/build-app-pages.js)
+  '구글 플레이 비공개 테스트 · 테스터 모집': 'Google Play closed test · Recruiting testers',
 });

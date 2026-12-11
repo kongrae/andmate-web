@@ -57,6 +57,18 @@
   // config.js에 연결 값이 있으면 실제 구글 로그인, 없으면 예시 모드(로그인 없이 예시 데이터)로 돈다.
   const CFG = window.ANDMATE_CONFIG || {};
   const live = !!(CFG.supabaseUrl && CFG.supabaseKey && window.supabase);
+  // 앱마다 공개 쪽(2026-12-11 사용자 '앱 공개 쪽부터'): andmate.app/apps/<패키지명>. 쪽이 있는 앱은 apps/index.json에 있다
+  // (scripts/prod/build-app-pages.js가 만든다, 새 앱은 30분 안에). 있으면 앱 링크·공유 주소를 그 주소로(검색과 링크 미리보기에
+  // 앱 이름·소개·아이콘이 나온다), 없으면 늘 쓰던 app?r=. 앱 링크를 그리는 화면에서만 읽는다
+  let appPages = new Map();
+  const appPagesLoad = live && ['start', 'my-apps', 'progress', 'browse', 'app'].includes(page)
+    ? fetch(new URL('apps/index.json', document.baseURI)).then((r) => (r.ok ? r.json() : [])).then((list) => {
+      appPages = new Map((Array.isArray(list) ? list : []).filter((x) => x && x.r && x.p).map((x) => [String(x.r), String(x.p)]));
+    }).catch(() => {})
+    : Promise.resolve();
+  const appLink = (rid) => (appPages.has(String(rid)) ? `apps/${appPages.get(String(rid))}` : `app?r=${encodeURIComponent(rid)}`);
+  // 그림 속 주소창 글(https:// 없이. app?r=는 요청 id 앞 8자만)
+  const appLinkText = (rid) => (appPages.has(String(rid)) ? `andmate.app/apps/${appPages.get(String(rid))}` : `andmate.app/app?r=${String(rid || '').slice(0, 8)}`);
   const sb = live
     ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' },
@@ -681,7 +693,7 @@
   const isMine = (rid) => mineReq.has(String(rid));
   const appHref = (rid) => (isMine(rid)
     ? `progress${live ? `?app=${encodeURIComponent(mineReq.get(String(rid)))}` : ''}`
-    : `app?r=${encodeURIComponent(rid)}`);
+    : appLink(rid));
   // 둘러보기 카드(앱 상세의 '다른 앱'도 같은 카드). 누르면 앱 상세로, 내 앱이면 진행판으로 간다.
   // 막대 칸이 셋 이하로 찬 앱(아직 많이 모자란 앱)은 라임으로 보여 준다.
   // 앱 주인이 해 준 테스트(남의 앱을 설치해 유지 중이거나 14일 채운 수)를 네 칸 신호 막대로(2026-12-11 사용자 '신뢰도가 보여야' → '글 말고 시각화').
@@ -1000,7 +1012,7 @@
         + (owe ? '' : `<p class="hint"><a href="${swapHref(x.request_id, 'tester')}&cant=1" class="tlink">${tr('설치가 안 돼요')}<span aria-hidden="true"> →</span></a></p>`)
         + dueHint(x, ctx.rec);
       const pic = picHead(tr('누를 곳'))
-        + (owe ? win(`andmate.app/app?r=${String(x.request_id).slice(0, 8)}`, x.app, '참여하기', 1) : '')
+        + (owe ? win(appLinkText(x.request_id), x.app, '참여하기', 1) : '')
         + win(`play.google.com/apps/testing/${pkg}`, x.app, '테스터 되기', owe ? 2 : 1, owe)
         + (owe ? '' : win(`play.google.com/store/apps/details?id=${pkg}`, x.app, '설치', 2, true))
         + `<div class="td-sp"></div><div class="td-qr${owe ? '' : ' dup'}">${qrBox(tr('안드메이트 폰 앱'), tr(owe ? '설치하면 폰 앱이 14일을 세요' : '설치를 확인하고 14일을 세요'), tr('폰 카메라로 비춰 받아요'))}${pinOf(3)}</div>`;
@@ -1086,7 +1098,7 @@
           pic: picProd(a.name),
         };
       default: { // 06 모집 중(12명 전)
-        const link = a.request_id ? new URL(`app?r=${encodeURIComponent(a.request_id)}`, document.baseURI).href : '';
+        const link = a.request_id ? new URL(appLink(a.request_id), document.baseURI).href : '';
         return {
           ...base, where: tr('모집 중'),
           body: '<ol class="rg-ol">'
@@ -1097,7 +1109,7 @@
             + '</ol>' + next('출시 진행 열기'),
           // 2번 주소를 열면 보이는 참여 화면
           pic: picHead(tr('테스터에게 이렇게 보여요')) + card(0)
-            + win(`andmate.app/app?r=${String(a.request_id || '').slice(0, 8)}`, a.name, '참여하기', 2, true),
+            + win(appLinkText(a.request_id), a.name, '참여하기', 2, true),
         };
       }
     }
@@ -1110,7 +1122,7 @@
       + li(2, `<div class="t">${tr(first ? '내 앱 등록' : '다음 앱 등록')}</div><div class="s">${tr('비공개 테스트가 있으면 5분이면 끝나요')}</div><a href="register" class="btn2 sm">${tr('앱 등록')}<span aria-hidden="true"> →</span></a>`)
       + '</ol>';
     const list = (newest || []).length
-      ? newest.slice(0, 6).map((r) => `<a href="app?r=${encodeURIComponent(r.request_id)}" class="mapp"><b translate="no">${esc(r.app)}</b>`
+      ? newest.slice(0, 6).map((r) => `<a href="${appLink(r.request_id)}" class="mapp"><b translate="no">${esc(r.app)}</b>`
         + `<span class="minibar" aria-hidden="true"><i style="width:${(Math.min(r.testers, r.seats) / r.seats * 100).toFixed(1)}%"></i></span>`
         + `<span class="mono dim">${r.testers}/${r.seats}</span></a>`).join('')
       : `<p class="muted" style="padding:10px 0;font-size:14px">${tr('지금 모으는 앱이 없어요')}</p>`;
@@ -1188,7 +1200,7 @@
       verifyOpen(e, rail, it.x.pkg || '');
       const a = it.x;
       if (e.target.closest('[data-share], [data-copylink]')) {
-        const link = new URL(`app?r=${encodeURIComponent(a.request_id)}`, document.baseURI).href;
+        const link = new URL(appLink(a.request_id), document.baseURI).href;
         copyText(e.target.closest('[data-copylink]') ? link : shareText({ name: a.name }, { seats: a.seats || 20, testers: a.joined || 0 }, link));
         return;
       }
@@ -1292,7 +1304,7 @@
         + '<div class="pc-main"><div class="pc-h">비공개 테스트</div>'
         + '<div class="pc-sec st-track"><b translate="no">Alpha</b><span class="hl st-on">활성</span><span class="pin mono">1</span></div></div></div></div>';
     const list = rows.length
-      ? rows.slice(0, 2).map((r) => `<a href="app?r=${encodeURIComponent(r.request_id)}" class="mapp"><b translate="no">${esc(r.app)}</b>`
+      ? rows.slice(0, 2).map((r) => `<a href="${appLink(r.request_id)}" class="mapp"><b translate="no">${esc(r.app)}</b>`
         + `<span class="minibar" aria-hidden="true"><i style="width:${(Math.min(r.testers, r.seats) / r.seats * 100).toFixed(1)}%"></i></span>`
         + `<span class="mono dim">${r.testers}/${r.seats}</span></a>`).join('')
       : `<p class="muted" style="padding:10px 0;font-size:14px">${tr('지금 모으는 앱이 없어요')}</p>`;
@@ -2582,7 +2594,7 @@
     // 테스터에게 보이는 화면(앱 상세). 둘러보기에서 내 앱을 누르면 여기로 바로 오니, 남이 보는 모습은 이 링크로 본다(2026-12-04 B)
     const pub = $('#app-public');
     pub.hidden = !(r && r.id && r.started_at);
-    if (!pub.hidden) pub.href = `app?r=${encodeURIComponent(r.id)}`;
+    if (!pub.hidden) pub.href = appLink(r.id);
     $('#app-actions').innerHTML = `<a href="register${q}" class="btn2">${tr('앱 정보 고치기')}</a>`;
 
     // ---- 머리: 출시까지 0n/10과 열 칸 ----
@@ -2595,7 +2607,7 @@
     }).join('');
 
     const people = (P.participants || []).filter((p) => p.state !== 'quit');
-    const link = r ? new URL(`app?r=${encodeURIComponent(r.id)}`, document.baseURI).href : '';
+    const link = r ? new URL(appLink(r.id), document.baseURI).href : '';
     const now = new Date();
     let seats = r ? r.seats : 20;
     const li = (n, html, ok) => `<li${ok ? ' class="ok"' : ''}><span class="mk mono">${ok ? '✓' : n}</span><div class="grow">${html}</div></li>`;
@@ -2672,9 +2684,8 @@
     // 오른쪽은 할 일에 필요한 것만: 테스터에게 보이는 카드와 주소를 열면 보이는 참여 화면(참여하기에 pinOpen),
     // 맨 아래 챙길 사람 수(pinCare)와 참여자 표로 가는 링크
     function gatherPic(pinOpen, pinCare, careN, careLabel, tone = 'lime') {
-      const rid = r && r.id ? String(r.id).slice(0, 8) : '';
       return picHead(tr('테스터에게 이렇게 보여요')) + pvCard(0)
-        + `<div class="pc pc-win as-win" aria-hidden="true"><div class="pc-url mono" translate="no">andmate.app/app?r=${esc(rid)}</div>`
+        + `<div class="pc pc-win as-win" aria-hidden="true"><div class="pc-url mono" translate="no">${esc(r && r.id ? appLinkText(r.id) : 'andmate.app/app?r=')}</div>`
         + `<div class="pc-page"><div class="pc-tname" translate="no">${esc(app.name)}</div><div class="as-sk"><i style="width:78%"></i><i style="width:56%"></i></div>`
         + `<div class="pc-row" style="margin-top:26px"><span class="pc-btn fill hl">${tr('참여하기')}</span>${pinOf(pinOpen)}</div>`
         + '<div class="as-sk" style="margin-top:30px;padding-top:20px;border-top:1px solid #DADDE2"><i style="width:48%"></i><i style="width:62%"></i></div></div></div>'
@@ -3561,7 +3572,7 @@
   }
   async function initApp() {
     const q = new URLSearchParams(location.search);
-    const rid = q.get('r') || '';
+    const rid = q.get('r') || document.body.dataset.r || ''; // 공개 쪽(apps/<패키지명>)은 body data-r
     const email = live ? (user && user.email) || '' : D.me.email;
     let A = null; // public_app: 앱 소개와 모집 현황
     let J = null; // app_join_info: 내 참여 상태와 갚을 차례(로그인했고 남의 앱일 때)
@@ -4002,7 +4013,8 @@
           + '<a href="browse" class="btn">모집 중인 앱 보기<span aria-hidden="true">→</span></a>';
         return;
       }
-      document.title = `${tr('안드메이트')} · ${A.app}`;
+      // 공개 쪽은 머리에 적은 제목(검색에 나오는 것)을 그대로 둔다. 영어 화면만 바꾼다
+      if (!document.body.dataset.r || window.AM_LANG === 'en') document.title = `${tr('안드메이트')} · ${A.app}`;
       $('#crumb-app').innerHTML = own(A.app);
       const chip = !A.open ? (A.started_at ? '모집 끝' : '시작 전') : A.paused ? '잠깐 멈춤' : A.testers >= A.seats ? '다 찼어요' : '모집 중';
       $('#head').innerHTML = `<span class="tile" aria-hidden="true">${tileOf(A.app, A.icon_path)}</span>`
@@ -4446,6 +4458,7 @@
     if (live && user) drawLoginNotice();
     loadTodoBadge().catch((err) => console.warn('할 일 수를 불러오지 못했어요', err));
     loadBadges().catch((err) => console.warn('메뉴 숫자를 불러오지 못했어요', err));
+    await Promise.race([appPagesLoad, new Promise((ok) => setTimeout(ok, 1500))]);
     await ({
       start: initStart, guide: initGuide, 'my-apps': initMyApps, register: initRegister, recruit: initRecruit, apply: initApply,
       progress: initProgress, browse: initBrowse, app: initApp, update: initUpdate, help: initHelp, ops: initOps,

@@ -149,4 +149,65 @@
     <loc>https://andmate.app/answers/closed-testing-google-group</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
+  <!-- 앱마다 공개 쪽(scripts/prod/build-app-pages.js가 넣는다) -->
+  <url>
+    <loc>https://andmate.app/apps/app.breezebrowser</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://andmate.app/apps/app.runee.game</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://andmate.app/apps/com.angalle.sunmoonshuttle</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://andmate.app/apps/com.hwangjegames.dokkaebi</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://andmate.app/apps/com.jiangshidaesodong.game</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://andmate.app/apps/com.koojeonghoi.arcade</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://andmate.app/apps/com.memodig.app</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://andmate.app/apps/com.naekan.voicekeyboard</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://andmate.app/apps/com.scv1982.testapp</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://andmate.app/apps/com.todaywater.android</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://andmate.app/apps/kr.hongrae.andmate</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://andmate.app/apps/kr.hongrae.capturedetox</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://andmate.app/apps/kr.hongrae.omi</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://andmate.app/apps/kr.oneulstore.app</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://andmate.app/apps/lab.mudo.training</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
 </urlset>

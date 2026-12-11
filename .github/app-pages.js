@@ -1,0 +1,189 @@
+#!/usr/bin/env node
+// 앱마다 공개 쪽(2026-12-11 경쟁 비교 개선점 2번 → 사용자 '앱 공개 쪽부터'): https://andmate.app/apps/<패키지명>
+// - 사이트 폴더의 app.html(앱 상세)을 틀로 apps/<패키지명>.html을 만든다.
+//   머리: 앱 이름·소개·아이콘과 대표 주소. 검색 결과와 카톡 같은 링크 미리보기는 JS를 돌리지 않아서 HTML에 바로 적는다.
+//   몸: 이름과 소개(data-static). JS 없이 읽는 수집기용이고, JS가 도는 브라우저에서는 숨긴 채 andmate.js가 늘 그리던 대로 그린다.
+//   body data-r: 요청 id. andmate.js가 이걸로 public_app()을 읽어 참여·모집 현황을 그린다.
+// - apps/index.json: 쪽이 있는 앱의 요청 id → 패키지명. andmate.js가 링크와 공유 주소를 이 주소로 바꾼다. 사이트맵 날짜도 여기 둔다.
+// - sitemap.xml의 apps/ 줄을 맞춘다. 날짜는 이름·소개·아이콘이 바뀐 날(틀만 바뀐 날은 그대로).
+// - 지운 앱(목록에서 빠진 앱)의 쪽은 지운다.
+// 목록은 서버 public_app_pages()(모집을 시작했고 지우지 않은 앱)이고, 서버 주소와 publishable 키는 <사이트 폴더>/assets/config.js에서 읽는다.
+// 서버를 못 읽으면 쪽은 그대로 두고 사이트맵만 지난 목록(apps/index.json)으로 맞춘다.
+// 쓰는 곳: scripts/prod/deploy-web.sh(웹을 올릴 때), 웹 저장소 GitHub Actions(.github/workflows/app-pages.yml, 30분마다).
+//   웹 저장소에는 deploy-web.sh가 이 파일을 .github/app-pages.js로 복사해 둔다. 고칠 때는 이 파일을 고치고 웹을 올린다.
+// 쓰기: node scripts/prod/build-app-pages.js <사이트 폴더> [--no-sitemap]
+//   맥 안 확인: node scripts/prod/build-app-pages.js web --no-sitemap  (web/apps/는 깃에 넣지 않고, 올릴 때도 빼고 새로 만든다)
+'use strict';
+const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const SITE = 'https://andmate.app';
+const args = process.argv.slice(2);
+const dir = path.resolve(args.find((a) => !a.startsWith('--')) || '.');
+const noSitemap = args.includes('--no-sitemap');
+const OUT = path.join(dir, 'apps');
+const MANIFEST = path.join(OUT, 'index.json');
+// 패키지명은 서버가 소문자로 준다. 파일 이름이 되니 여기서 한 번 더 모양을 본다(서버 apps 표와 같은 모양, 소문자만)
+const PKG = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const ICON = /^[0-9a-f-]{36}\/[A-Za-z0-9._-]{1,80}$/; // apps.icon_path와 같은 모양
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+// 한 줄로 모아(줄바꿈·여러 칸은 한 칸) n글자까지. 글자는 사람이 보는 글자로 센다(이모지 하나 = 1)
+const cut = (s, n) => {
+  const a = Array.from(String(s || '').replace(/\s+/g, ' ').trim());
+  return a.length > n ? `${a.slice(0, n - 1).join('').trim()}…` : a.join('');
+};
+const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); // 한국 날짜
+
+function readConfig() {
+  const box = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(dir, 'assets', 'config.js'), 'utf8'), box, { timeout: 1000 });
+  return box.window.ANDMATE_CONFIG || {};
+}
+
+async function loadRows(cfg) {
+  const res = await fetch(`${cfg.supabaseUrl}/rest/v1/rpc/public_app_pages`, {
+    method: 'POST',
+    headers: { apikey: cfg.supabaseKey, 'Content-Type': 'application/json' },
+    body: '{}',
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!res.ok) throw new Error(`public_app_pages ${res.status} ${(await res.text()).slice(0, 200)}`);
+  const rows = await res.json();
+  if (!Array.isArray(rows)) throw new Error('public_app_pages가 목록을 주지 않았어요');
+  return rows;
+}
+
+function readManifest() {
+  try {
+    const list = JSON.parse(fs.readFileSync(MANIFEST, 'utf8'));
+    return Array.isArray(list) ? list.filter((x) => x && UUID.test(x.r || '') && PKG.test(x.p || '')) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+// app.html 한 곳을 바꾼다. 틀이 바뀌어 못 찾으면 멈춘다(반쯤 바뀐 쪽을 올리지 않게).
+// 바꿀 글은 늘 함수로 넣는다(이름·소개에 $가 있어도 그대로 들어가게)
+function swap(html, re, to) {
+  if (!re.test(html)) throw new Error(`app.html에서 못 찾았어요: ${re}`);
+  return html.replace(re, typeof to === 'function' ? to : () => to);
+}
+
+function buildPage(tpl, x, iconBase) {
+  const url = `${SITE}/apps/${x.package}`;
+  const name = String(x.app).trim();
+  const intro = String(x.intro || '').trim();
+  const icon = x.icon_path && ICON.test(x.icon_path) ? iconBase + x.icon_path : '';
+  const title = `${name} 테스터 모집 · 구글 플레이 비공개 테스트 · 안드메이트`;
+  const desc = intro
+    ? `${cut(intro, 110)} · 구글 플레이 비공개 테스트 테스터 모집`
+    : `${name} 개발자가 구글 플레이 비공개 테스트 테스터를 모으고 있어요. 14일 동안 설치만 해 두면 돼요.`;
+  const ogDesc = intro ? cut(intro, 100) : '14일 동안 설치만 해 두면 돼요. 먼저 테스트해 주면, 그 개발자가 내 앱을 테스트해 줄 차례가 돼요.';
+  const tile = icon ? `<img src="${esc(icon)}" alt="" width="64" height="64">` : esc(Array.from(name)[0] || '?');
+
+  // 앱 이름·소개가 든 머리 글은 사람이 쓴 글이라 translate="no"(영어 화면 번역기 i18n.js가 건드리지 않게)
+  let h = tpl;
+  h = swap(h, /<meta charset="utf-8">/, '<meta charset="utf-8">\n'
+    + '<!-- 이 파일은 scripts/prod/build-app-pages.js가 app.html을 틀로 만든다(웹을 올릴 때 · 30분마다). 여기서 고치지 않는다 -->\n'
+    + '<base href="/">'); // /apps/ 아래에서도 assets·링크가 사이트 맨 위를 기준으로(404.html과 같다)
+  h = swap(h, /<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`);
+  h = swap(h, /<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(desc)}" translate="no">\n<link rel="canonical" href="${url}">`);
+  // app.html(app?r=)은 noindex, 이 쪽은 검색에 나온다(그 설명 한 줄도 뺀다)
+  h = h.replace(/<!--[^\n]*noindex[^\n]*-->\n/g, '').replace(/<meta name="robots" content="[^"]*">\n?/g, '');
+  h = swap(h, /<meta property="og:title" content="[^"]*">/, `<meta property="og:url" content="${url}">\n<meta property="og:title" content="${esc(`${name} · 비공개 테스트 테스터 모집`)}" translate="no">`);
+  h = swap(h, /<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${esc(ogDesc)}" translate="no">`);
+  if (icon) {
+    // 아이콘은 192×192(웹 앱 등록에서 줄여 올림). 작은 네모 미리보기로
+    h = swap(h, /<meta property="og:image" content="[^"]*">(\n<meta property="og:image:[a-z]+" content="[^"]*">)*/,
+      `<meta property="og:image" content="${esc(icon)}">\n<meta property="og:image:width" content="192">\n<meta property="og:image:height" content="192">\n<meta property="og:image:alt" content="${esc(`${name} 아이콘`)}" translate="no">`);
+    h = swap(h, /<meta name="twitter:card" content="[^"]*">/, '<meta name="twitter:card" content="summary">');
+  }
+  h = swap(h, /<body data-page="app">/, `<body data-page="app" data-r="${x.request_id}">`);
+  h = swap(h, /<b id="crumb-app">[^<]*<\/b>/, `<b id="crumb-app"><bdi translate="no">${esc(name)}</bdi></b>`);
+  h = swap(h, /(<section class="app-head[^"]*" id="head"[^>]*>)<\/section>/, (m, open) => open
+    + `<span class="tile" aria-hidden="true" translate="no" data-static>${tile}</span>`
+    + `<div style="min-width:0" data-static><h1 translate="no">${esc(name)}</h1><div class="sub">구글 플레이 비공개 테스트 · 테스터 모집</div></div>`
+    + '</section>');
+  h = swap(h, /<div class="stack" id="main"><\/div>/, '<div class="stack" id="main">'
+    + '<section class="panel" aria-label="앱 소개" style="padding:26px 30px 28px" data-static><div class="intro-top"><div class="label">앱 소개</div></div>'
+    + (intro ? `<p class="intro" translate="no">${esc(intro)}</p>` : '<p class="intro empty">아직 앱 소개가 없어요.</p>')
+    + '</section></div>');
+  return h;
+}
+
+// 사이트맵의 apps/ 줄을 목록대로 다시 적는다(다른 줄은 그대로)
+function writeSitemap(list) {
+  const f = path.join(dir, 'sitemap.xml');
+  let s = fs.readFileSync(f, 'utf8');
+  if (!/<\/urlset>/.test(s)) throw new Error('sitemap.xml에 </urlset>이 없어요');
+  s = s.replace(/\n {2}<!-- 앱마다 공개 쪽[^\n]*-->/g, '')
+    .replace(/\n {2}<url>\n {4}<loc>https:\/\/andmate\.app\/apps\/[^<]*<\/loc>[\s\S]*?\n {2}<\/url>/g, '');
+  const rows = list.map((x) => `  <url>\n    <loc>${SITE}/apps/${x.p}</loc>\n    <lastmod>${x.m}</lastmod>\n  </url>`);
+  s = s.replace(/\n?<\/urlset>\s*$/, () => (rows.length ? `\n  <!-- 앱마다 공개 쪽(scripts/prod/build-app-pages.js가 넣는다) -->\n${rows.join('\n')}` : '') + '\n</urlset>\n');
+  fs.writeFileSync(f, s);
+}
+
+async function main() {
+  const cfg = readConfig();
+  if (!cfg.supabaseUrl || !cfg.supabaseKey) {
+    console.log('앱 쪽: config.js가 비어 있어요(예시 모드). 만들지 않아요');
+    return;
+  }
+  const old = readManifest();
+  let rows;
+  try {
+    rows = await loadRows(cfg);
+  } catch (err) {
+    console.warn(`앱 쪽: 서버 목록을 못 읽었어요(${err.message}). 쪽은 그대로 두고 사이트맵만 지난 목록으로 맞춰요`);
+    if (!noSitemap) writeSitemap(old);
+    return;
+  }
+  const tpl = fs.readFileSync(path.join(dir, 'app.html'), 'utf8');
+  const iconBase = `${cfg.supabaseUrl}/storage/v1/object/public/app-icons/`;
+  const before = new Map(old.map((x) => [x.p, x]));
+  const seen = new Set();
+  const list = [];
+  let added = 0;
+  let changed = 0;
+  fs.mkdirSync(OUT, { recursive: true });
+  for (const x of rows) {
+    const pkg = String(x.package || '').toLowerCase();
+    if (!PKG.test(pkg) || !UUID.test(String(x.request_id || '')) || !String(x.app || '').trim()) {
+      console.warn(`앱 쪽: 모양이 이상한 줄을 건너뛰어요(${JSON.stringify(x).slice(0, 120)})`);
+      continue;
+    }
+    if (seen.has(pkg)) continue; // 서버가 막지만 혹시 겹치면 먼저 시작한 앱 하나만
+    seen.add(pkg);
+    const y = { ...x, package: pkg };
+    const hash = crypto.createHash('sha1').update([y.request_id, y.app, y.intro || '', y.icon_path || ''].join('\0')).digest('hex').slice(0, 12);
+    const was = before.get(pkg);
+    list.push({ r: y.request_id, p: pkg, m: was && was.h === hash && was.r === y.request_id ? was.m : today(), h: hash });
+    const file = path.join(OUT, `${pkg}.html`);
+    const html = buildPage(tpl, y, iconBase);
+    let prev = null;
+    try { prev = fs.readFileSync(file, 'utf8'); } catch (e) { /* 새 쪽 */ }
+    if (prev === html) continue;
+    fs.writeFileSync(file, html);
+    if (prev === null) added += 1; else changed += 1;
+  }
+  let removed = 0;
+  for (const f of fs.readdirSync(OUT)) {
+    if (f.endsWith('.html') && !seen.has(f.slice(0, -5))) {
+      fs.unlinkSync(path.join(OUT, f));
+      removed += 1;
+    }
+  }
+  list.sort((a, b) => (a.p < b.p ? -1 : a.p > b.p ? 1 : 0));
+  fs.writeFileSync(MANIFEST, list.length ? `[\n${list.map((x) => JSON.stringify(x)).join(',\n')}\n]\n` : '[]\n');
+  if (!noSitemap) writeSitemap(list);
+  console.log(`앱 쪽 ${list.length}개 (새로 ${added} · 바뀜 ${changed} · 지움 ${removed})`);
+}
+
+main().catch((err) => {
+  console.error(`앱 쪽을 만들지 못했어요: ${err.stack || err}`);
+  process.exit(1);
+});

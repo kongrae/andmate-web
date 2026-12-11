@@ -740,6 +740,8 @@ h1, h2, p { margin: 0; }
 .app-head h1 { font-size: 40px; line-height: 50px; font-weight: 800; letter-spacing: -0.035em; overflow-wrap: anywhere; }
 .app-head .sub { margin-top: 4px; font-size: 15px; line-height: 22px; color: var(--muted); }
 .app-head .chip { margin-left: auto; color: var(--text-2); }
+/* 앱마다 공개 쪽(apps/<패키지명>, 2026-12-11)의 정적 이름·소개는 JS 없이 읽는 수집기용. JS가 돌면(i18n.js가 lang- 클래스를 단다) 숨기고 andmate.js가 늘 그리던 대로 그린다 */
+.lang-ko [data-static], .lang-en [data-static] { display: none; }
 .intro { margin-top: 12px; font-size: 18px; line-height: 30px; color: #E3E5E8; white-space: pre-line; overflow-wrap: anywhere; }
 .intro.empty { font-size: 16px; line-height: 26px; color: var(--dim); }
 .say { margin-top: 10px; font-size: 16px; line-height: 27px; color: var(--text-2); white-space: pre-line; overflow-wrap: anywhere; }
