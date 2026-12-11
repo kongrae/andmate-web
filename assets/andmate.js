@@ -449,6 +449,7 @@
     reply: (pid, text) => run(sb.rpc('reply_comment', { p_participation: pid, p_text: text })),
     quit: (pid) => run(sb.rpc('quit_participation', { p_participation: pid })), // 14일 전 그만두기(폰 앱과 같은 함수)
     cantInstall: (pid, why, note) => run(sb.rpc('cant_install', { p_participation: pid, p_reason: why, ...(note ? { p_note: note } : {}) })), // 설치가 안 돼요: 설치 전 참여를 이유와 함께 취소(그만둠으로 안 남음)
+    cancelJoin: (pid) => run(sb.rpc('cancel_join', { p_participation: pid })), // 참여 취소: 설치 전 참여를 기록 없이 취소(2026-12-11 '이 앱은 안 할래요')
     // 출시 뒤 업데이트 테스트(2026-12-09 사용자 '이 규칙으로 만들어'): 정식 출시한 앱만 · 3일 · 3~12명 · 한 줄 의견, 셈은 짧은 품앗이(14일과 따로)
     myUpdates: (appId) => run(sb.rpc('my_update_tests', { p_app: appId })), // 앱 주인: 열린 테스트와 참여자 · 갚을 것 · 지난 테스트(남의 앱이면 null)
     openUpdate: (appId, version, note, seats) => run(sb.rpc('open_update_test', { p_app: appId, p_version: version, p_note: note, p_seats: seats })),
@@ -467,6 +468,7 @@
     sendInquiry: (topic, body, shot) => run(sb.rpc('send_inquiry', { p_topic: topic, p_body: body, p_shot: shot })),
     // 문의 답(2026-12-10): 운영자가 답하거나 답 없이 닫음(null) · 내 문의 · 본 답 적기 · 머리 메뉴 숫자 · 운영자가 문의 사진 열기
     answerInquiry: (id, answer) => run(sb.rpc('answer_inquiry', { p_inquiry: id, p_answer: answer })),
+    opsTakedown: (id, answer) => run(sb.rpc('ops_takedown', { p_inquiry: id, p_answer: answer })), // 운영자: 신고한 앱 모집 내리기(2026-12-11)
     myInquiries: () => run(sb.rpc('my_inquiries')),
     seenAnswers: () => run(sb.rpc('seen_inquiry_answers')),
     webBadges: () => run(sb.rpc('web_badges')),
@@ -983,6 +985,69 @@
     });
     return { todo, wait };
   }
+  // 오늘 '이 앱은 안 할래요'(2026-12-11 사용자 '오늘의 할일에서 테스트를 하고 싶지않은 앱이라면' → '네, 셋 다'): 왜 싫은지 골라 그 길로.
+  // 갚을 차례: 그 사람 다른 앱으로 갚기(어느 앱이든 갚은 것으로 센다, app_home() owe의 others) · 앱에 문제가 있어요(신고).
+  // 참여만 하고 설치 전: 참여 취소(기록 없이, 두 번 눌러 취소) · 설치가 안 돼요(앱 상세 창) · 앱에 문제가 있어요(신고하면 참여도 취소).
+  // 그냥 건너뛰기는 두지 않는다(상대는 내 앱을 14일 써 줬다)
+  function openOptOut(it) {
+    if ($('.dim-bg')) return;
+    const x = it.x;
+    const owe = it.kind === 'owe';
+    const back = owe ? 'owe' : 'tester';
+    const opt = (tag, title, sub, attrs) => `<${tag} class="oo-opt" ${attrs}><b>${tr(title)}</b><span>${sub}</span><i aria-hidden="true">→</i></${tag}>`;
+    const report = opt('a', '앱에 문제가 있어요', tr(owe ? '신고하면 운영자가 볼 때까지 할 일에서 빠져요' : '신고하면 참여도 취소되고 운영자가 살펴봐요'),
+      `href="${swapHref(x.request_id, back)}&report=1"`);
+    let html;
+    if (owe) {
+      const others = x.others || [];
+      html = `<div class="oo-sec"><div class="label">${tr('다른 앱으로 갚기')}</div>`
+        + (others.length
+          ? `<p class="hint">${tr('{owner}님 어느 앱이든 갚은 걸로 세요', { owner: own(x.owner) })}</p><div class="oo-apps">`
+            + others.map((o) => `<a class="oo-app" href="${appLink(o.request_id)}"><span class="tile" aria-hidden="true">${tileOf(o.app, o.icon_path)}</span>`
+              + `<b translate="no">${esc(o.app)}</b><span class="mono">${o.testers}/${o.seats}</span><i aria-hidden="true">→</i></a>`).join('') + '</div>'
+          : `<p class="hint">${tr('{owner}님 앱은 이것 하나예요 · 이 앱으로 갚아요', { owner: own(x.owner) })}</p>`)
+        + `</div><div class="oo-list">${report}</div>`;
+    } else {
+      html = '<div class="oo-list">'
+        + opt('button', '참여 취소', tr(x.is_repay ? '기록에 안 남아요 · 갚을 차례와 마감은 그대로예요' : '기록에 안 남아요 · 자리를 돌려줘요'), 'type="button" data-oo="cancel"')
+        + opt('a', '설치가 안 돼요', tr('이유를 골라 취소 · 앱 주인에게 알려요'), `href="${swapHref(x.request_id, back)}&cant=1"`)
+        + report + '</div>';
+    }
+    const bg = document.createElement('div');
+    bg.className = 'dim-bg';
+    bg.innerHTML = '<section class="panel dialog" role="dialog" aria-modal="true" aria-labelledby="oo-title">'
+      + `<div class="today"><span class="dot" aria-hidden="true"></span>${tr('이 앱은 안 할래요')}</div>`
+      + `<h2 id="oo-title" style="margin-top:12px;font-size:28px;line-height:38px;font-weight:800;letter-spacing:-0.03em" translate="no">${esc(x.app)}</h2>`
+      + html
+      + `<div style="margin-top:18px"><button type="button" class="btn2" data-oo="keep" style="width:100%">${tr('돌아가기')}</button></div></section>`;
+    document.body.appendChild(bg);
+    bg.querySelector('.oo-opt, .oo-app, [data-oo="keep"]').focus();
+    const close = () => { bg.remove(); document.removeEventListener('keydown', onKey); const o = $('#td-rail [data-optout]'); if (o) o.focus(); };
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', onKey);
+    let going = false;
+    bg.addEventListener('click', async (e) => {
+      if (e.target === bg) { close(); return; }
+      const b = e.target.closest('[data-oo]');
+      if (!b) return;
+      if (b.dataset.oo === 'keep') { close(); return; }
+      // 참여 취소: 두 번 눌러야 취소
+      if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.querySelector('b').textContent = tr('한 번 더 누르면 취소해요'); return; }
+      if (!live) { toast(tr('예시 화면이에요')); close(); return; }
+      if (going) return;
+      going = true;
+      b.disabled = true;
+      try {
+        await api.cancelJoin(x.participation_id);
+        toast(tr(x.is_repay ? '참여를 취소했어요 · 갚을 차례는 그대로예요' : '참여를 취소했어요'));
+        setTimeout(() => location.reload(), 900);
+      } catch (err) {
+        console.warn('참여를 취소하지 못했어요', err);
+        toast(err && err.code === 'P0001' && err.message ? err.message : tr('취소하지 못했어요 · 잠시 뒤 다시 해 주세요'));
+        close();
+      }
+    });
+  }
   // 할 일 하나 → { title, who, tag, where, body, pic }
   function todayTask(it, group, gated, ctx = {}) {
     const li = (n, html, ok) => `<li${ok ? ' class="ok"' : ''}><span class="mk mono">${ok ? '✓' : n}</span><div class="grow">${html}</div></li>`;
@@ -1078,8 +1143,9 @@
             // 설치 확인은 내가 누를 일이 아니라 저절로 되는 일: 속 빈 번호 + '아직'(2026-12-09, 남의 앱 한 쪽과 같게)
             + waitCheck(3))
         + '</ol>'
-        // 'App not available'·나라·기기 때문에 안 받아지면 앱 페이지에서 이유를 골라 참여를 취소(2026-12-10)
-        + (owe ? '' : `<p class="hint"><a href="${swapHref(x.request_id, 'tester')}&cant=1" class="tlink">${tr('설치가 안 돼요')}<span aria-hidden="true"> →</span></a></p>`)
+        // 하기 싫은 앱(2026-12-11 사용자 '테스트하고 싶지 않은 앱이라면' → '네, 셋 다'): 다른 앱으로 갚기 · 참여 취소 · 설치가 안 돼요 · 신고를 고르는 창.
+        // 전에는 설치 할 일에만 '설치가 안 돼요'가 있었고 갚을 차례는 빠지는 길이 없었다
+        + `<p class="hint"><button type="button" class="tlink" data-optout>${tr('이 앱은 안 할래요')}</button></p>`
         + dueHint(x, ctx.rec);
       const pic = picHead(tr('누를 곳'))
         + (owe ? win(appLinkText(x.request_id), x.app, '참여하기', 1) : '')
@@ -1267,6 +1333,7 @@
       }
       const it = curIt();
       if (!it) return;
+      if (e.target.closest('[data-optout]')) { openOptOut(it); return; }
       verifyOpen(e, rail, it.x.pkg || '');
       const a = it.x;
       if (e.target.closest('[data-share], [data-copylink]')) {
@@ -1428,7 +1495,9 @@
       ],
       // 갚을 시계(2026-12-10): 보통은 1일 5시간 남음, ?demo=late 는 2일을 넘겨 내 모집이 멈춘 때
       owe: [{ request_id: 's7', app: '독서 타이머', owner: '나무', package_name: 'kr.sample.reading', seats: 20, testers: 9,
-        due_at: iso(demo === 'late' ? -0.2 : 1.21), late: demo === 'late' }],
+        due_at: iso(demo === 'late' ? -0.2 : 1.21), late: demo === 'late',
+        // 그 사람 다른 앱(2026-12-11 '이 앱은 안 할래요' → 다른 앱으로 갚기)
+        others: [{ request_id: 's7b', app: '산책 기록', package_name: 'kr.sample.stroll', icon_path: null, testers: 6, seats: 15 }] }],
       newest: [],
       // 업데이트 테스트(2026-12-09): 받기 전 하나 · 3일 쓰는 중 하나
       updates: demo === 'update' ? [
@@ -4201,10 +4270,13 @@
     // 그만두기(폰 앱과 같이 참여 중·14일 전이면 지금 단계 판 맨 아래 작은 글 → 확인 창)
     // 설치 전이면 왼쪽에 '테스터 된 날'을 같이 둔다
     // 테스터 되기 · 설치 단계엔 '설치가 안 돼요'(이유를 골라 참여 취소, 그만둠으로 안 남음)를 그만두기 앞에 둔다(2026-12-10)
+    // 설치 전(todo)에는 그만두기 대신 '참여 취소'(기록 없이, 2026-12-11 '이 앱은 안 할래요'). 설치한 뒤에만 그만두기(약속 기록에 남음)
     const quitRow = (when, cant) => '<i class="qspace" aria-hidden="true"></i><div class="quitrow">'
       + (when ? `<span class="qwhen"><span class="label">테스터 된 날</span><span class="mono">${mdDot(when)}</span></span>` : '')
       + (cant ? `<button type="button" class="tlink" data-do="cant" id="cant-open">${tr('설치가 안 돼요')}</button>` : '')
-      + '<button type="button" class="tlink" data-do="quit" id="quit-open">그만두기</button></div>';
+      + (J && J.mine && J.mine.state === 'todo'
+        ? `<button type="button" class="tlink" data-do="cancel" id="cancel-open">${tr('참여 취소')}</button></div>`
+        : '<button type="button" class="tlink" data-do="quit" id="quit-open">그만두기</button></div>');
     // 설치가 안 돼요 창: 그룹 계정 먼저 보기 · 이유 넷 · 취소하면 어떻게 되는지 두 줄
     // '항목을 찾을 수 없습니다'를 고르면 플레이 스토어 앱 계정·막 테스터가 된 때를 한 줄 더 보인다(2026-12-10)
     // '그 밖에'(2026-12-11)를 고르면 짧은 이유 칸(200자, 꼭 적음)이 열리고 그 글이 앱 주인에게 간다
@@ -4270,6 +4342,49 @@
         if (to) { to.setAttribute('tabindex', '-1'); to.focus({ preventScroll: true }); }
       });
     }
+    // 참여 취소 창(2026-12-11 '이 앱은 안 할래요'): 설치 전 참여만. 기록 없이 자리를 돌려준다. 갚으러 간 참여면 갚을 차례와 마감은 그대로
+    function openCancel() {
+      const M = J && J.mine;
+      if (!M || M.state !== 'todo' || $('.dim-bg')) return;
+      const lines = [tr('기록에 안 남아요 · 자리를 돌려줘요')]
+        .concat(M.is_repay ? [tr('{owner}님에게 갚을 차례는 그대로예요 · 마감도 그대로', { owner: own(A.owner) })] : []);
+      const bg = document.createElement('div');
+      bg.className = 'dim-bg';
+      bg.innerHTML = '<section class="panel dialog" role="dialog" aria-modal="true" aria-labelledby="cancel-title">'
+        + `<div class="today"><span class="dot" aria-hidden="true"></span>${tr('참여 취소')}</div>`
+        + `<h2 id="cancel-title" style="margin-top:12px;font-size:28px;line-height:38px;font-weight:800;letter-spacing:-0.03em">${tr('{app} 참여를 취소할까요?', { app: own(A.app) })}</h2>`
+        + `<ul>${lines.map((l) => `<li>${l}</li>`).join('')}</ul>`
+        + '<div style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:12px">'
+        + `<button type="button" class="btn" data-cancel="keep">${tr('돌아가기')}</button><button type="button" class="btn2" data-cancel="go">${tr('참여 취소하기')}</button></div></section>`;
+      document.body.appendChild(bg);
+      bg.querySelector('[data-cancel="keep"]').focus();
+      const close = () => { bg.remove(); document.removeEventListener('keydown', onKey); const o = $('#cancel-open'); if (o) o.focus(); };
+      const onKey = (e) => { if (e.key === 'Escape') close(); };
+      document.addEventListener('keydown', onKey);
+      let going = false;
+      bg.addEventListener('click', async (e) => {
+        if (e.target === bg) { close(); return; }
+        const b = e.target.closest('[data-cancel]');
+        if (!b) return;
+        if (b.dataset.cancel === 'keep') { close(); return; }
+        if (!live) { toast(tr('예시 화면이에요')); close(); return; }
+        if (going) return;
+        going = true;
+        b.textContent = tr('취소하는 중…');
+        try {
+          await api.cancelJoin(M.participation_id);
+          toast(tr(M.is_repay ? '참여를 취소했어요 · 갚을 차례는 그대로예요' : '참여를 취소했어요'));
+        } catch (err) {
+          console.warn('참여를 취소하지 못했어요', err);
+          toast(err && err.code === 'P0001' && err.message ? err.message : tr('취소하지 못했어요 · 잠시 뒤 다시 해 주세요'));
+        }
+        close();
+        try { await load(); } catch (err) { console.warn('앱을 다시 불러오지 못했어요', err); }
+        drawAll();
+        const to = document.querySelector('#ot-flow:not([hidden]) .rg-step.now, #side:not([hidden])');
+        if (to) { to.setAttribute('tabindex', '-1'); to.focus({ preventScroll: true }); }
+      });
+    }
     // 이 앱 신고 창(2026-12-11, 폰 ReportSheet와 같은 이유 넷): 운영자 문의함에 '앱 신고'로 쌓이고 운영자에게 알림이 간다. 앱 주인에게는 안 간다
     function openReport() {
       if (!A || A.mine || $('.dim-bg')) return;
@@ -4278,7 +4393,8 @@
       bg.innerHTML = '<section class="panel dialog" role="dialog" aria-modal="true" aria-labelledby="rep-title">'
         + `<div class="today"><span class="dot" aria-hidden="true"></span>${tr('이 앱 신고')}</div>`
         + `<h2 id="rep-title" style="margin-top:12px;font-size:28px;line-height:38px;font-weight:800;letter-spacing:-0.03em">${tr('{app} 신고', { app: own(A.app) })}</h2>`
-        + `<p class="hint">${tr('운영자에게만 가요 · 앱 주인에게는 알리지 않아요')}</p>`
+        // 신고가 열려 있는 동안 이 앱은 내 할 일 · 갚을 앱에서 빠지고, 설치 전 참여는 취소된다(2026-12-11)
+        + `<p class="hint">${tr('운영자에게만 가요 · 살펴볼 때까지 내 할 일에서 빠져요')}</p>`
         + `<div class="cant-why" role="radiogroup" aria-label="${esc(tr('신고 이유'))}">`
         + REPORT_WHY.map(([v, l]) => `<label class="check"><input type="radio" name="rep-why" value="${v}">${tr(l)}</label>`).join('') + '</div>'
         + `<textarea class="area" id="rep-note" maxlength="500" rows="2" style="margin-top:16px;min-height:76px" aria-label="${esc(tr('자세히'))}" placeholder="${esc(tr('자세히 적기 · 선택'))}"></textarea>`
@@ -4305,8 +4421,13 @@
         b.textContent = tr('보내는 중…');
         try {
           await api.reportApp(A.request_id || rid.toLowerCase(), why, bg.querySelector('#rep-note').value.trim());
-          toast(tr('신고를 받았어요 · 살펴볼게요'));
+          const was = J && J.mine && J.mine.state === 'todo'; // 설치 전이면 서버가 참여도 취소한다
+          toast(tr(was ? '신고를 받았어요 · 참여도 취소했어요' : '신고를 받았어요 · 살펴볼게요'));
           close();
+          if (was) {
+            try { await load(); } catch (err) { console.warn('앱을 다시 불러오지 못했어요', err); }
+            drawAll();
+          }
         } catch (err) {
           console.warn('신고하지 못했어요', err);
           toast(err && err.code === 'P0001' && err.message ? err.message : tr('신고하지 못했어요 · 잠시 뒤 다시 해 주세요'));
@@ -4714,6 +4835,7 @@
       }
       if (b && b.dataset.do === 'quit') { openQuit(); return; }
       if (b && b.dataset.do === 'cant') { openCant(); return; }
+      if (b && b.dataset.do === 'cancel') { openCancel(); return; }
       if (b && b.dataset.do === 'report') { openReport(); return; }
       if (b) act(b.dataset.do, b);
     });
@@ -4730,6 +4852,8 @@
     drawAll();
     // 오늘 할 일의 '설치가 안 돼요'로 왔으면 바로 창을 연다(설치 전일 때만)
     if (q.get('cant') === '1' && J && J.mine && J.mine.state === 'todo') openCant();
+    // 오늘 '이 앱은 안 할래요' → '앱에 문제가 있어요'로 왔으면 신고 창을 바로 연다(2026-12-11)
+    else if (q.get('report') === '1' && A && !A.mine && $('#rep-open')) openReport();
     // 다른 앱 셋(모자란 순)
     try {
       // 내 앱 카드는 출시 진행으로 가게 내 앱 목록도 같이 읽는다(2026-12-05 실제 계정 점검: 앱 상세에서는 내 앱이 남의 앱처럼 보였다)
@@ -4922,18 +5046,18 @@
   const OA_KIND = {
     signup: '가입', group: '그룹 가입', app: '앱 등록', page_ok: '페이지 확인', deleted: '앱 지움',
     recruit: '모집 시작', applied: '출시 신청', passed: '심사 통과', retest: '추가 테스트', launched: '정식 출시', version: '새 버전 알림',
-    join: '참여', became: '테스터 되기', installed: '설치 확인', done: '14일 채움', quit: '그만둠', cant: '설치 안 됨',
+    join: '참여', cancel: '참여 취소', became: '테스터 되기', installed: '설치 확인', done: '14일 채움', quit: '그만둠', cant: '설치 안 됨',
     missing: '폰에서 안 보임', blocked: '스토어에서 안 보임', nudge: '설치 알려 주기',
-    comment: '한 줄 의견', reply: '의견 답장', inquiry: '문의', report: '앱 신고', answer: '문의 답',
+    comment: '한 줄 의견', reply: '의견 답장', inquiry: '문의', report: '앱 신고', answer: '문의 답', takedown: '모집 내림',
     ut_open: '업데이트 테스트', ut_join: '업데이트 참여', ut_got: '새 버전 받음', ut_comment: '업데이트 의견',
   };
   // 서버와 같은 묶음(예시 모드에서만 쓴다)
   const OA_GROUP = {
-    join: ['join', 'became', 'installed', 'done', 'quit', 'cant', 'missing', 'blocked', 'nudge', 'ut_join', 'ut_got'],
-    app: ['app', 'page_ok', 'recruit', 'applied', 'passed', 'retest', 'launched', 'version', 'deleted', 'ut_open'],
+    join: ['join', 'cancel', 'became', 'installed', 'done', 'quit', 'cant', 'missing', 'blocked', 'nudge', 'ut_join', 'ut_got'],
+    app: ['app', 'page_ok', 'recruit', 'applied', 'passed', 'retest', 'launched', 'version', 'deleted', 'takedown', 'ut_open'],
     signup: ['signup', 'group'],
     talk: ['comment', 'reply', 'ut_comment', 'inquiry', 'report', 'answer'],
-    problem: ['quit', 'cant', 'missing', 'blocked', 'report'],
+    problem: ['quit', 'cant', 'missing', 'blocked', 'report', 'takedown'],
   };
   const OA_WARN = new Set(OA_GROUP.problem);
   async function initOps() {
@@ -4966,14 +5090,28 @@
       const qWhen = (s) => { const d = new Date(s); return sameDay(d, now) ? hm(d) : `${mdDot(d)} ${hm(d)}`; };
       const more = n - o.inquiries.length;
       // 문의 한 개: 언제 · 주제 · 보낸 사람(과 그 사람 앱), 글 전체, 화면 사진, 답 칸(2026-12-10 사용자 '문의에 답하는 기능')
+      // 앱 신고(2026-12-11 '이 앱은 안 할래요'): 신고한 앱(누르면 그 앱 쪽)과 '모집 내리기'. 닫기는 '문제없음으로 닫기'(신고한 사람에게 알림이 간다)
+      const rappOf = (q) => {
+        const r = q.rapp;
+        const href = r.gone ? '' : appLink(q.request_id);
+        const nm = href ? `<a class="oa-n" href="${href}" translate="no">${esc(r.name)}</a>` : `<b class="oa-n" translate="no">${esc(r.name)}</b>`;
+        return `<div class="oq-app"><span class="oa-to${r.gone ? ' gone' : ''}"><span class="oa-tile" aria-hidden="true">${tileOf(r.name, r.icon)}</span>${nm}</span>`
+          + (r.gone ? `<span class="dim">${r.down ? '모집 내림' : '앱 지움'}</span>` : '') + '</div>';
+      };
       $('#ops-asks').innerHTML = (o.inquiries.length
-        ? o.inquiries.map((q) => `<div class="oq" data-id="${esc(q.id)}">`
+        ? o.inquiries.map((q) => {
+          const rep = q.topic === 'report' && q.rapp;
+          return `<div class="oq" data-id="${esc(q.id)}">`
           + `<div class="oq-h"><span class="mono">${qWhen(q.created_at)}</span><b>${topic(q.topic)}</b><span>${esc(q.who)}${q.apps && q.apps.length ? ` · ${q.apps.map(esc).join(', ')}` : ''}</span></div>`
+          + (rep ? rappOf(q) : '')
           + `<p class="oq-b">${esc(q.body)}</p>`
           + (q.shot_path ? `<button type="button" class="tlink oq-shot" data-shot="${esc(q.shot_path)}">화면 사진 보기 ↗</button>` : '')
-          + '<textarea class="area" maxlength="2000" aria-label="답" placeholder="답을 적어 주세요 · 폰 앱 알림과 도움말 \'내 문의\'로 가요"></textarea>'
+          + `<textarea class="area" maxlength="2000" aria-label="답" placeholder="${rep ? '신고한 사람에게 갈 답 · 비워도 돼요' : '답을 적어 주세요 · 폰 앱 알림과 도움말 \'내 문의\'로 가요'}"></textarea>`
           + '<div class="oq-act"><button type="button" class="btn sm" data-ans>답 보내기<span aria-hidden="true">→</span></button>'
-          + '<button type="button" class="oq-close" data-close>답 없이 닫기</button></div></div>').join('')
+          + `<button type="button" class="oq-close" data-close>${rep ? '문제없음으로 닫기' : '답 없이 닫기'}</button>`
+          + (rep && !q.rapp.gone ? '<button type="button" class="oq-close" data-down>모집 내리기</button>' : '')
+          + '</div></div>';
+        }).join('')
         : '<p class="dim" style="padding-top:10px;font-size:14px">답할 문의가 없어요</p>')
         + (more > 0 ? `<p class="dim" style="padding-top:10px;font-size:14px">그 밖에 ${more}개</p>` : '');
     };
@@ -4991,18 +5129,28 @@
       }
       const send = e.target.closest('[data-ans]');
       const close = e.target.closest('[data-close]');
-      if (!send && !close) return;
+      const down = e.target.closest('[data-down]'); // 모집 내리기(앱 신고만): 쓴 답은 이 신고를 한 사람에게 간다
+      if (!send && !close && !down) return;
+      const rep = !!row.querySelector('.oq-app');
       const ta = row.querySelector('textarea');
       const text = ta.value.trim();
       if (send && !text) { toast('답을 적어 주세요'); ta.focus(); return; }
-      if (close && close.dataset.armed !== '1') { close.dataset.armed = '1'; close.textContent = '한 번 더 누르면 답 없이 닫혀요'; return; }
+      if (close && close.dataset.armed !== '1') { close.dataset.armed = '1'; close.textContent = rep ? '한 번 더 누르면 문제없음으로 닫혀요' : '한 번 더 누르면 답 없이 닫혀요'; return; }
+      if (down && down.dataset.armed !== '1') { down.dataset.armed = '1'; down.textContent = '한 번 더 누르면 모집을 내려요 · 테스터 · 앱 주인에게 알려요'; return; }
       if (!live) { toast('예시 화면이라 보내지 않아요'); return; }
       const btns = row.querySelectorAll('button');
       btns.forEach((b) => { b.disabled = true; });
       try {
+        if (down) {
+          const n = await api.opsTakedown(row.dataset.id, text || null);
+          ta.value = '';
+          toast(`모집을 내렸어요 · 테스터 ${n || 0}명에게 알렸어요`);
+          await reload();
+          return;
+        }
         await api.answerInquiry(row.dataset.id, send ? text : null);
         ta.value = '';
-        toast(send ? '답을 보냈어요 · 폰 앱 알림과 도움말 내 문의에 보여요' : '답 없이 닫았어요');
+        toast(send ? '답을 보냈어요 · 폰 앱 알림과 도움말 내 문의에 보여요' : rep ? '문제없음으로 닫았어요 · 신고한 사람에게 알렸어요' : '답 없이 닫았어요');
         await reload();
       } catch (err) {
         console.warn('문의에 답하지 못했어요', err);

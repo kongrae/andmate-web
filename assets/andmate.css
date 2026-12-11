@@ -1590,6 +1590,24 @@ body:has(#td-pic .td-qr) #poomasi .pend .qr { flex-wrap: wrap; }
 .oq-act { margin-top: 12px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
 .oq-close { padding: 0; border: 0; background: none; font-size: 14px; color: var(--muted); border-bottom: 1px solid var(--faint); cursor: pointer; }
 .oq-close[data-armed="1"] { color: var(--text); }
+.oq-app { margin-top: 10px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 15px; }
+.oq-app .dim { font-size: 13px; }
+/* 오늘 '이 앱은 안 할래요'(2026-12-11): 고르는 줄과 다른 앱 줄. 줄 전체가 누르는 곳 */
+.oo-sec { margin-top: 18px; }
+.oo-sec .hint { margin-top: 6px; }
+.oo-apps { margin-top: 10px; display: grid; gap: 8px; }
+.oo-app { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--line); color: var(--text); text-decoration: none; }
+.oo-app .tile { width: 32px; height: 32px; border-radius: 9px; font-size: 16px; flex: none; }
+.oo-app b { min-width: 0; font-size: 16px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oo-app .mono { margin-left: auto; font-size: 14px; color: var(--muted); }
+.oo-app i, .oo-opt i { font-style: normal; color: var(--muted); }
+.oo-list { margin-top: 18px; display: grid; gap: 10px; }
+.oo-opt { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 12px; width: 100%; padding: 14px 16px; border: 1px solid var(--line); background: none; color: var(--text); text-align: left; text-decoration: none; font: inherit; cursor: pointer; }
+.oo-opt b { font-size: 16px; line-height: 24px; font-weight: 700; }
+.oo-opt span { grid-column: 1; font-size: 14px; line-height: 20px; color: var(--muted); }
+.oo-opt i { grid-column: 2; grid-row: 1 / span 2; }
+.oo-app:hover, .oo-opt:hover, .oo-app:focus-visible, .oo-opt:focus-visible { border-color: var(--line-strong); }
+.oo-opt[data-armed="1"] { border-color: var(--lime); }
 .myqs { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line-soft); scroll-margin-top: 90px; }
 .myq { padding: 14px 0; border-bottom: 1px solid var(--line-soft); }
 .myq:last-child { border-bottom: 0; padding-bottom: 0; }

@@ -205,7 +205,7 @@ window.ANDMATE = {
     const row = (kind, today, yesterday, week, days) => ({ kind, today, yesterday, week, days });
     return {
       now: new Date().toISOString(),
-      totals: { users: 42, recruiting: 6, testing: 23, inquiries: 2 },
+      totals: { users: 42, recruiting: 6, testing: 23, inquiries: 3 },
       rows: [
         row('signup', 3, 1, 9, [0, 1, 2, 1, 1, 1, 3]),
         row('app', 1, 0, 4, [0, 1, 1, 0, 1, 0, 1]),
@@ -230,6 +230,9 @@ window.ANDMATE = {
       inquiries: [
         { id: 'q1', created_at: ago(325), topic: 'join', who: '바다', apps: ['오늘 뭐 먹지'], shot_path: 'x/1.png', body: '설치 버튼이 안 보여요. 테스트 페이지에서 계속 기다리라고만 나와요.\n그룹에는 가입했어요.' },
         { id: 'q2', created_at: ago(60 * 26), topic: 'poomasi', who: '구름', apps: null, shot_path: null, body: '갚을 차례가 두 개로 나와요. 하나는 이미 끝낸 것 같아요' },
+        // 앱 신고(2026-12-11): 신고한 앱(rapp)과 '모집 내리기'
+        { id: 'q3', created_at: ago(60 * 30), topic: 'report', who: '새벽', apps: null, shot_path: null, request_id: 's2',
+          rapp: { name: '단어 카드', icon: null, gone: false, down: false }, body: '[spam] 단어 카드 (kr.sample.words)\n설치하면 광고만 떠요' },
       ],
     };
   })(),
@@ -245,6 +248,7 @@ window.ANDMATE = {
       ev('installed', 6, '바다', 'app', { app: '오늘 뭐 먹지', owner: '구름', detail: '폰 앱이 확인' }),
       ev('inquiry', 12, '구름', 'ops', { detail: '품앗이 계산 · 갚을 차례가 두 개로 나와요. 하나는 이미 끝낸 것 같아요', req: null }),
       ev('became', 14, '바다', 'app', { app: '오늘 뭐 먹지', owner: '구름' }),
+      ev('cancel', 16, '윤슬', 'app', { app: '단어 카드', owner: '해', tag: '갚으러' }),
       ev('join', 18, '바다', 'app', { app: '오늘 뭐 먹지', owner: '구름', tag: '갚으러' }),
       ev('group', 27, '하람', 'group', { req: null }),
       ev('signup', 30, '하람', 'service', { req: null }),
@@ -260,6 +264,7 @@ window.ANDMATE = {
       ev('missing', 170, '구름', 'app', { app: '하루 한 줄', owner: '윤슬' }),
       ev('nudge', 190, '구름', 'person', { app: '식물 물주기', to_who: '바다' }),
       ev('report', 220, '해', 'app', { app: '타자 연습', owner: '별', detail: '남의 앱·가짜 · 다른 회사 앱 이름을 그대로 썼어요' }),
+      ev('takedown', 230, '하늘', 'app', { app: '무료 코인', gone: true, owner: '별', detail: '광고·도배', req: null }),
       ev('done', 60 * 26, '윤슬', 'app', { app: '물 한 잔', owner: '하늘' }),
       ev('applied', 60 * 27, '구름', 'app', { app: '식물 물주기' }),
       ev('ut_open', 60 * 28, '해', 'app', { app: '단어 카드', detail: '1.3.0 · 5명', req: null, ut: 'u1' }),
