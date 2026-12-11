@@ -3467,15 +3467,16 @@
       const area = plot.querySelector('.tl-area');
       const tip = $('#tl-tip');
       const cols = [...plot.querySelectorAll('.tl-col')];
-      // 날짜 글: 마지막 날부터 7일마다(짧으면 날마다, 좁으면 더 띄엄띄엄), 첫날은 자리가 남을 때만
+      // 날짜 글: 마지막 날부터 같은 간격으로 여덟 개까지(날마다 · 이틀 · 7일 · 14일 …, 좁으면 더 띄엄띄엄),
+      // 첫날은 바로 옆 글과 반 간격 넘게 떨어질 때만(12.03 12.04 … 12.11처럼 붙지 않게)
       const drawX = () => {
         const slot = area.clientWidth / days.length;
         const minW = EN ? 60 : 52; // 글 너비(11.24 ≈ 36px, Nov 24 ≈ 44px) + 띄울 자리
-        let step = days.length <= 8 ? 1 : 7;
-        while (step * slot < minW) step = step === 1 ? 2 : step * 2;
+        const step = [1, 2, 7, 14, 28, 56].find((n) => Math.ceil(days.length / n) <= 8 && n * slot >= minW) || days.length;
         const idx = [];
         for (let i = last; i >= 0; i -= step) idx.push(i);
-        if (idx[idx.length - 1] !== 0 && idx[idx.length - 1] * slot >= minW) idx.push(0);
+        const end = idx[idx.length - 1];
+        if (end !== 0 && end >= step / 2 && end * slot >= minW) idx.push(0);
         $('#tl-x').innerHTML = idx.map((i) => `<span${dm} style="left:${(((i + 0.5) / days.length) * 100).toFixed(2)}%">${esc(mdDot(ymdDate(days[i].d)))}</span>`).join('');
       };
       drawX();
