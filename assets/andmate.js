@@ -430,7 +430,7 @@
     createRequest: (row) => run(sb.from('requests').insert(row).select('id').single()),
     updateRequest: (id, row) => run(sb.from('requests').update(row).eq('id', id).select('id').single()),
     progress: (appId) => run(sb.rpc('my_progress', { p_app: appId })), // 진행판 한 번에(없거나 남의 앱이면 null)
-    record: (appId) => run(sb.rpc('my_test_record', { p_app: appId })), // 테스트 기록 한 장(2026-12-11, 남의 앱이면 null)
+    testRecord: (appId) => run(sb.rpc('my_test_record', { p_app: appId })), // 테스트 기록 한 장(2026-12-11, 남의 앱이면 null)
     deleteApp: (appId) => run(sb.rpc('delete_app', { p_app: appId })), // 알림을 보낸 테스터 수
     browse: () => run(sb.rpc('public_browse')), // 로그인 전에도 부른다
     launched: () => run(sb.rpc('public_launched')), // 안드메이트로 출시한 앱(로그인 전에도, 2026-12-11)
@@ -3451,7 +3451,7 @@
     if (live) {
       const id = appParam();
       if (!id) { location.replace('my-apps'); return; }
-      try { R = await api.record(id); } catch (err) {
+      try { R = await api.testRecord(id); } catch (err) {
         console.warn('테스트 기록을 불러오지 못했어요', err);
         toast(tr('테스트 기록을 불러오지 못했어요'));
         return;
