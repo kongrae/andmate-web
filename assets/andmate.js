@@ -3281,18 +3281,16 @@
       const paint = () => {
         availVer = V.avail || '';
         drawPeople();
-        // 알리기는 해도 되고 안 해도 된다(2026-12-11 사용자 '굳이 기입을 해야 할 필요가 있는지'): 안 알려도 테스터 둘이 받으면
-        // 서버(_avail_version)가 저절로 알아채 나머지 테스터 화면에 할 일로 띄운다. 알리면 그 기다림 없이 바로 뜬다
-        const auto = V.avail && (!V.version || verCmp(verKey(V.avail), verKey(V.version)) > 0);
+        // 알리기는 안 해도 된다(2026-12-11 사용자 '굳이 기입을 해야 할 필요가 있는지' → '어 넣고'): 안 알려도 테스터 둘이 받으면
+        // 서버(_avail_version)가 그 버전을 잡아 나머지 테스터 화면에 할 일로 띄운다. 알리면 그 기다림 없이 바로 뜬다
         const st = V.avail
           ? `<span class="mono" translate="no">${esc(vTag(V.avail))}</span> · ${tr('받은 사람')} <span class="mono">${V.got}/${V.known}</span>`
-            + (auto ? ` · <span class="dim">${tr('저절로 알아챔')}</span>` : '')
-          : `<span class="dim">${tr('아직 없어요 · 테스터 둘이 받으면 저절로 알아채요')}</span>`;
+          : `<span class="dim">${tr('아직 없어요 · 안 알려도 테스터 둘이 받으면 나머지에게 저절로 가요')}</span>`;
         box.innerHTML = `<div class="newv-row"><span class="label">${tr('새 버전')}</span><span class="newv-st">${st}</span>`
-          + `<button type="button" class="btn2 sm" id="newv-open" aria-expanded="false" aria-controls="newv-form">${tr('빨리 알리기')}</button></div>`
+          + `<button type="button" class="btn2 sm" id="newv-open" aria-expanded="false" aria-controls="newv-form">${tr('새 버전 알리기')}</button></div>`
           + `<div class="newv-form" id="newv-form" hidden><input class="field mono" id="newv-ver" maxlength="40" placeholder="1.2.0" autocomplete="off" spellcheck="false" translate="no" aria-label="${esc(tr('새 버전 이름'))}" value="${esc(V.version || '')}">`
           + `<button type="button" class="btn sm" id="newv-go">${tr('알리기')}</button>`
-          + `<p class="hint">${tr('안 알려도 돼요 · 알리면 테스터 둘이 받기를 기다리지 않고 바로 할 일로 떠요 · 플레이 콘솔에서 ‘게시됨’이 된 뒤에 눌러요')}</p></div>`;
+          + `<p class="hint">${tr('플레이 콘솔에서 ‘게시됨’이 된 뒤에 눌러요 · 이전 버전인 테스터 화면에 할 일로 떠요')}</p></div>`;
         box.hidden = false;
         $('#newv-open').addEventListener('click', (e) => {
           const f = $('#newv-form');
