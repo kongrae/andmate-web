@@ -158,7 +158,7 @@ window.ANDMATE = {
   ],
   browse: [
     { request_id: 's1', app: '알람 메모', gave: 4, seen: 0, owner: '바다', seats: 15, keep_open: false, started_at: '2026-11-29T10:00:00+09:00', testers: 1, intro: '알람마다 메모를 붙여 두고, 울릴 때 같이 보여 주는 앱이에요.' },
-    { request_id: 's2', app: '단어 카드', gave: 0, seen: 3, owner: '해', seats: 20, keep_open: false, started_at: '2026-11-29T09:00:00+09:00', testers: 3, intro: '하루 열 장씩 넘기며 외우는 영어 단어 카드예요.' },
+    { request_id: 's2', app: '단어 카드', gave: 0, seen: 3, late_n: 2, owner: '해', seats: 20, keep_open: false, started_at: '2026-11-29T09:00:00+09:00', testers: 3, intro: '하루 열 장씩 넘기며 외우는 영어 단어 카드예요.' },
     { request_id: 's3', app: '오늘 뭐 먹지', gave: 12, seen: 0, owner: '가을', seats: 20, keep_open: false, started_at: '2026-11-28T10:00:00+09:00', testers: 5, intro: '점심 메뉴가 고민될 때 버튼 한 번으로 골라 주는 앱이에요. 회사 근처 식당을 저장해 두고 룰렛처럼 돌려요.' },
     { request_id: 's4', app: '식물 물주기', gave: 7, seen: 1, owner: '구름', seats: 30, keep_open: false, started_at: '2026-11-27T10:00:00+09:00', testers: 7, joined: true, intro: '화분마다 물 주는 날을 알려 줘요.' },
     { request_id: 's5', app: '가계부 한 줄', gave: 1, owner: '달', seats: 15, keep_open: false, started_at: '2026-11-25T10:00:00+09:00', testers: 10 },
@@ -215,10 +215,6 @@ window.ANDMATE = {
             { name: '물 한 잔', icon: null, owner: '새벽', request_id: 's10', page: false, since: ago(60 * 30) },
           ],
           paused_list: [{ name: '단어 카드', icon: null, owner: '해', request_id: 's2', page: false, since: null }],
-          // 오래 밀림(2026-12-12): 갚기 7일 넘긴 사람
-          late: 1,
-          late_list: [{ user_id: 'u-hae', who: '해', n: 2, since: ago(60 * 24 * 8 + 90), phone: false, nudged_at: null,
-            apps: [{ request_id: 's2', name: '단어 카드', icon: null, status: 'recruiting' }] }],
         },
         funnel: [17, 13, 7, 4, 3, 2, 1],
         now: { recruiting: 6, counting: 3, ready: 1, review: 1 },
