@@ -5283,7 +5283,10 @@
       const spark = (v) => { const m = Math.max(1, ...v); return `<span class="od-sp" aria-hidden="true">${v.map((x, k) => `<i class="${x ? (k === v.length - 1 ? 't' : 'f') : ''}" style="height:${Math.max(3, Math.round((x / m) * 24))}px"></i>`).join('')}</span>`; };
       const cell = (label, n, unit, sub, v, title) => `<div class="od-wc"${title ? ` title="${title}"` : ''}><div class="od-wl">${label}</div><div class="od-wn"><span class="mono">${n}</span><small>${unit}</small>${v ? spark(v) : ''}</div><div class="od-ws">${sub}</div></div>`;
       const fill = w.fill_days == null ? null : Number(w.fill_days);
-      $('#ops-week').innerHTML = cell('가입', w.signups, '명', `전체 ${w.users}명`, w.signup_days, `6일 전부터 오늘까지 ${w.signup_days.join(' · ')}`)
+      // 구글 플레이 검토 계정(폰 앱 검토 때마다 가입하는 기기)은 서버가 모든 숫자에서 빼고, 뺀 수만 준다
+      const bots = w.bots ? ` · 검토 계정 ${w.bots} 뺌` : '';
+      const botsTip = w.bots ? ` · 구글 플레이 검토 계정은 빼고 셈(전체 ${w.bots}, 이번 주 ${w.bot_signups || 0})` : '';
+      $('#ops-week').innerHTML = cell('가입', w.signups, '명', `전체 ${w.users}명${bots}`, w.signup_days, `6일 전부터 오늘까지 ${w.signup_days.join(' · ')}${botsTip}`)
         + cell('참여 → 설치', w.joins ? Math.round((w.joins_installed / w.joins) * 100) : '—', w.joins ? '%' : '', `참여 ${w.joins}건 중 ${w.joins_installed}건`, w.install_days, `설치 확인 6일 전부터 오늘까지 ${w.install_days.join(' · ')}`)
         + cell('12명까지', fill == null ? '—' : String(fill % 1 ? fill.toFixed(1) : fill), fill == null ? '' : '일', fill == null ? '최근 30일 12명 찬 앱 없음' : `가운데 값 · 최근 30일 앱 ${w.fill_n}개`, null, '모집 시작부터 설치 확인 12명까지')
         + cell('갚을 차례', w.owes, '건', w.owes_late ? `<span class="amber">밀림 ${w.owes_late}</span>` : '밀림 없음', null, '지금 갚을 차례가 있는 사람 대 사람')

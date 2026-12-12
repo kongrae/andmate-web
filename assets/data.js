@@ -221,7 +221,7 @@ window.ANDMATE = {
         now: { recruiting: 6, counting: 3, ready: 1, review: 1 },
         week: {
           from: new Date(Date.now() - 6 * 86400000 + 9 * 3600000).toISOString().slice(0, 10),
-          users: 42, signups: 9, signup_days: [0, 1, 2, 1, 1, 1, 3],
+          users: 42, bots: 82, bot_signups: 30, signups: 9, signup_days: [0, 1, 2, 1, 1, 1, 3],
           joins: 31, joins_installed: 23, install_days: [2, 3, 4, 3, 5, 4, 2],
           fill_days: 4.5, fill_n: 6, owes: 5, owes_late: 1, empty: 63, to12: 29, phone: 29,
         },
