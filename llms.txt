@@ -14,7 +14,7 @@
 2. 안드메이트 그룹(구글 그룹)에 한 번만 가입해요. 앱마다 따로 가입하지 않아도 모든 앱의 테스터가 될 수 있어요.
 3. 테스터가 모자란 앱을 골라 앱 소개를 보고 참여하고, '테스터 되기'와 설치를 마쳐요. 참여는 웹에서도 돼요.
 4. 14일 동안 지우지 않고 써 보면 끝이에요. 며칠째인지는 AndMate가 세어 줘요.
-5. 누가 내 앱에 참여하면, 나도 그 사람 앱 하나를 14일 테스트해서 갚을 차례가 돼요.
+5. 누가 내 앱을 설치하면, 나도 2일 안에 그 사람 앱 하나를 설치해 14일 테스트해서 갚아요.
 
 ## 웹과 폰 앱
 
@@ -28,7 +28,7 @@
 2. Join the service's Google Group once. Every listed app adds that group as its closed-test testers, so you never request access app by app.
 3. Pick an app that still needs testers, opt in as a tester, and install it.
 4. Keep it installed for 14 days. AndMate counts the days and checks the install on your phone.
-5. When someone joins your app's test, you owe them one 14-day test in return.
+5. When someone installs your app, you install one of their apps within 2 days and keep it for 14 days in return.
 
 A step-by-step release guide covers the whole path from creating a developer account to the production release, in ten stops: https://andmate.app/guide.en
 

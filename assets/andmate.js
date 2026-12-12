@@ -197,8 +197,8 @@
     if (x.late || !dueLeft(x.due_at)) {
       const free = new Date(new Date(x.due_at).getTime() + FREE_DAYS * 86400000);
       const freeLine = !who ? ''
-        : free > new Date() ? `<p class="hint">${tr('{d}부터 {who}님이 내 앱을 기록 없이 그만둘 수 있어요', { d: dueAt(free), who: own(who) })}</p>`
-        : `<p class="hint"><span class="amber">${tr('{who}님이 내 앱을 기록 없이 그만둘 수 있어요', { who: own(who) })}</span></p>`;
+        : free > new Date() ? `<p class="hint">${tr('{d}부터 {who}님이 내 앱 테스트를 그만둬도 돼요', { d: dueAt(free), who: own(who) })}</p>`
+        : `<p class="hint"><span class="amber">${tr('{who}님이 내 앱 테스트를 그만둬도 돼요 · 내 테스터가 줄어요', { who: own(who) })}</span></p>`;
       return `<p class="hint"><span class="amber">${tr(rec ? '2일을 넘겨 내 앱 모집이 멈췄어요' : '2일을 넘겼어요')}</span> · ${tr(rec ? '설치하면 바로 다시 열려요' : '설치하면 내 모집·신청이 바로 다시 열려요')}</p>${freeLine}`;
     }
     if (rec && capOwe) return capLine(capOwe) + `<p class="hint">${tr('{d}까지 설치해요', { d: dueAt(x.due_at) })}</p>`;
@@ -326,7 +326,7 @@
         + row(num(2, '일', ' days'), tr('안에 그 사람 앱을 설치해 갚아요 · 사람마다 1번'))
         + row(num(3, '명', ' people'), tr('안 갚은 사람이 쌓이면 내 앱 모집이 멈춰요'))
         + row(num(2, '일', ' days', true), tr('모집이 멈추고 카드에 ‘약속 어김’이 남아요'), true)
-        + row(num(5, '일', ' days', true), tr('그 사람이 내 앱을 기록 없이 그만둘 수 있어요'))
+        + row(num(5, '일', ' days', true), tr('그 사람이 내 앱 테스트를 그만둬도 돼요 · 내 테스터가 1명 줄어요'))
         + '</ol>'
         + `<p class="rs-foot">${tr('설치는 안드메이트 폰 앱이 확인해요')} · <a href="help#faq-4" class="tlink">${tr('갚기 규칙 전체')}<span aria-hidden="true"> →</span></a></p>`
         + `<button type="button" class="btn" data-rs="ok">${esc(opt.go || tr(first ? '규칙을 확인했어요' : '닫기'))}${first ? '<span aria-hidden="true">✓</span>' : ''}</button>`
@@ -492,7 +492,12 @@
     myApps: () => run(sb.rpc('my_apps')), // 테스터 수, 신청 가능일까지 서버가 센다
     poomasi: () => run(sb.rpc('my_poomasi')),
     record: () => run(sb.rpc('app_record')), // 품앗이 + 해 준 테스트(폰 앱 내 기록과 같은 것)
-    home: () => run(sb.rpc('app_home')), // 폰 앱 홈과 같은 것: 내가 테스트하는 앱 · 아직 참여 안 한 갚을 차례(웹 오늘이 같이 쓴다)
+    // update_asks(2026-12-12): 앱 주인이 버전 없이 '새 버전 알리기'를 한 내 테스트. 옛 서버면 빈 목록
+    home: async () => {
+      const [h, asks] = await Promise.all([run(sb.rpc('app_home')), run(sb.rpc('update_asks')).catch(() => [])]);
+      if (h) h.update_asks = asks || [];
+      return h;
+    }, // 폰 앱 홈과 같은 것: 내가 테스트하는 앱 · 아직 참여 안 한 갚을 차례(웹 오늘이 같이 쓴다)
     gate: () => run(sb.rpc('my_gate')), // 새 요청을 멈추게 하는 갚을 품앗이(없으면 null)
     apply: (requestId) => run(sb.rpc('my_apply', requestId ? { p_request: requestId } : {})), // 신청서에 쓸 기록
     saveAnswers: (requestId, answers) => run(sb.from('requests').update({ apply_answers: answers }).eq('id', requestId).select('id').single()),
@@ -543,7 +548,7 @@
     closeUpdate: (testId) => run(sb.rpc('close_update_test', { p_test: testId })),
     // 새 버전(2026-12-11): 테스트 중인 앱 주인이 플레이 콘솔에 올린 버전을 알린다(빈 값이면 지움) · 알린 버전과 받은 사람 수
     myVersion: (requestId) => run(sb.rpc('my_version', { p_request: requestId })),
-    announceVersion: (requestId, version) => run(sb.rpc('announce_version', { p_request: requestId, p_version: version })),
+    askUpdate: (requestId) => run(sb.rpc('ask_update', { p_request: requestId })), // 새 버전 알리기: 버전 없이 설치한 테스터 모두에게 알림(하루 한 번)
     updates: () => run(sb.rpc('public_updates')), // 참여할 수 있는 업데이트 테스트(로그인 전에도)
     updateInfo: (testId) => run(sb.rpc('update_info', { p_test: testId })), // 업데이트 테스트 한 쪽(로그인 전에도, 없으면 null)
     joinUpdate: (testId) => run(sb.rpc('join_update', { p_test: testId })),
@@ -1094,6 +1099,8 @@
     // 새 버전(2026-12-11 사용자 '업데이트 가능한 앱이면 화면에 표기'): 폰 앱이 알려 온 버전이 받을 수 있는 버전보다 이전인 테스트.
     // 폰에서 받으면 폰 앱이 새 버전을 알려 사라진다(폰 홈은 이 폰 버전으로 바로 견준다)
     (H.new_versions || []).filter((n) => n.behind).forEach((n) => todo.push({ kind: 'newver', x: n }));
+    // 앱 주인이 버전 없이 알린 것(2026-12-12): 받을 버전 이름이 없다(latest 없음). 폰이 알려 온 버전이 바뀌면 사라진다
+    (H.update_asks || []).forEach((n) => todo.push({ kind: 'newver', x: n }));
     apps.filter((a) => MINE_TODO.includes(a.status) && rowStop(a) !== 7)
       .sort((p, q) => MINE_TODO.indexOf(p.status) - MINE_TODO.indexOf(q.status))
       .forEach((a) => todo.push({ kind: 'mine', x: a }));
@@ -1190,8 +1197,8 @@
       return {
         title: x.app, who: tr('{owner}님 앱', { owner: own(x.owner) }), tag: tr('새 버전'), where: tr('폰에서'),
         body: '<ol class="rg-ol">'
-          + li(1, t(tr('새 버전이 나왔어요'), tr('지금 폰 {old} → {v}', { old: vv(x.installed), v: vv(x.latest) })))
-          + li(2, t(tr('플레이 스토어에서 ‘업데이트’'), tr('{v} 이상 · 안 보이면 몇 시간 뒤에 다시', { v: vv(x.latest) })) + extA(playStore(pkg), '플레이 스토어 열기', 'btn2 sm'))
+          + li(1, t(tr('새 버전이 나왔어요'), x.latest ? tr('지금 폰 {old} → {v}', { old: vv(x.installed), v: vv(x.latest) }) : tr('앱 주인이 최신 빌드를 받아 달라고 알렸어요')))
+          + li(2, t(tr('플레이 스토어에서 ‘업데이트’'), x.latest ? tr('{v} 이상 · 안 보이면 몇 시간 뒤에 다시', { v: vv(x.latest) }) : tr('‘업데이트’가 안 보이면 몇 시간 뒤에 다시')) + extA(playStore(pkg), '플레이 스토어 열기', 'btn2 sm'))
           + `<li class="wait"><span class="mk mono">3</span><div class="grow"><div class="t">${tr('버전 확인')} <span class="ot-st">${tr('아직')}</span></div>`
           + `<div class="s">${tr('안드메이트 폰 앱을 열면 바로 확인돼요')}</div>${getApp('btn2 sm')}</div></li>`
           + '</ol>',
@@ -1365,7 +1372,7 @@
         return {
           ...base, where: tr('모집 중'),
           body: '<ol class="rg-ol">'
-            + li(1, t(tr('먼저 해 주기'), tr('내 앱을 아직 안 한 사람의 앱에 참여하면 그 사람이 해 줘요')) + go('browse', '모집 중인 앱'))
+            + li(1, t(tr('먼저 해 주기'), tr('내 앱을 아직 안 한 사람의 앱을 설치하면 그 사람이 해 줘요')) + go('browse', '모집 중인 앱'))
             + li(2, t(tr('밖에 알리기'), tr('이 주소를 보내면 바로 참여 화면이 열려요'))
               + (link ? `<div class="rg-addr"><div class="field mono" translate="no">${esc(link)}</div><button type="button" class="btn2" data-copylink title="${esc(tr('주소 복사'))}">${COPY}<span>${tr('주소 복사')}</span></button></div><button type="button" class="btn2 sm rg-post" data-share>${COPY}${tr('모집 글 복사')}</button>` : ''))
             + li(3, t(tr('설치 전인 사람 챙기기'), tr('출시 진행의 참여자 표에서 봐요')))
@@ -1642,6 +1649,8 @@
       update_owe: [],
       // 새 버전(2026-12-11): ?demo=newver
       new_versions: demo === 'newver' ? [{ request_id: 's8', app: '영수증 정리', owner: '별', package_name: 'kr.sample.receipt', latest: '1.1.0', installed: '1.0.9', behind: true }] : [],
+      // 앱 주인이 버전 없이 알린 새 버전(2026-12-12): ?demo=newask
+      update_asks: demo === 'newask' ? [{ request_id: 's8', app: '영수증 정리', owner: '별', package_name: 'kr.sample.receipt', installed: '1.0.9', asked_at: new Date(Date.now() - 3 * 36e5).toISOString() }] : [],
     };
   }
   async function initMyApps() {
@@ -2766,10 +2775,12 @@
     + '<div class="pc-page"><div class="pc-gname" translate="no">andmate-testers</div><div class="as-sk"><i style="width:70%"></i><i style="width:52%"></i></div>'
     + `<div class="pc-row" style="margin-top:26px"><span class="pc-btn fill hl">그룹 가입</span>${pinOf(pin)}</div></div></div>`;
   // 내 테스트 페이지(주소 줄에 pinOpen, '테스터 되기'에 pinCheck)
+  // 구글 테스트 페이지 그림은 실제 화면 캡처다(2026-12-12 사용자 '실제 문구 사진을 보여 주면서 · 실제 캡처 같은 걸': 그린 그림의 '테스터 되기'와
+  // 실제 단추 'Become a tester'가 달라 다른 것처럼 보였다). 운영자 앱의 테스트 페이지를 폰 폭으로 찍어 이메일 줄만 잘랐다(assets/shots/).
+  // 주소 줄은 그 앱 것 그대로, 단추 자리에 라임 점선과 번호. name은 이제 안 쓴다(부르는 곳은 그대로)
+  const shotNote = () => `<p class="pc-cap">${tr('실제 화면이에요 · 앱 이름만 달라요')} · ${tr('계정 언어에 따라 한국어로 보여요')}</p>`;
   const picTestPage = (name, pkg, pinOpen, pinCheck) => `<div class="pc pc-win as-win" aria-hidden="true"><div class="pc-url mono" style="gap:10px"><span class="${pinOpen ? 'hl' : ''}" translate="no" style="overflow:hidden;text-overflow:ellipsis">play.google.com/apps/testing/${esc(pkg)}</span>${pinOf(pinOpen)}</div>`
-    + `<div class="pc-page"><div class="pc-tname" translate="no">${esc(name)}</div><div class="as-sk"><i style="width:82%"></i><i style="width:64%"></i><i style="width:71%"></i></div>`
-    + `<div class="pc-row" style="margin-top:26px"><span class="pc-btn fill${pinCheck ? ' hl' : ''}">테스터 되기</span>${pinOf(pinCheck)}</div>`
-    + '<div class="as-sk" style="margin-top:34px;padding-top:22px;border-top:1px solid #DADDE2"><i style="width:46%"></i><i style="width:58%"></i></div></div></div>';
+    + `<div class="pc-shot"><div class="pc-shot-in"><img src="assets/shots/tester-before.png" width="380" height="408" alt="" loading="lazy">${pinCheck ? `<i class="pc-shot-ring"></i><span class="pc-shot-pin">${pinOf(pinCheck)}</span>` : ''}</div></div>${shotNote()}</div>`;
   // 08 출시 신청: 대시보드 › 프로덕션 액세스 신청(1) · 답 붙여 넣기(2) · 신청(3)
   const picApply = (name) => consoleHead()
     + `<div class="pc as-pc" aria-hidden="true">${pcBarOf(name)}<div class="pc-body"><div class="pc-nav"><div class="on">대시보드</div><div>테스트 및 출시</div><div>게시 개요</div></div>`
@@ -3059,7 +3070,7 @@
       const todo = people.filter((p) => p.state === 'todo').length;
       const body = lateBox() + meter('테스터', r.testers)
         + '<ol class="rg-ol">'
-        + li(1, t(tr('먼저 해 주기'), tr('내 앱을 아직 안 한 사람의 앱에 참여하면 그 사람이 해 줘요')) + `<a href="browse" class="btn2 sm">${tr('모집 중인 앱')}<span aria-hidden="true"> →</span></a>`)
+        + li(1, t(tr('먼저 해 주기'), tr('내 앱을 아직 안 한 사람의 앱을 설치하면 그 사람이 해 줘요')) + `<a href="browse" class="btn2 sm">${tr('모집 중인 앱')}<span aria-hidden="true"> →</span></a>`)
         + li(2, t(tr('밖에 알리기'), tr('이 주소를 보내면 바로 참여 화면이 열려요')) + addr())
         + li(3, t(tr('설치 전인 사람 챙기기'), todo ? tr('{n}명 · 알림은 저절로 가요', { n: todo }) : tr('설치 전인 사람이 없어요')))
         + '</ol>'
@@ -3608,8 +3619,10 @@
       }
     });
     drawPeople();
-    // 새 버전 알리기(2026-12-11 사용자 '알림은 많이 안 볼 것 같다 · 업데이트 가능한 앱이면 화면에 표기'): 플레이 콘솔에 올린 버전을 적으면
-    // 이전 버전인 테스터의 폰 홈·웹 오늘에 '새 버전' 할 일이 뜬다(받으면 사라짐, 알림도 한 번). 테스트 중(모집 중 ~ 심사 중)인 앱만
+    // 새 버전 알리기(2026-12-12 사용자 '버전은 따로 입력 안 받고도 보낼 수 있도록 · 최신 빌드를 받아 달라는 뜻 · 알림으로만 가면 된다'):
+    // 단추를 두 번 누르면 설치한 테스터 모두에게 '새 버전이 나왔어요 · 플레이 스토어에서 업데이트해 주세요' 알림이 간다(서버 ask_update, 하루 한 번).
+    // 테스터의 폰 홈 · 웹 오늘에는 '새 버전' 할 일로 뜨고, 폰이 알려 온 버전이 바뀌면 받은 사람으로 센다. 테스트 중(모집 중 ~ 심사 중)인 앱만.
+    // 버전 이름을 적는 칸은 뺐다(2026-12-11에 만든 announce_version은 서버에만 남음). 테스터 둘이 받으면 나머지에게 저절로 가는 것은 그대로
     if (r && ['recruiting', 'counting', 'ready', 'retest', 'review'].includes(r.status)) {
       drawNewv().catch((err) => console.warn('새 버전을 불러오지 못했어요', err));
     }
@@ -3618,7 +3631,7 @@
       const demoV = () => {
         const vs = ps.filter((p) => p.state !== 'quit' && p.version && verKey(p.version).length);
         return { version: null, at: null, avail: latestVer || null, known: vs.length,
-          got: vs.filter((p) => verCmp(verKey(p.version), verKey(latestVer)) >= 0).length };
+          got: vs.filter((p) => verCmp(verKey(p.version), verKey(latestVer)) >= 0).length, asked_at: null, asked: 0, asked_got: 0 };
       };
       let V = live ? await api.myVersion(r.id) : demoV();
       if (!V) return;
@@ -3626,41 +3639,35 @@
       const paint = () => {
         availVer = V.avail || '';
         drawPeople();
-        // 알리기는 안 해도 된다(2026-12-11 사용자 '굳이 기입을 해야 할 필요가 있는지' → '어 넣고'): 안 알려도 테스터 둘이 받으면
-        // 서버(_avail_version)가 그 버전을 잡아 나머지 테스터 화면에 할 일로 띄운다. 알리면 그 기다림 없이 바로 뜬다
-        const st = V.avail
-          ? `<span class="mono" translate="no">${esc(vTag(V.avail))}</span> · ${tr('받은 사람')} <span class="mono">${V.got}/${V.known}</span>`
-          : `<span class="dim">${tr('아직 없어요 · 안 알려도 테스터 둘이 받으면 나머지에게 저절로 가요')}</span>`;
+        const since = V.asked_at ? Date.now() - new Date(V.asked_at) : null;
+        const st = since != null && since < 3 * 864e5
+          ? `${tr('{d} 알림', { d: `<span class="mono">${md(new Date(V.asked_at))}</span>` })} · ${tr('받은 사람')} <span class="mono">${V.asked_got}/${V.asked}</span>`
+          : V.avail
+            ? `<span class="mono" translate="no">${esc(vTag(V.avail))}</span> · ${tr('받은 사람')} <span class="mono">${V.got}/${V.known}</span>`
+            : `<span class="dim">${tr('새 빌드를 올린 뒤 누르면 설치한 테스터 모두에게 알림이 가요')}</span>`;
+        const today = since != null && since < 20 * 36e5; // 서버도 20시간에 한 번만 받는다
         box.innerHTML = `<div class="newv-row"><span class="label">${tr('새 버전')}</span><span class="newv-st">${st}</span>`
-          + `<button type="button" class="btn2 sm" id="newv-open" aria-expanded="false" aria-controls="newv-form">${tr('새 버전 알리기')}</button></div>`
-          + `<div class="newv-form" id="newv-form" hidden><input class="field mono" id="newv-ver" maxlength="40" placeholder="1.2.0" autocomplete="off" spellcheck="false" translate="no" aria-label="${esc(tr('새 버전 이름'))}" value="${esc(V.version || '')}">`
-          + `<button type="button" class="btn sm" id="newv-go">${tr('알리기')}</button>`
-          + `<p class="hint">${tr('플레이 콘솔에서 ‘게시됨’이 된 뒤에 눌러요 · 이전 버전인 테스터 화면에 할 일로 떠요')}</p></div>`;
+          + `<button type="button" class="btn2 sm" id="newv-go"${today ? ' disabled' : ''}>${tr(today ? '오늘 알렸어요' : '새 버전 알리기')}</button></div>`;
         box.hidden = false;
-        $('#newv-open').addEventListener('click', (e) => {
-          const f = $('#newv-form');
-          f.hidden = !f.hidden;
-          e.currentTarget.setAttribute('aria-expanded', String(!f.hidden));
-          if (!f.hidden) $('#newv-ver').focus();
-        });
         const go = $('#newv-go');
-        const send = async () => {
-          const v = $('#newv-ver').value.trim();
-          // 빈 값은 잘못 알린 버전을 지울 때만
-          if (!(v === '' && V.version) && !/\d/.test(v)) { toast(tr('버전 이름에 숫자가 있어야 해요 · 예: 1.2.0')); return; }
-          if (!live) { demoSay(); return; }
+        go.addEventListener('click', async () => {
+          if (go.dataset.armed !== '1') {
+            go.dataset.armed = '1';
+            go.classList.add('armed');
+            go.textContent = tr('한 번 더 누르면 테스터에게 알림이 가요');
+            setTimeout(() => { if (go.isConnected && !go.disabled) paint(); }, 5000);
+            return;
+          }
+          if (!live) { demoSay(); paint(); return; }
           go.disabled = true;
           try {
-            V = await api.announceVersion(r.id, v || null);
-            toast(tr(v ? '알렸어요 · 이전 버전인 테스터 화면에 할 일로 떠요' : '알린 버전을 지웠어요'));
-            paint();
+            V = await api.askUpdate(r.id);
+            toast(tr('테스터 {n}명에게 알렸어요', { n: V.asked }));
           } catch (err) {
-            go.disabled = false;
-            toast(saveError(err, '저장'));
+            toast(err && err.code === 'P0001' && err.message ? err.message : saveError(err, '저장'));
           }
-        };
-        go.addEventListener('click', send);
-        $('#newv-ver').addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
+          paint();
+        });
       };
       paint();
     }
@@ -4549,7 +4556,11 @@
       bg.innerHTML = '<section class="panel dialog" role="dialog" aria-modal="true" aria-labelledby="ba-title">'
         + `<h2 id="ba-title" style="font-size:28px;line-height:38px;font-weight:800;letter-spacing:-0.03em">${tr('‘테스터 되기’를 눌렀나요?')}</h2>`
         + `<p class="hint" style="margin-top:8px">${tr('테스트 페이지에서 눌렀으면 다음은 설치예요')}</p>`
-        + `<div class="pc ba-pic" aria-hidden="true"><span class="pc-btn fill hl">${tr('테스터 되기')}</span><span>${tr('이 단추요')}</span></div>`
+        // 실제 테스트 페이지 캡처 둘: 누를 단추 → 누른 뒤 바뀐 모습(2026-12-12 사용자 '실제 캡처 같은 걸')
+        + '<div class="ba-shots" aria-hidden="true">'
+        + `<figure><img src="assets/shots/tester-before-btn.png" width="380" height="133" alt=""><figcaption><span class="mono">1</span>${tr('이 파란 단추를 누르면')}</figcaption></figure>`
+        + `<figure><img src="assets/shots/tester-after-badge.png" width="380" height="174" alt=""><figcaption><span class="mono">2</span>${tr('이렇게 바뀌어요')}</figcaption></figure>`
+        + `</div><p class="hint ba-note">${tr('실제 화면이에요 · 앱 이름만 달라요')} · ${tr('계정 언어에 따라 한국어로 보여요')}</p>`
         + '<div class="ba-act">'
         + `<button type="button" class="btn" data-ba="yes">${tr('네, 눌렀어요')}<span aria-hidden="true">✓</span></button>`
         + `<a href="${playTest(pkg)}" target="_blank" rel="noopener" class="btn2" data-ba="again">${tr('아직이요 · 다시 열기')}<span aria-hidden="true"> ↗</span></a>`
@@ -4784,7 +4795,7 @@
         return ['<ol class="rg-ol">'
           + li(1, extA(playTest(pkg), '테스트 페이지 열기', 'btn sm', 'test')
             + `<div class="s">${tr('플레이 스토어에 쓰는 계정으로 열어야 해요')}${email ? ` · <span class="mono" translate="no">${esc(email)}</span>` : ''}</div>`)
-          + li(2, tt(tr('‘테스터 되기’ 누르기')))
+          + li(2, tt(tr('‘테스터 되기’ 누르기'), tr('영어 화면이면 파란 ‘Become a tester’')))
           + li(3, `<label class="check"><input type="checkbox" data-do="became">${tr('테스터 되기를 했어요')}</label>`)
           + '</ol>'
           + `<p class="hint ot-hint"><button type="button" class="tlink" data-do="regroup">${tr('페이지가 안 열리면 그룹 가입부터')}</button></p>`

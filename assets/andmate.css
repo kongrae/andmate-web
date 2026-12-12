@@ -148,9 +148,6 @@ h1, h2, p { margin: 0; }
 .newv { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
 .newv-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .newv-st { flex: 1; min-width: 0; font-size: 14px; line-height: 20px; color: var(--text-2); }
-.newv-form { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
-.newv-form .field { width: 150px; height: 40px; margin-top: 0; font-size: 15px; }
-.newv-form .hint { flex-basis: 100%; margin-top: 2px; }
 .area { display: block; width: 100%; min-height: 108px; padding: 16px 18px; border: 1px solid var(--line-strong); background: var(--field); font-size: 16px; line-height: 26px; color: var(--text); outline: none; resize: vertical; border-radius: 0; }
 .area::placeholder, .field::placeholder { color: var(--dim); }
 .check { display: flex; align-items: center; gap: 12px; font-size: 16px; line-height: 22px; font-weight: 600; cursor: pointer; }
@@ -730,9 +727,20 @@ h1, h2, p { margin: 0; }
   .lang-en .dialog .rs-list li { grid-template-columns: 96px 1fr; }
   .lang-en .rs-list b { font-size: 14px; }
 }
-.ba-pic { margin-top: 18px; padding: 16px 20px; display: flex; align-items: center; gap: 16px; }
-.ba-pic .pc-btn { margin-left: 4px; }
-.ba-pic > span:last-child { color: #5A6069; }
+.ba-shots { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+.ba-shots figure { margin: 0; }
+.ba-shots img { display: block; width: 100%; height: auto; background: #FFFFFF; }
+.ba-shots figcaption { margin-top: 8px; font-size: 13px; line-height: 18px; color: var(--text-2); }
+.ba-shots figcaption .mono { margin-right: 6px; color: var(--muted); }
+.ba-note { margin-top: 10px; font-size: 12px; line-height: 17px; }
+@media (max-width: 560px) { .ba-shots { grid-template-columns: 1fr; } }
+/* 구글 테스트 페이지 실제 캡처(picTestPage): 흰 바탕 가운데 캡처, 단추 자리에 라임 점선과 번호 */
+.pc-shot { flex: 1; display: flex; align-items: center; justify-content: center; padding: 10px 12px; background: #FFFFFF; }
+.pc-shot-in { position: relative; width: 100%; max-width: 340px; }
+.pc-shot-in img { display: block; width: 100%; height: auto; }
+.pc-shot-ring { position: absolute; left: 4.4%; top: 81.6%; width: 43%; height: 12.8%; border: 2px dashed #9BC21C; pointer-events: none; }
+.pc-shot-pin { position: absolute; left: 51%; top: 84.4%; }
+.pc-cap { margin: 0; padding: 8px 14px 9px; border-top: 1px solid #DADDE2; background: #F6F7F9; font-size: 12px; line-height: 17px; color: #5A6069; }
 /* 폰 앱이 없을 때 갚을 차례 · 모집 멈춤 아래 한 줄(2026-12-12): 앞말만 흰 글 */
 .hint.pn b { color: var(--text); font-weight: 600; }
 .ba-act { margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }

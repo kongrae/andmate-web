@@ -240,20 +240,26 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   "테스터 되기를 한 때부터 꼭 14×24시간을 세요. 설치는 안드메이트 폰 앱이 확인해요. 14일을 채운 뒤에 지운 것은 그만둔 것으로 치지 않지만, '지워도 돼요' 알림이 올 때까지 두면 요청자에게 큰 도움이 돼요.":
     "We count exactly 14×24 hours from when you became a tester. The AndMate phone app checks the install. Uninstalling after 14 days doesn't count as quitting, but keeping the app until the 'You can uninstall now' notification really helps the app owner.",
   '갚기 규칙이 뭐예요?': 'What are the test-back rules?',
-  '누가 내 앱을 설치해 주면 나도 그 사람 앱 하나를 14일 테스트해 줘요. 이게 갚을 차례예요. 사람마다 1번이고, 서로 해 준 만큼은 맞셈해요.':
-    "When someone installs your app, you test one of their apps for 14 days. That's a swap back. It's once per person, and tests you did for each other cancel out.",
-  '그 사람이 내 앱을 설치하면 2일 안에 그 사람의 모집 중인 앱을 설치해요': 'Once they install your app, install their recruiting app within 2 days',
-  '안 갚은 사람이 3명이 되면 2일 전이라도 내 앱 모집이 멈춰요. 1명 갚으면 바로 다시 열려요': 'If 3 people are waiting for your test back, your recruiting pauses even before 2 days. Test back 1 and it reopens right away',
-  "2일을 넘기면 모집이 멈추고 출시 신청 도움도 갚은 뒤에 열려요. 모집 카드에 '약속 어김'이 남고, 늦게라도 갚아도 지워지지 않아요":
-    "Past 2 days, recruiting pauses and production help waits until you test back. 'Missed' stays on your recruiting card, even if you test back later",
-  '5일을 넘기면 그 사람이 내 앱을 기록 없이 그만둘 수 있어요': 'Past 5 days, that person can leave your test with no record',
-  '모집이 멈추거나 자리가 다 차면 그 앱은 모집 중인 앱 목록에서 빠지고 새 참여를 받지 않아요. 이미 참여한 사람 목록에는 그대로 남고 14일도 그대로 세요.':
-    "When recruiting pauses or every seat is taken, the app leaves the recruiting list and takes no new testers. It stays on the list for people who already joined, and their 14 days keep counting.",
-  "모집 카드의 약속 지킴은 갚을 때가 된 약속 가운데 그 주인이 2일 안에 지킨 비율이에요. 아직 2일 전인 건 세지 않고, 늦게 갚은 건 못 지킨 것으로 세요. 설치는 안드메이트 폰 앱이 확인해서, 폰 앱에 로그인해야 갚은 걸로 세요.": "On time on a recruiting card is the share of due promises that owner kept within 2 days. Ones still within 2 days aren't counted, and late test-backs count as not kept. The AndMate phone app checks installs, so you need to sign in there for your test-backs to count.",
-  '갚을 차례가 남았고 그 사람에게 모집 중인 앱이 있으면 내 새 요청은 멈춰 있다가 그 사람 앱을 설치하면 바로 시작돼요. 14일은 그대로 채워야 하고, 중간에 그만두면 다시 갚을 차례가 돼요. 그 사람이 14일 전에 그만두면 갚지 않아도 돼요.':
-    "If you still owe someone who has a recruiting app, your new request waits and starts as soon as you install their app. Keep it for the full 14 days; quitting midway makes it your turn again. If they quit before 14 days, you don't need to test back.",
-  '누가 내 앱에 참여하면, 나도 그 사람 앱 하나를 14일 테스트해 줄 차례가 돼요. 이게 갚을 차례예요. 서로 테스트해 준 만큼은 맞셈해요. 그 사람이 내 앱을 설치하면 2일 안에 그 사람의 모집 중인 앱을 설치해 주세요. 2일을 넘기면 내 앱 모집이 잠깐 멈추고 출시 신청 답 초안도 갚은 뒤에 열려요. 설치하면 바로 다시 열려요. 갚을 차례가 남았고 그 사람에게 모집 중인 앱이 있으면, 내 새 요청은 멈춰 있다가 그 사람 앱을 설치하면 바로 시작돼요. 14일은 그대로 채워야 하고, 중간에 그만두면 다시 갚을 차례가 돼요. 그 사람이 14일 전에 그만두면 갚지 않아도 돼요.':
-    "When someone joins your app's test, it's your turn to test one of their apps for 14 days. That's a swap back. Tests you did for each other cancel out. Once they install your app, install their recruiting app within 2 days. If you go past 2 days, recruiting for your apps pauses and the application answer drafts open only after you test back. Installing opens everything again right away. If you still owe one and that person has an app recruiting testers, your new request waits until you install their app, then starts right away. You still keep it for the full 14 days; if you quit early, you owe it again. If they quit before 14 days, you don't need to test back.",
+  "누가 내 앱을 설치해 주면 나도 그 사람 앱 하나를 설치해 14일 둬요. 이걸 '갚는다'고 해요. 한 사람에게 1번만 갚으면 되고, 그 사람 앱이 여러 개여도 하나만 설치하면 돼요.":
+    "When someone installs your app, you install one of their apps and keep it for 14 days. That's a test back. You test back once per person, and one app is enough even if they have several.",
+  "2일 안에 갚아요. 그 사람이 내 앱을 설치한 때부터 세고, 내가 그 사람 앱을 설치하면 갚은 거예요":
+    "Test back within 2 days. The clock starts when they install your app, and it's done once you install theirs",
+  "안 갚은 사람이 3명이 되면 2일이 안 지났어도 내 앱 모집이 멈춰요. 1명에게 갚으면 바로 다시 열려요":
+    "If 3 people are waiting for your test back, your recruiting pauses even before 2 days. Test back 1 and it reopens right away",
+  "2일을 넘기면 내 앱 모집이 멈추고 출시 신청 도움도 잠겨요. 갚으면 바로 풀려요. 하지만 내 모집 카드에 '약속 어김'이 남고, 나중에 갚아도 지워지지 않아요":
+    "Past 2 days, your recruiting pauses and production help locks. Both reopen as soon as you test back. But 'Missed' stays on your recruiting card, even after you test back",
+  "5일을 넘기면 기다리던 그 사람이 내 앱 테스트를 그만둬도 돼요. 내 테스터가 1명 줄고, 그 사람에게는 '그만둠' 기록이 남지 않아요":
+    "Past 5 days, the person who was waiting may stop testing your app. You lose a tester, and nothing is marked on their record",
+  "모집이 멈추면 내 앱이 모집 중인 앱 목록에서 빠지고 새 참여를 받지 않아요. 이미 참여한 사람에게는 그대로 보이고 14일도 그대로 세요. 자리가 다 찼을 때도 같아요.":
+    "While recruiting is paused, your app leaves the recruiting list and takes no new testers. People who already joined still see it and their 14 days keep counting. The same goes when every seat is taken.",
+  "갚은 걸로 세는 때는 안드메이트 폰 앱이 설치를 확인한 때예요. 폰 앱에 로그인하지 않으면 설치해도 세지 않아요. 설치한 앱은 14일을 채워야 하고, 그 전에 그만두면 다시 갚을 차례가 돼요.":
+    "A test back counts once the AndMate phone app confirms the install. If you aren't signed in to the phone app, an install doesn't count. Keep the app for the full 14 days; quitting earlier makes it your turn again.",
+  "갚지 않아도 되는 때도 있어요. 서로 이미 설치해 준 사이면 맞셈해요. 그 사람에게 모집 중인 앱이 없으면 기한을 세지 않고, 앱을 올리면 그때부터 2일이에요. 그 사람이 14일 전에 내 앱을 그만두면 갚지 않아도 돼요.":
+    "Sometimes you don't need to test back. If you've already installed each other's apps, they cancel out. If that person has no recruiting app, no clock runs; it starts (2 days) when they post one. If they quit your app before 14 days, you owe nothing.",
+  "갚을 차례가 남아 있으면 새로 올린 내 앱 모집은 갚은 뒤에 시작돼요.":
+    "If you still owe a test back, recruiting for a new app of yours starts after you test back.",
+  "모집 카드의 약속 지킴(%)은 갚을 때가 된 약속 가운데 그 주인이 2일 안에 지킨 비율이에요. 아직 2일 전인 건 세지 않고, 늦게 갚은 건 못 지킨 것으로 세요.":
+    "On time (%) on a recruiting card is the share of due promises that owner kept within 2 days. Ones still within 2 days aren't counted, and late ones count as not kept.",
   '테스트를 그만두면 어떻게 되나요?': 'What happens if I quit a test?',
   "14일을 채우기 전에 앱을 지우거나 '그만두기'를 누르면 그만둔 것이 돼요. 채운 날은 해 준 테스트로 세지 않고, 약속 기록에 '그만둔 테스트' 하나가 남아요. 요청자가 앱을 지워서 끝난 것은 그만둔 것으로 치지 않아요.":
     "If you uninstall the app or tap 'Quit' before 14 days, you've quit. The days you did don't count as a test given, and one 'quit test' stays on your track record. If the test ended because the app owner deleted the app, it doesn't count as quitting.",
