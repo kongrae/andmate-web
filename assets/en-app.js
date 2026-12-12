@@ -137,6 +137,16 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   "갚는 중인 앱이 없어요": "No apps you're testing back",
   "받을 차례가 없어요": "Nothing to receive",
   "참여한 사람이 내 앱을 설치하면 2일 안에 그 사람 앱을 설치해 갚아요": "When someone installs your app, install theirs within 2 days to test back",
+  // 안 갚은 사람 3명 · 갚은 비율(2026-12-12)
+  '안 갚은 사람이 3명이면 2일 전이라도 모집이 잠깐 멈춰요 · <a href="help#faq-4" class="tlink">갚기 규칙 →</a>':
+    'If 3 people are waiting for your test back, recruiting pauses even before 2 days · <a href="help#faq-4" class="tlink">Test-back rules →</a>',
+  '갚은 비율': 'tested back',
+  '내 앱을 설치해 준 {of}명 가운데 {n}명에게 다시 설치해 줬어요 · 아직 2일 전인 것도 세요': 'You installed back for {n} of the {of} people who installed your app · Ones still within 2 days count too',
+  '{owner}님 앱을 설치해 준 {of}명 가운데 {n}명에게 {owner}님이 다시 설치해 줬어요 · 아직 2일 전인 것도 세요': '{owner} installed back for {n} of the {of} people who installed their app · Ones still within 2 days count too',
+  '안 갚은 사람이 {n}명이라 내 앱 모집이 멈췄어요': 'Your recruiting paused: {n} people are waiting for your test back',
+  '{k}명 갚으면 다시 열려요': 'Test back {k} to reopen',
+  '안 갚은 사람 {n}명 · {k}명 갚으면 다시 열려요': '{n} people waiting for your test back · Test back {k} to reopen',
+  '{d}까지 설치해요': 'Install by {d}',
   // ---------- 업데이트 테스트(2026-12-09 사용자 '이 규칙으로 만들어'): 출시한 앱의 새 버전 · 3일 · 한 줄 의견 · 짧은 품앗이 ----------
   '업데이트 테스트': 'Update test',
   '안드메이트 · 업데이트 테스트': 'AndMate · Update test',

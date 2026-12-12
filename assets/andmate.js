@@ -188,6 +188,10 @@
   // 갚을 시계 안내 한 줄(오늘 할 일 · 앱 상세). rec: 모집 중인 내 앱이 있는지, who: 갚을 사람 이름
   // 2일을 넘긴 지 3일이 더 지나면(FREE_DAYS) 그 사람이 내 앱을 기록 없이 그만둘 수 있다(2026-12-12 사용자 '2번도 만들어', 서버 _free_quit)
   const FREE_DAYS = 3;
+  // 안 갚은 사람 3명(2026-12-12, 서버 _hold = 'cap'): 2일 전이라도 내 모집이 멈춘다. 오늘 화면이 app_home의 hold로 사람 수를 적는다
+  const OWE_CAP = 3;
+  let capOwe = 0;
+  const capLine = (n) => `<p class="hint"><span class="amber">${tr('안 갚은 사람이 {n}명이라 내 앱 모집이 멈췄어요', { n })}</span> · ${tr('{k}명 갚으면 다시 열려요', { k: n - OWE_CAP + 1 })}</p>`;
   const dueHint = (x, rec, who) => {
     if (!x || !x.due_at) return '';
     if (x.late || !dueLeft(x.due_at)) {
@@ -197,6 +201,7 @@
         : `<p class="hint"><span class="amber">${tr('{who}님이 내 앱을 기록 없이 그만둘 수 있어요', { who: own(who) })}</span></p>`;
       return `<p class="hint"><span class="amber">${tr(rec ? '2일을 넘겨 내 앱 모집이 멈췄어요' : '2일을 넘겼어요')}</span> · ${tr(rec ? '설치하면 바로 다시 열려요' : '설치하면 내 모집·신청이 바로 다시 열려요')}</p>${freeLine}`;
     }
+    if (rec && capOwe) return capLine(capOwe) + `<p class="hint">${tr('{d}까지 설치해요', { d: dueAt(x.due_at) })}</p>`;
     return `<p class="hint">${tr(rec ? '{d}까지 설치해요 · 넘기면 내 앱 모집이 잠깐 멈춰요' : '{d}까지 설치해요 · 넘기면 내 모집·신청이 잠깐 멈춰요', { d: dueAt(x.due_at) })}</p>`;
   };
   // 폰 앱이 없을 때만 붙이는 한 줄(갚을 차례 · 모집 멈춤 · 신청 잠김 · 새 모집 대기): '설치하면 풀려요'만 보고 깔아도 안 세지는 일을 막는다
@@ -211,6 +216,11 @@
   const lateOf = (H) => [
     ...(H.testing || []).filter((t) => t.late).map((t) => ({ who: t.owner, app: t.app, request_id: t.request_id, joined: true })),
     ...(H.owe || []).filter((o) => o.late).map((o) => ({ who: o.owner, app: o.app, request_id: o.request_id, joined: false })),
+  ];
+
+  const oweAllOf = (H) => [
+    ...(H.testing || []).filter((t) => t.due_at).map((t) => ({ who: t.owner, app: t.app, request_id: t.request_id, joined: true })),
+    ...(H.owe || []).map((o) => ({ who: o.owner, app: o.app, request_id: o.request_id, joined: false })),
   ];
 
   // 먼저 갚을 품앗이 한 줄(앱 등록 04 · 테스터 모으기). 그 사람 앱을 설치하면 시작된다(2026-12-10)
@@ -776,14 +786,23 @@
   const seenText = (n) => (n == null ? '' : n <= 0 ? tr('오늘 접속') : n === 1 ? tr('어제 접속') : tr('<span class="mono">{n}</span>일 전 접속', { n }));
   // name: 앱 주인 이름(글자 그대로, 마우스를 올리면 보이는 설명에 씀). 내 앱이면 null. seen: 최근 접속(있으면 줄 오른쪽 끝)
   // late: 늦게 갚음(2026-12-12 사용자 '그렇게 해': 갚을 차례를 2일 넘긴 사람 수, 늦게라도 갚은 것도 남음). 있을 때만 주황으로 해 준 테스트 뒤에
-  function gaveRow(n, name, seen, late) {
+  // back: 갚은 비율 { n: 갚은 사람, of: 갚아야 하는 사람 }(2026-12-12 사용자 '모집 중인 글에 품앗이를 해 주는 퍼센트를 표기').
+  // 수가 작으면 퍼센트만으로는 1/1 = 100%처럼 부풀어 보여서 옆에 n/of를 작게 같이 둔다. 갚아야 하는 사람이 없으면 안 보인다
+  function gaveRow(n, name, seen, late, back) {
     if (n == null) return '';
+    const of = back && back.of ? back.of : 0;
+    const backTip = !of ? '' : esc(name == null
+      ? tr('내 앱을 설치해 준 {of}명 가운데 {n}명에게 다시 설치해 줬어요 · 아직 2일 전인 것도 세요', { of, n: back.n })
+      : tr('{owner}님 앱을 설치해 준 {of}명 가운데 {n}명에게 {owner}님이 다시 설치해 줬어요 · 아직 2일 전인 것도 세요', { owner: name, of, n: back.n }));
+    const backHtml = !of ? '' : `<span class="gv-back" title="${backTip}"><b class="mono">${Math.round((back.n / of) * 100)}%</b>`
+      + `<span class="gv-l">${tr('갚은 비율')}</span><span class="mono gv-of">${back.n}/${of}</span></span>`;
     const tip = esc(name == null ? tr('내가 남의 앱을 설치해 준 수') : tr('{owner}님이 남의 앱을 설치해 준 수', { owner: name }));
-    // 좁은 카드(네 줄 칸·영어)에서 최근 접속이 안 들어가면 다음 줄 왼쪽으로 내려간다(.gv-g 묶음 + space-between)
+    // 첫 줄은 숫자 둘(해 준 테스트 왼쪽 · 갚은 비율 오른쪽, 좁으면 갚은 비율이 다음 줄 왼쪽), 둘째 줄은 늦게 갚음 · 최근 접속(2026-12-12)
     const lateTip = esc(tr('갚을 차례를 2일 넘긴 사람 수 · 늦게라도 갚은 것도 남아요'));
-    return `<div class="gv${n ? '' : ' zero'}" title="${tip}"><span class="gv-g">${gaveSig(n)}<b class="mono">${n}</b><span class="gv-l">${trc('해 준 테스트', 'owner')}</span>`
-      + (late ? `<span class="gv-late amber" title="${lateTip}">${tr('늦게 갚음 <span class="mono">{n}</span>', { n: late })}</span>` : '') + '</span>'
-      + (seen == null || name == null ? '' : `<span class="gv-seen" title="${esc(tr('{owner}님 최근 접속', { owner: name }))}">${seenText(seen)}</span>`) + '</div>';
+    const sub = (late ? `<span class="gv-late amber" title="${lateTip}">${tr('늦게 갚음 <span class="mono">{n}</span>', { n: late })}</span>` : '')
+      + (seen == null || name == null ? '' : `<span class="gv-seen" title="${esc(tr('{owner}님 최근 접속', { owner: name }))}">${seenText(seen)}</span>`);
+    return `<div class="gv${n ? '' : ' zero'}"><span class="gv-g" title="${tip}">${gaveSig(n)}<b class="mono">${n}</b><span class="gv-l">${trc('해 준 테스트', 'owner')}</span></span>${backHtml}`
+      + (sub ? `<span class="gv-sub">${sub}</span>` : '') + '</div>';
   }
   function appCard(b, k) {
     const left = b.seats - b.testers;
@@ -796,7 +815,7 @@
       + `<div class="muted" style="font-size:13px;line-height:18px">${mine ? `${trc('내 앱', 'one')} · ${since(b.started_at)}` : tr('{owner}님 앱 · {since}', { owner: own(b.owner), since: since(b.started_at) })}${b.regions === 'kr' ? ` · ${regionText('kr')}` : ''}</div></div>`
       + `${b.joined ? `<span class="chip first joined">${tr('참여 중')}</span>` : b.testers === 0 ? `<span class="chip care first">${tr('첫 테스터')}</span>` : ''}</div>`
       // 앱 소개 첫 줄(2026-12-05 스몰뎁 비교: 카드만 보고 무슨 앱인지 알게). 없는 앱도 한 줄 높이는 비워 둬서 막대가 나란하다
-      + gaveRow(b.gave, mine ? null : b.owner, b.seen, b.late_n)
+      + gaveRow(b.gave, mine ? null : b.owner, b.seen, b.late_n, { n: b.back_n, of: b.back_of })
       + `<p class="card-intro" translate="no">${esc(String(b.intro || '').split('\n')[0])}</p>`
       + `<div style="margin-top:12px">${seatBar(b.seats, b.testers, { lime })}</div>`
       + '<div style="margin-top:10px;display:flex;justify-content:space-between;align-items:baseline">'
@@ -1540,7 +1559,13 @@
       owe: [{ request_id: 's7', app: '독서 타이머', owner: '나무', package_name: 'kr.sample.reading', seats: 20, testers: 9,
         due_at: iso(demo === 'late' ? -0.2 : 1.21), late: demo === 'late',
         // 그 사람 다른 앱(2026-12-11 '이 앱은 안 할래요' → 다른 앱으로 갚기)
-        others: [{ request_id: 's7b', app: '산책 기록', package_name: 'kr.sample.stroll', icon_path: null, testers: 6, seats: 15 }] }],
+        others: [{ request_id: 's7b', app: '산책 기록', package_name: 'kr.sample.stroll', icon_path: null, testers: 6, seats: 15 }] },
+      // 안 갚은 사람 3명(2026-12-12): ?demo=cap 은 갚을 차례가 셋이라 2일 전인데도 내 모집이 멈춘 때
+      ...(demo === 'cap' ? [
+        { request_id: 's5', app: '가계부 한 줄', owner: '달', package_name: 'kr.sample.ledger', seats: 15, testers: 10, due_at: iso(1.6), late: false, others: [] },
+        { request_id: 's6', app: '타자 연습', owner: '하람', package_name: 'kr.sample.typing', seats: 20, testers: 11, due_at: iso(1.9), late: false, others: [] },
+      ] : [])],
+      hold: demo === 'late' ? 'late' : demo === 'cap' ? 'cap' : null,
       newest: [],
       // 업데이트 테스트(2026-12-09): 받기 전 하나 · 3일 쓰는 중 하나
       updates: demo === 'update' ? [
@@ -1609,6 +1634,10 @@
       return;
     }
     const late = lateOf(H);
+    // 2일 전이라도 안 갚은 사람이 3명이면 모집이 멈춘다(2026-12-12). 내 앱 표의 '먼저 갚아요'는 밀린 것, 없으면 갚을 차례 전부
+    const capL = H.hold === 'cap' ? oweAllOf(H) : [];
+    capOwe = capL.length;
+    const stopL = late.length ? late : capL;
     const ctx = {
       today, cur: 0, newest: H.newest || [], gate: gated, late,
       rec: apps.some((a) => ['recruiting', 'retest'].includes(a.status) && a.started_at),
@@ -1627,9 +1656,11 @@
         const href = a.status === 'launched' ? storeUrl(a.pkg) : s.href && s.href.startsWith('#') ? s.href : s.href && `${s.href}${q}`;
         const ext = a.status === 'launched' ? ' target="_blank" rel="noopener"' : '';
         // 밀린 갚을 차례가 있으면 모집 중인 앱은 멈춤, 신청 가능한 앱은 갚은 뒤(2026-12-10)
-        const held = late.length && ((['recruiting', 'retest'].includes(a.status) && a.started_at) || a.status === 'ready');
+        // 출시 신청(ready)은 2일을 넘겼을 때만 잠긴다(안 갚은 사람 3명은 모집만 멈춤)
+        const held = (late.length && ((['recruiting', 'retest'].includes(a.status) && a.started_at) || a.status === 'ready'))
+          || (capL.length && ['recruiting', 'retest'].includes(a.status) && a.started_at);
         const next = held
-          ? `<a href="${swapHref(late[0].request_id, late[0].joined ? 'install' : 'owe')}" class="tnext" style="color:var(--amber);font-weight:700">${tr(a.status === 'ready' ? '먼저 갚아요' : '모집 멈춤 · 먼저 갚아요')} →</a>`
+          ? `<a href="${swapHref(stopL[0].request_id, stopL[0].joined ? 'install' : 'owe')}" class="tnext" style="color:var(--amber);font-weight:700">${tr(a.status === 'ready' ? '먼저 갚아요' : '모집 멈춤 · 먼저 갚아요')} →</a>`
           : href
           ? `<a href="${href}"${ext} class="tnext${nc === 'var(--lime)' ? ' act' : ''}" style="color:${nc};font-weight:${s.w}">${s.next}</a>`
           : `<span class="tnext" style="color:${nc};font-weight:${s.w}">${s.next}</span>`;
@@ -2773,6 +2804,16 @@
       default: break; // 12명 모임 · 14일 세는 중
     }
     // 갚을 시계(2026-12-10): 나무님이 내 앱을 설치하고 2일이 지났는데 아직 갚지 않음 → 모집 멈춤 · 08 잠금
+    // 안 갚은 사람 3명(2026-12-12): ?demo=cap 은 2일 전인데 갚을 차례가 셋이라 모집이 멈춘 때
+    if (demo === 'cap') {
+      P.hold = 'cap';
+      P.owe = [
+        { who: '나무', app: '독서 타이머', request_id: 's7', joined: false, due_at: iso(1.2), late: false },
+        { who: '달', app: '가계부 한 줄', request_id: 's5', joined: true, due_at: iso(1.6), late: false },
+        { who: '하람', app: '타자 연습', request_id: 's6', joined: false, due_at: iso(1.9), late: false },
+      ];
+      r.paused = r.status === 'recruiting';
+    }
     if (demo === 'late' || demo === 'readylate') {
       const l = { who: '나무', app: '독서 타이머', request_id: 's7', joined: false, due_at: iso(-0.2) };
       P.late = [l];
@@ -2934,8 +2975,14 @@
     const lateL = P.late || [];
     const lateRows = () => `<div class="as-owe">${lateL.map((l) => `<div class="row"><b>${own(l.who)}</b><span class="muted" translate="no">${esc(l.app)}</span>`
       + `<span class="amber">${tr('밀림')}</span><a href="${swapHref(l.request_id, l.joined ? 'install' : 'owe')}" class="lime">${tr(l.joined ? '설치하러 가기' : '갚으러 가기')} →</a></div>`).join('')}</div>${phoneLine()}`;
+    // 안 갚은 사람 3명(2026-12-12, my_progress hold = 'cap'): 2일 전이라도 모집이 멈춘다. 갚을 차례 전부와 남은 때, 출시 신청 도움은 안 잠김
+    const capL = !lateL.length && P.hold === 'cap' ? P.owe || [] : [];
+    const capRows = () => `<div class="as-owe">${capL.map((l) => `<div class="row"><b>${own(l.who)}</b><span class="muted" translate="no">${esc(l.app)}</span>`
+      + `<span>${dueBit(l)}</span><a href="${swapHref(l.request_id, l.joined ? 'install' : 'owe')}" class="lime">${tr(l.joined ? '설치하러 가기' : '갚으러 가기')} →</a></div>`).join('')}</div>${phoneLine()}`;
     const lateBox = () => (lateL.length
-      ? `<div class="as-late"><b class="amber">${tr(r && r.paused ? '모집이 잠깐 멈췄어요' : '갚을 차례가 밀렸어요')}</b><span>${tr(r && r.paused ? '설치하면 바로 다시 열려요' : '설치하면 바로 풀려요')}</span>${lateRows()}</div>` : '');
+      ? `<div class="as-late"><b class="amber">${tr(r && r.paused ? '모집이 잠깐 멈췄어요' : '갚을 차례가 밀렸어요')}</b><span>${tr(r && r.paused ? '설치하면 바로 다시 열려요' : '설치하면 바로 풀려요')}</span>${lateRows()}</div>`
+      : capL.length && r && r.paused
+      ? `<div class="as-late"><b class="amber">${tr('모집이 잠깐 멈췄어요')}</b><span>${tr('안 갚은 사람 {n}명 · {k}명 갚으면 다시 열려요', { n: capL.length, k: capL.length - OWE_CAP + 1 })}</span>${capRows()}</div>` : '');
     // 안드메이트 밖 테스터와 합쳐 12명을 채워 먼저 출시 신청한 앱 주인용(2026-12-09). 두 번 눌러야 적히고, 모집이 닫혀 09 심사 결과로 간다.
     // 이게 없으면 그런 앱의 안드메이트 테스터는 '아직 지우지 마세요'에 묶였다.
     const earlyLine = () => `<p class="hint">${tr('안드메이트 밖 테스터와 합쳐 신청했으면')} · <button type="button" class="tlink" id="as-early">${tr('이미 신청했어요')}</button></p>`;
@@ -4223,6 +4270,7 @@
     };
     if (A.gave == null) A.gave = row.gave; // 해 준 테스트(2026-12-11): 예시는 둘러보기 줄 값
     if (A.seen === undefined) A.seen = row.seen; // 최근 접속(2026-12-11)도
+    if (A.back_of === undefined) { A.back_n = row.back_n; A.back_of = row.back_of; } // 갚은 비율(2026-12-12)도
     const ago = (d) => new Date(Date.now() - d * 86400000 - 3600000).toISOString();
     const mine = (o) => ({ participation_id: 'sample', state: 'todo', days: 0, is_repay: false, became_tester_at: null, installed_at: null, comment: null, ...o });
     let J = { request_id: A.request_id, package_name: 'kr.sample.lunch', owe: false, their: null, mine: null, stop: 6, applied_at: null, decided_at: null, launched_at: null };
@@ -4302,7 +4350,7 @@
         // 약속 기록은 숫자 셋이라 늘 한 줄 전체(2026-12-10). 설치한 사람 칸이 없으면(옛 서버) 구글 기준도 한 줄 전체로 둬 옆이 비지 않게 한다
         + `<div class="kv${A.installed === undefined ? ' kv-span' : ''}"><span class="label">구글 기준 12명까지</span><span>${toGoogle ? tr('<span class="mono">{n}</span>명 더', { n: toGoogle }) : tr('다 모였어요')}</span></div>`
         // 해 준 테스트 신호 막대를 앞에(2026-12-11, 카드와 같은 그림), 기록 셋은 그 옆에 작게
-        + `<div class="kv kv-span"><span class="label">${tr('{owner}님 약속 기록', { owner: A.mine ? ownMe() : own(A.owner) })}</span><span class="kv-gv">${gaveRow(A.gave, A.mine ? null : A.owner)}<span class="kv-rec">${tr('14일 채움 <span class="mono">{k}</span> · 그만둠 <span class="mono">{q}</span>', { k: A.kept, q: A.quit })}`
+        + `<div class="kv kv-span"><span class="label">${tr('{owner}님 약속 기록', { owner: A.mine ? ownMe() : own(A.owner) })}</span><span class="kv-gv">${gaveRow(A.gave, A.mine ? null : A.owner, null, 0, { n: A.back_n, of: A.back_of })}<span class="kv-rec">${tr('14일 채움 <span class="mono">{k}</span> · 그만둠 <span class="mono">{q}</span>', { k: A.kept, q: A.quit })}`
           // 2일을 넘긴 갚을 차례 수(2026-12-10 갚을 시계). 있으면 주황. 옛 서버라 칸이 없으면 뺀다
           + (A.late === undefined ? '' : ` · <span${A.late ? ' class="amber"' : ''}>${tr('늦게 갚음 <span class="mono">{n}</span>', { n: A.late })}</span>`)
           // 최근 접속(2026-12-11 개선점 9번, 카드와 같은 글). 내 앱이거나 모르면 뺀다
@@ -5005,6 +5053,12 @@
       b.querySelector('i').textContent = open ? '−' : '+';
       document.getElementById(b.getAttribute('aria-controls')).hidden = !open;
     });
+    const want = /^#(faq-[\w-]+)$/.exec(location.hash);
+    const wantB = want && $(`#faq [aria-controls="${want[1]}"]`);
+    if (wantB) {
+      if (wantB.getAttribute('aria-expanded') !== 'true') wantB.click();
+      wantB.scrollIntoView({ block: 'start' });
+    }
     if (live && !user) { // 로그인 전: 문의는 로그인한 뒤에
       $('#ask-form').hidden = true;
       $('#ask-login').hidden = false;

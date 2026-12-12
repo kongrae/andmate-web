@@ -625,8 +625,13 @@ h1, h2, p { margin: 0; }
 .gv-g { display: inline-flex; align-items: flex-end; gap: 8px; }
 .gv b { font-size: 18px; line-height: 18px; font-weight: 700; color: var(--text); margin-left: 2px; }
 .gv.zero b { color: var(--muted); }
-.gv-late { margin-left: 4px; white-space: nowrap; } /* 늦게 갚음(2026-12-12): 해 준 테스트 뒤 주황, 있을 때만 */
-.gv-seen { white-space: nowrap; } /* 앱 주인 최근 접속(2026-12-11 개선점 9번): 신호 막대 줄 오른쪽 끝, 안 들어가면 다음 줄 왼쪽 */
+.gv-late { white-space: nowrap; } /* 늦게 갚음(2026-12-12): 둘째 줄 앞에 주황, 있을 때만 */
+/* 갚은 비율(2026-12-12): 첫 줄 오른쪽에 큰 % + 이름표 + 작은 n/of. 갚아야 하는 사람이 있을 때만 */
+.gv-back { display: inline-flex; align-items: flex-end; gap: 6px; white-space: nowrap; }
+.gv-of { font-size: 12px; color: var(--dim); }
+.gv-sub { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px 12px; } /* 둘째 줄: 늦게 갚음 · 최근 접속 */
+.kv-span > .label { flex: none; } /* 앱 상세 약속 기록: 줄이 길어도 '{주인}님 약속 기록'은 한 줄 */
+.gv-seen { white-space: nowrap; } /* 앱 주인 최근 접속(2026-12-11 개선점 9번): 둘째 줄(2026-12-12부터, 전에는 신호 막대 줄 오른쪽 끝) */
 /* 배지(2026-12-11 개선점 4번): 출시 진행 출시 뒤 판. 언어 고르기 · 그림 · 복사 셋 */
 .bdg { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line-soft); }
 .bdg-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -640,7 +645,7 @@ h1, h2, p { margin: 0; }
 .tsig i:nth-child(3) { height: 14px; }
 .tsig i:nth-child(4) { height: 18px; }
 .tsig i.on { background: var(--text); }
-.kv-gv { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 4px 16px; text-align: right; }
+.kv-gv { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 4px 16px; text-align: right; min-width: 0; }
 .kv-gv .gv { margin-top: 0; }
 .kv-rec { font-size: 14px; color: var(--text-2); }
 /* 모집 중인 앱 맞품앗이 약속 줄(2026-12-11): 내가 설치 → 2일 → 주인도 내 앱 설치 */
@@ -846,6 +851,7 @@ h1, h2, p { margin: 0; }
 .detail.info { margin-top: 16px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'main status'; grid-template-rows: auto; align-items: stretch; }
 .detail.info > #main > .panel { height: 100%; }
 .detail.info .astat .kv > span:last-child { flex-shrink: 0; text-align: right; } /* 모집 현황이 반 폭: 값은 한 줄, 이름이 줄바꿈 */
+.detail.info .astat .kv.kv-span > .kv-gv { flex-shrink: 1; } /* 약속 기록은 한 줄 전체: 길면 기록 셋이 다음 줄로(2026-12-12 갚은 비율) */
 #ot-head .ot-route div, #ut-head .ot-route div { width: 76px; }
 /* 막대 아래 여섯 단계 이름(2026-12-09): 끝난 건 ✓ · 지금은 라임 · 남은 건 흐리게 */
 #ot-head .ot-route span, #ut-head .ot-route span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--sans); font-size: 12px; letter-spacing: 0; }

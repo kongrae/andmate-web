@@ -239,7 +239,18 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '14일은 언제부터 세나요?': 'When do the 14 days start?',
   "테스터 되기를 한 때부터 꼭 14×24시간을 세요. 설치는 안드메이트 폰 앱이 확인해요. 14일을 채운 뒤에 지운 것은 그만둔 것으로 치지 않지만, '지워도 돼요' 알림이 올 때까지 두면 요청자에게 큰 도움이 돼요.":
     "We count exactly 14×24 hours from when you became a tester. The AndMate phone app checks the install. Uninstalling after 14 days doesn't count as quitting, but keeping the app until the 'You can uninstall now' notification really helps the app owner.",
-  '갚을 차례가 뭐예요?': 'What is a swap back?',
+  '갚기 규칙이 뭐예요?': 'What are the test-back rules?',
+  '누가 내 앱을 설치해 주면 나도 그 사람 앱 하나를 14일 테스트해 줘요. 이게 갚을 차례예요. 사람마다 1번이고, 서로 해 준 만큼은 맞셈해요.':
+    "When someone installs your app, you test one of their apps for 14 days. That's a swap back. It's once per person, and tests you did for each other cancel out.",
+  '그 사람이 내 앱을 설치하면 2일 안에 그 사람의 모집 중인 앱을 설치해요': 'Once they install your app, install their recruiting app within 2 days',
+  '안 갚은 사람이 3명이 되면 2일 전이라도 내 앱 모집이 잠깐 멈춰요. 1명 갚으면 바로 다시 열려요': 'If 3 people are waiting for your test back, your recruiting pauses even before 2 days. Test back 1 and it reopens right away',
+  "2일을 넘기면 모집이 멈추고 출시 신청 도움도 갚은 뒤에 열려요. 모집 카드에 '늦게 갚음'이 남고, 늦게라도 갚아도 지워지지 않아요":
+    "Past 2 days, recruiting pauses and production help waits until you test back. 'Late test-backs' stays on your recruiting card, even if you test back later",
+  '5일을 넘기면 그 사람이 내 앱을 기록 없이 그만둘 수 있어요': 'Past 5 days, that person can leave your test with no record',
+  '모집 카드의 갚은 비율은 그 주인 앱을 설치해 준 사람 가운데 주인이 다시 설치해 준 사람의 비율이에요. 아직 2일 전인 것도 세요. 설치는 안드메이트 폰 앱이 확인해서, 폰 앱에 로그인해야 갚은 걸로 세요.':
+    "The test-back rate on a recruiting card is the share of people who installed the owner's app that the owner installed back. Ones still within 2 days count too. The AndMate phone app checks installs, so you need to sign in there for your test-backs to count.",
+  '갚을 차례가 남았고 그 사람에게 모집 중인 앱이 있으면 내 새 요청은 멈춰 있다가 그 사람 앱을 설치하면 바로 시작돼요. 14일은 그대로 채워야 하고, 중간에 그만두면 다시 갚을 차례가 돼요. 그 사람이 14일 전에 그만두면 갚지 않아도 돼요.':
+    "If you still owe someone who has a recruiting app, your new request waits and starts as soon as you install their app. Keep it for the full 14 days; quitting midway makes it your turn again. If they quit before 14 days, you don't need to test back.",
   '누가 내 앱에 참여하면, 나도 그 사람 앱 하나를 14일 테스트해 줄 차례가 돼요. 이게 갚을 차례예요. 서로 테스트해 준 만큼은 맞셈해요. 그 사람이 내 앱을 설치하면 2일 안에 그 사람의 모집 중인 앱을 설치해 주세요. 2일을 넘기면 내 앱 모집이 잠깐 멈추고 출시 신청 답 초안도 갚은 뒤에 열려요. 설치하면 바로 다시 열려요. 갚을 차례가 남았고 그 사람에게 모집 중인 앱이 있으면, 내 새 요청은 멈춰 있다가 그 사람 앱을 설치하면 바로 시작돼요. 14일은 그대로 채워야 하고, 중간에 그만두면 다시 갚을 차례가 돼요. 그 사람이 14일 전에 그만두면 갚지 않아도 돼요.':
     "When someone joins your app's test, it's your turn to test one of their apps for 14 days. That's a swap back. Tests you did for each other cancel out. Once they install your app, install their recruiting app within 2 days. If you go past 2 days, recruiting for your apps pauses and the application answer drafts open only after you test back. Installing opens everything again right away. If you still owe one and that person has an app recruiting testers, your new request waits until you install their app, then starts right away. You still keep it for the full 14 days; if you quit early, you owe it again. If they quit before 14 days, you don't need to test back.",
   '테스트를 그만두면 어떻게 되나요?': 'What happens if I quit a test?',
@@ -284,5 +295,8 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '주인도 내 앱 설치': 'Owner installs yours',
   '넘기면 그 주인 모집이 멈춰요': "Miss it and the owner's recruiting pauses",
   '맞품앗이 약속 자세히': 'More about the swap promise',
+  '내 앱도 모집 중일 때예요. 앱 주인은 2일 안에 내 앱을 설치해 갚아야 해요. 안 갚은 사람이 3명이 되거나 2일을 넘기면 그 주인 앱은 모집이 멈춰 이 목록에서 빠져요. 카드의 갚은 비율은 주인 앱을 설치해 준 사람 가운데 주인이 다시 설치해 준 비율이고, 신호 막대는 주인이 남의 앱을 설치해 준 수예요(한 칸 1~2 · 두 칸 3~5 · 세 칸 6~9 · 네 칸 10 이상). <a href="help#faq-4" class="tlink">갚기 규칙 전체 →</a>':
+    "This applies when your app is recruiting too. The owner has 2 days to install your app back. If 3 people are waiting for a test back or 2 days pass, their app pauses and leaves this list. The test-back rate on each card is the share of people who installed the owner's app that the owner installed back, and the signal bars show how many other people's apps the owner has installed (1 bar 1–2 · 2 bars 3–5 · 3 bars 6–9 · 4 bars 10+). <a href=\"help#faq-4\" class=\"tlink\">All test-back rules →</a>",
+  // 지난 글(2026-12-11, 2026-12-12에 바뀜)
   '내 앱도 모집 중일 때예요. 앱 주인은 2일 안에 내 앱을 설치해 갚아야 하고, 넘기면 그 주인 앱은 모집이 멈춰 이 목록에서 빠져요. 카드의 신호 막대는 앱 주인이 남의 앱을 설치해 준 수예요(한 칸 1~2 · 두 칸 3~5 · 세 칸 6~9 · 네 칸 10 이상).': "This applies when your app is recruiting too. The owner has 2 days to install your app back; if they miss it, their app pauses and leaves this list. The signal bars on each card show how many other people's apps the owner has installed (1 bar 1–2 · 2 bars 3–5 · 3 bars 6–9 · 4 bars 10+).",
 });
