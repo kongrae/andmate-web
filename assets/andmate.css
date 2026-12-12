@@ -1045,7 +1045,7 @@ details.g-st .g-body li::before { content: counter(gi); width: 24px; height: 24p
 /* 운영 현황(ops.html, 운영자만). 2026-12-11 운영 현황 A(사용자 '화살표 말고 보기 좋은 표현 · 운영자에게 필요한 지표로' → 캔버스 opsfeed 'A로 만들어'):
    맨 위 손댈 일 네 칸(od-c), 출시까지 흐름(od-fr)과 이번 주 여섯 칸(od-wc)이 나란히, 답할 문의, 칸을 맞춘 최근 활동 줄(oa-row) */
 .od-todo { margin-top: 24px; }
-.od-cs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.od-cs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .od-c { padding: 22px 24px 20px; border-left: 1px solid var(--line-soft); min-width: 0; }
 .od-c:first-child { border-left: 0; }
 .od-c.hot { border-left: 2px solid var(--lime); margin-left: -1px; }
@@ -1062,6 +1062,13 @@ details.g-st .g-body li::before { content: counter(gi); width: 24px; height: 24p
 .od-pr > span:last-child { text-align: right; font-size: 13px; }
 .od-pw { font-weight: 600; color: var(--text-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .od-pm { padding-top: 6px; font-size: 13px; }
+/* 오래 밀림 줄(2026-12-12): 이름 | 갚기 n일째 · 밀린 갚기 | 그 사람 앱 · 모집 내리기 | 알리기 */
+.od-lr { grid-template-columns: minmax(0, 130px) minmax(0, 250px) minmax(0, 1fr) auto; grid-template-areas: "w i a n"; padding: 6px 0; }
+.od-lw { grid-area: w; font-weight: 600; color: var(--text-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.od-li { grid-area: i; color: var(--muted); }
+.od-la { grid-area: a; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; min-width: 0; }
+.od-lapp { display: inline-flex; align-items: center; gap: 12px; min-width: 0; }
+.od-ln { grid-area: n; }
 .od-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin: 16px 0; }
 .od-p { display: flex; flex-direction: column; padding: 24px 28px 22px; }
 .od-ph { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
@@ -1125,13 +1132,16 @@ a.oa-n:hover { text-decoration-color: var(--text-2); }
 }
 @media (max-width: 760px) {
   .od-cs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .od-c:nth-child(3) { border-left: 0; }
+  .od-c:nth-child(3), .od-c:nth-child(5) { border-left: 0; }
   .od-c:nth-child(n+3) { border-top: 1px solid var(--line-soft); }
+  .od-c:nth-child(5):last-child { grid-column: 1 / -1; }
   .od-c { padding: 18px 16px; }
   .od-n { font-size: 34px; line-height: 40px; }
   .od-pick { padding: 6px 16px 10px; }
   .od-pr { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 8px 0; }
   .od-pr > .od-pw, .od-pr > span:nth-child(3) { font-size: 13px; }
+  .od-lr { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "w n" "i i" "a a"; }
+  .od-lr > .od-la { font-size: 14px; }
   .od-p { padding: 20px 16px 18px; }
   .od-wg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .od-fr { grid-template-columns: 72px minmax(0, 1fr) 32px 38px; gap: 8px; }

@@ -215,6 +215,10 @@ window.ANDMATE = {
             { name: '물 한 잔', icon: null, owner: '새벽', request_id: 's10', page: false, since: ago(60 * 30) },
           ],
           paused_list: [{ name: '단어 카드', icon: null, owner: '해', request_id: 's2', page: false, since: null }],
+          // 오래 밀림(2026-12-12): 갚기 7일 넘긴 사람
+          late: 1,
+          late_list: [{ user_id: 'u-hae', who: '해', n: 2, since: ago(60 * 24 * 8 + 90), phone: false, nudged_at: null,
+            apps: [{ request_id: 's2', name: '단어 카드', icon: null, status: 'recruiting' }] }],
         },
         funnel: [17, 13, 7, 4, 3, 2, 1],
         now: { recruiting: 6, counting: 3, ready: 1, review: 1 },

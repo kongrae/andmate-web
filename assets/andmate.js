@@ -489,6 +489,9 @@
     // 문의 답(2026-12-10): 운영자가 답하거나 답 없이 닫음(null) · 내 문의 · 본 답 적기 · 머리 메뉴 숫자 · 운영자가 문의 사진 열기
     answerInquiry: (id, answer) => run(sb.rpc('answer_inquiry', { p_inquiry: id, p_answer: answer })),
     opsTakedown: (id, answer) => run(sb.rpc('ops_takedown', { p_inquiry: id, p_answer: answer })), // 운영자: 신고한 앱 모집 내리기(2026-12-11)
+    // 운영자: 갚기 7일 넘긴 사람에게 알리기(하루 한 번) · 그 사람 앱 모집 내리기(2026-12-12 '3번도 만들어')
+    opsNudgeLate: (userId) => run(sb.rpc('ops_nudge_late', { p_user: userId })),
+    opsTakedownLate: (requestId) => run(sb.rpc('ops_takedown_late', { p_request: requestId })),
     myInquiries: () => run(sb.rpc('my_inquiries')),
     seenAnswers: () => run(sb.rpc('seen_inquiry_answers')),
     webBadges: () => run(sb.rpc('web_badges')),
@@ -5217,16 +5220,33 @@
     const topic = (t) => OPS_TOPIC[t] || esc(t || '');
     const hm = (d) => `${two(d.getHours())}:${two(d.getMinutes())}`;
     // ---- 지금 챙길 것 · 출시까지 흐름 · 이번 주 (운영 현황 A, 서버 ops_overview()의 dash) ----
-    let pick = ''; // 펼친 목록: '' · waiting(시작 전 앱) · paused(모집 멈춤)
+    let pick = ''; // 펼친 목록: '' · waiting(시작 전 앱) · paused(모집 멈춤) · late(오래 밀림)
     let dash = null;
     const ago = (s, now) => { const d = Math.floor((now - new Date(s)) / 86400000); return d < 1 ? '오늘' : `${d}일째`; };
+    // 오래 밀림 한 줄(2026-12-12 '3번도 만들어'): 이름 | 갚기 n일째 · 밀린 갚기 n · 폰 앱 없음 | 그 사람 모집 중인 앱(누르면 그 앱 쪽) · 모집 내리기(두 번) | 알리기(하루 한 번)
+    const lateRow = (w, now) => {
+      const days = Math.floor((now - new Date(w.since)) / 86400000);
+      const apps = (w.apps || []).map((a) => `<span class="od-lapp"><span class="oa-to"><span class="oa-tile" aria-hidden="true">${tileOf(a.name, a.icon)}</span>`
+        + `<a class="oa-n" href="${appLink(a.request_id)}" translate="no">${esc(a.name)}</a></span>`
+        + `<button type="button" class="oq-close" data-down="${esc(a.request_id)}">모집 내리기</button></span>`).join('');
+      const told = w.nudged_at && sameDay(new Date(w.nudged_at), now);
+      return `<div class="od-pr od-lr" data-user="${esc(w.user_id)}"><b class="od-lw" translate="no">${esc(w.who)}</b>`
+        + `<span class="od-li"><span class="amber">갚기 ${days}일째</span> · 밀린 갚기 ${w.n}${w.phone ? '' : ' · <span class="dim">폰 앱 없음</span>'}</span>`
+        + `<span class="od-la">${apps || '<span class="dim">모집 중인 앱 없음</span>'}</span>`
+        + `<span class="od-ln">${told ? '<span class="dim">오늘 알림 보냄</span>' : '<button type="button" class="od-go" data-nudge>알리기</button>'}</span></div>`;
+    };
     const drawPick = () => {
       const box = $('#ops-pick');
-      const list = dash && pick ? (pick === 'waiting' ? dash.todo.waiting_list : dash.todo.paused_list) || [] : [];
-      box.hidden = !list.length;
+      const lists = dash ? { waiting: [dash.todo.waiting_list, dash.todo.waiting], paused: [dash.todo.paused_list, dash.todo.paused], late: [dash.todo.late_list, dash.todo.late] } : {};
+      const [list = [], all = 0] = (pick && lists[pick]) || [];
+      box.hidden = !list || !list.length;
       $('#ops-todo').querySelectorAll('[data-pick]').forEach((b) => b.setAttribute('aria-expanded', String(b.dataset.pick === pick && !box.hidden)));
       if (box.hidden) { box.innerHTML = ''; return; }
       const now = new Date();
+      if (pick === 'late') {
+        box.innerHTML = list.map((w) => lateRow(w, now)).join('') + (list.length < all ? '<p class="dim od-pm">오래된 것부터 8명만 보여요</p>' : '');
+        return;
+      }
       box.innerHTML = list.map((w) => {
         const href = pick === 'paused' && w.request_id ? appLink(w.request_id) : '';
         const nm = href ? `<a class="oa-n" href="${href}" translate="no">${esc(w.name)}</a>` : `<b class="oa-n" translate="no">${esc(w.name)}</b>`;
@@ -5234,7 +5254,7 @@
         return `<div class="od-pr"><span class="oa-to"><span class="oa-tile" aria-hidden="true">${tileOf(w.name, w.icon)}</span>${nm}</span>`
           + `<span class="od-pw" translate="no">${esc(w.owner)}</span><span class="${pick === 'paused' ? 'amber' : 'muted'}">${why}</span>`
           + `<span class="dim">${w.since ? ago(w.since, now) : ''}</span></div>`;
-      }).join('') + (list.length < (pick === 'waiting' ? dash.todo.waiting : dash.todo.paused) ? '<p class="dim od-pm">오래된 것부터 8개만 보여요</p>' : '');
+      }).join('') + (list.length < all ? '<p class="dim od-pm">오래된 것부터 8개만 보여요</p>' : '');
     };
     const drawDash = (d, T, now) => {
       dash = d;
@@ -5246,6 +5266,7 @@
         + `<div class="od-s">${t.reports ? `앱 신고 ${t.reports}` : '앱 신고 없음'}${t.asks > 0 ? `<a class="od-go" href="#ops-ask">보기<span aria-hidden="true"> →</span></a>` : ''}</div></div>`
         + `<div class="od-c"><div class="od-l">시작 전 앱</div>${num(t.waiting, '개', '')}<div class="od-s">하루 넘게 모집 시작 전${t.waiting > 0 ? go('data-pick="waiting" aria-controls="ops-pick"') : ''}</div></div>`
         + `<div class="od-c"><div class="od-l">모집 멈춤</div>${num(t.paused, '개', ' amber')}<div class="od-s">갚기 2일 넘김${t.paused > 0 ? go('data-pick="paused" aria-controls="ops-pick"') : ''}</div></div>`
+        + `<div class="od-c"><div class="od-l">오래 밀림</div>${num(t.late || 0, '명', ' amber')}<div class="od-s">갚기 7일 넘김${t.late > 0 ? go('data-pick="late" aria-controls="ops-pick"') : ''}</div></div>`
         + `<div class="od-c"><div class="od-l">오늘 문제</div>${num(t.cant + t.quit + t.missing, '건', ' amber')}<div class="od-s">${probs.length ? probs.map((x) => `${x[0]} ${x[1]}`).join(' · ') : '없음'}${probs.length ? go('data-feed="problem"', '활동 보기') : ''}</div></div>`;
       drawPick();
       // 출시까지 흐름: 막대 길이는 앱 등록 수에 맞추고, 오른쪽 끝은 앞 단계에서 넘어온 비율
@@ -5323,6 +5344,31 @@
         + (more > 0 ? `<p class="dim" style="padding-top:10px;font-size:14px">그 밖에 ${more}개</p>` : '');
     };
     let reload = async () => {};
+    // 오래 밀림 목록: 알리기(하루 한 번, 폰 알림 · 폰 앱이 없으면 이메일) · 모집 내리기(두 번 눌러야, 테스터 · 앱 주인에게 알림)
+    $('#ops-pick').addEventListener('click', async (e) => {
+      const row = e.target.closest('.od-lr');
+      const nudge = e.target.closest('[data-nudge]');
+      const down = e.target.closest('[data-down]');
+      if (!row || (!nudge && !down)) return;
+      if (down && down.dataset.armed !== '1') { down.dataset.armed = '1'; down.textContent = '한 번 더 누르면 내려요 · 테스터 · 앱 주인에게 알려요'; return; }
+      if (!live) { toast('예시 화면이라 보내지 않아요'); return; }
+      const b = nudge || down;
+      b.disabled = true;
+      try {
+        if (nudge) {
+          const n = await api.opsNudgeLate(row.dataset.user);
+          toast(n ? '알렸어요 · 폰 앱 알림, 폰 앱이 없으면 이메일로 가요' : '오늘은 이미 알렸어요');
+        } else {
+          const n = await api.opsTakedownLate(down.dataset.down);
+          toast(`모집을 내렸어요 · 테스터 ${n || 0}명에게 알렸어요`);
+        }
+        await reload();
+      } catch (err) {
+        console.warn('오래 밀림에서 하지 못했어요', err);
+        toast(err && err.message ? err.message : '하지 못했어요 · 잠시 뒤 다시 해 주세요');
+        b.disabled = false;
+      }
+    });
     // 답 보내기 · 답 없이 닫기(두 번 눌러야 닫힘, 카톡·메일로 따로 답했을 때) · 화면 사진 열기
     $('#ops-asks').addEventListener('click', async (e) => {
       const row = e.target.closest('.oq');
