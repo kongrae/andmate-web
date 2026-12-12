@@ -677,6 +677,8 @@ h1, h2, p { margin: 0; }
 .ba-pic { margin-top: 18px; padding: 16px 20px; display: flex; align-items: center; gap: 16px; }
 .ba-pic .pc-btn { margin-left: 4px; }
 .ba-pic > span:last-child { color: #5A6069; }
+/* 폰 앱이 없을 때 갚을 차례 · 모집 멈춤 아래 한 줄(2026-12-12): 앞말만 흰 글 */
+.hint.pn b { color: var(--text); font-weight: 600; }
 .ba-act { margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 @media (max-width: 560px) { .ba-act { grid-template-columns: 1fr; } }
 /* 설치가 안 돼요 창의 이유 셋(네모 고르기, 2026-12-10) */

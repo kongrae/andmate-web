@@ -193,6 +193,14 @@
     }
     return `<p class="hint">${tr(rec ? '{d}까지 설치해요 · 넘기면 내 앱 모집이 잠깐 멈춰요' : '{d}까지 설치해요 · 넘기면 내 모집·신청이 잠깐 멈춰요', { d: dueAt(x.due_at) })}</p>`;
   };
+  // 폰 앱이 없을 때만 붙이는 한 줄(갚을 차례 · 모집 멈춤 · 신청 잠김 · 새 모집 대기): '설치하면 풀려요'만 보고 깔아도 안 세지는 일을 막는다
+  const phoneLine = () => (phoneApp ? '' : `<p class="hint pn"><b>${tr('폰 앱에 로그인해야 설치가 확인돼요')}</b> · ${tr('확인돼야 갚은 걸로 세요')} ${getApp('tlink')}</p>`);
+  const putPhoneLine = (el) => {
+    if (!el) return;
+    const old = el.nextElementSibling;
+    if (old && old.classList.contains('pn')) old.remove();
+    el.insertAdjacentHTML('afterend', phoneLine());
+  };
   // 밀린 갚을 차례 목록(app_home의 owe · testing에서): 출시 신청 할 일 · 내 앱 표가 '먼저 갚아요'로 쓴다
   const lateOf = (H) => [
     ...(H.testing || []).filter((t) => t.late).map((t) => ({ who: t.owner, app: t.app, request_id: t.request_id, joined: true })),
@@ -394,6 +402,12 @@
   // ---------- 저장 (Supabase) ----------
   // 실제 로그인일 때만 쓴다. 각자 자기 앱과 요청만 읽고 쓸 수 있다(표마다 RLS).
   let me = null; // 내 정보(profiles 한 줄)
+  // 이 계정으로 로그인한 안드메이트 폰 앱이 있는지(devices 줄, 폰 앱이 로그인하면 적고 로그아웃하면 지움). 설치 확인은 폰 앱만 해서,
+  // 없으면 깔아도 갚은 걸로 안 센다. 2026-12-12 클라우드: 갚을 차례가 있는 10명 중 6명이 폰 앱이 없었다(사용자 '1번 만들어').
+  // 모르면(읽기 실패) 있다고 본다. 예시 모드는 주소에 ?phone=0이면 없음
+  let phoneApp = live ? true : new URLSearchParams(location.search).get('phone') !== '0';
+  const hasPhone = () => sb.from('devices').select('token', { count: 'exact', head: true }).eq('user_id', user.id)
+    .then(({ count, error }) => (error ? true : count > 0), () => true);
   const ownerName = () => (me && (me.name || (me.email || '').split('@')[0])) || tr('나');
   const run = (p) => p.then(({ data, error }) => { if (error) throw error; return data; });
   const APP_COLS = 'id, name, package_name, intro, page_ok_at, icon_path, regions'; // page_ok_at: 앱 주인이 내 테스트 페이지를 확인한 때(확인해야 모집이 시작된다)
@@ -1122,7 +1136,7 @@
       const owe = it.kind === 'owe';
       const page = swapHref(x.request_id, owe ? 'owe' : 'tester');
       const waitCheck = (n) => `<li class="wait"><span class="mk mono">${n}</span><div class="grow"><div class="t">${tr('설치 확인')} <span class="ot-st">${tr('아직')}</span></div>`
-        + `<div class="s">${tr('안드메이트 폰 앱을 열면 바로 확인돼요 · 안 열어도 몇 시간 안에 저절로 돼요')}</div>${getApp('btn2 sm')}</div></li>`;
+        + `<div class="s">${tr(phoneApp ? '안드메이트 폰 앱을 열면 바로 확인돼요 · 안 열어도 몇 시간 안에 저절로 돼요' : '폰 앱에 로그인해야 확인돼요 · 확인돼야 14일과 갚기가 세져요')}</div>${getApp('btn2 sm')}</div></li>`;
       if (it.again) {
         return {
           title: x.app, who: tr('{owner}님 앱', { owner: own(x.owner) }), tag: `${tr('다시 설치')} · ${dueBit(x)}`, where: tr('폰에서'),
@@ -1133,11 +1147,13 @@
             + `<div class="td-sp"></div><div class="td-qr dup">${qrBox(tr('안드메이트 폰 앱'), tr('설치를 확인하고 14일을 세요'), tr('폰 카메라로 비춰 받아요'))}${pinOf(2)}</div>`,
         };
       }
+      const p0 = owe && !phoneApp ? 1 : 0; // 폰 앱 받기 할 일이 앞에 붙으면 번호를 하나씩 민다
       const body = '<ol class="rg-ol">'
         + (owe
-          ? li(1, t(tr('앱 페이지에서 ‘참여하기’'), tr('{owner}님이 내 앱을 테스트해 줬어요', { owner: own(x.owner) })) + go(page, '앱 페이지 열기'))
-            + li(2, t(tr('‘테스터 되기’ 누르기'), tr('테스트 페이지 · 앱 페이지에 링크가 있어요')))
-            + li(3, t(tr('폰에 설치'), tr('설치하면 갚은 거예요 · 14일은 그대로 두기')))
+          ? (p0 ? li(1, t(tr('안드메이트 폰 앱 받고 로그인'), tr('설치는 폰 앱이 확인해요 · 확인돼야 갚은 걸로 세요')) + getApp('btn2 sm')) : '')
+            + li(1 + p0, t(tr('앱 페이지에서 ‘참여하기’'), tr('{owner}님이 내 앱을 테스트해 줬어요', { owner: own(x.owner) })) + go(page, '앱 페이지 열기'))
+            + li(2 + p0, t(tr('‘테스터 되기’ 누르기'), tr('테스트 페이지 · 앱 페이지에 링크가 있어요')))
+            + li(3 + p0, t(tr('폰에 설치'), tr(p0 ? '폰 앱이 확인하면 갚은 거예요 · 14일은 그대로 두기' : '설치하면 갚은 거예요 · 14일은 그대로 두기')))
           : li(1, t(tr('‘테스터 되기’ 누르고 체크'), tr('앱 페이지에서 테스트 페이지를 열어요')) + go(page, '앱 페이지 열기'))
             + li(2, t(tr('‘설치’ 누르기'), tr('플레이 스토어') + ' · ' + tr('스토어에 뜨기까지 몇 분~몇 시간 걸릴 수 있어요')) + extA(playStore(pkg), '플레이 스토어에서 받기', 'btn2 sm'))
             // 설치 확인은 내가 누를 일이 아니라 저절로 되는 일: 속 빈 번호 + '아직'(2026-12-09, 남의 앱 한 쪽과 같게)
@@ -1148,10 +1164,10 @@
         + `<p class="hint"><button type="button" class="tlink" data-optout>${tr('이 앱은 안 할래요')}</button></p>`
         + dueHint(x, ctx.rec);
       const pic = picHead(tr('누를 곳'))
-        + (owe ? win(appLinkText(x.request_id), x.app, '참여하기', 1) : '')
-        + win(`play.google.com/apps/testing/${pkg}`, x.app, '테스터 되기', owe ? 2 : 1, owe)
+        + (owe ? win(appLinkText(x.request_id), x.app, '참여하기', 1 + p0) : '')
+        + win(`play.google.com/apps/testing/${pkg}`, x.app, '테스터 되기', owe ? 2 + p0 : 1, owe)
         + (owe ? '' : win(`play.google.com/store/apps/details?id=${pkg}`, x.app, '설치', 2, true))
-        + `<div class="td-sp"></div><div class="td-qr${owe ? '' : ' dup'}">${qrBox(tr('안드메이트 폰 앱'), tr(owe ? '설치하면 폰 앱이 14일을 세요' : '설치를 확인하고 14일을 세요'), tr('폰 카메라로 비춰 받아요'))}${pinOf(3)}</div>`;
+        + `<div class="td-sp"></div><div class="td-qr${owe ? '' : ' dup'}">${qrBox(tr('안드메이트 폰 앱'), tr(owe ? '설치하면 폰 앱이 14일을 세요' : '설치를 확인하고 14일을 세요'), tr('폰 카메라로 비춰 받아요'))}${pinOf(p0 ? 1 : 3)}</div>`;
       // '테스트 · 폰'이 바로 안 읽혀서(2026-12-04 점검 11번) 할 일과 할 곳을 풀어 쓴다
       const due = dueBit(x);
       return { title: x.app, who: tr('{owner}님 앱', { owner: own(x.owner) }), tag: due ? `${tr('갚을 차례')} · ${due}` : tr(owe || x.is_repay ? '갚을 차례' : '테스트해 주기'), where: tr(owe ? '앱 페이지에서' : '폰에서'), body, pic };
@@ -1871,6 +1887,7 @@
       const g = gate[0];
       $('#owe').hidden = false;
       $('#owe-text').innerHTML = gateText(gate);
+      putPhoneLine($('#owe-text'));
       const go2 = $('#owe-go'); // 등록 중인 글이 날아가지 않게 새 탭으로 연다
       go2.href = swapHref(g.request_id, g.joined ? 'install' : 'owe');
       go2.firstChild.textContent = tr(g.joined ? '그 앱 보기' : '갚으러 가기');
@@ -2160,6 +2177,7 @@
         // 맨 앞은 아직 참여하지 않은 것, joined면 참여는 했고 설치만 남음
         const g = gate[0];
         $('#owe-text').innerHTML = gateText(gate);
+      putPhoneLine($('#owe-text'));
         $('#owe-bar').hidden = true;
         gated = true;
         oweGo(g.request_id, !g.joined);
@@ -2184,6 +2202,7 @@
       count = R.count;
       note.value = R.note;
       $('#owe-text').innerHTML = gateText([{ who: R.owe.who, app_name: R.owe.app }]);
+      putPhoneLine($('#owe-text'));
       $('#owe-bar').hidden = true;
       oweGo(R.owe.request_id, true);
       startWhen(true, true);
@@ -2399,7 +2418,7 @@
     const lockHtml = () => `<li><span class="mk mono">1</span><div class="grow"><div class="t">${tr('먼저 갚아요')}</div>`
       + `<div class="s">${tr('2일을 넘긴 갚을 차례가 있어요 · 설치하면 답 초안이 바로 열려요')}</div>`
       + `<div class="as-owe">${lateL.map((l) => `<div class="row"><b>${own(l.who)}</b><span class="muted" translate="no">${esc(l.app)}</span>`
-        + `<span class="amber">${tr('밀림')}</span><a href="${swapHref(l.request_id, l.joined ? 'install' : 'owe')}" class="lime">${tr(l.joined ? '설치하러 가기' : '갚으러 가기')} →</a></div>`).join('')}</div></div></li>`;
+        + `<span class="amber">${tr('밀림')}</span><a href="${swapHref(l.request_id, l.joined ? 'install' : 'owe')}" class="lime">${tr(l.joined ? '설치하러 가기' : '갚으러 가기')} →</a></div>`).join('')}</div>${phoneLine()}</div></li>`;
     const items = (p) => AP_PAGES[p - 1].map((k) => A.questions.find((q) => q.key === k)).filter(Boolean);
     const copyable = (p) => items(p).filter((q) => !q.choice);
     const pageDone = (p) => sent() || copyable(p).every((q) => copied.has(q.key));
@@ -2887,7 +2906,7 @@
     // 그 사람 앱을 설치하면 바로 풀린다. 06·07 판 맨 위와 08 할 일 1에 보인다
     const lateL = P.late || [];
     const lateRows = () => `<div class="as-owe">${lateL.map((l) => `<div class="row"><b>${own(l.who)}</b><span class="muted" translate="no">${esc(l.app)}</span>`
-      + `<span class="amber">${tr('밀림')}</span><a href="${swapHref(l.request_id, l.joined ? 'install' : 'owe')}" class="lime">${tr(l.joined ? '설치하러 가기' : '갚으러 가기')} →</a></div>`).join('')}</div>`;
+      + `<span class="amber">${tr('밀림')}</span><a href="${swapHref(l.request_id, l.joined ? 'install' : 'owe')}" class="lime">${tr(l.joined ? '설치하러 가기' : '갚으러 가기')} →</a></div>`).join('')}</div>${phoneLine()}`;
     const lateBox = () => (lateL.length
       ? `<div class="as-late"><b class="amber">${tr(r && r.paused ? '모집이 잠깐 멈췄어요' : '갚을 차례가 밀렸어요')}</b><span>${tr(r && r.paused ? '설치하면 바로 다시 열려요' : '설치하면 바로 풀려요')}</span>${lateRows()}</div>` : '');
     // 안드메이트 밖 테스터와 합쳐 12명을 채워 먼저 출시 신청한 앱 주인용(2026-12-09). 두 번 눌러야 적히고, 모집이 닫혀 09 심사 결과로 간다.
@@ -4617,7 +4636,7 @@
           + li(1, extA(playStore(pkg), '플레이 스토어에서 받기', 'btn sm'))
           // 테스터가 된 뒤 스토어에 바로 안 뜰 수 있다(2026-12-09 사용자 '시간이 좀 걸릴 수 있다는 걸 표기해 줘')
           + li(2, tt(tr('‘설치’ 누르기'), tr('스토어에 뜨기까지 몇 분~몇 시간 걸릴 수 있어요')))
-          + liWait(3, tr('설치 확인'), tr('안드메이트 폰 앱을 열면 바로 확인돼요 · 안 열어도 몇 시간 안에 저절로 돼요'), getApp('btn2 sm ot-get'))
+          + liWait(3, tr('설치 확인'), tr(phoneApp ? '안드메이트 폰 앱을 열면 바로 확인돼요 · 안 열어도 몇 시간 안에 저절로 돼요' : '폰 앱에 로그인해야 확인돼요 · 확인돼야 14일과 갚기가 세져요'), getApp('btn2 sm ot-get'))
           + '</ol>'
           + `<p class="hint ot-hint">${tr('스토어에서 안 보이면')} ${extA(playTest(pkg), '테스트 페이지', 'tlink')} · ${extA(GROUP_PAGE, '그룹 가입', 'tlink')}</p>`
           + quitRow(null, true), `<span class="mono">${days}/14</span> · ${tr('{d} 끝', { d: mdDot(endOf(M)) })}`];
@@ -4733,7 +4752,7 @@
       const [body0, nowSum0] = stepBody(cur);
       // 갚을 시계(2026-12-10): 이 앱 주인이 내 앱을 설치해서 내가 갚을 차례면, 설치하기 전까지 남은 때를 보인다
       const due = !out && J && J.due_at && cur <= 4 ? { due_at: J.due_at, late: J.due_late } : null;
-      const body = body0 + (due ? dueHint(due) : '');
+      const body = body0 + (due ? dueHint(due) + (cur < 4 ? phoneLine() : '') : ''); // 04 설치 단계는 설치 확인 칸이 같은 말을 한다
       const nowSum = due && cur === 1 ? `${tr('갚을 차례')} · ${dueBit(due)}` : nowSum0;
       // 지금 단계를 맨 위에, 남은 단계 다음, 끝난 단계는 맨 아래로(위에 쌓이면 지금 할 일이 아래로 밀렸다, 2026-12-09)
       $('#ot-rail').innerHTML = `<section class="panel rg-step now rise" style="animation-delay:.05s" aria-label="${esc(tr(STEP[cur]))}">`
@@ -5554,7 +5573,9 @@
         if (event === 'SIGNED_OUT' && PROTECTED.includes(page)) location.replace('./');
       });
       if (user) {
+        const phoneP = hasPhone();
         try { me = await api.profile(); } catch (err) { console.warn('profiles 표를 읽지 못했어요', err); }
+        phoneApp = await phoneP;
         markOperator();
         // 화면 언어가 서버에 적힌 것과 다르면 바로 적는다(알림·오류 문구가 이 언어로 온다). 실패해도 화면은 그대로 쓴다.
         if (me && window.AM_LANG && me.lang !== window.AM_LANG) {
