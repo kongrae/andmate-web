@@ -625,13 +625,6 @@ h1, h2, p { margin: 0; }
 .gv-g { display: inline-flex; align-items: flex-end; gap: 8px; }
 .gv b { font-size: 18px; line-height: 18px; font-weight: 700; color: var(--text); margin-left: 2px; }
 .gv.zero b { color: var(--muted); }
-.gv-late { white-space: nowrap; } /* 늦게 갚음(2026-12-12): 둘째 줄 앞에 주황, 있을 때만 */
-/* 갚은 비율(2026-12-12): 첫 줄 오른쪽에 큰 % + 이름표 + 작은 n/of. 갚아야 하는 사람이 있을 때만 */
-.gv-back { display: inline-flex; align-items: flex-end; gap: 6px; white-space: nowrap; }
-.gv-of { font-size: 12px; color: var(--dim); }
-.gv-sub { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px 12px; } /* 둘째 줄: 늦게 갚음 · 최근 접속 */
-.kv-span > .label { flex: none; } /* 앱 상세 약속 기록: 줄이 길어도 '{주인}님 약속 기록'은 한 줄 */
-.gv-seen { white-space: nowrap; } /* 앱 주인 최근 접속(2026-12-11 개선점 9번): 둘째 줄(2026-12-12부터, 전에는 신호 막대 줄 오른쪽 끝) */
 /* 배지(2026-12-11 개선점 4번): 출시 진행 출시 뒤 판. 언어 고르기 · 그림 · 복사 셋 */
 .bdg { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line-soft); }
 .bdg-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -645,9 +638,6 @@ h1, h2, p { margin: 0; }
 .tsig i:nth-child(3) { height: 14px; }
 .tsig i:nth-child(4) { height: 18px; }
 .tsig i.on { background: var(--text); }
-.kv-gv { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 4px 16px; text-align: right; min-width: 0; }
-.kv-gv .gv { margin-top: 0; }
-.kv-rec { font-size: 14px; color: var(--text-2); }
 /* 모집 중인 앱 맞품앗이 약속 줄(2026-12-11): 내가 설치 → 2일 → 주인도 내 앱 설치 */
 .pledge { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px; margin-top: 22px; font-size: 14px; line-height: 20px; color: var(--muted); }
 .pl-t { color: var(--text); font-weight: 700; }
@@ -659,6 +649,32 @@ h1, h2, p { margin: 0; }
 .pl-ar::after { content: ''; position: absolute; right: 0; top: calc(50% - 4px); border-left: 6px solid var(--line-strong); border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
 .pl-ar .pl-d { position: relative; padding: 0 6px; background: var(--bg); font-size: 13px; color: var(--text); } /* 한글이 섞여 고정폭 글꼴은 안 씀 */
 .pledge .qi { width: 20px; height: 20px; font-size: 11px; }
+/* 앱 주인 약속 기록 숫자 칸(2026-12-12 사용자 '위아래로 못생기게 · 눈에 잘 들어오면서 깔끔하게'): 칸마다 위 이름표 · 아래 숫자.
+   칸 사이는 가는 세로줄, 위아래로 가는 줄을 둘러 한 띠로 보인다. 숫자는 흰색, 0·없음은 흐리게, 늦게 갚음이 있으면 그 칸만 주황 */
+.ost { display: grid; grid-template-columns: 1.2fr 1.1fr 0.75fr; margin-top: 16px; padding: 12px 0; border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); }
+.ost-c { min-width: 0; padding: 0 10px; border-left: 1px solid var(--line-soft); }
+.ost-c:first-child { padding-left: 0; border-left: 0; }
+.ost-c:last-child { padding-right: 0; }
+.ost.ost5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } /* 앱 상세 약속 기록 다섯 칸 */
+.ost-l { display: block; font-size: 12px; line-height: 16px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ost-v { display: flex; align-items: flex-end; gap: 6px; margin-top: 6px; height: 20px; white-space: nowrap; }
+.ost-v b { font-size: 20px; line-height: 20px; font-weight: 700; color: var(--text); }
+.ost-v .tsig { height: 16px; }
+.ost-of { font-size: 12px; line-height: 14px; color: var(--dim); }
+.ost-c.ost-none b { color: var(--faint); }
+.ost-c.ost-warn .ost-l, .ost-c.ost-warn b { color: var(--amber); }
+/* 모집 중인 앱 카드(2026-12-12): 머리는 한 줄, 자리 막대부터는 카드 아래에 붙여 옆 카드와 줄이 맞는다 */
+.cards .panel.ac { display: flex; flex-direction: column; }
+.ac-meta { font-size: 13px; line-height: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ac-seat { margin-top: auto; padding-top: 14px; }
+.ac-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 14px; }
+.cards .ac-foot .pick { margin-top: 0; }
+.ac-fr { font-size: 13px; line-height: 20px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* 앱 상세 약속 기록: 이름표 줄(오른쪽 최근 접속) 아래에 숫자 칸 다섯. 좁으면 셋 · 둘로 */
+.kv.ost-rec { display: block; padding: 14px 0 4px; }
+.ost-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.ost-seen { font-size: 13px; color: var(--dim); white-space: nowrap; }
+.ost-rec .ost { margin-top: 10px; border-bottom: 0; }
 .card-intro { margin: 12px 0 0; min-height: 20px; font-size: 14px; line-height: 20px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cards .panel.newapp { display: flex; flex-direction: column; justify-content: center; border-style: dashed; border-color: var(--line-strong); background: transparent; }
 .newapp .tile { border-style: dashed; color: var(--lime); font-size: 24px; font-weight: 500; }
@@ -712,6 +728,8 @@ h1, h2, p { margin: 0; }
   .ptr .ml { display: inline; margin-right: 8px; font-size: 13px; font-weight: 500; color: var(--muted); }
   .ptr .d14 { grid-template-columns: repeat(14, minmax(2px, 7px)); gap: 2px; } /* 좁은 폰에서 '6/14'가 판 밖으로 나가지 않게 막대가 줄어든다 */
   .cards { grid-template-columns: minmax(0, 1fr); }
+  .ost-rec .ost { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 14px; }
+  .ost-rec .ost-c:nth-child(4) { padding-left: 0; border-left: 0; }
   .h44 { font-size: 32px; line-height: 40px; }
 }
 @media (max-width: 380px) {
@@ -851,7 +869,6 @@ h1, h2, p { margin: 0; }
 .detail.info { margin-top: 16px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'main status'; grid-template-rows: auto; align-items: stretch; }
 .detail.info > #main > .panel { height: 100%; }
 .detail.info .astat .kv > span:last-child { flex-shrink: 0; text-align: right; } /* 모집 현황이 반 폭: 값은 한 줄, 이름이 줄바꿈 */
-.detail.info .astat .kv.kv-span > .kv-gv { flex-shrink: 1; } /* 약속 기록은 한 줄 전체: 길면 기록 셋이 다음 줄로(2026-12-12 갚은 비율) */
 #ot-head .ot-route div, #ut-head .ot-route div { width: 76px; }
 /* 막대 아래 여섯 단계 이름(2026-12-09): 끝난 건 ✓ · 지금은 라임 · 남은 건 흐리게 */
 #ot-head .ot-route span, #ut-head .ot-route span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--sans); font-size: 12px; letter-spacing: 0; }
@@ -1214,7 +1231,7 @@ a.oa-n:hover { text-decoration-color: var(--text-2); }
 .phone-strip .jstop.done .jnode { background: var(--text-2); border-color: var(--text-2); color: var(--bg); }
 .phone-strip .jstop.done b, .phone-strip .jstop.done .jsub { color: var(--muted); }
 .phone-strip .btn { width: 100%; }
-@media (min-width: 1081px) { .cards.four { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .cards.four { grid-template-columns: repeat(4, minmax(0, 1fr)); } } /* 2026-12-12 1081부터 → 1280부터: 카드 숫자 칸 셋이 잘리지 않게 */
 @media (max-width: 1080px) { .phone-strip { grid-template-columns: minmax(0, 1fr) auto; } .phone-strip .btn { grid-column: 1 / -1; } }
 @media (max-width: 760px) { .phone-strip .jtrack { grid-template-columns: minmax(0, 1fr); } .phone-strip .jstop b { margin-top: 5px; } .phone-strip { display: block; padding: 24px 22px; } .phone-strip .qr { margin-top: 16px; } .phone-strip .btn { margin-top: 20px; } }
 /* 앱 등록: 미리보기 판은 01 판 높이만큼, 테스터 막대는 바닥에 */
