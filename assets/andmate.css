@@ -1102,6 +1102,23 @@ details.g-st .g-body li::before { content: counter(gi); width: 24px; height: 24p
 .od-sp i.f { background: var(--text); }
 .od-sp i.t { background: var(--lime); }
 .od-ws { margin-top: 4px; font-size: 12px; line-height: 18px; color: var(--dim); }
+/* 규모(2026-12-12 사용자 '회원수, 모집 중인 앱 수 등 시각화'): 네 칸, 칸마다 지금 수 · 7일 전보다 · 30일 선(0부터 · 2px · 오늘 점 라임).
+   선 위에 올리면 세로 안내선과 그날 점, 아래 줄이 그날 날짜 · 수로 바뀐다. 이름표(.od-wl)와 큰 수(.od-wn)는 이번 주 칸 것 */
+.od-scale { margin-top: 16px; }
+.od-sg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line-soft); border-left: 1px solid var(--line-soft); }
+.od-sc { min-width: 0; padding: 16px 16px 12px; border-right: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); }
+.od-sr { margin-top: 2px; min-height: 18px; font-size: 12px; line-height: 18px; color: var(--dim); }
+.od-sr b { font-weight: 600; color: var(--text-2); }
+.od-ln { position: relative; height: 56px; margin-top: 12px; cursor: crosshair; touch-action: pan-y; }
+.od-ln svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.od-ln polyline { fill: none; stroke: var(--text-2); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.od-ln .od-l0 { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.od-gd { position: absolute; top: 0; bottom: 0; width: 1px; margin-left: -0.5px; background: var(--line-strong); pointer-events: none; }
+.od-dt { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; background: var(--text); box-shadow: 0 0 0 2px var(--bg); pointer-events: none; }
+.od-dt.t { background: var(--lime); }
+.od-la { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11px; line-height: 14px; color: var(--faint); }
+.oa-in { color: var(--muted); }
+.oa-in .mono { color: var(--text-2); }
 /* 최근 활동(2026-12-11 사용자 '○○ → A 테스터 이런 식의 약간의 시각화' → 같은 날 운영 현황 A로 칸을 맞춘 줄): 시각 | 그림 + 한 일 | 누가 | 무엇에 | 자세히.
    날마다 묶음 머리, 위에 묶음 고르기, 아래 더 보기. 문제(그만둠 · 설치 안 됨 · 안 보임 · 신고)만 주황 */
 .oa-head { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; }
@@ -1136,6 +1153,7 @@ a.oa-n:hover { text-decoration-color: var(--text-2); }
 .oa-more { margin-top: 18px; }
 @media (max-width: 1180px) {
   .od-two { grid-template-columns: minmax(0, 1fr); }
+  .od-sg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .oa-row { grid-template-columns: 52px 150px 110px minmax(0, 1fr); }
   .oa-d { grid-column: 2 / -1; }
 }

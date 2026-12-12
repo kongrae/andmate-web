@@ -26,6 +26,8 @@
 <!-- 운영 현황 A(2026-12-11 사용자 '화살표 말고 보기 좋은 표현 · 운영자에게 필요한 지표로' → 캔버스 opsfeed 'A로 만들어'): 맨 위는 손댈 일 네 칸,
      그 아래 출시까지 흐름(앱마다 가장 멀리 간 단계)과 이번 주 여섯 칸. 숫자는 ops_overview()의 dash -->
 <section class="panel od-todo" aria-label="지금 챙길 것"><div class="od-cs" id="ops-todo"></div><div class="od-pick" id="ops-pick" hidden></div></section>
+<!-- 규모(2026-12-12 사용자 '회원수, 모집 중인 앱 수 등 시각화'): 최근 30일 날마다 수(검토 계정 뺌), 서버 ops_overview()의 dash.scale -->
+<section class="panel od-p od-scale" id="ops-scale-p" aria-labelledby="ops-scale-h" hidden><div class="od-ph"><h2 class="ptitle" id="ops-scale-h">규모</h2><span class="od-sub mono" id="ops-scale-d"></span></div><div class="od-sg" id="ops-scale"></div></section>
 <div class="od-two">
 <section class="panel od-p" aria-labelledby="ops-fun-h"><div class="od-ph"><h2 class="ptitle" id="ops-fun-h">출시까지 흐름</h2><span class="od-sub">앱 · 지금까지</span></div><div id="ops-fun"></div></section>
 <section class="panel od-p" aria-labelledby="ops-week-h"><div class="od-ph"><h2 class="ptitle" id="ops-week-h">이번 주</h2><span class="od-sub mono" id="ops-week-d"></span></div><div class="od-wg" id="ops-week"></div></section>

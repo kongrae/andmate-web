@@ -5346,7 +5346,76 @@
         + cell('갚을 차례', w.owes, '건', w.owes_late ? `<span class="amber">밀림 ${w.owes_late}</span>` : '밀림 없음', null, '지금 갚을 차례가 있는 사람 대 사람')
         + cell('빈 자리', w.empty, '', `12명까지 ${w.to12}명 더`, null, '모집 중인 앱의 남은 자리')
         + cell('폰 앱 쓰는 사람', w.phone, '명', `가입 ${T.users}명 중`, null, '');
+      drawScale(d.scale);
     };
+    // ---- 규모(2026-12-12 사용자 '회원수, 모집 중인 앱 수 등 시각화'): 서버 dash.scale, 최근 30일 날마다 그날 밤 자정 기준 수 ----
+    // 칸마다 지금 수 · 7일 전보다 · 30일 선(0부터, 오늘 점은 라임). 선 위에 올리면 그날 날짜와 수
+    const OD_SCALE = [
+      ['users', '회원', '명', '구글 플레이 검토 계정은 빼고 셈'],
+      ['apps', '등록한 앱', '개', '앱 등록 수 · 지운 앱은 뺌'],
+      ['recruiting', '모집 중인 앱', '개', '모집을 시작하고 출시 신청 · 심사 결과 전'],
+      ['testers', '테스트 중인 사람', '명', '설치를 확인하고 테스터가 된 지 14일 안 · 그만두기 전'],
+    ];
+    let scale = null;
+    const scaleDay = (i) => new Date(new Date(`${scale.from}T00:00:00+09:00`).getTime() + i * 86400000);
+    const scaleNote = (v, unit) => {
+      const n = v[v.length - 1] - v[Math.max(0, v.length - 8)];
+      return n ? `7일 전보다 <b class="mono">${n > 0 ? '+' : ''}${n}</b>${unit}` : '7일 전과 같음';
+    };
+    const drawScale = (sc) => {
+      const box = $('#ops-scale-p');
+      if (!box) return;
+      box.hidden = !(sc && sc.users && sc.users.length);
+      if (box.hidden) return;
+      scale = sc;
+      const len = sc.users.length;
+      $('#ops-scale-d').textContent = `${mdDot(scaleDay(0))} ~ ${mdDot(scaleDay(len - 1))}`;
+      $('#ops-scale').innerHTML = OD_SCALE.map(([k, label, unit, tip]) => {
+        const v = (sc[k] || []).map(Number);
+        if (!v.length) return '';
+        const top = Math.max(1, ...v);
+        const y = (x) => 55 - (x / top) * 50; // 높이 56 안, 바닥선 55
+        const pts = v.map((x, i) => `${((i / (v.length - 1)) * 300).toFixed(1)},${y(x).toFixed(1)}`).join(' ');
+        const last = v[v.length - 1];
+        return `<div class="od-sc" data-k="${k}"><div class="od-wl" title="${tip}">${label}</div>`
+          + `<div class="od-wn"><span class="mono">${last}</span><small>${unit}</small></div>`
+          + `<div class="od-sr">${scaleNote(v, unit)}</div>`
+          + `<div class="od-ln" role="img" aria-label="${label} 최근 30일: ${v[0]}${unit}에서 ${last}${unit}">`
+          + `<svg viewBox="0 0 300 56" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="55.5" x2="300" y2="55.5" class="od-l0"/><polyline points="${pts}"/></svg>`
+          + `<i class="od-gd" hidden></i><i class="od-dt h" hidden></i><i class="od-dt t" style="left:100%;top:${((y(last) / 56) * 100).toFixed(1)}%"></i></div>`
+          + `<div class="od-la mono"><span>${mdDot(scaleDay(0))}</span><span>오늘</span></div></div>`;
+      }).join('');
+    };
+    const scaleAt = (ln, clientX) => {
+      const c = ln.closest('.od-sc');
+      const v = (scale[c.dataset.k] || []).map(Number);
+      const unit = OD_SCALE.find((x) => x[0] === c.dataset.k)[2];
+      const r = ln.getBoundingClientRect();
+      const i = Math.max(0, Math.min(v.length - 1, Math.round(((clientX - r.left) / r.width) * (v.length - 1))));
+      const left = `${((i / (v.length - 1)) * 100).toFixed(2)}%`;
+      const top = Math.max(1, ...v);
+      const gd = ln.querySelector('.od-gd');
+      const dt = ln.querySelector('.od-dt.h');
+      gd.hidden = false; dt.hidden = false;
+      gd.style.left = left;
+      dt.style.left = left;
+      dt.style.top = `${(((55 - (v[i] / top) * 50) / 56) * 100).toFixed(1)}%`;
+      c.querySelector('.od-sr').innerHTML = `<span class="mono">${i === v.length - 1 ? '오늘' : mdDot(scaleDay(i))}</span> · <b class="mono">${v[i]}</b>${unit}`;
+    };
+    const scaleOff = (ln) => {
+      const c = ln.closest('.od-sc');
+      ln.querySelector('.od-gd').hidden = true;
+      ln.querySelector('.od-dt.h').hidden = true;
+      const k = c.dataset.k;
+      c.querySelector('.od-sr').innerHTML = scaleNote((scale[k] || []).map(Number), OD_SCALE.find((x) => x[0] === k)[2]);
+    };
+    if ($('#ops-scale')) {
+      $('#ops-scale').addEventListener('pointermove', (e) => { const ln = e.target.closest('.od-ln'); if (ln && scale) scaleAt(ln, e.clientX); });
+      $('#ops-scale').addEventListener('pointerout', (e) => {
+        const ln = e.target.closest('.od-ln');
+        if (ln && scale && !ln.contains(e.relatedTarget)) scaleOff(ln);
+      });
+    }
     $('#ops-todo').addEventListener('click', (e) => {
       const b = e.target.closest('[data-pick]');
       if (b) { pick = pick === b.dataset.pick ? '' : b.dataset.pick; drawPick(); return; }
@@ -5447,13 +5516,19 @@
     let oaGroup = '';
     let acts = [];
     let oaMore = false;
+    // 날마다 유입(2026-12-12 사용자 '일마다 일수 우측에 괄호 열고 유입 인원 수'): 서버 ops_activity()의 days(한국 날짜 → 그날 가입, 검토 계정 뺌)
+    const oaDays = {};
+    const kstDay = (at) => new Date(new Date(at).getTime() + 9 * 3600000).toISOString().slice(0, 10);
     // 예시 모드: data.js의 opsActivity를 서버처럼 묶음 · 이어 보기로 자른다
     const demoActs = (g, before) => {
       const kinds = OA_GROUP[g];
       const list = (D.opsActivity || [])
         .filter((e) => (!kinds || kinds.includes(e.kind)) && (!before || e.at < before.at || (e.at === before.at && e.key < before.key)))
         .sort((a, b) => (a.at === b.at ? (a.key < b.key ? 1 : -1) : a.at < b.at ? 1 : -1));
-      return { items: list.slice(0, OA_PAGE), more: list.length > OA_PAGE };
+      const items = list.slice(0, OA_PAGE);
+      const days = {};
+      items.forEach((e) => { days[kstDay(e.at)] = (D.opsActivity || []).filter((x) => x.kind === 'signup' && kstDay(x.at) === kstDay(e.at)).length; });
+      return { items, more: list.length > OA_PAGE, days };
     };
     const getActs = (before) => (live ? api.opsActivity(oaGroup, before, OA_PAGE) : Promise.resolve(demoActs(oaGroup, before)));
     const oaRow = (e) => {
@@ -5487,7 +5562,9 @@
         if (d.toDateString() !== day) {
           day = d.toDateString();
           const name = sameDay(d, now) ? '오늘' : sameDay(d, yest) ? '어제' : '';
-          html += `<div class="oa-day">${name ? `<b>${name}</b>` : ''}<span class="mono">${mdDot(d)}</span><span>${WEEK[d.getDay()]}</span></div>`;
+          const inN = oaDays[kstDay(e.at)];
+          html += `<div class="oa-day">${name ? `<b>${name}</b>` : ''}<span class="mono">${mdDot(d)}</span><span>${WEEK[d.getDay()]}</span>`
+            + `${inN == null ? '' : `<span class="oa-in" title="그날 가입한 사람 · 구글 플레이 검토 계정은 빼고 셈">(유입 <span class="mono">${inN}</span>명)</span>`}</div>`;
         }
         html += oaRow(e);
       });
@@ -5503,6 +5580,7 @@
         if (!acts.length) $('#ops-recent').innerHTML = '<p class="dim" style="padding:18px 0 6px;font-size:14px">불러오지 못했어요 · 잠시 뒤 다시 열어 주세요</p>';
         return;
       }
+      Object.assign(oaDays, page.days || {});
       if (g !== oaGroup) return; // 그사이 다른 묶음을 골랐다
       if (fresh || !page.items.length || acts.length <= page.items.length) {
         acts = page.items;
@@ -5533,6 +5611,7 @@
       btn.disabled = true;
       try {
         const page = await getActs(acts[acts.length - 1]);
+        Object.assign(oaDays, page.days || {});
         if (g === oaGroup) {
           const keys = new Set(acts.map((e) => e.key));
           acts = acts.concat(page.items.filter((e) => !keys.has(e.key)));
