@@ -155,6 +155,7 @@ window.ANDMATE = {
   launched: [
     { app: '걸음 수 일기', package_name: 'kr.sample.steps', icon_path: null, intro: '하루 걸음 수를 한 줄 일기와 함께 남겨요.', launched_at: '2026-12-10T15:00:00+09:00', testers: 14 },
     { app: '분리수거 알림', package_name: 'kr.sample.recycle', icon_path: null, intro: '동네 분리수거 요일을 전날 저녁에 알려 줘요.', launched_at: '2026-12-06T11:00:00+09:00', testers: 12 },
+    { app: '주차 위치 메모', package_name: 'kr.sample.parking', icon_path: null, intro: '어디에 주차했는지 사진 한 장으로 남겨요.', launched_at: '2026-12-02T10:00:00+09:00', testers: 13 },
   ],
   browse: [
     { request_id: 's1', app: '알람 메모', gave: 4, seen: 0, owner: '바다', seats: 15, keep_open: false, started_at: '2026-11-29T10:00:00+09:00', testers: 1, intro: '알람마다 메모를 붙여 두고, 울릴 때 같이 보여 주는 앱이에요.' },

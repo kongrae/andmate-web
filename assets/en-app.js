@@ -1200,6 +1200,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '출시한 앱': 'Launched apps',
   '{d} 출시': 'Launched {d}',
   '안드메이트 테스터': 'AndMate testers',
+  '안드메이트로 출시한 앱 <span class="mono">{n}</span>개': 'Apps launched with AndMate <span class="mono">{n}</span>',
   '플레이 스토어에서 보기': 'View on Google Play',
   '출시하면 여기에 떠요': 'Launch it and it shows up here',
   '아직 없어요 · 첫 출시가 여기에 떠요': 'None yet · The first launch will show up here',

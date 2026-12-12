@@ -272,6 +272,15 @@ h1, h2, p { margin: 0; }
 .deal-m { margin-top: 7px; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--text-2); white-space: nowrap; }
 .deal-m.lime { color: var(--lime); }
 .deal-rail .end b { color: var(--text-2); }
+/* 흐름 끝 '안드메이트로 출시한 앱 n개 →'(2026-12-12, 3개부터만): 작은 아이콘 겹침 + 한 줄, 누르면 출시한 앱 쪽 */
+.deal-proof { display: flex; align-items: center; gap: 14px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 15px; line-height: 22px; font-weight: 600; color: var(--text-2); }
+.deal-proof[hidden] { display: none; }
+.dp-tiles { display: inline-flex; flex: none; }
+.dp-tiles .tile { width: 28px; height: 28px; border-radius: 8px; font-size: 13px; box-shadow: 0 0 0 2px #15181C; }
+.dp-tiles .tile + .tile { margin-left: -6px; }
+.dp-t { min-width: 0; }
+.dp-go { margin-left: auto; color: var(--lime); }
+.deal-proof:hover .dp-t { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 /* 시작하기 · 처음부터 출시까지 노선도와 '그룹 한 번이면 다 열림' 그림 (2026-12-03 캔버스 '웹 · 그룹 한 번 = 모든 앱' D) */
 .jtrack { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .jstop { position: relative; padding-right: 18px; }

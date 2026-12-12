@@ -832,21 +832,37 @@
     p.innerHTML = `<span class="sq" aria-hidden="true"></span>${tr(want ? '로그인하면 열려던 화면으로 바로 가요' : '로그인하면 볼 수 있는 화면이에요')}`;
     go.parentElement.after(p);
   }
+  // 메인 흐름 판 끝 '안드메이트로 출시한 앱 n개 →'(2026-12-12): 상단 메뉴로 올리면 처음 온 사람이 카드 한두 장을 보게 돼서,
+  // 3개부터만 아이콘 넷까지와 함께 보인다. 그 전에는 바닥 링크 '출시한 앱'만
+  const LAUNCHED_MIN = 3;
+  function showLaunchedProof(list) {
+    const a = $('#deal-proof');
+    if (!a || !list || list.length < LAUNCHED_MIN) return;
+    a.innerHTML = `<span class="dp-tiles" aria-hidden="true">${list.slice(0, 4).map((l) => `<span class="tile" translate="no">${tileOf(l.app, l.icon_path)}</span>`).join('')}</span>`
+      + `<span class="dp-t">${tr('안드메이트로 출시한 앱 <span class="mono">{n}</span>개', { n: list.length })}</span><span class="dp-go" aria-hidden="true">→</span>`;
+    a.hidden = false;
+  }
   async function initStart() {
     let recruiting = D.recruiting;
     // 2026-12-07 메인 분석 1번: 모집 중인 앱 주인이 한 명뿐이면(운영자 앱만) 'OOO님 앱' 목록이 '혼자 하는 빈 서비스'로 읽혀서,
     // 그동안은 지금 테스트 중인 사람 수와 폰 앱 줄을 보여 준다. 예시 화면은 ?demo=solo로 본다
-    let pulse = live ? null : (new URLSearchParams(location.search).get('demo') === 'solo' ? { testing: 12, owners: 1 } : { testing: 12, owners: 3 });
+    const solo = new URLSearchParams(location.search).get('demo') === 'solo';
+    let pulse = live ? null : (solo ? { testing: 12, owners: 1 } : { testing: 12, owners: 3 });
+    // 안드메이트로 출시한 앱(2026-12-12 사용자 '네, 만들어'): 흐름 판 끝 증거 한 줄. 예시 ?demo=solo는 하나뿐이라 안 보인다
+    let launched = live ? [] : (solo ? (D.launched || []).slice(0, 1) : D.launched || []);
     const mineLoad = loadMine();
     if (live) {
       // 둘러보기와 같은 목록(모자란 순)에서 넷
-      const [rows, p] = await Promise.all([
+      const [rows, p, ls] = await Promise.all([
         api.browse().catch((err) => { console.warn('모집 중인 앱을 불러오지 못했어요', err); return []; }),
         api.pulse().catch((err) => { console.warn('지금 숫자를 불러오지 못했어요', err); return null; }),
+        api.launched().catch((err) => { console.warn('출시한 앱을 불러오지 못했어요', err); return []; }),
       ]);
       recruiting = (rows || []).slice(0, 4).map((b) => ({ request_id: b.request_id, name: b.app, owner: b.owner, testers: b.testers, seats: b.seats }));
       pulse = p;
+      launched = ls || [];
     }
+    showLaunchedProof(launched);
     const heroGo = document.querySelector('.hero [data-action="signin"]');
     if (heroGo && signedIn()) { heroGo.removeAttribute('data-action'); heroGo.firstChild.textContent = tr('오늘 할 일 보기'); } // 로그인했으면 시작 버튼 대신
     await mineLoad;
