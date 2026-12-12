@@ -1451,6 +1451,8 @@
       + `<div class="start-wait"><div class="start-wait-head"><span class="label">${tr(cur === 1 ? '가입하면 열리는 앱' : '기다리는 동안 먼저 테스트해 주기')}</span><a href="browse" class="tlink" style="font-weight:600">${tr('모집 중인 앱')} →</a></div>`
       + `<div style="margin-top:6px">${list}</div></div>`
       + `<div class="st-qr">${qrBox(tr('테스트는 폰 앱에서'), '', tr('폰 카메라로 비춰 받아요'))}</div>`;
+    const now = $('#st-rail .rg-step.now');
+    if (now) pointAt(now.querySelector('.rg-next, a.btn'), `st:${cur}`);
   }
 
   // 예시 모드에서 맨 위 판 상태를 바꿔 보기: my-apps.html?demo=passed · launched · empty
@@ -2590,6 +2592,26 @@
   const CONSOLE = 'https://play.google.com/console';
   const pinOf = (x) => (x ? `<span class="pin mono">${x}</span>` : '');
   const extA = (href, label, cls, open) => `<a href="${href}" target="_blank" rel="noopener" class="${cls}"${open ? ` data-open="${open}"` : ''}>${tr(label)}<span aria-hidden="true"> ↗</span></a>`;
+  // 한 번 짚기(2026-12-12 사용자 'C+E로 만들어', 폰 pointRing과 같게): 다음 누를 곳 둘레를 라임 선이 0.8초씩 두 번 짚고 멈춘다.
+  // 같은 열쇠는 이 탭에서 한 번(화면을 다시 그려도 다시 안 움직임). 판이 올라오는 움직임(.rise)이 끝난 뒤, 탭이 보일 때만.
+  // 애니메이션 줄이기면 안 한다. 단추는 모서리를 잘라 내서(clip-path) 둘레 선을 몸 위 따로 놓인 칸(.pt-ring)으로 그린다
+  function pointAt(el, key) {
+    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const k = `am_pt:${key}`;
+    if (sessionStorage.getItem(k)) return;
+    setTimeout(() => {
+      if (!el.isConnected || document.hidden || $('.dim-bg')) return;
+      const r = el.getBoundingClientRect();
+      if (!r.width) return;
+      sessionStorage.setItem(k, '1');
+      const d = document.createElement('div');
+      d.className = 'pt-ring';
+      d.setAttribute('aria-hidden', 'true');
+      Object.assign(d.style, { left: `${r.left + scrollX - 7}px`, top: `${r.top + scrollY - 7}px`, width: `${r.width + 14}px`, height: `${r.height + 14}px` });
+      document.body.appendChild(d);
+      setTimeout(() => d.remove(), 1700);
+    }, 750);
+  }
   const picHead = (label, linkHtml) => `<div class="rg-pic-h"><span class="label">${label}</span>${linkHtml || ''}</div>`;
   const pathHtml = (parts) => `<div class="path as-path">${parts.map((p, i) => (i ? '<i aria-hidden="true">›</i>' : '') + `<span${i === parts.length - 1 ? ' class="last"' : ''}>${tr(p)}</span>`).join('')}</div>`;
   const pcBarOf = (name) => `<div class="pc-bar"><span class="pc-dot"></span>Play Console<span class="pc-app"><span class="pc-ic"></span><span translate="no">${esc(name)}</span></span></div>`;
@@ -4343,6 +4365,38 @@
       });
     }
     // 참여 취소 창(2026-12-11 '이 앱은 안 할래요'): 설치 전 참여만. 기록 없이 자리를 돌려준다. 갚으러 간 참여면 갚을 차례와 마감은 그대로
+    // 돌아오면 묻기(2026-12-12 사용자 'C+E로 만들어', 캔버스 nextstep E · 폰 BecomeAskSheet와 같게): 테스터 되기 단계에서
+    // 테스트 페이지를 열고(trip 1) 이 탭을 떠났다가(2) 돌아오면 '테스터 되기를 눌렀나요?'를 바로 묻는다.
+    // '네, 눌렀어요'는 체크와 같고(다음 단계 설치가 펼쳐지고 플레이 스토어 단추를 짚는다), '아직이요 · 다시 열기'는 테스트 페이지를 다시 연다
+    let trip = 0;
+    function openBecomeAsk() {
+      const M = J && J.mine;
+      if (!M || M.became_tester_at || M.state === 'quit' || $('.dim-bg')) return;
+      const pkg = (J && J.package_name) || '';
+      const bg = document.createElement('div');
+      bg.className = 'dim-bg';
+      bg.innerHTML = '<section class="panel dialog" role="dialog" aria-modal="true" aria-labelledby="ba-title">'
+        + `<h2 id="ba-title" style="font-size:28px;line-height:38px;font-weight:800;letter-spacing:-0.03em">${tr('‘테스터 되기’를 눌렀나요?')}</h2>`
+        + `<p class="hint" style="margin-top:8px">${tr('테스트 페이지에서 눌렀으면 다음은 설치예요')}</p>`
+        + `<div class="pc ba-pic" aria-hidden="true"><span class="pc-btn fill hl">${tr('테스터 되기')}</span><span>${tr('이 단추요')}</span></div>`
+        + '<div class="ba-act">'
+        + `<button type="button" class="btn" data-ba="yes">${tr('네, 눌렀어요')}<span aria-hidden="true">✓</span></button>`
+        + `<a href="${playTest(pkg)}" target="_blank" rel="noopener" class="btn2" data-ba="again">${tr('아직이요 · 다시 열기')}<span aria-hidden="true"> ↗</span></a>`
+        + '</div></section>';
+      document.body.appendChild(bg);
+      bg.querySelector('[data-ba="yes"]').focus();
+      const close = () => { bg.remove(); document.removeEventListener('keydown', onKey); };
+      const onKey = (e) => { if (e.key === 'Escape') close(); };
+      document.addEventListener('keydown', onKey);
+      bg.addEventListener('click', (e) => {
+        if (e.target === bg) { close(); return; }
+        const b = e.target.closest('[data-ba]');
+        if (!b) return;
+        if (b.dataset.ba === 'again') { trip = 1; close(); return; } // 링크는 그대로 새 탭에서 열린다
+        close();
+        act('became');
+      });
+    }
     function openCancel() {
       const M = J && J.mine;
       if (!M || M.state !== 'todo' || $('.dim-bg')) return;
@@ -4549,7 +4603,7 @@
       }
       if (cur === 3) {
         return ['<ol class="rg-ol">'
-          + li(1, extA(playTest(pkg), '테스트 페이지 열기', 'btn sm')
+          + li(1, extA(playTest(pkg), '테스트 페이지 열기', 'btn sm', 'test')
             + `<div class="s">${tr('플레이 스토어에 쓰는 계정으로 열어야 해요')}${email ? ` · <span class="mono" translate="no">${esc(email)}</span>` : ''}</div>`)
           + li(2, tt(tr('‘테스터 되기’ 누르기')))
           + li(3, `<label class="check"><input type="checkbox" data-do="became">${tr('테스터 되기를 했어요')}</label>`)
@@ -4688,6 +4742,9 @@
         + nextOwe(cur)
         + grp(cur + 1, 6, true) + grp(1, cur - 1, false);
       $('#ot-pic').innerHTML = picHtml(cur);
+      // 한 번 짚기(2026-12-12): 지금 단계의 첫 단추(참여하기 · 그룹 페이지 · 테스트 페이지 · 플레이 스토어)를 단계마다 한 번
+      const nowBody = $('#ot-rail .rg-step.now .rg-body');
+      if (nowBody && A) pointAt(nowBody.querySelector('.rg-next, a.btn'), `ot:${A.request_id}:${cur}`);
     }
     const browseBtn = '<a href="browse" class="btn2">모집 중인 앱 보기<span aria-hidden="true">→</span></a>';
     // 참여 흐름이 아닐 때 모집 현황 옆 판: [html, 할 차례인지]
@@ -4817,6 +4874,8 @@
     }
     // 누르는 곳은 내 차례(왼쪽 할 일 · 오른쪽 그림 머리 링크)와 옆 판에 있다
     $('main').addEventListener('click', (e) => {
+      // 테스터 되기 단계에서 테스트 페이지를 열면 돌아왔을 때 묻는다(링크는 그대로 새 탭에서 열린다)
+      if (e.target.closest('a[href^="https://play.google.com/apps/testing/"]') && flowAt() === 3) trip = 1;
       // 그룹 페이지를 열면 '그룹 가입'을 눌렀어요 체크를 푼다(링크는 그대로 새 탭에서 열린다)
       if (e.target.closest('a[data-open="group"]')) {
         sessionStorage.setItem(GROUP_OPENED, '1');
@@ -4843,6 +4902,15 @@
       const c = e.target.closest('input[type="checkbox"][data-do]');
       if (c && c.checked) act(c.dataset.do, c);
     });
+    const leftPage = () => { if (trip === 1) trip = 2; };
+    const backPage = () => {
+      if (document.hidden || trip !== 2) return;
+      trip = 0;
+      if (flowAt() === 3) openBecomeAsk();
+    };
+    document.addEventListener('visibilitychange', () => (document.hidden ? leftPage() : backPage()));
+    window.addEventListener('blur', leftPage);
+    window.addEventListener('focus', backPage);
     $('main').addEventListener('input', (e) => {
       if (e.target.id !== 'cmt') return;
       const b = $('main button[data-do="comment"]');

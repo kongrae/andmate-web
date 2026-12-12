@@ -190,6 +190,13 @@ h1, h2, p { margin: 0; }
 @keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 .wipe { animation: wipe 1s cubic-bezier(.4, 0, .2, 1) both; }
 @media (prefers-reduced-motion: reduce) { .rise, .blink, .wipe { animation: none; } }
+/* 한 번 짚기(2026-12-12 사용자 'C+E로 만들어', 폰 pointRing과 같은 모양): 다음 누를 곳 둘레를 라임 선이 0.8초씩 두 번 짚고 멈춘다.
+   계속 깜빡이지 않고 빛 번짐 없이 선만. 단추는 모서리를 잘라 내서(clip-path) 둘레 선을 단추 밖 따로 놓인 칸으로 그린다(JS pointAt) */
+.pt-ring { position: absolute; z-index: 30; pointer-events: none; border: 2px solid var(--lime); animation: pt-in 1.6s linear both; }
+.pt-ring::before { content: ''; position: absolute; inset: -2px; border: 1px solid rgba(212, 245, 90, .42); animation: pt-out .8s linear 2 both; }
+@keyframes pt-in { 0% { opacity: 1; } 45% { opacity: .55; } 50% { opacity: 1; } 90% { opacity: .55; } 100% { opacity: 0; } }
+@keyframes pt-out { from { inset: -2px; opacity: 1; } to { inset: -10px; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pt-ring { display: none; } }
 
 /* 실제 로그인일 때 머리 밑 한 줄 */
 .devnote { border-bottom: 1px solid var(--line-soft); background: rgba(212, 245, 90, .06); }
@@ -666,6 +673,12 @@ h1, h2, p { margin: 0; }
 .dialog ul { margin: 18px 0 0; padding: 0; list-style: none; }
 .dialog li { padding: 13px 0; border-top: 1px solid var(--line-soft); font-size: 15px; line-height: 23px; color: var(--text-2); }
 .dialog li b { color: var(--text); }
+/* 테스트 페이지에서 돌아오면 묻기(2026-12-12, 폰 BecomeAskSheet와 같게): 누를 단추 그림 한 줄 */
+.ba-pic { margin-top: 18px; padding: 16px 20px; display: flex; align-items: center; gap: 16px; }
+.ba-pic .pc-btn { margin-left: 4px; }
+.ba-pic > span:last-child { color: #5A6069; }
+.ba-act { margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 560px) { .ba-act { grid-template-columns: 1fr; } }
 /* 설치가 안 돼요 창의 이유 셋(네모 고르기, 2026-12-10) */
 .cant-why { margin-top: 18px; display: grid; gap: 14px; }
 
