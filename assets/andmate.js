@@ -828,7 +828,8 @@
       + `<div class="ac-seat">${seatBar(b.seats, b.testers, { lime })}</div>`
       + '<div style="margin-top:10px;display:flex;justify-content:space-between;align-items:baseline">'
       + `<span class="mono" style="font-size:14px"><span style="color:${color}">${b.testers}</span><span class="dim">/${b.seats}</span></span>`
-      + `<b style="font-size:14px;color:${color}">${left > 0 ? tr('{n}자리 남음', { n: left }) : tr('다 찼어요')}</b></div>`
+      // 참여한 앱은 모집이 멈춰도 목록에 남는다(2026-12-12 '셋 다 고쳐', public_browse): 자리 대신 '잠깐 멈춤'
+      + `<b style="font-size:14px;color:${b.paused ? 'var(--muted)' : color}">${b.paused ? tr('잠깐 멈춤') : left > 0 ? tr('{n}자리 남음', { n: left }) : tr('다 찼어요')}</b></div>`
       + `<div class="ac-foot"><span class="pick">${tr(mine ? '출시 진행 보기 →' : '자세히 보기 →')}</span>${foot ? `<span class="ac-fr">${foot}</span>` : ''}</div></a>`;
   }
   // 업데이트 테스트 카드(모집 중인 앱 아래 묶음, 2026-12-09): 앱 · 버전 · 자리 · 3일
@@ -885,7 +886,8 @@
         api.pulse().catch((err) => { console.warn('지금 숫자를 불러오지 못했어요', err); return null; }),
         api.launched().catch((err) => { console.warn('출시한 앱을 불러오지 못했어요', err); return []; }),
       ]);
-      recruiting = (rows || []).slice(0, 4).map((b) => ({ request_id: b.request_id, name: b.app, owner: b.owner, testers: b.testers, seats: b.seats }));
+      // 내가 참여해서 남은 앱(멈춤 · 다 참)은 메인 넷에서 뺀다(2026-12-12 public_browse가 참여한 앱을 남겨서)
+      recruiting = (rows || []).filter((b) => !(b.joined && (b.paused || (!b.keep_open && b.testers >= b.seats)))).slice(0, 4).map((b) => ({ request_id: b.request_id, name: b.app, owner: b.owner, testers: b.testers, seats: b.seats }));
       pulse = p;
       launched = ls || [];
     }
@@ -3914,6 +3916,8 @@
     const shared = new URLSearchParams(location.search).get('app');
     if (shared) { location.replace(`app?r=${encodeURIComponent(shared)}`); return; }
     let rows = D.browse;
+    // 예시 ?demo=paused: 참여한 앱(식물 물주기)의 주인 모집이 멈춤 → 카드에 '잠깐 멈춤'(2026-12-12)
+    if (!live && new URLSearchParams(location.search).get('demo') === 'paused') rows = rows.map((b) => (b.joined ? { ...b, paused: true } : b));
     const mineLoad = loadMine();
     // 업데이트 테스트(2026-12-09): 출시한 앱의 새 버전을 3일 써 보기. 따로 읽어 아래 묶음에(없으면 숨김)
     const utLoad = live ? api.updates().catch((err) => { console.warn('업데이트 테스트를 불러오지 못했어요', err); return []; }) : Promise.resolve(D.updates || []);
@@ -5311,7 +5315,8 @@
       box.innerHTML = list.map((w) => {
         const href = pick === 'paused' && w.request_id ? appLink(w.request_id) : '';
         const nm = href ? `<a class="oa-n" href="${href}" translate="no">${esc(w.name)}</a>` : `<b class="oa-n" translate="no">${esc(w.name)}</b>`;
-        const why = pick === 'paused' ? '갚기 2일 넘김' : w.page ? '테스트 페이지 확인 전' : '갚은 뒤 시작';
+        // 모집 멈춤 까닭(2026-12-12 '셋 다 고쳐'): late 2일 넘김 · cap 안 갚은 사람 n명(옛 서버는 why 없음 = 2일 넘김)
+        const why = pick === 'paused' ? (w.why === 'cap' ? `안 갚은 사람 ${w.unpaid || 3}명` : '갚기 2일 넘김') : w.page ? '테스트 페이지 확인 전' : '갚은 뒤 시작';
         return `<div class="od-pr"><span class="oa-to"><span class="oa-tile" aria-hidden="true">${tileOf(w.name, w.icon)}</span>${nm}</span>`
           + `<span class="od-pw" translate="no">${esc(w.owner)}</span><span class="${pick === 'paused' ? 'amber' : 'muted'}">${why}</span>`
           + `<span class="dim">${w.since ? ago(w.since, now) : ''}</span></div>`;
@@ -5326,7 +5331,7 @@
       $('#ops-todo').innerHTML = `<div class="od-c${t.asks > 0 ? ' hot' : ''}"><div class="od-l">${t.asks > 0 ? '<span class="sq" aria-hidden="true"></span>' : ''}답할 문의</div>${num(t.asks, '개', ' lime')}`
         + `<div class="od-s">${t.reports ? `앱 신고 ${t.reports}` : '앱 신고 없음'}${t.asks > 0 ? `<a class="od-go" href="#ops-ask">보기<span aria-hidden="true"> →</span></a>` : ''}</div></div>`
         + `<div class="od-c"><div class="od-l">시작 전 앱</div>${num(t.waiting, '개', '')}<div class="od-s">하루 넘게 모집 시작 전${t.waiting > 0 ? go('data-pick="waiting" aria-controls="ops-pick"') : ''}</div></div>`
-        + `<div class="od-c"><div class="od-l">모집 멈춤</div>${num(t.paused, '개', ' amber')}<div class="od-s">갚기 2일 넘김${t.paused > 0 ? go('data-pick="paused" aria-controls="ops-pick"') : ''}</div></div>`
+        + `<div class="od-c"><div class="od-l">모집 멈춤</div>${num(t.paused, '개', ' amber')}<div class="od-s">2일 넘김 · 안 갚은 사람 3명${t.paused > 0 ? go('data-pick="paused" aria-controls="ops-pick"') : ''}</div></div>`
         + `<div class="od-c"><div class="od-l">오늘 문제</div>${num(t.cant + t.quit + t.missing, '건', ' amber')}<div class="od-s">${probs.length ? probs.map((x) => `${x[0]} ${x[1]}`).join(' · ') : '없음'}${probs.length ? go('data-feed="problem"', '활동 보기') : ''}</div></div>`;
       drawPick();
       // 출시까지 흐름: 막대 길이는 앱 등록 수에 맞추고, 오른쪽 끝은 앞 단계에서 넘어온 비율
