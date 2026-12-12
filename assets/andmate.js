@@ -295,8 +295,64 @@
   }
   async function loadBadges() {
     if (!signedIn()) return;
-    setBadges(live ? await api.webBadges() : D.badges);
+    const b = live ? await api.webBadges() : D.badges;
+    setBadges(b);
+    // 규칙 확인 여부(옛 서버라 칸이 없으면 본 것으로 친다). 예시는 주소에 ?rules=0이면 아직 안 본 회원
+    const demo = new URLSearchParams(location.search).get('rules') === '0';
+    rules.seen = live ? !b || b.rules_seen !== false : !demo;
+    rules.now = live ? !!(b && b.rules_now) : demo;
   }
+  // 품앗이 규칙 한 번 보기(2026-12-12 사용자 '품앗이 규칙이 눈에 잘 안 보인다 · 사람들이 한 번씩 인지할 수 있게'):
+  // 규칙 네 가지를 창으로 한 번 띄우고 '확인했어요'를 누르면 서버에 적어(rules_seen()) 웹 · 폰 어디서도 다시 안 띄운다.
+  // 띄우는 때는 셋: 이미 품앗이 중인 회원이 화면을 열 때(web_badges의 rules_now) · 처음 참여할 때 · 처음 앱을 등록할 때.
+  // 다시 보기는 [data-rules] 단추(모집 중인 앱 약속 줄 · 오늘 품앗이 판)이고 그때는 적지 않는다. 클래스 앞이름 rs-.
+  const rules = { seen: true, now: false };
+  const RULE_PAGES = new Set(['my-apps', 'browse', 'app', 'progress', 'register', 'recruit', 'apply', 'update']);
+  function openRules(opt = {}) {
+    return new Promise((done) => {
+      if ($('.dim-bg')) { done(false); return; }
+      const first = !opt.again;
+      const en = window.AM_LANG === 'en';
+      // 왼쪽 큰 숫자(숫자만 고정폭) + 넘겼을 때는 아래 작은 '넘기면', 2일 넘긴 줄만 주황
+      const num = (n, ko, eng, late) => `<span class="mono">${n}</span>${en ? eng : ko}${late ? `<small>${tr('넘기면')}</small>` : ''}`;
+      const row = (key, text, late) => `<li${late ? ' class="rs-late"' : ''}><b>${key}</b><span>${text}</span></li>`;
+      const bg = document.createElement('div');
+      bg.className = 'dim-bg rs-bg';
+      bg.innerHTML = '<section class="panel dialog rs" role="dialog" aria-modal="true" aria-labelledby="rs-title">'
+        + (first ? `<p class="label">${tr('처음 한 번만 보여요')}</p>` : '')
+        + `<h2 id="rs-title">${tr('품앗이 규칙 4가지')}</h2>`
+        + `<p class="hint">${tr('누가 내 앱을 설치해 주면 나도 그 사람 앱을 설치해 14일 둬요')}</p>`
+        + '<ol class="rs-list">'
+        + row(num(2, '일', ' days'), tr('안에 그 사람 앱을 설치해 갚아요 · 사람마다 1번'))
+        + row(num(3, '명', ' people'), tr('안 갚은 사람이 쌓이면 내 앱 모집이 멈춰요'))
+        + row(num(2, '일', ' days', true), tr('모집이 멈추고 카드에 ‘약속 어김’이 남아요'), true)
+        + row(num(5, '일', ' days', true), tr('그 사람이 내 앱을 기록 없이 그만둘 수 있어요'))
+        + '</ol>'
+        + `<p class="rs-foot">${tr('설치는 안드메이트 폰 앱이 확인해요')} · <a href="help#faq-4" class="tlink">${tr('갚기 규칙 전체')}<span aria-hidden="true"> →</span></a></p>`
+        + `<button type="button" class="btn" data-rs="ok">${esc(opt.go || tr(first ? '규칙을 확인했어요' : '닫기'))}${first ? '<span aria-hidden="true">✓</span>' : ''}</button>`
+        + '</section>';
+      document.body.appendChild(bg);
+      bg.querySelector('[data-rs="ok"]').focus();
+      const close = (ok) => { bg.remove(); document.removeEventListener('keydown', onKey); done(ok); };
+      const onKey = (e) => { if (e.key === 'Escape') close(false); };
+      document.addEventListener('keydown', onKey);
+      bg.addEventListener('click', (e) => {
+        if (e.target === bg) { close(false); return; }
+        if (!e.target.closest('[data-rs="ok"]')) return;
+        if (first) {
+          rules.seen = true;
+          rules.now = false;
+          if (live) api.rulesSeen().catch((err) => console.warn('규칙 확인을 적지 못했어요', err));
+        }
+        close(true);
+      });
+    });
+  }
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-rules]')) return;
+    e.preventDefault();
+    openRules({ again: true });
+  });
   // 메뉴 '오늘' 옆 할 일 수(2026-12-07 스몰뎁 비교 3-9): 웹만 쓰는 앱 주인도 새 할 일이 생긴 걸 안다.
   // 셈은 오늘 화면과 같은 todayLists. 오늘 화면에서는 drawToday가 직접 단다.
   function setTodoBadge(n) {
@@ -502,6 +558,7 @@
     myInquiries: () => run(sb.rpc('my_inquiries')),
     seenAnswers: () => run(sb.rpc('seen_inquiry_answers')),
     webBadges: () => run(sb.rpc('web_badges')),
+    rulesSeen: () => run(sb.rpc('rules_seen')),
     shotUrl: async (path) => (await run(sb.storage.from('inquiry-shots').createSignedUrl(path, 600))).signedUrl,
     uploadShot: (path, file) => run(sb.storage.from('inquiry-shots').upload(path, file, { contentType: file.type, upsert: false })),
     ops: () => run(sb.rpc('ops_overview')), // 운영 현황(운영자만, 아니면 42501)
@@ -1741,7 +1798,7 @@
     let pmAll = false; // 해 준 테스트 모두 보기
     const oweTone = owes.some((o) => o.late) ? ' late' : oweN ? ' due' : '';
     function drawPm() {
-      $('#poomasi').innerHTML = '<div class="pm-top"><h2 class="ptitle">품앗이</h2></div>'
+      $('#poomasi').innerHTML = `<div class="pm-top"><h2 class="ptitle">품앗이</h2><button type="button" class="tlink rs-again" data-rules>${tr('규칙 4가지 보기')}</button></div>`
         + `<div class="pm-tiles" role="tablist" aria-label="${esc(tr('품앗이'))}">${pmTiles.map(([k, label, n]) => `<button type="button" role="tab" class="pm-tile${k === 'owe' ? oweTone : ''}${k === pmOn ? ' on' : ''}" data-pm="${k}" aria-selected="${k === pmOn}">`
           + `<b class="mono">${n}</b><span>${tr(label)}</span></button>`).join('')}</div>`
         + `<div class="pm-list" role="tabpanel">${pmLists[pmOn]()}</div>`
@@ -2106,6 +2163,8 @@
         toast(tr(ok1Now() ? '플레이 콘솔에 그룹 주소를 넣고 체크해 주세요' : '앱 이름과 패키지명을 먼저 적어 주세요'));
         return;
       }
+      // 처음 앱을 등록하는 회원은 품앗이 규칙을 한 번 보고 등록한다(2026-12-12)
+      if (!editId && !rules.seen && !(await openRules({ go: tr('규칙을 확인했어요 · 등록하기') }))) return;
       if (!live) {
         toast(postedSay(heldPkg === pkg.value.trim() || okPkg === pkg.value.trim()));
         setTimeout(() => { location.href = 'my-apps'; }, 900);
@@ -4964,6 +5023,8 @@
       return `<a class="intro-tr" href="https://translate.google.com/?${q}" target="_blank" rel="noopener">${tr('번역해서 보기')}<span aria-hidden="true"> ↗</span></a>`;
     }
     async function act(kind, el) {
+      // 처음 참여하는 회원은 품앗이 규칙을 한 번 보고 참여한다(2026-12-12)
+      if (kind === 'join' && !rules.seen && !(await openRules({ go: tr('규칙을 확인했어요 · 참여하기') }))) return;
       if (!live) { toast(tr('예시 화면이에요')); if (el && el.type === 'checkbox') el.checked = false; return; }
       if (busy) return;
       busy = true;
@@ -5777,7 +5838,7 @@
     drawFoot();
     if (live && user) drawLoginNotice();
     loadTodoBadge().catch((err) => console.warn('할 일 수를 불러오지 못했어요', err));
-    loadBadges().catch((err) => console.warn('메뉴 숫자를 불러오지 못했어요', err));
+    const badgesReady = loadBadges().catch((err) => console.warn('메뉴 숫자를 불러오지 못했어요', err));
     await Promise.race([appPagesLoad, new Promise((ok) => setTimeout(ok, 1500))]);
     await ({
       start: initStart, guide: initGuide, 'my-apps': initMyApps, register: initRegister, recruit: initRecruit, apply: initApply,
@@ -5785,6 +5846,8 @@
       launched: initLaunched,
       'email-off': initEmailOff,
     })[page]?.();
+    // 이미 품앗이 중인데 규칙을 아직 안 본 회원에게 한 번(읽는 쪽 · 운영 현황 · 기록 인쇄에서는 안 띄운다)
+    badgesReady.then(() => { if (rules.now && RULE_PAGES.has(page)) openRules(); });
     if (page === 'start' && new URLSearchParams(location.search).get('login') === 'fail') {
       toast(tr('로그인하지 못했어요 · 다시 해 주세요'));
       history.replaceState(null, '', location.pathname + location.hash); // 새로 고쳐도 또 뜨지 않게(2026-12-07)

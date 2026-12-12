@@ -245,7 +245,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '그 사람이 내 앱을 설치하면 2일 안에 그 사람의 모집 중인 앱을 설치해요': 'Once they install your app, install their recruiting app within 2 days',
   '안 갚은 사람이 3명이 되면 2일 전이라도 내 앱 모집이 멈춰요. 1명 갚으면 바로 다시 열려요': 'If 3 people are waiting for your test back, your recruiting pauses even before 2 days. Test back 1 and it reopens right away',
   "2일을 넘기면 모집이 멈추고 출시 신청 도움도 갚은 뒤에 열려요. 모집 카드에 '약속 어김'이 남고, 늦게라도 갚아도 지워지지 않아요":
-    "Past 2 days, recruiting pauses and production help waits until you test back. 'Late' stays on your recruiting card, even if you test back later",
+    "Past 2 days, recruiting pauses and production help waits until you test back. 'Missed' stays on your recruiting card, even if you test back later",
   '5일을 넘기면 그 사람이 내 앱을 기록 없이 그만둘 수 있어요': 'Past 5 days, that person can leave your test with no record',
   '모집이 멈추거나 자리가 다 차면 그 앱은 모집 중인 앱 목록에서 빠지고 새 참여를 받지 않아요. 이미 참여한 사람 목록에는 그대로 남고 14일도 그대로 세요.':
     "When recruiting pauses or every seat is taken, the app leaves the recruiting list and takes no new testers. It stays on the list for people who already joined, and their 14 days keep counting.",
@@ -292,6 +292,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '소개로': 'Go to About',
   // 모집 중인 앱 맞품앗이 약속 줄(2026-12-11)
   '맞품앗이 약속': 'Swap promise',
+  '규칙 4가지 보기': 'See the 4 rules',
   '내가 설치': 'You install',
   '주인도 내 앱 설치': 'Owner installs yours',
   '넘기면 그 주인 모집이 멈춰요': "Miss it and the owner's recruiting pauses",

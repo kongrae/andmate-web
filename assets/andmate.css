@@ -705,6 +705,31 @@ h1, h2, p { margin: 0; }
 .dialog li { padding: 13px 0; border-top: 1px solid var(--line-soft); font-size: 15px; line-height: 23px; color: var(--text-2); }
 .dialog li b { color: var(--text); }
 /* 테스트 페이지에서 돌아오면 묻기(2026-12-12, 폰 BecomeAskSheet와 같게): 누를 단추 그림 한 줄 */
+/* 품앗이 규칙 창(2026-12-12): 왼쪽 큰 숫자 + 한 줄, 2일 넘긴 줄만 주황 */
+.rs-bg { padding-top: 72px; }
+.dialog.rs { width: min(560px, 100%); }
+.rs h2 { font-size: 28px; line-height: 38px; font-weight: 800; letter-spacing: -0.03em; }
+.rs > .label + h2 { margin-top: 6px; }
+.rs > .hint { margin-top: 8px; font-size: 15px; line-height: 23px; color: var(--text-2); }
+.dialog .rs-list { margin: 18px 0 0; padding: 0; list-style: none; }
+.dialog .rs-list li { display: grid; grid-template-columns: 84px 1fr; align-items: center; gap: 16px; padding: 14px 0; }
+.rs-list b { font-size: 20px; line-height: 30px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; white-space: nowrap; }
+.rs-list b .mono { font-size: 30px; margin-right: 2px; }
+.rs-list b small { display: block; margin-top: -2px; font-size: 13px; line-height: 18px; font-weight: 700; letter-spacing: 0; color: var(--muted); }
+.rs-list .rs-late b, .rs-list .rs-late b small { color: var(--amber); }
+.lang-en .dialog .rs-list li { grid-template-columns: 116px 1fr; }
+.lang-en .rs-list b { font-size: 16px; }
+.rs-foot { padding-top: 14px; border-top: 1px solid var(--line-soft); font-size: 13px; line-height: 20px; color: var(--muted); }
+.rs .btn { margin-top: 20px; width: 100%; }
+.rs-again { font-size: 13px; line-height: 18px; }
+@media (max-width: 560px) {
+  .rs-bg { padding-top: 24px; }
+  .dialog.rs { padding: 24px 20px 22px; }
+  .dialog .rs-list li { grid-template-columns: 72px 1fr; gap: 12px; }
+  .rs-list b .mono { font-size: 26px; }
+  .lang-en .dialog .rs-list li { grid-template-columns: 96px 1fr; }
+  .lang-en .rs-list b { font-size: 14px; }
+}
 .ba-pic { margin-top: 18px; padding: 16px 20px; display: flex; align-items: center; gap: 16px; }
 .ba-pic .pc-btn { margin-left: 4px; }
 .ba-pic > span:last-child { color: #5A6069; }
