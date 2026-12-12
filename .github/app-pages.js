@@ -82,7 +82,7 @@ function buildPage(tpl, x, iconBase) {
   const desc = intro
     ? `${cut(intro, 110)} · 구글 플레이 비공개 테스트 테스터 모집`
     : `${name} 개발자가 구글 플레이 비공개 테스트 테스터를 모으고 있어요. 14일 동안 설치만 해 두면 돼요.`;
-  const ogDesc = intro ? cut(intro, 100) : '14일 동안 설치만 해 두면 돼요. 먼저 테스트해 주면, 그 개발자가 내 앱을 테스트해 줄 차례가 돼요.';
+  const ogDesc = intro ? cut(intro, 100) : '14일 동안 설치만 해 두면 돼요. 먼저 테스트해 주면, 그 개발자가 내 앱으로 갚을 차례가 돼요.';
   const tile = icon ? `<img src="${esc(icon)}" alt="" width="64" height="64">` : esc(Array.from(name)[0] || '?');
 
   // 앱 이름·소개가 든 머리 글은 사람이 쓴 글이라 translate="no"(영어 화면 번역기 i18n.js가 건드리지 않게)

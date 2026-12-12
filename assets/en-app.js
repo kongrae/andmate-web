@@ -85,7 +85,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   "{n}시간 안": "under {n}h",
   "{d}일 {h}시간": "{d}d {h}h",
   "{h}시간": "{h}h",
-  "밀림": "Overdue",
+  "기한 넘김": "Overdue",
   "{t} 남음": "{t} left",
   "다시 설치": "Reinstall",
   "플레이 스토어에서 다시 설치": "Reinstall from the Play Store",
@@ -111,26 +111,25 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   "2일을 넘긴 갚을 차례가 있어요 · 설치하면 바로 풀려요": "A test back is past 2 days · Install it to unlock right away",
   "답 초안은 갚으면 열려요": "The drafts open once you test back",
   "이미 신청했으면": "If you already applied",
-  "갚을 차례가 밀렸어요": "Test back overdue",
+  "갚을 기한이 지났어요": "Test back overdue",
   "갚음": "Tested back",
   "내 차례 · {t}": "My turn · {t}",
   "맞품앗이": "Swap back",
   "늦게 갚음 <span class=\"mono\">{n}</span>": "Late test-backs <span class=\"mono\">{n}</span>",
   "갚을 차례를 2일 넘긴 사람 수 · 늦게라도 갚은 것도 남아요": "People this owner tested back more than 2 days late · Stays after they test back",
-  "설치하면 {owner}님이 내 앱을 테스트해 줄 차례예요.": "Once you install it, it's {owner}'s turn to test your app.",
-  "잠깐 쉬는 중이에요 · 앱 주인이 갚을 차례를 마치면 다시 열려요": "Paused for now · It reopens once the owner tests back",
+  "설치하면 {owner}님이 내 앱으로 갚을 차례예요.": "Once you install it, it's {owner}'s turn to test back.",
+  "모집이 멈췄어요 · 앱 주인이 갚으면 다시 열려요": "Recruiting paused · It reopens once the owner tests back",
   "갚을 차례면 참여할 수 있어요": "If it's your turn to test back, you can join",
   "2일을 넘겨 내 앱 모집이 멈췄어요": "Past 2 days · Recruiting for your app is paused",
   "2일을 넘겼어요": "Past 2 days",
   "설치하면 바로 다시 열려요": "Install it and it reopens right away",
   "설치하면 내 모집·신청이 바로 다시 열려요": "Install it and your recruiting and application open again right away",
-  "{d}까지 설치해요 · 넘기면 내 앱 모집이 잠깐 멈춰요": "Install by {d} · After that, recruiting for your app pauses",
-  "{d}까지 설치해요 · 넘기면 내 모집·신청이 잠깐 멈춰요": "Install by {d} · After that, your recruiting and application pause",
+  "{d}까지 설치해요 · 넘기면 내 앱 모집이 멈춰요": "Install by {d} · After that, recruiting for your app pauses",
+  "{d}까지 설치해요 · 넘기면 내 모집·신청이 멈춰요": "Install by {d} · After that, your recruiting and application pause",
   "모집 멈춤 · 먼저 갚아요": "Paused · Test back first",
   "설치하러 가기": "Go install",
-  "모집이 잠깐 멈췄어요": "Recruiting is paused",
+  "모집이 멈췄어요": "Recruiting is paused",
   "설치하면 바로 풀려요": "Install it to unlock right away",
-  "잠깐 멈춤": "Paused",
   "모집 멈춤": "Paused",
   "받을 차례": "To receive",
   "갚을 차례가 없어요": "Nothing to test back",
@@ -138,14 +137,14 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   "받을 차례가 없어요": "Nothing to receive",
   "참여한 사람이 내 앱을 설치하면 2일 안에 그 사람 앱을 설치해 갚아요": "When someone installs your app, install theirs within 2 days to test back",
   // 안 갚은 사람 3명(2026-12-12)
-  '안 갚은 사람이 3명이면 2일 전이라도 모집이 잠깐 멈춰요 · <a href="help#faq-4" class="tlink">갚기 규칙 →</a>':
+  '안 갚은 사람이 3명이면 2일 전이라도 모집이 멈춰요 · <a href="help#faq-4" class="tlink">갚기 규칙 →</a>':
     'If 3 people are waiting for your test back, recruiting pauses even before 2 days · <a href="help#faq-4" class="tlink">Test-back rules →</a>',
   // 약속 지킴(2026-12-12, 전 이름 '갚은 비율') · 모집 카드와 앱 상세 숫자 칸
   '약속 지킴': 'On time', // 칸 이름표라 짧게(2026-12-12)
   '아직 갚을 때가 된 약속이 없어요': 'No promises due yet',
   '갚을 때가 된 약속 {of}개 가운데 {n}개를 2일 안에 지켰어요': 'Kept {n} of {of} due promises within 2 days',
   '{owner}님이 갚을 때가 된 약속 {of}개 가운데 {n}개를 2일 안에 지켰어요': '{owner} kept {n} of {of} due promises within 2 days',
-  '늦게 갚음': 'Late',
+  '약속 어김': 'Missed',
   '14일 채움#ost': 'Completed', // 칸 이름표라 짧게
   '14일을 다 채운 테스트 수': 'Tests completed for 14 days',
   '14일 전에 그만둔 테스트 수': 'Tests quit before 14 days',
@@ -153,7 +152,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '{k}명 갚으면 다시 열려요': 'Test back {k} to reopen',
   '안 갚은 사람 {n}명 · {k}명 갚으면 다시 열려요': '{n} people waiting for your test back · Test back {k} to reopen',
   '{d}까지 설치해요': 'Install by {d}',
-  // ---------- 업데이트 테스트(2026-12-09 사용자 '이 규칙으로 만들어'): 출시한 앱의 새 버전 · 3일 · 한 줄 의견 · 짧은 품앗이 ----------
+  // ---------- 업데이트 테스트(2026-12-09 사용자 '이 규칙으로 만들어'): 출시한 앱의 새 버전 · 3일 · 한 줄 의견 · 업데이트 품앗이 ----------
   '업데이트 테스트': 'Update test',
   '안드메이트 · 업데이트 테스트': 'AndMate · Update test',
   '정식 출시한 앱의 새 버전을 3일 써 보고 한 줄 의견을 남기는 업데이트 테스트예요. 받은 만큼 짧은 테스트로 갚아요.': 'An update test: use the new version of a launched app for 3 days and leave one line of feedback. You test back with short tests.',
@@ -162,7 +161,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '참여#n': 'Joined',
   '업데이트 테스트 자세히': 'About update tests',
   '참여한 사람이 플레이 스토어에서 새 버전을 받으면 안드메이트 폰 앱이 버전을 확인해요. 3일 쓰고 한 줄 의견을 남기면 끝나요. 받은 만큼 다른 사람의 업데이트 테스트로 갚아요(14일 품앗이와 따로 세요).': 'When a tester gets the new version from the Play Store, the AndMate phone app checks the version. After 3 days of use and one line of feedback, it’s done. You test back with other people’s update tests (counted apart from the 14-day swap).',
-  '짧은 품앗이': 'Short swap',
+  '업데이트 품앗이': 'Update swap',
   '받을 <span class="mono">{r}</span> · 갚을 <span class="mono">{o}</span>': 'to receive <span class="mono">{r}</span> · to test back <span class="mono">{o}</span>',
   '{who}님 {app}': '{who} · {app}',
   '지난 테스트': 'Past tests',
@@ -193,14 +192,14 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '열면 갚은 뒤에 시작돼요': 'If you open it now, it starts after you test back',
   '갚은 뒤 시작하면 참여한 사람이 여기에 보여요': 'Testers show up here once it starts after you test back',
   '아직 참여한 사람이 없어요 · 주소를 보내면 바로 참여 화면이 열려요': 'No testers yet · Share the link and it opens the join page',
-  '열어 뒀어요 · 짧은 품앗이를 갚으면 시작돼요': 'Opened · It starts after you return your short swap',
+  '열어 뒀어요 · 업데이트 품앗이를 갚으면 시작돼요': 'Opened · It starts after you return your update swap',
   '업데이트 테스트를 열었어요 · 모집 중인 앱에 보여요': 'Update test opened · It shows in Recruiting apps',
   '출시한 앱의 새 버전 · 3일 · 한 줄 의견': 'New versions of launched apps · 3 days · one line of feedback',
   '{owner}님이 내 업데이트를 테스트해 줬어요': '{owner} tested your update',
   '플레이 스토어에서 새 버전 {v} 받기': 'Get the new version {v} from the Play Store',
   '안드메이트 폰 앱이 버전을 확인해요': 'The AndMate phone app checks the version',
   '3일 쓰고 한 줄 의견': 'Use it 3 days, then one line of feedback',
-  '남기면 짧은 품앗이 하나로 세요': 'It counts as one short swap',
+  '남기면 업데이트 품앗이 하나로 세요': 'It counts as one update swap',
   '‘참여하기’ 누르기': 'Tap ‘Join the test’',
   '‘갚으러 참여하기’ 누르기': 'Tap ‘Join to return the favor’',
   '여기 · 3일': 'Here · 3 days',
@@ -246,7 +245,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '{owner}님에게 바로 가요 · 남겨야 끝나요': 'It goes straight to {owner} · required to finish',
   '{owner}님에게 갔어요 · 고쳐도 돼요': 'Sent to {owner} · you can still edit it',
   '새 버전을 써 보고 느낀 점 한 줄': 'One line on the new version',
-  '끝났어요 · 짧은 품앗이 하나로 세요': 'Done · counts as one short swap',
+  '끝났어요 · 업데이트 품앗이 하나로 세요': 'Done · counts as one update swap',
   '끝났어요': 'Done',
   '새 버전은 여기서 받아요': 'Get the new version here',
   '새 버전을 받았는지 확인해요': 'It checks that you got the new version',
@@ -265,7 +264,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '새 버전 받은 사람': 'Updated',
   '<span class="mono">{n}</span>명': '<span class="mono">{n}</span>',
   '셈': 'Counts as',
-  '3일 + 한 줄 의견 = 짧은 품앗이 하나 · 14일 품앗이와 따로': '3 days + one line of feedback = one short swap · apart from the 14-day swap',
+  '3일 + 한 줄 의견 = 업데이트 품앗이 하나 · 14일 품앗이와 따로': '3 days + one line of feedback = one update swap · apart from the 14-day swap',
   '참여했어요 · 새 버전을 받아요': 'Joined · Now get the new version',
   '갚으러 참여했어요 · 새 버전을 받아요': 'Joined to return the favor · Now get the new version',
   '의견을 남겼어요 · {owner}님에게 갔어요': 'Feedback sent to {owner}',
@@ -276,7 +275,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '업데이트 테스트 페이지': 'Update test page',
   '업데이트 테스트 페이지에서 ‘참여하기’': '‘Join the test’ on the update test page',
   '한 줄 의견 남기기': 'Leave one line of feedback',
-  '남겨야 끝나요 · 짧은 품앗이 하나로 세요': 'Required to finish · counts as one short swap',
+  '남겨야 끝나요 · 업데이트 품앗이 하나로 세요': 'Required to finish · counts as one update swap',
   '남기면 갚은 거예요': 'Then you’ve tested back',
   '의견 남기러 가기': 'Go leave feedback',
   // ---------- 머리·꼬리 ----------
@@ -755,7 +754,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '한 줄 결론': 'Summary',
   '참여자': 'Testers',
   '참여자 자세히': 'About testers',
-  '<b class="amber">챙길 사람</b>은 참여하고 사흘이 지나도 설치 전인 테스터예요. 안드메이트가 알림을 저절로 보내고, 알려 주기로 하루 한 번 더 보낼 수 있어요. 약속 기록은 그 사람이 다른 앱 테스트를 14일 채운 수예요. 요청자는 테스터를 내보내지 않아요. 맞품앗이는 그 사람이 내 앱을 설치하면 2일 안에 내가 그 사람 앱을 설치하는 거예요. 넘기면 내 앱 모집이 잠깐 멈춰요.':
+  '<b class="amber">챙길 사람</b>은 참여하고 사흘이 지나도 설치 전인 테스터예요. 안드메이트가 알림을 저절로 보내고, 알려 주기로 하루 한 번 더 보낼 수 있어요. 약속 기록은 그 사람이 다른 앱 테스트를 14일 채운 수예요. 요청자는 테스터를 내보내지 않아요. 맞품앗이는 그 사람이 내 앱을 설치하면 2일 안에 내가 그 사람 앱을 설치하는 거예요. 넘기면 내 앱 모집이 멈춰요.':
     "<b class=\"amber\">Need a nudge</b> means joined 3+ days ago and still not installed. AndMate reminds them for you, and Nudge sends one more reminder a day. Track record is how many other app tests they completed for 14 days. You can't remove testers. Swap back means installing that person's app within 2 days after they install yours. If you go past that, recruiting for your app pauses.",
   '이름': 'Name',
   '참여한 날': 'Joined',
@@ -767,7 +766,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '한 줄 의견': 'One-line feedback',
   '신청서에서 보기 ›': 'View in application ›',
   '받을 차례 자세히': 'About swaps to receive',
-  '내가 먼저 해 줬는데 아직 내 앱을 시작하지 않은 사람이에요. 내 앱을 등록하면 이분들이 테스트해 줄 차례예요. 안드메이트가 알림을 보내요.': "People you tested for who haven't tested your app yet. Register your app and it's their turn. AndMate lets them know.",
+  '내가 먼저 해 줬는데 아직 내 앱을 시작하지 않은 사람이에요. 내 앱을 등록하면 이분들이 갚을 차례예요. 안드메이트가 알림을 보내요.': "People you tested for who haven't tested your app yet. Register your app and it's their turn. AndMate lets them know.",
   '밖에서 테스터 모으기': 'Find testers outside AndMate',
   '카톡·커뮤니티에 올릴 글이에요': 'A post to share in chats and communities',
   '문구와 링크 복사': 'Copy text and link',
@@ -857,7 +856,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
 
   // ---------- 둘러보기 ----------
   '안드메이트 · 지금 테스터를 모으는 앱': 'AndMate · Apps looking for testers',
-  '구글 플레이 비공개 테스트 테스터를 모으는 앱 목록이에요. 앱을 누르면 소개를 보고 바로 테스터로 참여할 수 있어요. 먼저 테스트해 주면, 그 개발자가 내 앱을 테스트해 줄 차례가 돼요.':
+  '구글 플레이 비공개 테스트 테스터를 모으는 앱 목록이에요. 앱을 누르면 소개를 보고 바로 테스터로 참여할 수 있어요. 먼저 테스트해 주면, 그 개발자가 내 앱으로 갚을 차례가 돼요.':
     'Apps looking for Google Play closed testing testers. Tap one to read about it and join as a tester. Test first, and that developer takes a turn testing your app.',
   '안드메이트 · 구글 플레이 비공개 테스트 품앗이 · 테스터 12명, 14일': 'AndMate · Google Play closed testing swap · 12 testers, 14 days',
   '지금 테스터를 모으는 앱': 'Apps looking for testers',
@@ -878,10 +877,10 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
 
   // ---------- 앱 상세 ----------
   '안드메이트 · 앱': 'AndMate · App',
-  '구글 플레이 비공개 테스트 테스터를 모으는 앱이에요. 앱 소개를 보고 바로 테스터로 참여할 수 있어요. 먼저 테스트해 주면, 그 개발자가 내 앱을 테스트해 줄 차례가 돼요.':
+  '구글 플레이 비공개 테스트 테스터를 모으는 앱이에요. 앱 소개를 보고 바로 테스터로 참여할 수 있어요. 먼저 테스트해 주면, 그 개발자가 내 앱으로 갚을 차례가 돼요.':
     'An app looking for Google Play closed testing testers. Read about it and join as a tester. Test first, and that developer takes a turn testing your app.',
   '안드메이트 · 테스터를 모으는 앱': 'AndMate · App looking for testers',
-  '앱 소개를 보고 바로 테스터로 참여할 수 있어요. 먼저 테스트해 주면, 그 개발자가 내 앱을 테스트해 줄 차례가 돼요.': 'Read about the app and join as a tester. Test first, and that developer takes a turn testing your app.',
+  '앱 소개를 보고 바로 테스터로 참여할 수 있어요. 먼저 테스트해 주면, 그 개발자가 내 앱으로 갚을 차례가 돼요.': 'Read about the app and join as a tester. Test first, and that developer takes a turn testing your app.',
   '모집 현황': 'Recruiting',
   '참여': 'Join',
   '다른 앱': 'Other apps',
@@ -1206,7 +1205,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   // 남의 앱 한 쪽 지금 할 일(2026-12-09)
   '지금 할 일': 'To do now',
   '해 준 테스트': 'Tests I did',
-  '해 준 테스트#owner': 'Tests given', // 앱 주인이 해 준 테스트(카드 신호 막대, 2026-12-11)
+  '설치해 준 앱': 'Installs', // 앱 주인이 남의 앱을 설치해 준 수(카드 신호 막대, 2026-12-11 · 2026-12-12 전 이름 '해 준 테스트')
   '{owner}님이 남의 앱을 설치해 준 수': 'Apps {owner} installed for others',
   '내가 남의 앱을 설치해 준 수': 'Apps you installed for others',
   // 안드메이트로 출시한 앱 쪽과 배지(2026-12-11 개선점 4번)
