@@ -157,6 +157,16 @@ window.ANDMATE = {
     { app: '분리수거 알림', package_name: 'kr.sample.recycle', icon_path: null, intro: '동네 분리수거 요일을 전날 저녁에 알려 줘요.', launched_at: '2026-12-06T11:00:00+09:00', testers: 12 },
     { app: '주차 위치 메모', package_name: 'kr.sample.parking', icon_path: null, intro: '어디에 주차했는지 사진 한 장으로 남겨요.', launched_at: '2026-12-02T10:00:00+09:00', testers: 13 },
   ],
+  // 테스트 진행 중(2026-12-13 세 묶음, 서버 public_progress()와 같은 모양, 출시에 가까운 순). 지어낸 앱
+  // phase: done 심사 통과 · review 출시 심사 중 · ready 14일 끝 · counting 14일 세는 중(day) · paused 모집 멈춤 · full 자리 다 참
+  // 출시가 3개 전인 모습은 browse?demo=few
+  progress: [
+    { request_id: 'p1', app: '하루 한 줄', owner: '봄', icon_path: null, seats: 20, testers: 16, phase: 'review', applied_at: new Date(Date.now() - 86400000).toISOString(), joined: false, mine: false },
+    { request_id: 'p2', app: '주차 메모', owner: '제이', icon_path: null, seats: 15, testers: 14, phase: 'ready', joined: false, mine: false },
+    { request_id: 'p3', app: '산책 기록', owner: '윤', icon_path: null, seats: 12, testers: 12, phase: 'counting', day: 9, joined: false, mine: false },
+    { request_id: 'p4', app: '습관 체크', owner: '린', icon_path: null, seats: 12, testers: 12, phase: 'counting', day: 3, joined: true, mine: false },
+    { request_id: 'p5', app: '소리 일기', owner: '단비', icon_path: null, seats: 20, testers: 11, phase: 'paused', joined: false, mine: false },
+  ],
   browse: [
     { back_n: 3, back_of: 4, request_id: 's1', app: '알람 메모', gave: 4, seen: 0, owner: '바다', seats: 15, keep_open: false, started_at: '2026-11-29T10:00:00+09:00', testers: 1, intro: '알람마다 메모를 붙여 두고, 울릴 때 같이 보여 주는 앱이에요.' },
     { back_n: 0, back_of: 3, request_id: 's2', app: '단어 카드', gave: 0, seen: 3, late_n: 2, owner: '해', seats: 20, keep_open: false, started_at: '2026-11-29T09:00:00+09:00', testers: 3, intro: '하루 열 장씩 넘기며 외우는 영어 단어 카드예요.' },

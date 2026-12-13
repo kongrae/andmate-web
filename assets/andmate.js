@@ -528,6 +528,7 @@
     deleteApp: (appId) => run(sb.rpc('delete_app', { p_app: appId })), // 알림을 보낸 테스터 수
     browse: () => run(sb.rpc('public_browse')), // 로그인 전에도 부른다
     launched: () => run(sb.rpc('public_launched')), // 안드메이트로 출시한 앱(로그인 전에도, 2026-12-11)
+    progress: () => run(sb.rpc('public_progress')), // 테스트 진행 중인 앱(모집 멈춤 · 다 참 · 14일 · 심사, 로그인 전에도, 2026-12-13)
     pulse: () => run(sb.rpc('public_pulse')), // 메인 숫자(지금 테스트 중인 사람 수, 모집 앱 주인 수). 로그인 전에도
     publicApp: (requestId) => run(sb.rpc('public_app', { p_request: requestId })), // 앱 상세(로그인 전에도). 없으면 null
     // 웹에서 참여하기(앱 상세). 설치 확인(mark_installed)만 폰 앱에서 한다.
@@ -898,6 +899,57 @@
       // 참여한 앱은 모집이 멈춰도 목록에 남는다(2026-12-12 '셋 다 고쳐', public_browse): 자리 대신 '모집 멈춤'
       + `<b style="font-size:14px;color:${b.paused ? 'var(--muted)' : color}">${b.paused ? tr('모집 멈춤') : left > 0 ? tr('{n}자리 남음', { n: left }) : tr('다 찼어요')}</b></div>`
       + `<div class="ac-foot"><span class="pick">${tr(mine ? '출시 진행 보기 →' : '자세히 보기 →')}</span>${foot ? `<span class="ac-fr">${foot}</span>` : ''}</div></a>`;
+  }
+  // ---------- 모집 중인 앱 세 묶음(2026-12-13 사용자 '추천대로 진행', 캔버스 browsestate BS3) ----------
+  // ② 테스트 진행 중: 참여는 끝난 앱을 한 줄 카드로(누르면 앱 상세, 내 앱은 출시 진행). 상태는 회색 글, 모집 멈춤도 주황 아님
+  //    (약속 어김은 카드에 이미 보여서). 서버 public_progress가 출시에 가까운 순으로 준다.
+  // ③ 출시했어요: 3개부터 최근 8개(누르면 플레이 스토어) + '모두 보기 →' launched. 3개 전에는 ② 맨 앞에 '출시 ✓' 줄로.
+  function progRow(p) {
+    const st = {
+      done: [tr('심사 통과'), tr('출시 준비 중')],
+      review: [tr('출시 심사 중'), p.applied_at ? tr('{d} 신청', { d: `<span class="mono">${mdDot(new Date(p.applied_at))}</span>` }) : ''],
+      ready: [tr('14일 끝'), tr('출시 신청 전')],
+      paused: [tr('모집 멈춤'), tr('참여 {n}', { n: `<span class="mono">${p.testers}/${p.seats}</span>` })],
+      full: [tr('자리 다 참'), tr('참여 {n}', { n: `<span class="mono">${p.testers}/${p.seats}</span>` })],
+    }[p.phase];
+    const day = p.phase === 'counting' ? Math.max(0, Math.min(14, p.day || 0)) : 0;
+    const right = p.phase === 'counting'
+      ? `<b>${tr('14일 테스트')} <span class="mono">${day}/14</span></b><span class="bw-d14" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<i${i < day ? ' class="f"' : ''}></i>`).join('')}</span>`
+      : `<b>${st ? st[0] : ''}</b>${st && st[1] ? `<span>${st[1]}</span>` : ''}`;
+    const mine = p.mine || isMine(p.request_id);
+    const who = mine ? trc('내 앱', 'one') : tr('{owner}님 앱', { owner: own(p.owner) });
+    return `<a href="${appHref(p.request_id)}" class="bw-row"><span class="tile" translate="no">${tileOf(p.app, p.icon_path)}</span>`
+      + `<span class="g"><b translate="no">${esc(p.app)}</b><span>${who}${p.joined && !mine ? ` · ✓ ${tr('참여 중')}` : ''}</span></span>`
+      + `<span class="r">${right}</span></a>`;
+  }
+  function launchRow(l) {
+    return `<a href="${storeUrl(l.package_name)}" target="_blank" rel="noopener" class="bw-row launched"><span class="tile" translate="no">${tileOf(l.app, l.icon_path)}</span>`
+      + `<span class="g"><b translate="no">${esc(l.app)}</b><span>${tr('안드메이트 테스터 {n}명', { n: `<span class="mono">${l.testers}</span>` })}</span></span>`
+      + `<span class="r"><b>${tr('출시')} ✓</b><span><span class="mono">${mdDot(new Date(l.launched_at))}</span> · ${tr('스토어')} ↗</span></span></a>`;
+  }
+  function launchTile(l) {
+    return `<a href="${storeUrl(l.package_name)}" target="_blank" rel="noopener" class="bw-lt"><span class="ar" aria-hidden="true">↗</span><span class="tile" translate="no">${tileOf(l.app, l.icon_path)}</span>`
+      + `<b translate="no">${esc(l.app)}</b><span class="s"><span>${tr('{d} 출시', { d: `<span class="mono">${mdDot(new Date(l.launched_at))}</span>` })}</span> · <span>${tr('테스터 {n}', { n: `<span class="mono">${l.testers}</span>` })}</span></span></a>`;
+  }
+  function drawGroups(nOpen, prog, launched) {
+    const L = launched || [];
+    const P = prog || [];
+    const few = L.length < 3; // 출시가 3개 전이면 따로 묶지 않고 진행 중 맨 앞에
+    $('#n-open').textContent = nOpen;
+    $('#bw-stat').innerHTML = [[nOpen, '모집 중'], [prog ? P.length : '—', '테스트 진행 중'], [L.length, '출시했어요']]
+      .map(([n, k]) => `<div><dd>${n}</dd><dt>${tr(k)}</dt></div>`).join('');
+    const pre = few ? L : [];
+    if (P.length || pre.length) {
+      $('#n-prog').textContent = P.length;
+      if (pre.length) $('#prog-hint').textContent = tr('출시한 앱은 맨 앞에 · 그다음 출시에 가까운 순');
+      $('#prog-rows').innerHTML = pre.map(launchRow).join('') + P.map(progRow).join('');
+      $('#prog-list').hidden = false;
+    }
+    if (!few) {
+      $('#n-launch').textContent = L.length;
+      $('#launch-tiles').innerHTML = L.slice(0, 8).map(launchTile).join('');
+      $('#launch-list').hidden = false;
+    }
   }
   // 업데이트 테스트 카드(모집 중인 앱 아래 묶음, 2026-12-09): 앱 · 버전 · 자리 · 3일
   function utCard(u, k) {
@@ -4019,8 +4071,21 @@
     const mineLoad = loadMine();
     // 업데이트 테스트(2026-12-09): 출시한 앱의 새 버전을 3일 써 보기. 따로 읽어 아래 묶음에(없으면 숨김)
     const utLoad = live ? api.updates().catch((err) => { console.warn('업데이트 테스트를 불러오지 못했어요', err); return []; }) : Promise.resolve(D.updates || []);
+    // 세 묶음(2026-12-13 사용자 '추천대로 진행'): 진행 중(public_progress) · 출시(public_launched)도 같이 읽는다. 못 읽으면 그 묶음만 숨긴다
+    const demo = new URLSearchParams(location.search).get('demo');
+    const progLoad = live ? api.progress().catch((err) => { console.warn('진행 중인 앱을 불러오지 못했어요', err); return null; }) : Promise.resolve(D.progress || []);
+    const launchLoad = live ? api.launched().catch((err) => { console.warn('출시한 앱을 불러오지 못했어요', err); return []; })
+      : Promise.resolve(demo === 'few' ? (D.launched || []).slice(0, 1) : (D.launched || []));
     if (live) {
       try { rows = await api.browse(); } catch (err) { console.warn('모집 중인 앱을 불러오지 못했어요', err); toast(tr('모집 중인 앱을 불러오지 못했어요')); rows = []; }
+    }
+    let prog = await progLoad;
+    const launched = (await launchLoad) || [];
+    // 참여한 앱은 모집이 멈추거나 다 차도 public_browse에 남는다: 진행 중 묶음을 읽었으면 그쪽에서 보이고 여기서는 뺀다
+    if (prog) {
+      const out = rows.filter((b) => b.paused || (!b.keep_open && b.testers >= b.seats));
+      rows = rows.filter((b) => !out.includes(b));
+      if (!live) prog = [...prog, ...out.map((b) => ({ ...b, phase: b.paused ? 'paused' : 'full', mine: isMine(b.request_id) }))];
     }
     await mineLoad;
     utLoad.then((us) => {
@@ -4043,6 +4108,7 @@
       const b = e.target.closest('button[data-sort]');
       if (b) { sort = b.dataset.sort; draw(); }
     });
+    drawGroups(rows.length, prog, launched);
     $('#phone-qr').innerHTML = qrIn(tr('안드메이트 폰 앱'), groupLine('{group} 가입 뒤 받아요'), tr('폰 카메라로 비춰요'));
     // 그룹에 가입했다고 적은 사람: 01 그룹 가입은 끝(✓), 지금 할 것은 02(예시 모드는 ?demo=joined)
     if (live ? !!(me && me.group_joined_at) : new URLSearchParams(location.search).get('demo') === 'joined') {
