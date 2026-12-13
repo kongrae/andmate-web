@@ -227,6 +227,13 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '플레이 스토어에서 설치하고, 웹과 같은 구글 계정으로 로그인해요': 'Install from the Play Store and sign in with the same Google account as on the web',
   '그룹 페이지 ↗': 'Group page ↗',
   '폰 앱 테스트 페이지 ↗': 'Phone app test page ↗',
+  // 실제 폰으로만 테스트(2026-12-13 사용자 '에뮬레이터는 사용하지 못하게끔 · 내용에도 잘 담아줘')
+  '실제 폰이 꼭 있어야 하나요?': 'Do I need a real phone?',
+  '안드메이트는 실제 폰 설치만 세요 · 에뮬레이터(가상 폰)는 안 세요': 'AndMate counts installs on real phones only · emulators (virtual phones) don\'t count',
+  '네. 테스트는 실제 안드로이드 폰에서 해요. 구글은 실제 사람이 실제 기기에서 써 본 테스트를 보고 출시를 허락해요. 에뮬레이터(가상 폰) 설치는 테스터로 안 셀 수 있어서, 앱 주인이 출시 신청에서 떨어질 수 있어요.': 'Yes. Testing happens on a real Android phone. Google approves a launch by looking at testing done by real people on real devices. Installs on an emulator (virtual phone) may not count as testers, so the app owner could be turned down when applying for production.',
+  '에뮬레이터(가상 폰)에 설치하면 안드메이트 폰 앱이 설치로 세지 않아요. 실제 폰에 설치하면 바로 확인돼요': 'If you install on an emulator (virtual phone), the AndMate phone app doesn\'t count it as an install. Install on a real phone and it is checked right away',
+  '폰 앱에 로그인하기 전에는 설치 전 참여를 3개까지만 할 수 있어요. 폰 앱이 없으면 설치 확인이 안 돼 자리만 차지하게 돼요': 'Until you sign in on the phone app, you can have up to 3 joins waiting to install. Without the phone app installs can\'t be checked, so you would only be holding seats',
+  '2026년 12월 13일 전에 에뮬레이터로 확인된 설치는 그대로 세요': 'Emulator installs checked before December 13, 2026 still count',
   "'테스터 되기' 페이지가 안 열릴 때": "When the 'Become a tester' page won't open",
   '안드메이트 그룹에 가입한 계정이어야 테스트 페이지가 열려요.': 'The test page only opens for an account that has joined the AndMate group.',
   '안드메이트 폰 앱 시작하기에서 그룹 가입을 마쳤는지 봐요': 'Check that you finished joining the group during setup in the AndMate phone app',

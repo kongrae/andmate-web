@@ -528,7 +528,7 @@
     deleteApp: (appId) => run(sb.rpc('delete_app', { p_app: appId })), // 알림을 보낸 테스터 수
     browse: () => run(sb.rpc('public_browse')), // 로그인 전에도 부른다
     launched: () => run(sb.rpc('public_launched')), // 안드메이트로 출시한 앱(로그인 전에도, 2026-12-11)
-    progress: () => run(sb.rpc('public_progress')), // 테스트 진행 중인 앱(모집 멈춤 · 다 참 · 14일 · 심사, 로그인 전에도, 2026-12-13)
+    publicProgress: () => run(sb.rpc('public_progress')), // (이름 progress는 위 my_progress가 쓴다: 같은 이름이면 뒤의 것이 덮는다) 테스트 진행 중인 앱(모집 멈춤 · 다 참 · 14일 · 심사, 로그인 전에도, 2026-12-13)
     pulse: () => run(sb.rpc('public_pulse')), // 메인 숫자(지금 테스트 중인 사람 수, 모집 앱 주인 수). 로그인 전에도
     publicApp: (requestId) => run(sb.rpc('public_app', { p_request: requestId })), // 앱 상세(로그인 전에도). 없으면 null
     // 웹에서 참여하기(앱 상세). 설치 확인(mark_installed)만 폰 앱에서 한다.
@@ -4073,7 +4073,7 @@
     const utLoad = live ? api.updates().catch((err) => { console.warn('업데이트 테스트를 불러오지 못했어요', err); return []; }) : Promise.resolve(D.updates || []);
     // 세 묶음(2026-12-13 사용자 '추천대로 진행'): 진행 중(public_progress) · 출시(public_launched)도 같이 읽는다. 못 읽으면 그 묶음만 숨긴다
     const demo = new URLSearchParams(location.search).get('demo');
-    const progLoad = live ? api.progress().catch((err) => { console.warn('진행 중인 앱을 불러오지 못했어요', err); return null; }) : Promise.resolve(D.progress || []);
+    const progLoad = live ? api.publicProgress().catch((err) => { console.warn('진행 중인 앱을 불러오지 못했어요', err); return null; }) : Promise.resolve(D.progress || []);
     const launchLoad = live ? api.launched().catch((err) => { console.warn('출시한 앱을 불러오지 못했어요', err); return []; })
       : Promise.resolve(demo === 'few' ? (D.launched || []).slice(0, 1) : (D.launched || []));
     if (live) {
