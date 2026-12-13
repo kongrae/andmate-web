@@ -254,18 +254,16 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
     "Test back within 2 days. The clock starts when they install your app, and it's done once you install theirs",
   "안 갚은 사람이 3명이 되면 2일이 안 지났어도 내 앱 모집이 멈춰요. 1명에게 갚으면 바로 다시 열려요":
     "If 3 people are waiting for your test back, your recruiting pauses even before 2 days. Test back 1 and it reopens right away",
-  "2일을 넘기면 내 앱 모집이 멈추고 출시 신청 도움도 잠겨요. 갚으면 바로 풀려요. 하지만 내 모집 카드에 '약속 어김'이 남고, 나중에 갚아도 지워지지 않아요":
-    "Past 2 days, your recruiting pauses and production help locks. Both reopen as soon as you test back. But 'Missed' stays on your recruiting card, even after you test back",
-  "5일을 넘기면 내 앱을 설치해 준 그 사람이 14일을 다 채우지 않고 그만둬도 돼요. 원래는 14일을 둬야 하지만 내가 약속을 어겼으니 예외예요. 내 테스터가 1명 줄고, 그 사람에게는 '그만둠' 기록이 남지 않아요":
-    "Past 5 days, the person who installed your app may stop before the 14 days are up. Normally they keep it 14 days, but you broke the promise, so this is the exception. You lose a tester, and nothing is marked on their record",
+  "2일을 넘기면 내 앱 모집이 멈추고 출시 신청 도움도 잠겨요. 내 모집 카드에 '약속 어김'이 남아요. 그리고 내 앱을 설치해 준 그 사람은 14일 전에 그만둬도 '그만둠' 기록이 남지 않아서, 내 테스터가 1명 줄 수 있어요. 갚으면 바로 원래대로 돌아오지만 '약속 어김'은 지워지지 않아요":
+    "Past 2 days, your recruiting pauses and production help locks. 'Missed' goes on your recruiting card. And the person who installed your app may quit before the 14 days with nothing marked on their record, so you may lose a tester. Everything goes back to normal as soon as you test back, but 'Missed' stays",
   "모집이 멈추면 내 앱이 모집 중인 앱의 '테스트 진행 중'으로 옮겨 새 참여를 받지 않아요. 이미 참여한 사람의 14일은 그대로 세요. 자리가 다 찼을 때도 같아요.":
     "While recruiting is paused, your app moves to Testing now on the recruiting page and takes no new testers. The 14 days of people who already joined keep counting. The same goes when every seat is taken.",
   "내 앱도 모집 중일 때예요. 앱 주인은 2일 안에 내 앱을 설치해 갚아야 해요. 안 갚은 사람이 3명이 되거나 2일을 넘기면 그 주인 앱은 모집이 멈춰 아래 '테스트 진행 중'으로 옮겨요(새 참여는 안 받고, 내가 참여한 앱의 14일은 그대로 세요). 카드의 약속 지킴은 갚을 때가 된 약속 가운데 주인이 2일 안에 지킨 비율이고(아직 2일 전인 건 빼요), 설치해 준 앱은 주인이 남의 앱을 설치해 준 수예요(신호 한 칸 1~2 · 두 칸 3~5 · 세 칸 6~9 · 네 칸 10 이상). <a href=\"help#faq-4\" class=\"tlink\">갚기 규칙 전체 →</a>":
     "This applies when your app is recruiting too. The owner has 2 days to install your app back. If 3 people are waiting for a test back or 2 days pass, their app pauses and moves down to Testing now (it takes no new testers, and the 14 days of apps you joined keep counting). On time on each card is the share of due promises the owner kept within 2 days (ones still within 2 days aren't counted), and Installs is how many other people's apps the owner has installed (signal 1 bar 1–2 · 2 bars 3–5 · 3 bars 6–9 · 4 bars 10+). <a href=\"help#faq-4\" class=\"tlink\">All test-back rules →</a>",
   "모집이 멈추면 내 앱이 모집 중인 앱 목록에서 빠지고 새 참여를 받지 않아요. 이미 참여한 사람에게는 그대로 보이고 14일도 그대로 세요. 자리가 다 찼을 때도 같아요.":
     "While recruiting is paused, your app leaves the recruiting list and takes no new testers. People who already joined still see it and their 14 days keep counting. The same goes when every seat is taken.",
-  "갚은 걸로 세는 때는 안드메이트 폰 앱이 설치를 확인한 때예요. 폰 앱에 로그인하지 않으면 설치해도 세지 않아요. 설치한 앱은 14일을 채워야 하고, 그 전에 그만두면 다시 갚을 차례가 돼요. 다만 그 앱 주인이 나에게 5일 넘게 안 갚으면 14일 전에 그만둬도 돼요.":
-    "A test back counts once the AndMate phone app confirms the install. If you aren't signed in to the phone app, an install doesn't count. Keep the app for the full 14 days; quitting earlier makes it your turn again. But if that app's owner hasn't paid you back after 5 days, you may quit before the 14 days.",
+  "갚은 걸로 세는 때는 안드메이트 폰 앱이 설치를 확인한 때예요. 폰 앱에 로그인하지 않으면 설치해도 세지 않아요. 설치한 앱은 14일을 채워야 하고, 그 전에 그만두면 다시 갚을 차례가 돼요. 다만 그 앱 주인이 나에게 2일 넘게 안 갚으면 14일 전에 그만둬도 '그만둠' 기록이 남지 않아요.":
+    "A test back counts once the AndMate phone app confirms the install. If you aren't signed in to the phone app, an install doesn't count. Keep the app for the full 14 days; quitting earlier makes it your turn again. But if that app's owner hasn't tested you back within 2 days, you may quit before the 14 days with nothing on your record.",
   "갚지 않아도 되는 때도 있어요. 서로 이미 설치해 준 사이면 맞셈해요. 그 사람에게 모집 중인 앱이 없으면 기한을 세지 않고, 앱을 올리면 그때부터 2일이에요. 그 사람이 14일 전에 내 앱을 그만두면 갚지 않아도 돼요.":
     "Sometimes you don't need to test back. If you've already installed each other's apps, they cancel out. If that person has no recruiting app, no clock runs; it starts (2 days) when they post one. If they quit your app before 14 days, you owe nothing.",
   "갚을 차례가 남아 있으면 새로 올린 내 앱 모집은 갚은 뒤에 시작돼요.":
@@ -314,7 +312,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '소개로': 'Go to About',
   // 모집 중인 앱 맞품앗이 약속 줄(2026-12-11)
   '맞품앗이 약속': 'Swap promise',
-  '규칙 4가지 보기': 'See the 4 rules',
+  '규칙 3가지 보기': 'See the 3 rules',
   '내가 설치': 'You install',
   '주인도 내 앱 설치': 'Owner installs yours',
   '넘기면 그 주인 모집이 멈춰요': "Miss it and the owner's recruiting pauses",

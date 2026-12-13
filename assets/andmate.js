@@ -186,8 +186,8 @@
   };
   const dueAt = (at) => { const d = new Date(at); return `<span class="mono">${mdDot(d)} ${two(d.getHours())}:${two(d.getMinutes())}</span>`; };
   // 갚을 시계 안내 한 줄(오늘 할 일 · 앱 상세). rec: 모집 중인 내 앱이 있는지, who: 갚을 사람 이름
-  // 2일을 넘긴 지 3일이 더 지나면(FREE_DAYS) 그 사람이 내 앱을 기록 없이 그만둘 수 있다(2026-12-12 사용자 '2번도 만들어', 서버 _free_quit)
-  const FREE_DAYS = 3;
+  // 2일을 넘기면 그 사람이 내 앱을 기록 없이 그만둘 수 있다(서버 _free_quit. 2026-12-12 '2번도 만들어'에선 넘긴 지 3일 더였고,
+  // 2026-12-13 사용자 '이렇게까지 헷갈리게 할 일이냐'로 2일 한 번에 합침)
   // 안 갚은 사람 3명(2026-12-12, 서버 _hold = 'cap'): 2일 전이라도 내 모집이 멈춘다. 오늘 화면이 app_home의 hold로 사람 수를 적는다
   const OWE_CAP = 3;
   let capOwe = 0;
@@ -195,10 +195,8 @@
   const dueHint = (x, rec, who) => {
     if (!x || !x.due_at) return '';
     if (x.late || !dueLeft(x.due_at)) {
-      const free = new Date(new Date(x.due_at).getTime() + FREE_DAYS * 86400000);
       const freeLine = !who ? ''
-        : free > new Date() ? `<p class="hint">${tr('{d}부터 {who}님이 내 앱 테스트를 14일 전에 그만둬도 돼요', { d: dueAt(free), who: own(who) })}</p>`
-        : `<p class="hint"><span class="amber">${tr('{who}님이 내 앱 테스트를 14일 전에 그만둬도 돼요 · 내 테스터가 줄어요', { who: own(who) })}</span></p>`;
+        : `<p class="hint"><span class="amber">${tr('{who}님이 내 앱 테스트를 그만둘 수 있어요 · 내 테스터가 줄어요', { who: own(who) })}</span></p>`;
       return `<p class="hint"><span class="amber">${tr(rec ? '2일을 넘겨 내 앱 모집이 멈췄어요' : '2일을 넘겼어요')}</span> · ${tr(rec ? '설치하면 바로 다시 열려요' : '설치하면 내 모집·신청이 바로 다시 열려요')}</p>${freeLine}`;
     }
     if (rec && capOwe) return capLine(capOwe) + `<p class="hint">${tr('{d}까지 설치해요', { d: dueAt(x.due_at) })}</p>`;
@@ -320,13 +318,13 @@
       bg.className = 'dim-bg rs-bg';
       bg.innerHTML = '<section class="panel dialog rs" role="dialog" aria-modal="true" aria-labelledby="rs-title">'
         + (first ? `<p class="label">${tr('처음 한 번만 보여요')}</p>` : '')
-        + `<h2 id="rs-title">${tr('품앗이 규칙 4가지')}</h2>`
+        + `<h2 id="rs-title">${tr('품앗이 규칙 3가지')}</h2>`
         + `<p class="hint">${tr('누가 내 앱을 설치해 주면 나도 그 사람 앱을 설치해 14일 둬요')}</p>`
         + '<ol class="rs-list">'
         + row(num(2, '일', ' days'), tr('안에 그 사람 앱을 설치해 갚아요 · 사람마다 1번'))
         + row(num(3, '명', ' people'), tr('안 갚은 사람이 쌓이면 내 앱 모집이 멈춰요'))
-        + row(num(2, '일', ' days', true), tr('모집이 멈추고 카드에 ‘약속 어김’이 남아요'), true)
-        + row(num(5, '일', ' days', true), tr('그 사람이 내 앱 테스트를 14일 전에 그만둬도 돼요 · 내 테스터가 1명 줄어요'))
+        // 2026-12-13 넷째 '5일 넘기면'을 여기로 합침(사용자 '이렇게까지 헷갈리게 할 일이냐')
+        + row(num(2, '일', ' days', true), `${tr('모집이 멈추고 카드에 ‘약속 어김’이 남아요')}<br>${tr('내 테스터가 빠질 수 있어요')}`, true)
         + '</ol>'
         + `<p class="rs-foot">${tr('설치는 안드메이트 폰 앱이 확인해요')} · <a href="help#faq-4" class="tlink">${tr('갚기 규칙 전체')}<span aria-hidden="true"> →</span></a></p>`
         + `<button type="button" class="btn" data-rs="ok">${esc(opt.go || tr(first ? '규칙을 확인했어요' : '닫기'))}${first ? '<span aria-hidden="true">✓</span>' : ''}</button>`
@@ -1882,7 +1880,7 @@
     let pmAll = false; // 해 준 테스트 모두 보기
     const oweTone = owes.some((o) => o.late) ? ' late' : oweN ? ' due' : '';
     function drawPm() {
-      $('#poomasi').innerHTML = `<div class="pm-top"><h2 class="ptitle">품앗이</h2><button type="button" class="tlink rs-again" data-rules>${tr('규칙 4가지 보기')}</button></div>`
+      $('#poomasi').innerHTML = `<div class="pm-top"><h2 class="ptitle">품앗이</h2><button type="button" class="tlink rs-again" data-rules>${tr('규칙 3가지 보기')}</button></div>`
         + `<div class="pm-tiles" role="tablist" aria-label="${esc(tr('품앗이'))}">${pmTiles.map(([k, label, n]) => `<button type="button" role="tab" class="pm-tile${k === 'owe' ? oweTone : ''}${k === pmOn ? ' on' : ''}" data-pm="${k}" aria-selected="${k === pmOn}">`
           + `<b class="mono">${n}</b><span>${tr(label)}</span></button>`).join('')}</div>`
         + `<div class="pm-list" role="tabpanel">${pmLists[pmOn]()}</div>`
@@ -2975,7 +2973,7 @@
       P.late = [l];
       r.paused = r.status === 'recruiting';
       P.participants.forEach((p) => { if (p.who === l.who) Object.assign(p, { swap: 'late', swap_at: l.due_at }); });
-      // 내가 5일 넘게 안 갚아서 기록 없이 그만둔 사람(2026-12-12): 그만둔 가람을 그렇게
+      // 내가 2일 넘게 안 갚아서 기록 없이 그만둔 사람(2026-12-12): 그만둔 가람을 그렇게
       P.participants.forEach((p) => { if (p.who === '가람') p.unpaid = true; });
     }
     return s;
@@ -4467,7 +4465,7 @@
     else if (demo === 'tester') J.mine = mine({});
     else if (demo === 'install') J.mine = mine({ became_tester_at: ago(0) });
     else if (demo === 'days') J.mine = mine({ state: 'keeping', days: 5, became_tester_at: ago(5), installed_at: ago(5) });
-    // 앱 주인이 내게 갚을 차례를 2일 넘기고 3일 더 지난 앱(2026-12-12): 그만둬도 기록이 안 남는다
+    // 앱 주인이 내게 갚을 차례를 2일 넘긴 앱(2026-12-12): 그만둬도 기록이 안 남는다
     else if (demo === 'freequit') { J.mine = mine({ state: 'keeping', days: 6, became_tester_at: ago(6), installed_at: ago(6) }); J.free_quit = true; A.late = 1; }
     // 이어서 갚기(2026-12-10): 방금 설치를 확인했고 다음 갚을 차례가 남은 때(next) · 밀린 때(nextlate)
     else if (demo === 'next' || demo === 'nextlate') {
@@ -4577,10 +4575,10 @@
     // 설치 전이면 왼쪽에 '테스터 된 날'을 같이 둔다
     // 테스터 되기 · 설치 단계엔 '설치가 안 돼요'(이유를 골라 참여 취소, 그만둠으로 안 남음)를 그만두기 앞에 둔다(2026-12-10)
     // 설치 전(todo)에는 그만두기 대신 '참여 취소'(기록 없이, 2026-12-11 '이 앱은 안 할래요'). 설치한 뒤에만 그만두기(약속 기록에 남음)
-    // 앱 주인이 내게 갚을 차례를 2일 넘기고 3일 더 지났으면(J.free_quit, 2026-12-12) 그만둬도 기록이 안 남는다는 한 줄을 위에
+    // 앱 주인이 내게 갚을 차례를 2일 넘겼으면(J.free_quit, 2026-12-12, 12-13부터 3일 더 없이 바로) 그만둬도 기록이 안 남는다는 한 줄을 위에
     const quitRow = (when, cant) => '<i class="qspace" aria-hidden="true"></i>'
       + (J && J.free_quit && J.mine && J.mine.state === 'keeping'
-        ? `<p class="hint fq"><span class="amber">${tr('{owner}님이 5일 넘게 안 갚았어요', { owner: own(A.owner) })}</span> · ${tr('그만둬도 약속 기록에 안 남아요')}</p>` : '')
+        ? `<p class="hint fq"><span class="amber">${tr('{owner}님이 2일 넘게 안 갚았어요', { owner: own(A.owner) })}</span> · ${tr('그만둬도 약속 기록에 안 남아요')}</p>` : '')
       + '<div class="quitrow">'
       + (when ? `<span class="qwhen"><span class="label">테스터 된 날</span><span class="mono">${mdDot(when)}</span></span>` : '')
       + (cant ? `<button type="button" class="tlink" data-do="cant" id="cant-open">${tr('설치가 안 돼요')}</button>` : '')
@@ -4789,9 +4787,9 @@
       const days = Math.min(M.days || 0, 14);
       const more = M.installed_at ? tr('<b class="mono">{n}</b>일만 더 두면 끝나요.', { n: 14 - days }) : '';
       const lines = J.free_quit
-        // 앱 주인이 5일 넘게 안 갚은 앱(2026-12-12): 기록 없이 그만둔다
+        // 앱 주인이 2일 넘게 안 갚은 앱(2026-12-12, 12-13 5일 → 2일): 기록 없이 그만둔다
         ? [
-          tr('{owner}님이 5일 넘게 안 갚아서 그만둬도 약속 기록에 <b>안 남아요</b>.', { owner: own(A.owner) }),
+          tr('{owner}님이 2일 넘게 안 갚아서 그만둬도 약속 기록에 <b>안 남아요</b>.', { owner: own(A.owner) }),
           tr(M.is_repay ? '{owner}님에게 갚을 차례는 그대로 남아요.' : '{owner}님에게 받을 차례도 없어져요.', { owner: own(A.owner) }),
           more,
         ].filter(Boolean)
