@@ -197,8 +197,8 @@
     if (x.late || !dueLeft(x.due_at)) {
       const free = new Date(new Date(x.due_at).getTime() + FREE_DAYS * 86400000);
       const freeLine = !who ? ''
-        : free > new Date() ? `<p class="hint">${tr('{d}부터 {who}님이 내 앱 테스트를 그만둬도 돼요', { d: dueAt(free), who: own(who) })}</p>`
-        : `<p class="hint"><span class="amber">${tr('{who}님이 내 앱 테스트를 그만둬도 돼요 · 내 테스터가 줄어요', { who: own(who) })}</span></p>`;
+        : free > new Date() ? `<p class="hint">${tr('{d}부터 {who}님이 내 앱 테스트를 14일 전에 그만둬도 돼요', { d: dueAt(free), who: own(who) })}</p>`
+        : `<p class="hint"><span class="amber">${tr('{who}님이 내 앱 테스트를 14일 전에 그만둬도 돼요 · 내 테스터가 줄어요', { who: own(who) })}</span></p>`;
       return `<p class="hint"><span class="amber">${tr(rec ? '2일을 넘겨 내 앱 모집이 멈췄어요' : '2일을 넘겼어요')}</span> · ${tr(rec ? '설치하면 바로 다시 열려요' : '설치하면 내 모집·신청이 바로 다시 열려요')}</p>${freeLine}`;
     }
     if (rec && capOwe) return capLine(capOwe) + `<p class="hint">${tr('{d}까지 설치해요', { d: dueAt(x.due_at) })}</p>`;
@@ -326,7 +326,7 @@
         + row(num(2, '일', ' days'), tr('안에 그 사람 앱을 설치해 갚아요 · 사람마다 1번'))
         + row(num(3, '명', ' people'), tr('안 갚은 사람이 쌓이면 내 앱 모집이 멈춰요'))
         + row(num(2, '일', ' days', true), tr('모집이 멈추고 카드에 ‘약속 어김’이 남아요'), true)
-        + row(num(5, '일', ' days', true), tr('그 사람이 내 앱 테스트를 그만둬도 돼요 · 내 테스터가 1명 줄어요'))
+        + row(num(5, '일', ' days', true), tr('그 사람이 내 앱 테스트를 14일 전에 그만둬도 돼요 · 내 테스터가 1명 줄어요'))
         + '</ol>'
         + `<p class="rs-foot">${tr('설치는 안드메이트 폰 앱이 확인해요')} · <a href="help#faq-4" class="tlink">${tr('갚기 규칙 전체')}<span aria-hidden="true"> →</span></a></p>`
         + `<button type="button" class="btn" data-rs="ok">${esc(opt.go || tr(first ? '규칙을 확인했어요' : '닫기'))}${first ? '<span aria-hidden="true">✓</span>' : ''}</button>`
