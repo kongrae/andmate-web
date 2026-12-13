@@ -275,8 +275,8 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
     "Sometimes you don't need to test back. If you've already installed each other's apps, they cancel out. If that person has no recruiting app, no clock runs; it starts (2 days) when they post one. If they quit your app before 14 days, you owe nothing.",
   "갚을 차례가 남아 있으면 새로 올린 내 앱 모집은 갚은 뒤에 시작돼요.":
     "If you still owe a test back, recruiting for a new app of yours starts after you test back.",
-  "모집 카드의 약속 지킴(%)은 갚을 때가 된 약속 가운데 그 주인이 2일 안에 지킨 비율이에요. 아직 2일 전인 건 세지 않고, 늦게 갚은 건 못 지킨 것으로 세요.":
-    "On time (%) on a recruiting card is the share of due promises that owner kept within 2 days. Ones still within 2 days aren't counted, and late ones count as not kept.",
+  "모집 카드의 갚기 약속은 갚을 때가 된 약속 가운데 그 주인이 2일 안에 지킨 수예요(3/4명처럼). 아직 2일 전인 건 세지 않고, 늦게 갚은 건 약속 어김으로 세요. 14일 유지는 그 주인이 남의 앱을 14일 채운 수와 14일 전에 그만둔 수예요.":
+    "Paid back on a recruiting card is how many due promises that owner kept within 2 days (like 3/4 people). Ones still within 2 days aren't counted, and late ones count as Missed. Kept 14 days is how many other people's apps that owner kept for 14 days, and how many they quit before 14 days.",
   '테스트를 그만두면 어떻게 되나요?': 'What happens if I quit a test?',
   "14일을 채우기 전에 앱을 지우거나 '그만두기'를 누르면 그만둔 것이 돼요. 채운 날은 해 준 테스트로 세지 않고, 약속 기록에 '그만둔 테스트' 하나가 남아요. 요청자가 앱을 지워서 끝난 것은 그만둔 것으로 치지 않아요.":
     "If you uninstall the app or tap 'Quit' before 14 days, you've quit. The days you did don't count as a test given, and one 'quit test' stays on your track record. If the test ended because the app owner deleted the app, it doesn't count as quitting.",

@@ -869,14 +869,6 @@
     : appLink(rid));
   // 둘러보기 카드(앱 상세의 '다른 앱'도 같은 카드). 누르면 앱 상세로, 내 앱이면 진행판으로 간다.
   // 막대 칸이 셋 이하로 찬 앱(아직 많이 모자란 앱)은 라임으로 보여 준다.
-  // 앱 주인이 해 준 테스트(남의 앱을 설치해 유지 중이거나 14일 채운 수)를 네 칸 신호 막대로(2026-12-11 사용자 '신뢰도가 보여야' → '글 말고 시각화').
-  // 1~2 한 칸 · 3~5 두 칸 · 6~9 세 칸 · 10 이상 네 칸. 성공률(%)은 수가 작아(1/1 = 100%) 쓰지 않는다. 옛 서버라 수가 없으면 줄을 뺀다
-  function gaveSig(n) {
-    const lv = n >= 10 ? 4 : n >= 6 ? 3 : n >= 3 ? 2 : n >= 1 ? 1 : 0;
-    let h = '';
-    for (let i = 1; i <= 4; i++) h += `<i${i <= lv ? ' class="on"' : ''}></i>`;
-    return `<span class="tsig" aria-hidden="true">${h}</span>`;
-  }
   // 앱 주인 최근 접속(2026-12-11 경쟁 비교 개선점 9번): 서버 seen = 한국 날짜로 며칠 전(0 오늘 · 1 어제). 웹이나 폰 앱을 연 날이다.
   // 12월 18일 전이거나 한 번도 안 왔으면 null이라 아무것도 안 보인다. 시각은 서버가 주지 않는다
   const seenText = (n) => (n == null ? '' : n <= 0 ? tr('오늘 접속') : n === 1 ? tr('어제 접속') : tr('<span class="mono">{n}</span>일 전 접속', { n }));
@@ -885,26 +877,30 @@
   // o: { gave, back_n, back_of, late }, name: 앱 주인 이름(설명 글에 씀, 내 앱이면 null), more: 뒤에 더 넣을 칸(앱 상세의 14일 채움 · 그만둠)
   // 약속 지킴 = 갚을 때가 된 약속 가운데 2일 안에 지킨 것(서버 _repay_rate, 아직 2일 전인 건 빼고 늦게 갚은 건 못 지킨 것).
   // 수가 작으면 %만으로는 1/1 = 100%처럼 부풀어 보여서 옆에 n/of를 작게 같이 둔다. 아직 셀 약속이 없으면 '—'
-  function ownerStats(o, name, more) {
+  // 앱 주인 숫자 두 칸(2026-12-13 사용자 '약속 지킴과 설치해 준 앱이 비슷하고 애매' → 시안 비교 'A로 만들어'):
+  // 갚기 약속 = 갚을 때가 된 사람 가운데 2일 안에 돌려준 사람 n/m명(+ 넘긴 일이 있으면 주황 '약속 어김 k', 전 세 칸의 첫째 · 셋째를 합침),
+  // 14일 유지 = 남의 앱을 테스트해 14일 채운 수 · 중간에 그만둔 수(그만둠이 있으면 주황). 둘 다 0이면 지금 설치 중인 수(gave), 그것도 없으면 '아직 없어요'.
+  // 수가 작을 때 %가 부풀려 보여서 %는 뺐다. 신호 막대도 뺐다. 카드와 앱 상세가 같은 두 칸이다
+  function ownerStats(o, name) {
     if (o.gave == null) return '';
     const cell = (label, value, tip, cls) => `<div class="ost-c${cls || ''}" title="${esc(tip)}"><span class="ost-l">${label}</span><span class="ost-v">${value}</span></div>`;
-    const of = o.back_of || 0;
-    const n = o.back_n || 0;
-    const keptTip = !of
-      ? tr('아직 갚을 때가 된 약속이 없어요')
-      : name == null
-        ? tr('갚을 때가 된 약속 {of}개 가운데 {n}개를 2일 안에 지켰어요', { of, n })
+    const sm = (t, amber) => `<span class="ost-s${amber ? ' amb' : ''}">${t}</span>`;
+    const none = `<b class="mono">—</b>${sm(tr('아직 없어요'))}`;
+    const of = o.back_of || 0, n = o.back_n || 0, late = o.late || 0;
+    const payTip = !of ? tr('아직 갚을 때가 된 약속이 없어요')
+      : name == null ? tr('갚을 때가 된 약속 {of}개 가운데 {n}개를 2일 안에 지켰어요', { of, n })
         : tr('{owner}님이 갚을 때가 된 약속 {of}개 가운데 {n}개를 2일 안에 지켰어요', { owner: name, of, n });
-    const cells = [
-      cell(tr('약속 지킴'), of ? `<b class="mono">${Math.round((n / of) * 100)}%</b><span class="mono ost-of">${n}/${of}</span>` : '<b class="mono">—</b>', keptTip, of ? '' : ' ost-none'),
-      cell(tr('설치해 준 앱'), `${gaveSig(o.gave)}<b class="mono">${o.gave}</b>`,
-        name == null ? tr('내가 남의 앱을 설치해 준 수') : tr('{owner}님이 남의 앱을 설치해 준 수', { owner: name }), o.gave ? '' : ' ost-none'),
-    ];
-    // 늦게 갚음: 있으면 주황, 없으면 흐린 0. 옛 서버라 수가 없으면 칸을 뺀다
-    if (o.late != null) cells.push(cell(tr('약속 어김'), `<b class="mono">${o.late}</b>`, tr('갚을 차례를 2일 넘긴 사람 수 · 늦게라도 갚은 것도 남아요'), o.late ? ' ost-warn' : ' ost-none'));
-    // 앱 상세는 카드 세 칸 뒤에 14일 채움 · 그만둠(앱 주인이 테스터로 한 테스트)
-    (more || []).forEach((m) => cells.push(cell(m[0], `<b class="mono">${m[1]}</b>`, m[2] || '', m[1] ? '' : ' ost-none')));
-    return `<div class="ost${cells.length === 5 ? ' ost5' : ''}">${cells.join('')}</div>`;
+    const pay = of
+      ? `<b class="mono">${n}</b><span class="ost-of"><span class="mono">/${of}</span> ${tr('명')}</span>${late ? sm(tr('· 약속 어김 <b class="mono">{n}</b>', { n: late }), true) : ''}`
+      : none;
+    const kept = o.kept || 0, quit = o.quit || 0;
+    const keep = kept + quit
+      ? `<b class="mono">${kept}</b>${sm(tr('채움'))}${sm(tr('· 그만둠 <b class="mono">{n}</b>', { n: quit }), quit > 0)}`
+      : o.gave ? `<b class="mono">${o.gave}</b>${sm(tr('설치 중'))}` : none;
+    const keepTip = kept + quit
+      ? tr('남의 앱을 테스트해 14일 채운 수 {k} · 14일 전에 그만둔 수 {q}', { k: kept, q: quit })
+      : tr('아직 14일을 채운 테스트가 없어요 · 지금 설치해 둔 남의 앱 {n}개', { n: o.gave });
+    return `<div class="ost">${cell(tr('갚기 약속'), pay, payTip, of ? '' : ' ost-none')}${cell(tr('14일 유지'), keep, keepTip, kept + quit || o.gave ? '' : ' ost-none')}</div>`;
   }
   function appCard(b, k) {
     const left = b.seats - b.testers;
@@ -918,7 +914,7 @@
       + `<b translate="no" style="display:block;font-size:17px;line-height:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(b.app)}</b>`
       + `<div class="muted ac-meta">${mine ? `${trc('내 앱', 'one')} · ${since(b.started_at)}` : tr('{owner}님 앱 · {since}', { owner: own(b.owner), since: since(b.started_at) })}</div></div>`
       + `${b.joined ? `<span class="chip first joined">${tr('참여 중')}</span>` : b.testers === 0 ? `<span class="chip care first">${tr('첫 테스터')}</span>` : ''}</div>`
-      + ownerStats({ gave: b.gave, back_n: b.back_n, back_of: b.back_of, late: b.late_n == null ? (b.gave == null ? null : 0) : b.late_n }, mine ? null : b.owner)
+      + ownerStats({ gave: b.gave, back_n: b.back_n, back_of: b.back_of, late: b.late_n, kept: b.kept, quit: b.quit }, mine ? null : b.owner)
       // 앱 소개 첫 줄(2026-12-05 스몰뎁 비교: 카드만 보고 무슨 앱인지 알게). 없는 앱도 한 줄 높이는 비워 둔다
       + `<p class="card-intro" translate="no">${esc(String(b.intro || '').split('\n')[0])}</p>`
       + `<div class="ac-seat">${seatBar(b.seats, b.testers, { lime })}</div>`
@@ -4537,6 +4533,7 @@
     if (A.seen === undefined) A.seen = row.seen; // 최근 접속(2026-12-11)도
     if (A.back_of === undefined) { A.back_n = row.back_n; A.back_of = row.back_of; } // 약속 지킴(2026-12-12)도
     if (A.back_of) A.late = A.back_of - A.back_n; // 약속 어김 = 못 지킨 수(점검 13)
+    if (row.kept != null) { A.kept = row.kept; A.quit = row.quit; } // 14일 유지(2026-12-13): 카드와 같은 수
     const ago = (d) => new Date(Date.now() - d * 86400000 - 3600000).toISOString();
     const mine = (o) => ({ participation_id: 'sample', state: 'todo', days: 0, is_repay: false, became_tester_at: null, installed_at: null, comment: null, ...o });
     let J = { request_id: A.request_id, package_name: 'kr.sample.lunch', owe: false, their: null, mine: null, stop: 6, applied_at: null, decided_at: null, launched_at: null };
@@ -4624,12 +4621,10 @@
           : `<div class="kv"><span class="label">설치한 사람</span><span>${tr('<span class="mono">{i}</span>명 · 설치 전 <span class="mono">{t}</span>명', { i: A.installed, t: Math.max(A.testers - A.installed, 0) })}</span></div>`)
         // 약속 기록은 숫자 셋이라 늘 한 줄 전체(2026-12-10). 설치한 사람 칸이 없으면(옛 서버) 구글 기준도 한 줄 전체로 둬 옆이 비지 않게 한다
         + `<div class="kv${A.installed === undefined ? ' kv-span' : ''}"><span class="label">구글 기준 12명까지</span><span>${toGoogle ? tr('<span class="mono">{n}</span>명 더', { n: toGoogle }) : tr('다 모였어요')}</span></div>`
-        // 약속 기록(2026-12-12 사용자 '위아래로 못생기게 · 깔끔하게'): 이름표 줄 오른쪽에 최근 접속, 아래에 카드와 같은 숫자 칸 다섯
-        // (약속 지킴 · 해 준 테스트 · 늦게 갚음 · 14일 채움 · 그만둠, 앞 셋은 카드와 같다). 늦게 갚음이 없으면(옛 서버) 칸을 뺀다
+        // 약속 기록: 이름표 줄 오른쪽에 최근 접속, 아래에 카드와 같은 두 칸(갚기 약속 · 14일 유지, 2026-12-13 A)
         + `<div class="kv kv-span ost-rec"><div class="ost-h"><span class="label">${tr('{owner}님 약속 기록', { owner: A.mine ? ownMe() : own(A.owner) })}</span>`
           + (A.mine || A.seen == null ? '' : `<span class="ost-seen" title="${esc(tr('{owner}님 최근 접속', { owner: A.owner }))}">${seenText(A.seen)}</span>`) + '</div>'
-          + ownerStats({ gave: A.gave == null ? 0 : A.gave, back_n: A.back_n, back_of: A.back_of, late: A.late === undefined ? null : A.late }, A.mine ? null : A.owner,
-            [[trc('14일 채움', 'ost'), A.kept || 0, tr('14일을 다 채운 테스트 수')], [tr('그만둠'), A.quit || 0, tr('14일 전에 그만둔 테스트 수')]]) + '</div>'
+          + ownerStats({ gave: A.gave == null ? 0 : A.gave, back_n: A.back_n, back_of: A.back_of, late: A.late, kept: A.kept, quit: A.quit }, A.mine ? null : A.owner) + '</div>'
         // 받은 테스트 · 갚은 테스트 줄은 뺐다(2026-12-10 사용자 '네, 고쳐': 주인 기록은 '14일 채움 · 그만둠 · 늦게 갚음' 셋,
         // 받는 만큼 갚는지는 늦게 갚음이 바로 보인다. 폰 참여 화면도 같다. 2026-12-12부터 '밀린 갚기' 대신 늦게라도 갚은 것까지 남는 '늦게 갚음')
         + '</div>';

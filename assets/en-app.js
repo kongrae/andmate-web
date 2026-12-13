@@ -144,6 +144,15 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '갚을 때가 된 약속 {of}개 가운데 {n}개를 2일 안에 지켰어요': 'Kept {n} of {of} due promises within 2 days',
   '{owner}님이 갚을 때가 된 약속 {of}개 가운데 {n}개를 2일 안에 지켰어요': '{owner} kept {n} of {of} due promises within 2 days',
   '약속 어김': 'Missed',
+  '갚기 약속': 'Paid back', // 카드 두 칸 A(2026-12-13): 칸 이름표라 짧게
+  '14일 유지': 'Kept 14 days',
+  '명': 'people',
+  '· 약속 어김 <b class="mono">{n}</b>': '· Missed <b class="mono">{n}</b>',
+  '채움': 'done',
+  '· 그만둠 <b class="mono">{n}</b>': '· Quit <b class="mono">{n}</b>',
+  '설치 중': 'installed',
+  '남의 앱을 테스트해 14일 채운 수 {k} · 14일 전에 그만둔 수 {q}': 'Tested others’ apps for 14 days: {k} · Quit before 14 days: {q}',
+  '아직 14일을 채운 테스트가 없어요 · 지금 설치해 둔 남의 앱 {n}개': 'No 14-day tests finished yet · {n} other apps installed now',
   '14일 채움#ost': 'Completed', // 칸 이름표라 짧게
   '14일을 다 채운 테스트 수': 'Tests completed for 14 days',
   '14일 전에 그만둔 테스트 수': 'Tests quit before 14 days',
