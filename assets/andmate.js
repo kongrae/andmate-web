@@ -1247,9 +1247,11 @@
     const t = (x, sub) => `<div class="t">${x}</div>${sub ? `<div class="s">${sub}</div>` : ''}`;
     const go = (href, label) => `<a href="${href}" class="btn2 sm">${tr(label)}<span aria-hidden="true"> →</span></a>`;
     // 밖의 화면: 주소 줄 · 앱 이름 · 누를 단추(pin). grow면 남은 높이를 채운다
-    const win = (url, name, btn, pin, grow) => `<div class="pc pc-win td-win${grow ? ' td-grow' : ''}" aria-hidden="true"><div class="pc-url mono" translate="no">${esc(url)}</div>`
+    // 테스터 되기 · 설치 · 업데이트는 실제 캡처(2026-12-13), 안드메이트 쪽('참여하기' · '남기기')만 그린 그림
+    const win = (url, name, btn, pin, grow) => (SHOT_OF[btn] ? shotWin(SHOT_OF[btn], pin, SHOT_OF[btn] === 'test' ? url : '', `td-win${grow ? ' td-grow' : ''}`)
+      : `<div class="pc pc-win td-win${grow ? ' td-grow' : ''}" aria-hidden="true"><div class="pc-url mono" translate="no">${esc(url)}</div>`
       + `<div class="pc-page"><div class="pc-tname" translate="no">${esc(name)}</div><div class="as-sk"><i style="width:78%"></i><i style="width:56%"></i></div>`
-      + `<div class="pc-row" style="margin-top:20px"><span class="pc-btn fill hl">${tr(btn)}</span>${pinOf(pin)}</div></div></div>`;
+      + `<div class="pc-row" style="margin-top:20px"><span class="pc-btn fill hl">${tr(btn)}</span>${pinOf(pin)}</div></div></div>`);
     // 새 버전(2026-12-11): 테스트 중인 앱 · 플레이 스토어 '업데이트' → 폰 앱이 버전 확인
     if (it.kind === 'newver') {
       const x = it.x;
@@ -1377,7 +1379,7 @@
         const items = [];
         if (!group) {
           items.push(li(++n, t(tr('안드메이트 그룹 가입'), tr('내 계정도 그룹에 있어야 테스트 페이지가 열려요'))
-            + extA(GROUP_PAGE, '그룹 페이지 열기', 'btn2 sm', 'group') + lockedCheck(sessionStorage.getItem(GROUP_OPENED) === '1', 'vgroup', tr("'그룹 가입'을 눌렀어요"))));
+            + extA(GROUP_PAGE, '그룹 페이지 열기', 'btn2 sm', 'group') + lockedCheck(sessionStorage.getItem(GROUP_OPENED) === '1', 'vgroup', tr("'그룹 참여'를 눌렀어요"))));
         }
         const pinOpen = ++n;
         items.push(li(pinOpen, t(tr('내 테스트 페이지 열기'), tr('플레이 스토어에 쓰는 계정으로')) + extA(playTest(a.pkg), '테스트 페이지 열기', 'btn2 sm', 'page')));
@@ -1613,8 +1615,8 @@
     const body = cur === 1
       ? '<ol class="rg-ol">'
         + li(1, `<a href="${GROUP_PAGE}" target="_blank" rel="noopener" class="btn sm" data-open="group">그룹 페이지 열기<span aria-hidden="true">↗</span></a>`)
-        + li(2, t('‘그룹 가입’ 누르기', '가입하면 모든 앱 테스트가 열려요'))
-        + li(3, lockedCheck(sessionStorage.getItem(GROUP_OPENED) === '1', 'vgroup', "'그룹 가입'을 눌렀어요"))
+        + li(2, t('‘그룹 참여’ 누르기', '가입하면 모든 앱 테스트가 열려요'))
+        + li(3, lockedCheck(sessionStorage.getItem(GROUP_OPENED) === '1', 'vgroup', "'그룹 참여'를 눌렀어요"))
         + '</ol>'
       : '<ol class="rg-ol">'
         + li(1, t('비공개 테스트가 있는지 보기', '테스트 및 출시 › 비공개 테스트'))
@@ -1638,8 +1640,7 @@
     }).join('');
     // 오른쪽: 01은 그룹 페이지, 02는 플레이 콘솔 비공개 테스트(누를 곳·볼 곳에 왼쪽과 같은 번호)
     const pic = cur === 1
-      ? `<div class="pc pc-win st-win" aria-hidden="true"><div class="pc-url mono" translate="no">${esc(GROUP_PAGE.replace(/^https:\/\//, ''))}</div>`
-        + '<div class="pc-page"><div class="pc-gname" translate="no">andmate-testers</div><div class="pc-row"><span class="pc-btn fill hl">그룹 가입</span><span class="pin mono">2</span></div></div></div>'
+      ? shotWin('group', 2, GROUP_PAGE.replace(/^https:\/\//, ''), 'st-win', 0, 'plain')
       : '<div class="pc st-pc" aria-hidden="true"><div class="pc-bar"><span class="pc-dot"></span>Play Console<span class="pc-app"><span class="pc-ic"></span>'
         + `<span class="st-aname" translate="no">${tr('앱 이름')}</span><span class="mono hl st-pkg" translate="no">kr.sample.app</span><span class="pin mono">2</span></span></div>`
         + '<div class="pc-body"><div class="pc-nav"><div>대시보드</div><div class="g">테스트 및 출시</div><div class="s1">테스트</div><div class="on">비공개 테스트</div><div class="s2">내부 테스트</div></div>'
@@ -1925,7 +1926,7 @@
       ? '<li class="st4 done"><span class="node mono">✓</span><div><div class="stitle">그룹 가입</div><div class="sdesc">가입함</div></div></li>'
       : '<li class="st4 cur"><span class="node mono">1</span><div><div class="stitle">그룹 가입</div><div class="sdesc">내 계정도 그룹에 있어야 열려요</div>'
         + `<div class="vact"><a href="${GROUP_PAGE}" target="_blank" rel="noopener" class="btn sm" data-open="group">그룹 페이지 열기<span aria-hidden="true">↗</span></a>`
-        + lockedCheck(sessionStorage.getItem(GROUP_OPENED) === '1', 'vgroup', "'그룹 가입'을 눌렀어요") + '</div></div></li>';
+        + lockedCheck(sessionStorage.getItem(GROUP_OPENED) === '1', 'vgroup', "'그룹 참여'를 눌렀어요") + '</div></div></li>';
     let p;
     if (v.pageOk) {
       p = `<li class="st4 done"><span class="node mono">✓</span><div><div class="stitle">테스트 페이지 열기</div><div class="sdesc">'테스터 되기'가 보였어요</div>${pkgOk ? vurl(v.pkg) : ''}</div></li>`;
@@ -2084,6 +2085,8 @@
     $('#group-email').textContent = D.groupEmail;
     $('#pc-group').textContent = D.groupEmail;
     $('#pc-gurl').textContent = GROUP_PAGE.replace(/^https:\/\//, '');
+    $('#pc-gshot').outerHTML = shotImg('group', 1); // 실제 캡처(2026-12-13)
+    $('#pc-tshot').outerHTML = shotImg('test', 2);
     $('#copy-group').addEventListener('click', () => copyText(D.groupEmail));
     // 04 먼저 갚을 품앗이: 있으면 그 사람 앱을 설치한 뒤 모집이 시작된다(2026-12-10, 전에는 14일 뒤).
     // joined면 참여는 했고 설치만 남았다. 맨 앞은 아직 참여하지 않은 것
@@ -2117,7 +2120,6 @@
       $('#pkg-hint').style.color = p && !pkgOk ? 'var(--lime)' : '';
       $('#pv-name').textContent = n || tr('앱 이름');
       $('#pc-app').textContent = n || tr('앱 이름');
-      $('#pc-tname').textContent = n || tr('앱 이름');
       $('#pc-turl').textContent = `play.google.com/apps/testing/${pkgOk ? p : 'kr.sample.app'}`;
       const say = intro.value.trim();
       $('#intro-count').textContent = `${intro.value.length}/300`;
@@ -2843,11 +2845,35 @@
   const pathHtml = (parts) => `<div class="path as-path">${parts.map((p, i) => (i ? '<i aria-hidden="true">›</i>' : '') + `<span${i === parts.length - 1 ? ' class="last"' : ''}>${tr(p)}</span>`).join('')}</div>`;
   const pcBarOf = (name) => `<div class="pc-bar"><span class="pc-dot"></span>Play Console<span class="pc-app"><span class="pc-ic"></span><span translate="no">${esc(name)}</span></span></div>`;
   const consoleHead = () => picHead(tr('플레이 콘솔에서는 여기예요'), extA(CONSOLE, '플레이 콘솔 열기', 'lime'));
-  // 그룹 페이지('그룹 가입'에 pin, 주소 줄에 pinOpen)
+  // 밖의 화면 실제 캡처(2026-12-13 사용자 '실제 화면과 언어도 안 맞고 실제와 다르면 오히려 더 혼동 · 실제 화면을 캡처해서' → '네, 바꿔').
+  // 그린 그림(그룹 'andmate-testers' · '그룹 가입', 스토어 '설치' · '업데이트')을 실제 화면으로 바꿨다. 화면 언어에 맞는 캡처(-ko · -en, assets/shots/).
+  // group: 회원이 아닌 계정으로 본 그룹 페이지 머리(이름만 실제 그룹 이름 'AndMate 테스터'로, 가입 단추는 실제 글 '그룹 참여' · 'Join group')
+  // install · update: 에뮬레이터 플레이 스토어 앱(폰 앱이 여는 화면, 단추가 파랗다). test: 테스트 페이지는 계정 언어를 따라 영어 캡처뿐.
+  // 계정 사진 · 이메일은 잘랐다. [파일, 너비, 높이, 누를 단추 자리 %(왼 · 위 · 너비 · 높이)]
+  const SHOT = {
+    group: { ko: ['group-join-ko', 760, 220, [46.8, 56.9, 23.5, 27.6]], en: ['group-join-en', 760, 220, [46.8, 56.9, 27.8, 27.6]] },
+    test: { en: ['tester-mini', 760, 410, [6.3, 74.6, 39.1, 20.5]] },
+    install: { ko: ['ps-install-ko', 760, 333, [4.6, 63, 78.6, 22.8]], en: ['ps-install-en', 760, 322, [4.6, 63.8, 78.6, 24]] },
+    update: { ko: ['ps-update-ko', 760, 565, [51.4, 60.5, 44.1, 13.5]], en: ['ps-update-en', 760, 565, [51.4, 60.4, 44.1, 13.2]] },
+  };
+  const shotImg = (kind, pin) => {
+    const s = SHOT[kind];
+    const [f, w, h, [l, t, rw, rh]] = s[window.AM_LANG === 'en' ? 'en' : 'ko'] || s.en;
+    return `<div class="pc-shot"><div class="pc-shot-in"><img src="assets/shots/${f}.png" width="${w}" height="${h}" alt="" loading="lazy">`
+      + `<i class="pc-shot-ring" style="left:${l}%;top:${t}%;width:${rw}%;height:${rh}%"></i>`
+      + (pin ? `<span class="pc-shot-pin at" style="left:${l + rw}%;top:${t}%">${pinOf(pin)}</span>` : '') + '</div></div>';
+  };
+  const SHOT_OF = { '테스터 되기': 'test', '설치': 'install', '업데이트': 'update' };
+  const realCap = (app) => `<p class="pc-cap">${tr('실제 화면이에요')}${app ? ` · ${tr('앱 이름만 달라요')}` : ''}</p>`;
+  // 창 하나: 위 줄은 브라우저 주소(bar) 또는 폰 플레이 스토어 앱(bar 없음), barPin은 그 줄에 다는 번호
+  const shotWin = (kind, pin, bar, cls, barPin, cap) => `<div class="pc pc-win pc-real${cls ? ` ${cls}` : ''}" aria-hidden="true">`
+    + (bar ? `<div class="pc-url mono" translate="no">${esc(bar)}</div>`
+      : `<div class="pc-url pc-uapp"><span${barPin ? ' class="hl"' : ''}>${tr('폰 · 플레이 스토어 앱')}</span>${pinOf(barPin)}</div>`)
+    + shotImg(kind, pin) + (cap ? realCap(cap === 'app') : '') + '</div>';
+  // 그룹 페이지('그룹 참여'에 pin, 주소 줄에 pinOpen)
   const picGroup = (pin, pinOpen) => picHead(tr('그룹 페이지에서는 여기예요'), extA(GROUP_PAGE, '그룹 페이지 열기', 'lime', 'group'))
-    + `<div class="pc pc-win as-win" aria-hidden="true"><div class="pc-url mono" style="gap:10px"><span class="${pinOpen ? 'hl' : ''}" translate="no">${esc(GROUP_PAGE.replace(/^https:\/\//, ''))}</span>${pinOf(pinOpen)}</div>`
-    + '<div class="pc-page"><div class="pc-gname" translate="no">andmate-testers</div><div class="as-sk"><i style="width:70%"></i><i style="width:52%"></i></div>'
-    + `<div class="pc-row" style="margin-top:26px"><span class="pc-btn fill hl">그룹 가입</span>${pinOf(pin)}</div></div></div>`;
+    + `<div class="pc pc-win as-win pc-real" aria-hidden="true"><div class="pc-url mono" style="gap:10px"><span class="${pinOpen ? 'hl' : ''}" translate="no">${esc(GROUP_PAGE.replace(/^https:\/\//, ''))}</span>${pinOf(pinOpen)}</div>`
+    + shotImg('group', pin) + realCap() + '</div>';
   // 내 테스트 페이지(주소 줄에 pinOpen, '테스터 되기'에 pinCheck)
   // 구글 테스트 페이지 그림은 실제 화면 캡처다(2026-12-12 사용자 '실제 문구 사진을 보여 주면서 · 실제 캡처 같은 걸': 그린 그림의 '테스터 되기'와
   // 실제 단추 'Become a tester'가 달라 다른 것처럼 보였다). 운영자 앱의 테스트 페이지를 폰 폭으로 찍어 이메일 줄만 잘랐다(assets/shots/).
@@ -3070,7 +3096,7 @@
         if (!group) {
           items.push(li(++n, t(tr('안드메이트 그룹 가입'), tr('내 계정도 그룹에 있어야 테스트 페이지가 열려요'))
             + `<a href="${GROUP_PAGE}" target="_blank" rel="noopener" class="btn2 sm" data-open="group">${tr('그룹 페이지 열기')}<span aria-hidden="true"> ↗</span></a>`
-            + lockedCheck(sessionStorage.getItem(GROUP_OPENED) === '1', 'vgroup', tr("'그룹 가입'을 눌렀어요"))));
+            + lockedCheck(sessionStorage.getItem(GROUP_OPENED) === '1', 'vgroup', tr("'그룹 참여'를 눌렀어요"))));
         }
         items.push(li(pinOpen = ++n, t(tr('내 테스트 페이지 열기'), tr('플레이 스토어에 쓰는 계정으로'))
           + extA(playTest(pkg), '테스트 페이지 열기', 'btn2 sm', 'page')));
@@ -4208,7 +4234,7 @@
         const items = [];
         if (!group) {
           items.push(li(++n, tt(tr('안드메이트 그룹 가입'), tr('처음 한 번 · 테스트 버전이 그룹에 열려요'))
-            + extA(GROUP_PAGE, '그룹 페이지 열기', 'btn2 sm', 'group') + lockedCheck(sessionStorage.getItem(GROUP_OPENED) === '1', 'group', tr("'그룹 가입'을 눌렀어요"))));
+            + extA(GROUP_PAGE, '그룹 페이지 열기', 'btn2 sm', 'group') + lockedCheck(sessionStorage.getItem(GROUP_OPENED) === '1', 'group', tr("'그룹 참여'를 눌렀어요"))));
         }
         items.push(li(++n, tt(tr('테스트 페이지에서 ‘테스터 되기’'), tr('이미 테스터면 건너뛰어요')) + extA(playTest(pkg), '테스트 페이지 열기', 'btn2 sm')));
         items.push(li(++n, tt(tr('플레이 스토어에서 ‘업데이트’'), tr('{v} 이상 · 안 보이면 몇 시간 뒤에 다시', { v: ver() })) + extA(playStore(pkg), '플레이 스토어 열기', 'btn2 sm')));
@@ -4246,9 +4272,7 @@
       : '');
     const d3 = (n) => `<div class="d14 ut-d" aria-hidden="true">${'<i class="f"></i>'.repeat(Math.min(n, 3))}${'<i></i>'.repeat(3 - Math.min(n, 3))}</div>`;
     // 밖의 화면: 주소 줄 · 앱 이름 · 누를 단추(pin)
-    const win = (url, name, btn, pin) => `<div class="pc pc-win td-win" aria-hidden="true"><div class="pc-url mono" translate="no">${esc(url)}</div>`
-      + `<div class="pc-page"><div class="pc-tname" translate="no">${esc(name)}</div><div class="as-sk"><i style="width:78%"></i><i style="width:56%"></i></div>`
-      + `<div class="pc-row" style="margin-top:20px"><span class="pc-btn fill hl">${tr(btn)}</span>${pinOf(pin)}</div></div></div>`;
+    const win = (url, name, btn, pin) => shotWin(SHOT_OF[btn], pin, '', 'td-win'); // '업데이트'만 부른다(실제 캡처, 2026-12-13)
     const qrFoot = (sub) => `<div class="td-sp"></div><div class="td-qr">${qrBox(tr('안드메이트 폰 앱'), tr(sub), tr('폰 카메라로 비춰 받아요'))}</div>`;
     function picHtml(cur) {
       const M = U.me;
@@ -4903,8 +4927,8 @@
         const opened = sessionStorage.getItem(GROUP_OPENED) === '1';
         return ['<ol class="rg-ol">'
           + li(1, extA(GROUP_PAGE, '그룹 페이지 열기', 'btn sm', 'group'))
-          + li(2, tt(tr('‘그룹 가입’ 누르기'), tr('그룹에서 나가면 참여 중인 테스트에서 한꺼번에 빠져요')))
-          + li(3, lockedCheck(opened, 'group', tr("'그룹 가입'을 눌렀어요")))
+          + li(2, tt(tr('‘그룹 참여’ 누르기'), tr('그룹에서 나가면 참여 중인 테스트에서 한꺼번에 빠져요')))
+          + li(3, lockedCheck(opened, 'group', tr("'그룹 참여'를 눌렀어요")))
           + '</ol>' + quitRow(null), tr(STEP_WHERE[2])];
       }
       if (cur === 3) {
@@ -4962,24 +4986,21 @@
       const pk = pkg || '…';
       const qrFoot = (pin, dup) => `<div class="td-sp"></div><div class="td-qr${dup ? ' dup' : ''}">${qrBox(tr('안드메이트 폰 앱'), tr('설치를 확인하고 14일을 세요'), tr('폰 카메라로 비춰 받아요'))}${pinOf(pin)}</div>`;
       if (cur === 1) { // 참여하면 열 밖의 화면 셋(단계 번호)
-        const mini = (n, where, url, name, btn) => `<div class="ot-mini${n === 2 && groupOk() ? ' ok' : ''}"><div class="ot-mini-h">${stepMk(n === 2 && groupOk() ? 'done' : 'ahead')}<b>${tr(STEP[n])}</b><span>${tr(where)}</span></div>`
-          + `<div class="pc pc-win jpic" aria-hidden="true"><div class="pc-url mono" translate="no">${esc(url)}</div>`
-          + `<div class="pc-page"><div class="pc-tname" translate="no">${esc(name)}</div><span class="pc-btn hl">${tr(btn)}</span></div></div></div>`;
+        // 실제 화면 캡처(2026-12-13, 전에는 앱 이름과 가짜 단추를 그린 그림)
+        const mini = (n, where, kind, url) => `<div class="ot-mini${n === 2 && groupOk() ? ' ok' : ''}"><div class="ot-mini-h">${stepMk(n === 2 && groupOk() ? 'done' : 'ahead')}<b>${tr(STEP[n])}</b><span>${tr(where)}</span></div>`
+          + shotWin(kind, 0, url, 'jpic') + '</div>';
         return picHead(tr('참여하면 이 화면들을 열어요'))
-          + mini(2, groupOk() ? '가입함' : '처음 한 번', GROUP_PAGE.replace(/^https:\/\//, ''), 'andmate-testers', '그룹 가입')
-          + mini(3, '앱마다', `play.google.com/apps/testing/${pk}`, A.app, '테스터 되기')
-          + mini(4, '앱마다', `play.google.com/store/apps/details?id=${pk}`, A.app, '설치')
+          + mini(2, groupOk() ? '가입함' : '처음 한 번', 'group', GROUP_PAGE.replace(/^https:\/\//, ''))
+          + mini(3, '앱마다', 'test', `play.google.com/apps/testing/${pk}`)
+          + mini(4, '앱마다', 'install', '')
+          + `<p class="ot-real">${tr('실제 화면이에요 · 테스트 페이지는 구글 계정 언어로 보여요')}</p>`
           + qrFoot(0);
       }
       if (cur === 2) return picGroup(2, 1);
       if (cur === 3) return picHead(tr('테스트 페이지에서는 여기예요'), extA(playTest(pkg), '테스트 페이지 열기', 'tlink')) + picTestPage(A.app, pkg, 1, 2);
       if (cur === 4) {
         return picHead(tr('플레이 스토어에서는 여기예요'), extA(playStore(pkg), '플레이 스토어 열기', 'tlink'))
-          + `<div class="pc pc-win as-win" aria-hidden="true"><div class="pc-url mono" style="gap:10px"><span class="hl" translate="no" style="overflow:hidden;text-overflow:ellipsis">play.google.com/store/apps/details?id=${esc(pkg)}</span>${pinOf(1)}</div>`
-          + `<div class="pc-page"><div class="ot-store"><span class="pc-ic" aria-hidden="true"></span><div class="pc-tname" translate="no">${esc(A.app)}</div></div>`
-          + '<div class="as-sk"><i style="width:58%"></i><i style="width:42%"></i></div>'
-          + `<div class="pc-row" style="margin-top:26px"><span class="pc-btn fill hl">${tr('설치')}</span>${pinOf(2)}</div>`
-          + '<div class="as-sk" style="margin-top:30px;padding-top:20px;border-top:1px solid #DADDE2"><i style="width:64%"></i><i style="width:50%"></i></div></div></div>'
+          + shotWin('install', 2, '', 'as-win', 1, 'app')
           + qrFoot(3, true);
       }
       // 05 · 06: 14일 칸(1) · 앱 주인 출시 신청서의 받은 의견(2) · 이 앱은 지금(3)

@@ -731,6 +731,16 @@ h1, h2, p { margin: 0; }
 .pc-shot-in img { display: block; width: 100%; height: auto; }
 .pc-shot-ring { position: absolute; left: 4.4%; top: 81.6%; width: 43%; height: 12.8%; border: 2px dashed #9BC21C; pointer-events: none; }
 .pc-shot-pin { position: absolute; left: 51%; top: 84.4%; }
+/* 다른 밖의 화면도 실제 캡처(2026-12-13 '네, 바꿔'): 단추 자리는 SHOT 표의 %로, 번호는 점선 오른쪽 위 모서리에.
+   폰 플레이 스토어 앱 캡처는 주소가 없어 위 줄에 '폰 · 플레이 스토어 앱'(글이라 고정폭 아님) */
+.pc-shot-pin.at { transform: translate(-50%, -50%); }
+.pc-real .pc-shot { flex: none; padding: 8px 10px; }
+.pc-real.as-win, .pc-real.td-grow { flex: none; } /* 흰 창은 캡처 높이만큼, 남는 곳은 판 바탕(16번과 같게) */
+.pc-url.pc-uapp { gap: 10px; font-size: 12px; color: #3C4149; }
+.jpic .pc-url.pc-uapp { display: flex; }
+.jpic .pc-shot-in { max-width: 300px; }
+.pc-two:has(.pc-real) { flex: none; grid-template-rows: auto auto; } /* 앱 등록 03: 캡처 높이만큼 */
+.ot-real { margin: 10px 0 0; font-size: 12px; line-height: 17px; color: var(--muted); }
 .pc-cap { margin: 0; padding: 8px 14px 9px; border-top: 1px solid #DADDE2; background: #F6F7F9; font-size: 12px; line-height: 17px; color: #5A6069; }
 /* 폰 앱이 없을 때 갚을 차례 · 모집 멈춤 아래 한 줄(2026-12-12): 앞말만 흰 글 */
 .hint.pn b { color: var(--text); font-weight: 600; }
