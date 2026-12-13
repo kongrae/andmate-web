@@ -336,6 +336,8 @@ h1, h2, p { margin: 0; }
 .bus .rrow.pulse-app { grid-template-columns: minmax(0, 1fr) 64px; }
 .rrow b { font-size: 16px; font-weight: 700; }
 .rrow b + span { margin-left: 10px; font-size: 14px; }
+/* 메인 앱 줄: 이름이 길면 '주인님 앱' 가운데서 줄이 꺾였다(2026-12-12 점검 12) → 첫 칸은 한 줄, 넘치면 말줄임 */
+.bus .rrow > span:first-child { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .bar { position: relative; height: 4px; background: #1C1F24; }
 .bar i { position: absolute; left: 0; top: 0; bottom: 0; }
 .rrow .num { font-size: 15px; text-align: right; }
@@ -407,7 +409,7 @@ h1, h2, p { margin: 0; }
 .est { font-size: 14px; line-height: 22px; white-space: nowrap; }
 .est div { display: flex; gap: 10px; }
 .est .k { width: 28px; color: var(--dim); }
-.est .v { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.est .v { font-variant-numeric: tabular-nums; } /* 숫자 날짜만 .mono(점검 9: '오늘'·'확인 뒤'가 고정폭이었다) */
 /* 오른쪽 판 '출시까지' */
 .vst { display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--line-soft); }
 .vst:last-child { border-bottom: 0; }
@@ -785,7 +787,7 @@ h1, h2, p { margin: 0; }
 .g-track { list-style: none; margin: 0; padding: 0; }
 .g-zone { margin: 0 6px; padding: 0 8px 12px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; line-height: 20px; font-weight: 700; }
 .g-zone.mate { color: var(--lime); }
-.g-zone .mono { font-size: 12px; font-weight: 400; color: var(--dim); }
+.g-zone .g-zt { font-size: 12px; font-weight: 400; color: var(--dim); } /* 걸리는 시간은 한글이 섞여 본문 글꼴(점검 9) */
 .g-stop { position: relative; padding-top: 22px; text-align: center; }
 .g-stop::after { content: ''; position: absolute; top: 37px; left: 50%; width: 100%; height: 2px; background: var(--line); }
 .g-stop:last-child::after { display: none; }
@@ -899,9 +901,13 @@ h1, h2, p { margin: 0; }
 /* 앱 상세 내 차례(2026-12-04 사용자 '남의 앱 한 쪽도 C로 만들어'): 출시 비서와 같은 틀(rg-grid · as-rail · rg-pic)에 여섯 단계.
    지금 단계만 할 일 번호로 펼치고 오른쪽은 같은 번호가 달린 밖의 화면 그림, 그 아래 앱 소개 · 모집 현황 둘 */
 .detail { margin-top: 28px; }
-.detail.info { margin-top: 16px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'main status'; grid-template-rows: auto; align-items: stretch; }
+.detail.info { margin-top: 16px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'main status' 'owner owner'; grid-template-rows: auto; align-items: stretch; }
+/* 참여 흐름일 때 앱 주인 약속 기록은 아래 한 줄 전체로(2026-12-12 점검 12: 모집 현황 판만 길어져 옆 앱 소개 판 아래가 150px쯤 비었다) */
+.detail > #owner-rec { grid-area: owner; padding-top: 18px; padding-bottom: 18px; }
+.detail > #owner-rec .kv.ost-rec { border-bottom: 0; padding-top: 0; }
 .detail.info > #main > .panel { height: 100%; }
 .detail.info .astat .kv > span:last-child { flex-shrink: 0; text-align: right; } /* 모집 현황이 반 폭: 값은 한 줄, 이름이 줄바꿈 */
+.detail.info .astat .kv.kv-span > span:last-child { flex-shrink: 1; min-width: 0; } /* 한 줄 전체 칸의 긴 값(업데이트 테스트 '셈')은 줄을 바꾼다: 폰 폭에서 옆으로 넘쳤다(2026-12-12 점검 4) */
 #ot-head .ot-route div, #ut-head .ot-route div { width: 76px; }
 /* 막대 아래 여섯 단계 이름(2026-12-09): 끝난 건 ✓ · 지금은 라임 · 남은 건 흐리게 */
 #ot-head .ot-route span, #ut-head .ot-route span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--sans); font-size: 12px; letter-spacing: 0; }
@@ -980,7 +986,7 @@ h1, h2, p { margin: 0; }
 .ot-now-l b { font-size: 16px; line-height: 22px; color: var(--text); }
 .ot-now-l .pin { margin-left: auto; }
 .ot-golink { display: inline-block; margin-top: 8px; font-size: 14px; color: var(--lime); }
-@media (max-width: 1080px) { .detail.info { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'main' 'status'; } }
+@media (max-width: 1080px) { .detail.info { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'main' 'status' 'owner'; } }
 .h3 { margin-top: 10px; font-size: 20px; line-height: 28px; font-weight: 800; letter-spacing: -0.02em; }
 .ptext { margin-top: 8px; font-size: 15px; line-height: 23px; color: var(--text-2); }
 .cmt { margin-top: 8px; display: flex; gap: 8px; }
@@ -1683,9 +1689,10 @@ body:has(#td-pic .td-qr) #poomasi .pend .qr { flex-wrap: wrap; }
 .jpic .pc-url { color: #3C4149; }
 /* 11. 폰 오늘: 풀어 쓴 딱지('테스트해 주기 · 폰에서')가 앱 이름을 꺾지 않게 다음 줄로(네모 표시만큼 들여서) */
 @media (max-width: 760px) {
-  #td-rail .rg-step.now > .rg-row { flex-wrap: wrap; row-gap: 4px; }
-  #td-rail .rg-step.now > .rg-row .rg-t { flex: 1 1 calc(100% - 30px); }
-  #td-rail .rg-step.now > .rg-row .rg-sum { margin-left: 30px; max-width: none; }
+  /* 접힌 줄도 같다: 오른쪽 한 줄('갚을 차례 · 1일 5시간 남음')이 반 폭에서 말줄임으로 잘렸다(2026-12-12 점검 10) */
+  #td-rail .rg-step > .rg-row { flex-wrap: wrap; row-gap: 4px; }
+  #td-rail .rg-step > .rg-row .rg-t { flex: 1 1 calc(100% - 30px); }
+  #td-rail .rg-step > .rg-row .rg-sum { margin-left: 30px; max-width: none; }
 }
 /* 할 일을 고르면 펼친 판으로 초점을 옮긴다(키보드). 마우스로 고를 때는 테두리를 그리지 않는다(2026-12-07) */
 .rg-step:focus:not(:focus-visible), #side:focus:not(:focus-visible) { outline: none; }

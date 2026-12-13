@@ -113,7 +113,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   "이미 신청했으면": "If you already applied",
   "갚을 기한이 지났어요": "Test back overdue",
   "갚음": "Tested back",
-  "내 차례 · {t}": "My turn · {t}",
+  "갚을 차례 · {t}": "Your turn · {t}",
   "맞품앗이": "Swap back",
   "늦게 갚음 <span class=\"mono\">{n}</span>": "Late test-backs <span class=\"mono\">{n}</span>",
   "갚을 차례를 2일 넘긴 사람 수 · 늦게라도 갚은 것도 남아요": "People this owner tested back more than 2 days late · Stays after they test back",

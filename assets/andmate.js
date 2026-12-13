@@ -1026,7 +1026,7 @@
       // 막대는 앱이 정한 인원 기준, 세로줄이 구글 기준 12명
       const left = a.seats - a.testers;
       const color = a.testers <= 3 ? 'var(--lime)' : 'var(--text)';
-      return `<a href="${appHref(a.request_id)}" class="rrow"><span><b translate="no">${esc(a.name)}</b><span class="muted">${isMine(a.request_id) ? trc('내 앱', 'one') : tr('{owner}님 앱', { owner: own(a.owner) })}</span></span>`
+      return `<a href="${appHref(a.request_id)}" class="rrow"><span title="${esc(a.name)}"><b translate="no">${esc(a.name)}</b><span class="muted">${isMine(a.request_id) ? trc('내 앱', 'one') : tr('{owner}님 앱', { owner: own(a.owner) })}</span></span>`
         + `<span class="bar" aria-hidden="true"><i class="wipe" style="width:${(Math.min(a.testers, a.seats) / a.seats * 100).toFixed(1)}%;background:${color};animation-delay:${(0.6 + i * 0.1).toFixed(2)}s"></i>`
         + `<b class="tick" style="left:${(12 / a.seats * 100).toFixed(1)}%"></b></span>`
         + `<span class="mono num">${a.testers}/${a.seats}</span><span class="seats" style="color:${color}">${left > 0 ? tr('{n}자리 남음', { n: left }) : tr('다 찼어요')}</span>`
@@ -1816,7 +1816,7 @@
           ? `<a href="${href}"${ext} class="tnext${nc === 'var(--lime)' ? ' act' : ''}" style="color:${nc};font-weight:${s.w}">${s.next}</a>`
           : `<span class="tnext" style="color:${nc};font-weight:${s.w}">${s.next}</span>`;
         // '출시 단계' 칸은 뺐다(2026-12-06 사용자 '칸 빼줘': 줄마다 거의 같은 값이고 테스터·다음 할 일 칸과 겹쳤다). 단계는 위 오늘 카드와 출시 진행에 있다
-        const est = estOf(a).map(([n, v, c]) => `<div><span class="k">${tr(n)}</span><span class="v" style="color:${c}">${tr(v)}</span></div>`).join('');
+        const est = estOf(a).map(([n, v, c]) => `<div><span class="k">${tr(n)}</span><span class="v${/^[\d.~\-–/ ]+$/.test(v) ? ' mono' : ''}" style="color:${c}">${tr(v)}</span></div>`).join('');
         // 앱 이름을 누르면 진행판(예시 모드는 예시 진행판)
         const nameHtml = `<a href="progress${q}" title="${esc(tr('출시 진행 보기'))}" translate="no">${esc(a.name)}</a>`;
         return `<div class="trow" role="row">`
@@ -2964,7 +2964,7 @@
     if (demo === 'cap') {
       P.hold = 'cap';
       P.owe = [
-        { who: '나무', app: '독서 타이머', request_id: 's7', joined: false, due_at: iso(1.2), late: false },
+        { who: '나무', app: '독서 타이머', request_id: 's7', joined: false, due_at: iso(1.21), late: false }, // 오늘 예시와 같은 때(1일 5시간, 점검 13)
         { who: '달', app: '가계부 한 줄', request_id: 's5', joined: true, due_at: iso(1.6), late: false },
         { who: '하람', app: '타자 연습', request_id: 's6', joined: false, due_at: iso(1.9), late: false },
       ];
@@ -3642,22 +3642,24 @@
       ? `<span class="chip" style="color:var(--muted)">${tr('오늘 알렸어요')}</span>`
       : `<button type="button" class="nudge" data-pid="${esc(p.id)}" title="${esc(tr('테스터 폰에 설치 알림을 보내요 · 하루 한 번'))}">${tr('알려 주기')}</button>`);
     // 맞품앗이 칸(2026-12-10 갚을 시계): 이 사람이 내 앱을 설치하면 2일 안에 내가 그 사람 앱을 설치해서 갚는다.
-    // 갚음 ✓ · 내 차례(남은 때, 라임 링크) · 밀림(주황 링크) · 갚을 것 없음 —
+    // 갚음 ✓ · 갚을 차례(남은 때, 라임 링크) · 기한 넘김(주황 링크) · 갚을 것 없음 —. 화면 말은 '갚을 차례'(2026-12-12 점검 7, 전 '내 차례')
     const swapCell = (p) => {
       if (p.state === 'quit' || !p.swap) return '<span class="dim">—</span>';
       if (p.swap === 'done') return `<span class="muted">✓ ${tr('갚음')}</span>`;
       const href = swapHref(p.swap_req || '', p.swap_joined ? 'install' : 'owe');
       const left = p.swap === 'late' ? '' : dueLeft(p.swap_at);
       return left
-        ? `<a href="${href}" class="lime" style="font-weight:700">${tr('내 차례 · {t}', { t: left })} →</a>`
+        ? `<a href="${href}" class="lime" style="font-weight:700">${tr('갚을 차례 · {t}', { t: left })} →</a>`
         : `<a href="${href}" class="amber" style="font-weight:700">${tr('기한 넘김')} →</a>`;
     };
     function drawPeople() {
       // 위 '참여한 사람'과 같게 그만둔 사람은 빼고 세고, 있으면 뒤에 따로 적는다(2026-12-03 점검: 13 vs 12)
       const quitN = ps.filter((p) => p.state === 'quit' && !p.cant).length;
       const cantN = ps.filter((p) => p.state === 'quit' && p.cant).length; // 설치가 안 돼 취소한 사람(그만둠과 따로)
-      $('#p-count').textContent = String(ps.length - quitN - cantN) + (quitN ? ' ' + tr('· 그만둠 {n}', { n: quitN }) : '')
-        + (cantN ? ' ' + tr('· 설치 안 됨 {n}', { n: cantN }) : '');
+      // 숫자만 고정폭(2026-12-12 점검 9: 머리 전체가 고정폭이라 '그만둠'이 벌어져 보였다)
+      const nm = (n) => `<span class="mono">${n}</span>`;
+      $('#p-count').innerHTML = nm(ps.length - quitN - cantN) + (quitN ? ' ' + tr('· 그만둠 {n}', { n: nm(quitN) }) : '')
+        + (cantN ? ' ' + tr('· 설치 안 됨 {n}', { n: nm(cantN) }) : '');
       const list = all ? ps : ps.slice(0, SHOW);
       latestVer = availVer || ps.filter((p) => p.state !== 'quit' && p.version && verKey(p.version).length)
         .reduce((m, p) => (!m || verCmp(verKey(p.version), verKey(m)) > 0 ? p.version : m), '');
@@ -4074,7 +4076,7 @@
     const utLoad = live ? api.updates().catch((err) => { console.warn('업데이트 테스트를 불러오지 못했어요', err); return []; }) : Promise.resolve(D.updates || []);
     // 세 묶음(2026-12-13 사용자 '추천대로 진행'): 진행 중(public_progress) · 출시(public_launched)도 같이 읽는다. 못 읽으면 그 묶음만 숨긴다
     const demo = new URLSearchParams(location.search).get('demo');
-    const progLoad = live ? api.publicProgress().catch((err) => { console.warn('진행 중인 앱을 불러오지 못했어요', err); return null; }) : Promise.resolve(D.progress || []);
+    const progLoad = live ? api.publicProgress().catch((err) => { console.warn('진행 중인 앱을 불러오지 못했어요', err); return null; }) : Promise.resolve(D.publicProgress || []);
     const launchLoad = live ? api.launched().catch((err) => { console.warn('출시한 앱을 불러오지 못했어요', err); return []; })
       : Promise.resolve(demo === 'few' ? (D.launched || []).slice(0, 1) : (D.launched || []));
     if (live) {
@@ -4448,6 +4450,7 @@
     if (A.gave == null) A.gave = row.gave; // 해 준 테스트(2026-12-11): 예시는 둘러보기 줄 값
     if (A.seen === undefined) A.seen = row.seen; // 최근 접속(2026-12-11)도
     if (A.back_of === undefined) { A.back_n = row.back_n; A.back_of = row.back_of; } // 약속 지킴(2026-12-12)도
+    if (A.back_of) A.late = A.back_of - A.back_n; // 약속 어김 = 못 지킨 수(점검 13)
     const ago = (d) => new Date(Date.now() - d * 86400000 - 3600000).toISOString();
     const mine = (o) => ({ participation_id: 'sample', state: 'todo', days: 0, is_repay: false, became_tester_at: null, installed_at: null, comment: null, ...o });
     let J = { request_id: A.request_id, package_name: 'kr.sample.lunch', owe: false, their: null, mine: null, stop: 6, applied_at: null, decided_at: null, launched_at: null };
@@ -5098,6 +5101,7 @@
         $('#ot-flow').hidden = true;
         $('#main').innerHTML = '';
         $('#status').hidden = true;
+        if ($('#owner-rec')) $('#owner-rec').hidden = true;
         d.classList.remove('wide', 'info');
         $('#side').hidden = false;
         $('#side').classList.remove('now');
@@ -5125,6 +5129,9 @@
       $('#status').hidden = false;
       // 참여 흐름이면 위에 내 차례, 아래는 앱 소개 · 모집 현황 둘. 아니면 소개를 위 한 줄 전체로, 아래 모집 현황과 옆 판
       const cur = flowAt();
+      // 참여 흐름일 때는 약속 기록을 모집 현황에서 꺼내 아래 한 줄 전체 판으로(2026-12-12 점검 12, 옆 앱 소개 판 아래가 비지 않게)
+      const orec = $('#owner-rec'), rec = $('#status .ost-rec');
+      if (orec) { orec.innerHTML = ''; orec.hidden = !(cur && rec); if (cur && rec) orec.appendChild(rec); }
       $('#ot-head').hidden = !cur;
       $('#ot-flow').hidden = !cur;
       $('#side').hidden = !!cur;
@@ -5583,7 +5590,7 @@
           + `<div class="od-ln" role="img" aria-label="${label} 최근 30일: ${v[0]}${unit}에서 ${last}${unit}">`
           + `<svg viewBox="0 0 300 56" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="55.5" x2="300" y2="55.5" class="od-l0"/><polyline points="${pts}"/></svg>`
           + `<i class="od-gd" hidden></i><i class="od-dt h" hidden></i><i class="od-dt t" style="left:100%;top:${((y(last) / 56) * 100).toFixed(1)}%"></i></div>`
-          + `<div class="od-la mono"><span>${mdDot(scaleDay(0))}</span><span>오늘</span></div></div>`;
+          + `<div class="od-la"><span class="mono">${mdDot(scaleDay(0))}</span><span>오늘</span></div></div>`;
       }).join('');
     };
     const scaleAt = (ln, clientX) => {
@@ -5600,7 +5607,7 @@
       gd.style.left = left;
       dt.style.left = left;
       dt.style.top = `${(((55 - (v[i] / top) * 50) / 56) * 100).toFixed(1)}%`;
-      c.querySelector('.od-sr').innerHTML = `<span class="mono">${i === v.length - 1 ? '오늘' : mdDot(scaleDay(i))}</span> · <b class="mono">${v[i]}</b>${unit}`;
+      c.querySelector('.od-sr').innerHTML = `${i === v.length - 1 ? '오늘' : `<span class="mono">${mdDot(scaleDay(i))}</span>`} · <b class="mono">${v[i]}</b>${unit}`;
     };
     const scaleOff = (ln) => {
       const c = ln.closest('.od-sc');

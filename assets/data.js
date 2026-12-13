@@ -103,7 +103,7 @@ window.ANDMATE = {
   // 내 앱 진행판 · 물 한 잔 (서버 my_progress()와 같은 모양)
   progress: {
     app: { id: 'sample', name: '물 한 잔', package_name: 'kr.sample.water' },
-    request: { id: 'sample', status: 'recruiting', seats: 20, keep_open: false, started_at: '2026-11-24T10:00:00+09:00', applied_at: null, testers: 12, done: 0, ready_on: '2026-12-14T10:00:00+09:00' },
+    request: { id: 'sample', status: 'recruiting', seats: 20, keep_open: false, started_at: '2026-11-24T10:00:00+09:00', applied_at: null, testers: 12, done: 0, ready_on: new Date(Date.now() + 12 * 86400000).toISOString() }, // 신청 가능일은 오늘 예시(내 앱 물 한 잔)와 같게 12일 뒤(점검 13)
     participants: [
       // swap: 맞품앗이(2026-12-10 갚을 시계) — due 내 차례(swap_at까지) · late 밀림 · done 갚음 · 없으면 갚을 것 없음
       { who: '나무', joined_at: '2026-11-24T10:00:00+09:00', state: 'keeping', days: 6, commented: true, care: false, kept: 12, quits: 0, version: '1.2.0',
@@ -160,7 +160,8 @@ window.ANDMATE = {
   // 테스트 진행 중(2026-12-13 세 묶음, 서버 public_progress()와 같은 모양, 출시에 가까운 순). 지어낸 앱
   // phase: done 심사 통과 · review 출시 심사 중 · ready 14일 끝 · counting 14일 세는 중(day) · paused 모집 멈춤 · full 자리 다 참
   // 출시가 3개 전인 모습은 browse?demo=few
-  progress: [
+  // 이름은 publicProgress: progress는 위 출시 진행 예시가 쓴다(같은 이름이면 뒤의 것이 덮어 출시 진행 예시가 깨졌다, 2026-12-13)
+  publicProgress: [
     { request_id: 'p1', app: '하루 한 줄', owner: '봄', icon_path: null, seats: 20, testers: 16, phase: 'review', applied_at: new Date(Date.now() - 86400000).toISOString(), joined: false, mine: false },
     { request_id: 'p2', app: '주차 메모', owner: '제이', icon_path: null, seats: 15, testers: 14, phase: 'ready', joined: false, mine: false },
     { request_id: 'p3', app: '산책 기록', owner: '윤', icon_path: null, seats: 12, testers: 12, phase: 'counting', day: 9, joined: false, mine: false },
@@ -168,14 +169,15 @@ window.ANDMATE = {
     { request_id: 'p5', app: '소리 일기', owner: '단비', icon_path: null, seats: 20, testers: 11, phase: 'paused', joined: false, mine: false },
   ],
   browse: [
-    { back_n: 3, back_of: 4, request_id: 's1', app: '알람 메모', gave: 4, seen: 0, owner: '바다', seats: 15, keep_open: false, started_at: '2026-11-29T10:00:00+09:00', testers: 1, intro: '알람마다 메모를 붙여 두고, 울릴 때 같이 보여 주는 앱이에요.' },
-    { back_n: 0, back_of: 3, request_id: 's2', app: '단어 카드', gave: 0, seen: 3, late_n: 2, owner: '해', seats: 20, keep_open: false, started_at: '2026-11-29T09:00:00+09:00', testers: 3, intro: '하루 열 장씩 넘기며 외우는 영어 단어 카드예요.' },
+    // 약속 어김(late_n)은 약속 지킴에서 못 지킨 수(back_of − back_n)와 늘 같다(2026-12-12 점검 13: 3/4인데 어김 0이던 것)
+    { back_n: 3, back_of: 4, request_id: 's1', app: '알람 메모', gave: 4, seen: 0, late_n: 1, owner: '바다', seats: 15, keep_open: false, started_at: '2026-11-29T10:00:00+09:00', testers: 1, intro: '알람마다 메모를 붙여 두고, 울릴 때 같이 보여 주는 앱이에요.' },
+    { back_n: 1, back_of: 3, request_id: 's2', app: '단어 카드', gave: 0, seen: 3, late_n: 2, owner: '해', seats: 20, keep_open: false, started_at: '2026-11-29T09:00:00+09:00', testers: 3, intro: '하루 열 장씩 넘기며 외우는 영어 단어 카드예요.' },
     { back_n: 9, back_of: 9, request_id: 's3', app: '오늘 뭐 먹지', gave: 12, seen: 0, owner: '가을', seats: 20, keep_open: false, started_at: '2026-11-28T10:00:00+09:00', testers: 5, intro: '점심 메뉴가 고민될 때 버튼 한 번으로 골라 주는 앱이에요. 회사 근처 식당을 저장해 두고 룰렛처럼 돌려요.' },
-    { back_n: 5, back_of: 6, request_id: 's4', app: '식물 물주기', gave: 7, seen: 1, owner: '구름', seats: 30, keep_open: false, started_at: '2026-11-27T10:00:00+09:00', testers: 7, joined: true, intro: '화분마다 물 주는 날을 알려 줘요.' },
+    { back_n: 5, back_of: 6, request_id: 's4', app: '식물 물주기', gave: 7, seen: 1, late_n: 1, owner: '구름', seats: 30, keep_open: false, started_at: '2026-11-27T10:00:00+09:00', testers: 7, joined: true, intro: '화분마다 물 주는 날을 알려 줘요.' },
     { request_id: 's5', app: '가계부 한 줄', gave: 1, owner: '달', seats: 15, keep_open: false, started_at: '2026-11-25T10:00:00+09:00', testers: 10 },
-    { back_n: 7, back_of: 8, request_id: 's6', app: '타자 연습', gave: 9, seen: 0, owner: '하람', seats: 20, keep_open: false, started_at: '2026-11-24T10:00:00+09:00', testers: 11, intro: '짧은 글을 따라 치며 타자 속도를 재요.' },
+    { back_n: 8, back_of: 8, request_id: 's6', app: '타자 연습', gave: 9, seen: 0, owner: '하람', seats: 20, keep_open: false, started_at: '2026-11-24T10:00:00+09:00', testers: 11, intro: '짧은 글을 따라 치며 타자 속도를 재요.' },
     // 내 앱(하늘의 물 한 잔): 둘러보기에서 누르면 진행판으로 간다(2026-12-04 B)
-    { back_n: 4, back_of: 5, request_id: 'sample', app: '물 한 잔', gave: 5, seen: 0, owner: '하늘', seats: 20, keep_open: false, started_at: '2026-11-24T10:00:00+09:00', testers: 12, intro: '물 마신 잔 수를 하루 목표와 함께 적어요.' },
+    { back_n: 5, back_of: 5, request_id: 'sample', app: '물 한 잔', gave: 5, seen: 0, owner: '하늘', seats: 20, keep_open: false, started_at: '2026-11-24T10:00:00+09:00', testers: 12, intro: '물 마신 잔 수를 하루 목표와 함께 적어요.' },
   ],
 
   // 업데이트 테스트(2026-12-09, 서버 public_updates()와 같은 모양): 정식 출시한 앱의 새 버전을 3일 써 보고 한 줄 의견.
@@ -321,7 +323,7 @@ window.ANDMATE = {
     ];
   })(),
   // 머리 메뉴 숫자(2026-12-10): 예시 모드는 운영자처럼 '운영'이 보이고, 도움말에 새 답 하나
-  badges: { op: 2, answers: 1 },
+  badges: { op: 3, answers: 1 }, // op = 운영 현황 예시의 답할 문의 수(3)와 같게(점검 13)
   // 도움말 내 문의(2026-12-10)
   myInquiries: (() => {
     const ago = (min) => new Date(Date.now() - min * 60000).toISOString();
