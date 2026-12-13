@@ -256,6 +256,11 @@
         // 앱 주인 최근 접속(2026-12-11 개선점 9번): 내 앱 카드·앱 상세에 '오늘 접속 · n일 전 접속'이 보인다는 것도 여기서 알린다
         + `<p class="hint">${Date.now() < SEEN_START ? '12월 18일부터 내 앱에 최근 접속일도 보여요' : '내 앱에는 최근 접속일도 보여요'}</p>`
         + `<div class="kv"><span class="label">로그인</span><span class="mono" translate="no">${esc(email)}</span></div>`
+        // 폰 알림 설정 셋(2026-12-13 사용자 '푸시가 많다 · 옵션으로' → '묶기 + 설정 셋', 서버 set_push_notice · push_queue):
+        // 할 일 · 진행 소식은 끄면 폰으로만 안 울리고 알림 목록에는 쌓인다. 폰 앱 '내 기록 → 알림 설정'과 같은 값
+        + '<label class="kv who-chk"><span class="label">폰 알림 · 할 일</span><input type="checkbox" id="who-push-todo" data-push="todo"></label>'
+        + '<p class="hint amber" id="who-todo-warn" hidden>갚을 기한을 놓치면 내 모집이 멈출 수 있어요</p>'
+        + '<label class="kv who-chk"><span class="label">폰 알림 · 진행 소식</span><input type="checkbox" id="who-push-news" data-push="news"></label>'
         // 새 앱 알림 켜고 끄기(2026-12-05): 폰 앱 '내 기록'에도 같은 스위치가 있다. 폰 앱이 없으면 이메일 알림으로 간다
         + '<label class="kv who-chk"><span class="label">새 앱 알림</span><input type="checkbox" id="who-newapps"></label>'
         // 이메일 알림(2026-12-11 사용자 '이메일 알림부터'): 폰 앱이 없는 회원에게만 아침에 한 번 메일로 모아 보낸다(폰 앱이 있으면 푸시만).
@@ -381,8 +386,30 @@
         input.value = myName(); input.focus(); input.select();
         if (news) news.checked = live ? !me || me.notify_new_apps !== false : D.me.notify_new_apps !== false;
         if (mail) mail.checked = live ? !me || me.notify_email !== false : D.me.notify_email !== false;
+        p.querySelectorAll('[data-push]').forEach((c) => {
+          const k = 'push_' + c.dataset.push;
+          c.checked = live ? !me || me[k] !== false : D.me[k] !== false;
+        });
+        $('#who-todo-warn').hidden = $('#who-push-todo').checked;
       }
     });
+    p.querySelectorAll('[data-push]').forEach((c) => c.addEventListener('change', async () => {
+      const on = c.checked;
+      const k = 'push_' + c.dataset.push;
+      const name = c.dataset.push === 'todo' ? '할 일' : '진행 소식';
+      c.disabled = true;
+      try {
+        if (live) { await run(sb.rpc('set_push_notice', { p_group: c.dataset.push, p_on: on })); if (me) me[k] = on; }
+        else D.me[k] = on;
+        toast(tr(on ? '폰 알림 · {k}을 켰어요' : '폰 알림 · {k}을 껐어요', { k: tr(name) }));
+      } catch (err) {
+        c.checked = !on;
+        toast(saveError(err, '저장'));
+      } finally {
+        c.disabled = false;
+        $('#who-todo-warn').hidden = $('#who-push-todo').checked;
+      }
+    }));
     const mail = $('#who-email');
     if (mail) mail.addEventListener('change', async () => {
       const on = mail.checked;
@@ -485,7 +512,8 @@
   const APP_COLS = 'id, name, package_name, intro, page_ok_at, icon_path, regions'; // page_ok_at: 앱 주인이 내 테스트 페이지를 확인한 때(확인해야 모집이 시작된다)
   const api = {
     // lang: 서버에 적힌 화면 언어(알림·오류 문구용). 서버에 lang 칸이 아직 없으면 빼고 다시 읽는다.
-    profile: () => run(sb.from('profiles').select('name, email, group_joined_at, lang, notify_new_apps, notify_email, phone_at').eq('id', user.id).maybeSingle())
+    profile: () => run(sb.from('profiles').select('name, email, group_joined_at, lang, notify_new_apps, notify_email, phone_at, push_todo, push_news').eq('id', user.id).maybeSingle())
+      .catch(() => run(sb.from('profiles').select('name, email, group_joined_at, lang, notify_new_apps, notify_email, phone_at').eq('id', user.id).maybeSingle()))
       .catch(() => run(sb.from('profiles').select('name, email, group_joined_at, lang, notify_new_apps, notify_email').eq('id', user.id).maybeSingle()))
       .catch(() => run(sb.from('profiles').select('name, email, group_joined_at, lang, notify_new_apps').eq('id', user.id).maybeSingle()))
       .catch(() => run(sb.from('profiles').select('name, email, group_joined_at, lang').eq('id', user.id).maybeSingle()))

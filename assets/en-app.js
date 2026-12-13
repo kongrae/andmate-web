@@ -1284,6 +1284,13 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '출시한 앱은 맨 앞에 · 그다음 출시에 가까운 순': 'Launched apps first · then closest to launch',
   // 묶음 넷(2026-12-13): 12명 모였어요 · 지금은 모집 안 해요
   '12명 모였어요': '12 testers in',
+  // 폰 알림 설정 셋(2026-12-13)
+  '폰 알림 · 할 일': 'Phone alerts · To-dos',
+  '폰 알림 · 진행 소식': 'Phone alerts · Updates',
+  '갚을 기한을 놓치면 내 모집이 멈출 수 있어요': 'If you miss a test-back deadline, your recruiting may pause',
+  '폰 알림 · {k}을 켰어요': 'Phone alerts · {k} on',
+  '폰 알림 · {k}을 껐어요': 'Phone alerts · {k} off',
+  '진행 소식': 'Updates',
   '14일 테스트부터 출시 심사까지 · 출시에 가까운 순': 'From the 14-day test to launch review · closest to launch first',
   '지금은 모집 안 해요': 'Not recruiting now',
   '모집 멈춤 · 자리 다 참 · 모집 끝 · 참여한 사람은 14일 그대로': 'Paused · Full · Closed · joined testers keep their 14 days',
