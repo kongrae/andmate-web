@@ -534,6 +534,7 @@
     // 웹에서 참여하기(앱 상세). 설치 확인(mark_installed)만 폰 앱에서 한다.
     joinInfo: (requestId) => run(sb.rpc('app_join_info', { p_request: requestId })), // 내 참여 상태·갚을 차례(남의 앱일 때)
     join: (requestId) => run(sb.rpc('join_request', { p_request: requestId })),
+    joinRoom: () => run(sb.rpc('my_join_room')), // 폰 앱 로그인 전: 설치 전 참여 수와 한도(2026-12-13, 3개까지)
     groupJoined: () => run(sb.rpc('mark_group_joined')),
     markPageOk: (appId) => run(sb.rpc('mark_page_ok', { p_app: appId })), // 내 테스트 페이지에 '테스터 되기'가 보여요(멈춘 요청이 있으면 바로 시작)
     pageOks: () => run(sb.from('apps').select('id, page_ok_at')), // 내 앱마다 테스트 페이지를 확인했는지
@@ -1335,7 +1336,7 @@
             + li(2 + p0, t(tr('‘테스터 되기’ 누르기'), tr('테스트 페이지 · 앱 페이지에 링크가 있어요')))
             + li(3 + p0, t(tr('폰에 설치'), tr(p0 ? '폰 앱이 확인하면 갚은 거예요 · 14일은 그대로 두기' : '설치하면 갚은 거예요 · 14일은 그대로 두기')))
           : li(1, t(tr('‘테스터 되기’ 누르고 체크'), tr('앱 페이지에서 테스트 페이지를 열어요')) + go(page, '앱 페이지 열기'))
-            + li(2, t(tr('‘설치’ 누르기'), tr('플레이 스토어') + ' · ' + tr('스토어에 뜨기까지 몇 분~몇 시간 걸릴 수 있어요')) + extA(playStore(pkg), '플레이 스토어에서 받기', 'btn2 sm'))
+            + li(2, t(tr('‘설치’ 누르기'), tr('실제 폰 플레이 스토어') + ' · ' + tr('스토어에 뜨기까지 몇 분~몇 시간 걸릴 수 있어요')) + extA(playStore(pkg), '플레이 스토어에서 받기', 'btn2 sm'))
             // 설치 확인은 내가 누를 일이 아니라 저절로 되는 일: 속 빈 번호 + '아직'(2026-12-09, 남의 앱 한 쪽과 같게)
             + waitCheck(3))
         + '</ol>'
@@ -3613,8 +3614,8 @@
       : p.install === 'self'
       ? `<span class="chip care" style="color:var(--muted)" title="${esc(tr('폰 앱이 설치를 못 봤어요 · 테스터가 직접 체크했어요'))}">${tr('본인 체크')}</span>`
       : '')
-      // 설치를 본 기기가 에뮬레이터(가상 폰)(2026-12-07 사용자 'B 표시만'): 막지 않고 회색으로 보여만 준다
-      + (p.emulator ? `<span class="chip care" style="color:var(--muted)" title="${esc(tr('테스터가 에뮬레이터(가상 폰)에 깔았어요 · 설치와 14일은 그대로 세요'))}">${tr('에뮬레이터')}</span>` : '')
+      // 설치를 본 기기가 에뮬레이터(가상 폰). 2026-12-13부터 에뮬레이터 설치는 세지 않아서(사용자 '에뮬레이터는 사용하지 못하게끔'), 남은 것은 그 전에 확인된 설치뿐이다
+      + (p.emulator ? `<span class="chip care" style="color:var(--muted)" title="${esc(tr('12월 13일 전에 에뮬레이터(가상 폰)로 확인된 설치예요 · 그대로 세요'))}">${tr('에뮬레이터')}</span>` : '')
       // 테스터가 '스토어에서 안 보여요'를 알림(폰 앱, 2026-12-05). 설치 전일 때만 온다
       + (p.blocked_at ? `<span class="chip care" title="${esc(tr('{d}에 테스터가 알렸어요 · 테스트 트랙에 안드메이트 그룹이 있는지 확인해 주세요', { d: mdDot(new Date(p.blocked_at)) }))}">${tr('스토어에서 안 보임')}</span>` : '');
     // 이전 빌드 버전(2026-12-09 사용자 '이전 빌드버전으로 받고 있으면 푸시알림'): 이 앱 테스터 폰에서 본 가장 새 버전보다 이전이면 회색 '이전 버전'.
@@ -4502,13 +4503,21 @@
     let out = live && !user; // 로그인 전
     let groupDone = false;
     let busy = false;
+    // 폰 앱 로그인 전 회원의 설치 전 참여 수와 한도(2026-12-13 전수 점검 A2: 폰 앱 없이 참여만 눌러 자리를 차지했다). 폰 앱이 있으면 null
+    let room = null;
     async function load() {
-      if (!live) { ({ A, J, group, out } = sampleDetail(rid || 's3', q.get('demo') || '')); return; }
+      if (!live) {
+        ({ A, J, group, out } = sampleDetail(rid || 's3', q.get('demo') || ''));
+        room = q.get('phone') === '0' && !out ? { phone: false, todo: Number(q.get('todo') ?? 3), cap: 3 } : null; // 예시 ?phone=0&todo=3
+        return;
+      }
       A = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rid || '') ? await api.publicApp(rid.toLowerCase()) : null;
       // 내 참여만 못 읽었으면 앱은 그대로 보이고 한 줄 알린다(2026-12-07 전수 점검: '앱을 찾지 못했어요'가 떴다)
       J = null;
       if (A && user && !A.mine) {
         try { J = await api.joinInfo(A.request_id || rid.toLowerCase()); } catch (err) { console.warn('내 참여를 불러오지 못했어요', err); toast(tr('내 참여를 불러오지 못했어요 · 잠시 뒤 다시 열어 주세요')); }
+        room = null;
+        if (J && !J.mine && !phoneOk()) { try { room = await api.joinRoom(); } catch (err) { console.warn('참여 한도를 불러오지 못했어요', err); } }
       }
       group = groupDone || !!(me && me.group_joined_at);
     }
@@ -4876,10 +4885,18 @@
               { owner: own(A.owner), app: own(t.app), p: particle(t.app, '을', '를') })}</p>`
             + `<p class="hint">${tr('갚으러 가는 참여는 자리가 다 차도 들어가요.')}</p>`;
         } else lead = `<p class="ot-lead">${tr('설치하면 {owner}님이 내 앱으로 갚을 차례예요.', { owner: own(A.owner) })}</p>`;
+        // 폰 앱 로그인 전에는 설치 전 참여를 3개까지(서버 트리거 _join_cap과 같은 셈)
+        const nophone = !out && room && !room.phone;
+        if (nophone && room.todo >= room.cap) {
+          return [`<p class="ot-lead">${tr('폰 앱에 로그인하기 전에는 설치 전 참여를 {n}개까지 할 수 있어요', { n: room.cap })}</p>`
+            + `<p class="hint">${tr('지금 {n}개 · 하나를 설치하거나 폰 앱에 로그인하면 더 참여할 수 있어요', { n: room.todo })} <a href="help#faq-phone" class="tlink">${tr('왜요?')}</a></p>`
+            + '<i class="qspace" aria-hidden="true"></i>' + getApp('btn rg-next'), tr(owe ? '갚을 차례' : STEP_WHERE[1])];
+        }
         const btn = out
           ? `<a href="my-apps" class="btn rg-next" data-action="signin" data-after="app?r=${esc(A.request_id)}">${tr('구글로 시작하고 참여하기')}<span aria-hidden="true">→</span></a>`
           : `<button type="button" class="btn rg-next" data-do="join">${tr(owe ? '갚으러 참여하기' : '참여하기')}<span aria-hidden="true">→</span></button>`;
-        return [lead + '<i class="qspace" aria-hidden="true"></i>' + btn, tr(owe ? '갚을 차례' : STEP_WHERE[1])];
+        const room1 = nophone ? `<p class="hint">${tr('폰 앱 로그인 전 · 설치 전 참여 {n}/{cap}', { n: room.todo, cap: room.cap })}</p>` : '';
+        return [lead + '<i class="qspace" aria-hidden="true"></i>' + btn + room1, tr(owe ? '갚을 차례' : STEP_WHERE[1])];
       }
       if (cur === 2) {
         const opened = sessionStorage.getItem(GROUP_OPENED) === '1';
@@ -4902,7 +4919,7 @@
       if (cur === 4) {
         const days = Math.min(M.days || 0, 14);
         return [clockLine(M) + '<ol class="rg-ol">'
-          + li(1, extA(playStore(pkg), '플레이 스토어에서 받기', 'btn sm'))
+          + li(1, extA(playStore(pkg), '플레이 스토어에서 받기', 'btn sm') + `<div class="s">${tr('실제 폰에서 받아요 · 에뮬레이터(가상 폰)는 안 세요')}</div>`)
           // 테스터가 된 뒤 스토어에 바로 안 뜰 수 있다(2026-12-09 사용자 '시간이 좀 걸릴 수 있다는 걸 표기해 줘')
           + li(2, tt(tr('‘설치’ 누르기'), tr('스토어에 뜨기까지 몇 분~몇 시간 걸릴 수 있어요')))
           + liWait(3, tr('설치 확인'), tr(phoneApp ? '안드메이트 폰 앱을 열면 바로 확인돼요 · 안 열어도 몇 시간 안에 저절로 돼요' : '폰 앱에 로그인해야 확인돼요 · 확인돼야 14일과 갚기가 세져요'), getApp('btn2 sm ot-get'))
