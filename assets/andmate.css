@@ -1085,6 +1085,8 @@ details.g-st .g-body li::before { content: counter(gi); width: 24px; height: 24p
 /* 안드메이트 화면 그림(어두운 바탕) */
 .pc.pc-am { background: #111316; border-color: var(--line-strong); color: var(--text); } /* .pc 기본(뒤쪽)보다 앞서게 */
 .pc-am .pc-url { background: #181B1F; border-bottom-color: var(--line); color: var(--muted); }
+.pc-am .pc-shot { background: #0B0C0E; padding: 0; } /* 안드메이트 화면 실제 캡처(가이드 05~07, 2026-12-13) */
+.pc-am .pc-cap { background: #181B1F; border-top-color: var(--line); color: var(--muted); }
 .pc.pc-am .hl { outline-color: var(--lime); }
 .pc-am .pin { background: var(--bg); }
 .am-page { padding: 12px 16px 14px; }
