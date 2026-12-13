@@ -637,17 +637,6 @@ h1, h2, p { margin: 0; }
 .tsig i:nth-child(3) { height: 14px; }
 .tsig i:nth-child(4) { height: 18px; }
 .tsig i.on { background: var(--text); }
-/* 모집 중인 앱 맞품앗이 약속 줄(2026-12-11): 내가 설치 → 2일 → 주인도 내 앱 설치 */
-.pledge { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px; margin-top: 22px; font-size: 14px; line-height: 20px; color: var(--muted); }
-.pl-t { color: var(--text); font-weight: 700; }
-.pl-flow { display: inline-flex; align-items: center; gap: 10px; }
-.pl-n { display: inline-flex; align-items: center; gap: 7px; color: var(--text); font-weight: 600; }
-.pl-n::before { content: ''; width: 6px; height: 6px; background: currentColor; flex: none; }
-.pl-ar { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 86px; height: 20px; }
-.pl-ar::before { content: ''; position: absolute; left: 0; right: 3px; top: 50%; height: 1px; background: var(--line-strong); }
-.pl-ar::after { content: ''; position: absolute; right: 0; top: calc(50% - 4px); border-left: 6px solid var(--line-strong); border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
-.pl-ar .pl-d { position: relative; padding: 0 6px; background: var(--bg); font-size: 13px; color: var(--text); } /* 한글이 섞여 고정폭 글꼴은 안 씀 */
-.pledge .qi { width: 20px; height: 20px; font-size: 11px; }
 /* 앱 주인 약속 기록 숫자 칸(2026-12-12 사용자 '위아래로 못생기게 · 눈에 잘 들어오면서 깔끔하게'): 칸마다 위 이름표 · 아래 숫자.
    칸 사이는 가는 세로줄, 위아래로 가는 줄을 둘러 한 띠로 보인다. 숫자는 흰색, 0·없음은 흐리게, 늦게 갚음이 있으면 그 칸만 주황 */
 .ost { display: grid; grid-template-columns: 1.2fr 1.1fr 0.75fr; margin-top: 16px; padding: 12px 0; border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); }
@@ -1262,16 +1251,22 @@ a.oa-n:hover { text-decoration-color: var(--text-2); }
 /* 앱이 없을 때는 판이 짧아 꼬리 위가 비었다 → 화면 높이만큼(너무 큰 화면에선 760px까지) */
 @media (min-width: 1081px) { #start:not([hidden]) { min-height: min(calc(100vh - 242px), 760px); } }
 /* 둘러보기: 폰 앱은 카드 위 가로 띠, 카드는 네 칸 */
-.phone-strip { display: grid; grid-template-columns: minmax(0, 1fr) auto 260px; align-items: center; gap: 20px 36px; padding: 22px 28px; }
-.phone-strip .qr { margin-top: 0; }
+.phone-strip { display: grid; grid-template-columns: minmax(0, 1fr) 320px; grid-template-areas: 'how qr' 'how btn'; align-items: center; gap: 18px 44px; padding: 22px 28px; }
+/* 2026-12-13 '4 돌려받기'를 더해 네 단계가 되면서 QR과 단추를 오른쪽 한 칸에 위아래로 쌓았다(단계 칸이 넓어지게) */
+.phone-strip > .ps-head { grid-area: how; }
+.phone-strip > .qr { grid-area: qr; margin-top: 0; }
+.phone-strip > .btn { grid-area: btn; }
+.phone-strip .jmiss { margin-top: 2px; font-size: 13px; line-height: 18px; }
+.phone-strip .jmiss .tlink { margin-left: 8px; font-size: 13px; }
+.phone-strip .qr .cam { white-space: nowrap; } /* 오른쪽 칸이 좁아져 '· 폰 / 카메라로'처럼 끊기지 않게 */
 /* 띠 안 '참여하는 법' 세 정거장(2026-12-03 캔버스 browsehow 'A로 만들어', 시작하기 노선도와 같은 모양). 그룹 가입한 사람은 01이 ✓, 02가 지금 */
-.phone-strip .jtrack { margin-top: 18px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.phone-strip .jtrack { margin-top: 18px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .phone-strip .jstop b { margin-top: 10px; font-size: 17px; line-height: 24px; }
 .phone-strip .jstop.done .jnode { background: var(--text-2); border-color: var(--text-2); color: var(--bg); }
 .phone-strip .jstop.done b, .phone-strip .jstop.done .jsub { color: var(--muted); }
 .phone-strip .btn { width: 100%; }
 @media (min-width: 1280px) { .cards.four { grid-template-columns: repeat(4, minmax(0, 1fr)); } } /* 2026-12-12 1081부터 → 1280부터: 카드 숫자 칸 셋이 잘리지 않게 */
-@media (max-width: 1080px) { .phone-strip { grid-template-columns: minmax(0, 1fr) auto; } .phone-strip .btn { grid-column: 1 / -1; } }
+@media (max-width: 1080px) { .phone-strip { grid-template-columns: minmax(0, 1fr) 260px; grid-template-areas: 'how how' 'qr btn'; } }
 /* 모집 중인 앱 세 묶음(2026-12-13 사용자 '추천대로 진행', 캔버스 browsestate BS3): 지금 참여할 수 있어요 · 테스트 진행 중 · 출시했어요.
    위 숫자 셋, 묶음 머리, 진행 중은 한 줄 카드(누르면 앱 상세, 상태는 회색 글), 출시는 작은 칸(누르면 플레이 스토어). 클래스 앞이름 bw- */
 .bw-stat { display: flex; margin: 0; border-left: 1px solid var(--line-soft); }

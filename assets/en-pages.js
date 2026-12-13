@@ -310,15 +310,9 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '페이지를 찾을 수 없어요': 'Page not found',
   '주소가 바뀌었거나 지워진 페이지예요.': 'The address may have changed, or the page was removed.',
   '소개로': 'Go to About',
-  // 모집 중인 앱 맞품앗이 약속 줄(2026-12-11)
-  '맞품앗이 약속': 'Swap promise',
-  '규칙 3가지 보기': 'See the 3 rules',
-  '내가 설치': 'You install',
-  '주인도 내 앱 설치': 'Owner installs yours',
-  '넘기면 그 주인 모집이 멈춰요': "Miss it and the owner's recruiting pauses",
-  '맞품앗이 약속 자세히': 'More about the swap promise',
-  "내 앱도 모집 중일 때예요. 앱 주인은 2일 안에 내 앱을 설치해 갚아야 해요. 안 갚은 사람이 3명이 되거나 2일을 넘기면 그 주인 앱은 모집이 멈춰 이 목록에서 빠져요(내가 참여한 앱은 남고 14일도 그대로 세요). 카드의 약속 지킴은 갚을 때가 된 약속 가운데 주인이 2일 안에 지킨 비율이고(아직 2일 전인 건 빼요), 설치해 준 앱은 주인이 남의 앱을 설치해 준 수예요(신호 한 칸 1~2 · 두 칸 3~5 · 세 칸 6~9 · 네 칸 10 이상). <a href=\"help#faq-4\" class=\"tlink\">갚기 규칙 전체 →</a>": "This applies when your app is recruiting too. The owner has 2 days to install your app back. If 3 people are waiting for a test back or 2 days pass, their app pauses and leaves this list (apps you joined stay, and your 14 days keep counting). On time on each card is the share of due promises the owner kept within 2 days (ones still within 2 days aren't counted), and Installs is how many other people's apps the owner has installed (signal 1 bar 1–2 · 2 bars 3–5 · 3 bars 6–9 · 4 bars 10+). <a href=\"help#faq-4\" class=\"tlink\">All test-back rules →</a>",
-  // 지난 글(2026-12-11, 2026-12-12에 바뀜)
-"내 앱도 모집 중일 때예요. 앱 주인은 2일 안에 내 앱을 설치해 갚아야 해요. 안 갚은 사람이 3명이 되거나 2일을 넘기면 그 주인 앱은 모집이 멈춰 이 목록에서 빠져요. 카드의 약속 지킴은 갚을 때가 된 약속 가운데 주인이 2일 안에 지킨 비율이고(아직 2일 전인 건 빼요), 설치해 준 앱은 주인이 남의 앱을 설치해 준 수예요(신호 한 칸 1~2 · 두 칸 3~5 · 세 칸 6~9 · 네 칸 10 이상). <a href=\"help#faq-4\" class=\"tlink\">갚기 규칙 전체 →</a>": "This applies when your app is recruiting too. The owner has 2 days to install your app back. If 3 people are waiting for a test back or 2 days pass, their app pauses and leaves this list. On time on each card is the share of due promises the owner kept within 2 days (ones still within 2 days aren't counted), and Installs is how many other people's apps the owner has installed (signal 1 bar 1–2 · 2 bars 3–5 · 3 bars 6–9 · 4 bars 10+). <a href=\"help#faq-4\" class=\"tlink\">All test-back rules →</a>",
-  '내 앱도 모집 중일 때예요. 앱 주인은 2일 안에 내 앱을 설치해 갚아야 하고, 넘기면 그 주인 앱은 모집이 멈춰 이 목록에서 빠져요. 카드의 신호 막대는 앱 주인이 남의 앱을 설치해 준 수예요(한 칸 1~2 · 두 칸 3~5 · 세 칸 6~9 · 네 칸 10 이상).': "This applies when your app is recruiting too. The owner has 2 days to install your app back; if they miss it, their app pauses and leaves this list. The signal bars on each card show how many other people's apps the owner has installed (1 bar 1–2 · 2 bars 3–5 · 3 bars 6–9 · 4 bars 10+).",
+  // 모집 중인 앱 참여하는 법 4 돌려받기(2026-12-13, 전 '맞품앗이 약속' 줄)
+  '돌려받기': 'Get one back',
+  '2일 안에 주인이 내 앱 설치': 'Owner installs yours in 2 days',
+  '안 지키면 모집 멈춤': 'If not, their recruiting pauses',
+  '규칙': 'Rules',
 });
