@@ -312,7 +312,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '소개로': 'Go to About',
   // 모집 중인 앱 참여하는 법 4 돌려받기(2026-12-13, 전 '맞품앗이 약속' 줄)
   '돌려받기': 'Get one back',
-  '2일 안에 주인이 내 앱 설치': 'Owner installs yours in 2 days',
+  '2일 안에 상대도 내 앱 설치': 'They install yours in 2 days',
   '안 지키면 모집 멈춤': 'If not, their recruiting pauses',
   '규칙': 'Rules',
 });
