@@ -1378,4 +1378,14 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '오늘 보기 →': 'Go to Today →',
   // 앱마다 공개 쪽(apps/<패키지명>, 2026-12-11)의 정적 머리 한 줄(scripts/prod/build-app-pages.js)
   '구글 플레이 비공개 테스트 · 테스터 모집': 'Google Play closed test · Recruiting testers',
+  // 모집 닫기(2026-12-13): 출시 진행 06 · 07, 앱 상세
+  '더 받지 않으려면': 'To stop taking new testers',
+  '모집 닫기': 'Close recruiting',
+  '모집을 닫았어요': 'Recruiting is closed',
+  '설치한 테스터는 14일 그대로': 'Installed testers keep their 14 days',
+  '다시 열기': 'Reopen',
+  '빠지는 사람이 있으면 모집을 다시 열어요': 'If someone drops out, reopen recruiting',
+  '모집을 닫았어요 · 설치 전 {n}명은 참여가 풀렸어요': 'Recruiting closed · {n} who hadn’t installed were released',
+  '모집을 다시 열었어요': 'Recruiting is open again',
+  '앱 주인이 모집을 닫았어요': 'The owner closed recruiting',
 });
