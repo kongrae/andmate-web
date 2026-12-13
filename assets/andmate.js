@@ -901,7 +901,7 @@
       + `<div class="ac-foot"><span class="pick">${tr(mine ? '출시 진행 보기 →' : '자세히 보기 →')}</span>${foot ? `<span class="ac-fr">${foot}</span>` : ''}</div></a>`;
   }
   // ---------- 모집 중인 앱 세 묶음(2026-12-13 사용자 '추천대로 진행', 캔버스 browsestate BS3) ----------
-  // ② 테스트 진행 중: 참여는 끝난 앱을 한 줄 카드로(누르면 앱 상세, 내 앱은 출시 진행). 상태는 회색 글, 모집 멈춤도 주황 아님
+  // ② 12명 모였어요 · ④ 지금은 모집 안 해요: 참여는 끝난 앱을 한 줄 카드로(누르면 앱 상세, 내 앱은 출시 진행). 상태는 회색 글, 모집 멈춤도 주황 아님
   //    (약속 어김은 카드에 이미 보여서). 서버 public_progress가 출시에 가까운 순으로 준다.
   // ③ 출시했어요: 3개부터 최근 8개(누르면 플레이 스토어) + '모두 보기 →' launched. 3개 전에는 ② 맨 앞에 '출시 ✓' 줄로.
   function progRow(p) {
@@ -913,9 +913,11 @@
       full: [tr('자리 다 참'), tr('참여 {n}', { n: `<span class="mono">${p.testers}/${p.seats}</span>` })],
       closed: [tr('모집 끝'), tr('참여 {n}', { n: `<span class="mono">${p.testers}/${p.seats}</span>` })],
     }[p.closed && (p.phase === 'full' || p.phase === 'paused') ? 'closed' : p.phase];
-    const day = p.phase === 'counting' ? Math.max(0, Math.min(14, p.day || 0)) : 0;
+    // 14일 테스트: 12명이 설치를 마친 날이 1일째(서버 day는 지난 날 수 0~13, 2026-12-13 사용자 '0/14는 무슨 뜻이냐'), 아래 신청 가능일
+    const day = p.phase === 'counting' ? Math.max(1, Math.min(14, (p.day || 0) + 1)) : 0;
     const right = p.phase === 'counting'
-      ? `<b>${tr('14일 테스트')} <span class="mono">${day}/14</span></b><span class="bw-d14" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<i${i < day ? ' class="f"' : ''}></i>`).join('')}</span>`
+      ? `<b>${tr('14일 테스트 · {n}일째', { n: `<span class="mono">${day}</span>` })}</b><span class="bw-d14" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<i${i < day ? ' class="f"' : ''}></i>`).join('')}</span>`
+        + (p.ready_on ? `<span>${tr('{d} 신청 가능', { d: `<span class="mono">${mdDot(new Date(p.ready_on))}</span>` })}</span>` : '')
       : `<b>${st ? st[0] : ''}</b>${st && st[1] ? `<span>${st[1]}</span>` : ''}`;
     const mine = p.mine || isMine(p.request_id);
     const who = mine ? trc('내 앱', 'one') : tr('{owner}님 앱', { owner: own(p.owner) });
@@ -923,33 +925,34 @@
       + `<span class="g"><b translate="no">${esc(p.app)}</b><span>${who}${p.joined && !mine ? ` · ✓ ${tr('참여 중')}` : ''}</span></span>`
       + `<span class="r">${right}</span></a>`;
   }
-  function launchRow(l) {
-    return `<a href="${storeUrl(l.package_name)}" target="_blank" rel="noopener" class="bw-row launched"><span class="tile" translate="no">${tileOf(l.app, l.icon_path)}</span>`
-      + `<span class="g"><b translate="no">${esc(l.app)}</b><span>${tr('안드메이트 테스터 {n}명', { n: `<span class="mono">${l.testers}</span>` })}</span></span>`
-      + `<span class="r"><b>${tr('출시')} ✓</b><span><span class="mono">${mdDot(new Date(l.launched_at))}</span> · ${tr('스토어')} ↗</span></span></a>`;
-  }
   function launchTile(l) {
     return `<a href="${storeUrl(l.package_name)}" target="_blank" rel="noopener" class="bw-lt"><span class="ar" aria-hidden="true">↗</span><span class="tile" translate="no">${tileOf(l.app, l.icon_path)}</span>`
       + `<b translate="no">${esc(l.app)}</b><span class="s"><span>${tr('{d} 출시', { d: `<span class="mono">${mdDot(new Date(l.launched_at))}</span>` })}</span> · <span>${tr('테스터 {n}', { n: `<span class="mono">${l.testers}</span>` })}</span></span></a>`;
   }
+  // 묶음 넷(2026-12-13 사용자 '네, 둘 다'): ① 지금 참여할 수 있어요 ② 12명 모였어요(출시로 가는 앱) ③ 출시했어요(하나여도)
+  // ④ 지금은 모집 안 해요(모집 멈춤 · 자리 다 참 · 모집 끝, 맨 아래). 전에는 ②가 '테스트 진행 중'으로 멈춘 앱과 출시한 앱까지 담았다
+  const HOLD_PHASES = ['paused', 'full'];
   function drawGroups(nOpen, prog, launched) {
     const L = launched || [];
-    const P = prog || [];
-    const few = L.length < 3; // 출시가 3개 전이면 따로 묶지 않고 진행 중 맨 앞에
+    const P = (prog || []).filter((p) => !HOLD_PHASES.includes(p.phase));
+    const H = (prog || []).filter((p) => HOLD_PHASES.includes(p.phase));
     $('#n-open').textContent = nOpen;
-    $('#bw-stat').innerHTML = [[nOpen, '모집 중'], [prog ? P.length : '—', '테스트 진행 중'], [L.length, '출시했어요']]
+    $('#bw-stat').innerHTML = [[nOpen, '모집 중'], [prog ? P.length : '—', '12명 모였어요'], [L.length, '출시했어요']]
       .map(([n, k]) => `<div><dd>${n}</dd><dt>${tr(k)}</dt></div>`).join('');
-    const pre = few ? L : [];
-    if (P.length || pre.length) {
+    if (P.length) {
       $('#n-prog').textContent = P.length;
-      if (pre.length) $('#prog-hint').textContent = tr('출시한 앱은 맨 앞에 · 그다음 출시에 가까운 순');
-      $('#prog-rows').innerHTML = pre.map(launchRow).join('') + P.map(progRow).join('');
+      $('#prog-rows').innerHTML = P.map(progRow).join('');
       $('#prog-list').hidden = false;
     }
-    if (!few) {
+    if (L.length) {
       $('#n-launch').textContent = L.length;
       $('#launch-tiles').innerHTML = L.slice(0, 8).map(launchTile).join('');
       $('#launch-list').hidden = false;
+    }
+    if (H.length) {
+      $('#n-hold').textContent = H.length;
+      $('#hold-rows').innerHTML = H.map(progRow).join('');
+      $('#hold-list').hidden = false;
     }
   }
   // 업데이트 테스트 카드(모집 중인 앱 아래 묶음, 2026-12-09): 앱 · 버전 · 자리 · 3일

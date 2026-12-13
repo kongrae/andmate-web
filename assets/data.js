@@ -157,16 +157,19 @@ window.ANDMATE = {
     { app: '분리수거 알림', package_name: 'kr.sample.recycle', icon_path: null, intro: '동네 분리수거 요일을 전날 저녁에 알려 줘요.', launched_at: '2026-12-06T11:00:00+09:00', testers: 12 },
     { app: '주차 위치 메모', package_name: 'kr.sample.parking', icon_path: null, intro: '어디에 주차했는지 사진 한 장으로 남겨요.', launched_at: '2026-12-02T10:00:00+09:00', testers: 13 },
   ],
-  // 테스트 진행 중(2026-12-13 세 묶음, 서버 public_progress()와 같은 모양, 출시에 가까운 순). 지어낸 앱
+  // 12명 모였어요 · 지금은 모집 안 해요(2026-12-13 묶음 넷, 처음엔 '테스트 진행 중' 하나, 서버 public_progress()와 같은 모양, 출시에 가까운 순). 지어낸 앱
   // phase: done 심사 통과 · review 출시 심사 중 · ready 14일 끝 · counting 14일 세는 중(day) · paused 모집 멈춤 · full 자리 다 참
   // 출시가 3개 전인 모습은 browse?demo=few
   // 이름은 publicProgress: progress는 위 출시 진행 예시가 쓴다(같은 이름이면 뒤의 것이 덮어 출시 진행 예시가 깨졌다, 2026-12-13)
   publicProgress: [
     { request_id: 'p1', app: '하루 한 줄', owner: '봄', icon_path: null, seats: 20, testers: 16, phase: 'review', applied_at: new Date(Date.now() - 86400000).toISOString(), joined: false, mine: false },
     { request_id: 'p2', app: '주차 메모', owner: '제이', icon_path: null, seats: 15, testers: 14, phase: 'ready', joined: false, mine: false },
-    { request_id: 'p3', app: '산책 기록', owner: '윤', icon_path: null, seats: 12, testers: 12, phase: 'counting', day: 9, joined: false, mine: false },
-    { request_id: 'p4', app: '습관 체크', owner: '린', icon_path: null, seats: 12, testers: 12, phase: 'counting', day: 3, joined: true, mine: false },
+    { request_id: 'p3', app: '산책 기록', owner: '윤', icon_path: null, seats: 12, testers: 12, phase: 'counting', day: 9, ready_on: new Date(Date.now() + 4.4 * 86400000).toISOString(), joined: false, mine: false },
+    { request_id: 'p4', app: '습관 체크', owner: '린', icon_path: null, seats: 12, testers: 12, phase: 'counting', day: 0, ready_on: new Date(Date.now() + 13.6 * 86400000).toISOString(), joined: true, mine: false },
+    // 지금은 모집 안 해요(2026-12-13 묶음 넷): 모집 멈춤 · 자리 다 참 · 모집 끝(closed)
     { request_id: 'p5', app: '소리 일기', owner: '단비', icon_path: null, seats: 20, testers: 11, phase: 'paused', joined: false, mine: false },
+    { request_id: 'p6', app: '퍼즐 타임', owner: '새벽', icon_path: null, seats: 15, testers: 15, phase: 'full', joined: false, mine: false },
+    { request_id: 'p7', app: '메모 카드', owner: '노을', icon_path: null, seats: 20, testers: 9, phase: 'full', closed: true, joined: false, mine: false },
   ],
   browse: [
     // 약속 어김(late_n)은 약속 지킴에서 못 지킨 수(back_of − back_n)와 늘 같다(2026-12-12 점검 13: 3/4인데 어김 0이던 것)

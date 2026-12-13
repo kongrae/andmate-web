@@ -54,12 +54,13 @@
 <div class="bw-h" id="open-h"><h2><i aria-hidden="true"></i>지금 참여할 수 있어요<span class="mono" id="n-open"></span></h2>
 <div class="seg2" id="sort" role="group" aria-label="정렬"><button type="button" data-sort="new" aria-pressed="true">새로 올라온 순</button><button type="button" data-sort="lack" aria-pressed="false">모자란 순</button></div></div>
 <div class="cards four" id="cards" aria-label="지금 참여할 수 있어요" style="margin-top:16px"></div>
-<!-- 테스트 진행 중: 모집 멈춤 · 자리 다 참(14일 세는 중) · 출시 신청 · 심사 중 · 심사 통과(서버 public_progress). 참여 단추 없이 한 줄 카드 -->
-<section id="prog-list" aria-label="테스트 진행 중" hidden>
-<div class="bw-h"><h2><i class="o" aria-hidden="true"></i>테스트 진행 중<span class="mono" id="n-prog"></span><span class="bw-hint" id="prog-hint">참여는 끝났어요 · 출시에 가까운 순</span></h2></div>
+<!-- 12명 모였어요: 14일 테스트 · 14일 끝 · 출시 심사 중 · 심사 통과(서버 public_progress). 참여 단추 없이 한 줄 카드.
+     2026-12-13 사용자 '테스트 진행 중에 출시된 앱 · 모집 멈춤이 같이 있는 게 맞나' → '네, 둘 다': 출시로 가는 앱만 여기, 멈춘 앱은 맨 아래 따로 -->
+<section id="prog-list" aria-label="12명 모였어요" hidden>
+<div class="bw-h"><h2><i class="o" aria-hidden="true"></i>12명 모였어요<span class="mono" id="n-prog"></span><span class="bw-hint">14일 테스트부터 출시 심사까지 · 출시에 가까운 순</span></h2></div>
 <div class="bw-rows" id="prog-rows"></div>
 </section>
-<!-- 출시했어요: 3개부터(그 전에는 진행 중 맨 앞에 '출시 ✓' 줄로). 최근 8개, 누르면 플레이 스토어 -->
+<!-- 출시했어요: 하나여도 따로(2026-12-13, 전에는 3개부터). 최근 8개, 누르면 플레이 스토어 -->
 <section id="launch-list" aria-label="출시했어요" hidden>
 <div class="bw-h"><h2><i class="o" aria-hidden="true"></i>출시했어요<span class="mono" id="n-launch"></span><span class="bw-hint">안드메이트로 테스터를 모아 정식 출시한 앱</span></h2><a href="launched" class="tlink">모두 보기 →</a></div>
 <div class="bw-lgrid" id="launch-tiles"></div>
@@ -68,6 +69,11 @@
 <section id="ut-list" aria-label="업데이트 테스트" style="margin-top:48px" hidden>
 <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap"><h2 style="font-size:22px;line-height:30px;font-weight:800;letter-spacing:-0.02em">업데이트 테스트</h2><span class="muted" style="font-size:15px">출시한 앱의 새 버전 · 3일 · 한 줄 의견</span></div>
 <div class="cards four" id="ut-cards" style="margin-top:18px"></div>
+</section>
+<!-- 지금은 모집 안 해요(2026-12-13): 모집 멈춤 · 자리 다 참 · 모집 끝. 참여한 사람은 14일 그대로. 맨 아래 -->
+<section id="hold-list" aria-label="지금은 모집 안 해요" hidden>
+<div class="bw-h"><h2><i class="o" aria-hidden="true"></i>지금은 모집 안 해요<span class="mono" id="n-hold"></span><span class="bw-hint">모집 멈춤 · 자리 다 참 · 모집 끝 · 참여한 사람은 14일 그대로</span></h2></div>
+<div class="bw-rows" id="hold-rows"></div>
 </section>
 </main>
 <footer class="wrap foot" id="foot"></footer>
