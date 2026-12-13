@@ -159,6 +159,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
     '<span class="mono stepno">05</span><h2>Register your app on AndMate</h2><span class="zone">Together · AndMate</span><span class="chip">5 min</span><i class="g-arr" aria-hidden="true"></i>',
   '오늘 › 새 앱 등록(이름 · 패키지명)': 'Today › Register a new app (name · package name)',
   '그룹 주소를 넣고 검토까지 보냈는지 체크': 'Check that you added the group address and sent it for review',
+  '안드메이트 폰 앱에 로그인해야 모집이 시작돼요': 'Recruiting starts once you sign in to the AndMate phone app',
   '테스터 모으기: 12명에 여유 두세 명': 'Find testers: 12 plus two or three spare',
   '<span>andmate.app</span><i aria-hidden="true">›</i><span>오늘</span><i aria-hidden="true">›</i><span class="last">새 앱 등록</span>':
     '<span>andmate.app</span><i aria-hidden="true">›</i><span>Today</span><i aria-hidden="true">›</i><span class="last">Register a new app</span>',
