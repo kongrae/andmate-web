@@ -734,6 +734,9 @@ h1, h2, p { margin: 0; }
 /* 다른 밖의 화면도 실제 캡처(2026-12-13 '네, 바꿔'): 단추 자리는 SHOT 표의 %로, 번호는 점선 오른쪽 위 모서리에.
    폰 플레이 스토어 앱 캡처는 주소가 없어 위 줄에 '폰 · 플레이 스토어 앱'(글이라 고정폭 아님) */
 .pc-shot-pin.at { transform: translate(-50%, -50%); }
+/* 플레이 콘솔 캡처(가로로 넓음): 판 폭 그대로, 번호는 고리 오른쪽 가운데(글자를 덮지 않게) */
+.pc-shot-in.pc-wide { max-width: none; }
+.pc-shot-pin.at.pc-side { transform: translate(6px, -50%); }
 .pc-real .pc-shot { flex: none; padding: 8px 10px; }
 .pc-real.as-win, .pc-real.td-grow { flex: none; } /* 흰 창은 캡처 높이만큼, 남는 곳은 판 바탕(16번과 같게) */
 .pc-url.pc-uapp { gap: 10px; font-size: 12px; color: #3C4149; }
@@ -1253,11 +1256,6 @@ a.oa-n:hover { text-decoration-color: var(--text-2); }
 .st-qr svg { width: 72px; height: 72px; }
 .st-win .pc-page { padding: 22px 24px; gap: 14px; }
 #st-rail .rg-sum { max-width: 50%; white-space: normal; text-align: right; }
-@media (max-width: 760px) { .st-aname, .st-pc .pc-dot, .st-pc .pc-ic { display: none; } .st-pc .pc-bar { white-space: nowrap; } } /* 폰: 패키지명이 잘리지 않게 */
-.st-pkg { font-size: 12px; font-weight: 500; color: #3C4149; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.st-track { display: flex; align-items: center; gap: 12px; }
-.st-track b { margin-right: auto; }
-.st-on { color: #1E7B34; font-weight: 700; }
 /* 앱이 없을 때는 판이 짧아 꼬리 위가 비었다 → 화면 높이만큼(너무 큰 화면에선 760px까지) */
 @media (min-width: 1081px) { #start:not([hidden]) { min-height: min(calc(100vh - 242px), 760px); } }
 /* 둘러보기: 폰 앱은 카드 위 가로 띠, 카드는 네 칸 */
@@ -1463,7 +1461,7 @@ button.rg-row:not(:disabled):hover .rg-t { color: var(--lime); } /* 누르는 �
 .rg-pic .rg-pv .pv-foot { margin-top: auto; padding-top: 20px; }
 /* 플레이 콘솔·그룹·테스트 페이지 그림: 밝은 바탕(실제 화면처럼), 누르는 곳은 라임 점선과 번호 */
 .pc { margin-top: 14px; border: 1px solid #3A3F47; background: #F6F7F9; color: #1F2329; font-size: 13px; line-height: 18px; }
-#pic2.pc { flex: 1; display: flex; flex-direction: column; }
+#pic2.pc { flex: none; display: flex; flex-direction: column; } /* 콘솔 캡처 높이만큼(2026-12-13 실제 캡처) */
 .pc-bar { height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid #DADDE2; background: #FFFFFF; font-weight: 700; font-size: 14px; }
 .pc-dot { width: 18px; height: 18px; background: #C9CDD3; }
 .pc-app { margin-left: auto; min-width: 0; display: flex; align-items: center; gap: 8px; font-weight: 600; color: #3C4149; }

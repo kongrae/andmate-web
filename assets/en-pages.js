@@ -184,6 +184,8 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   // 08
   '<span class="mono stepno">08</span><h2>출시 신청</h2><span class="zone">출시</span><span class="chip">30분</span><i class="g-arr" aria-hidden="true"></i>':
     '<span class="mono stepno">08</span><h2>Apply for production</h2><span class="zone">Launch</span><span class="chip">30 min</span><i class="g-arr" aria-hidden="true"></i>',
+  '실제 화면이에요 · 추가 테스트가 필요할 때': 'A real screen · when more testing is needed',
+  '실제 화면이에요 · 14일을 채우면 단추가 켜져요': 'A real screen · the button turns on after 14 days',
   '플레이 콘솔 ‘프로덕션 액세스 신청’ 질문에 답하기': 'Answer the ‘Apply for production’ questions in Play Console',
   '안드메이트 출시 신청 화면의 답 초안 복사': "Copy the draft answers from AndMate's Apply for production screen",
   "‘신청했어요’를 누르면 테스터에게 ‘결과 나올 때까지 지우지 마세요’ 알림이 가요": "Tap ‘I applied’ and your testers are told ‘Don’t uninstall until the result is in’",

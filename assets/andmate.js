@@ -1421,7 +1421,7 @@
         return {
           ...base, tag: `<span class="td-hot">${tr('신청 가능')}</span> ${base.tag}`, where: tr('플레이 콘솔'),
           body: '<ol class="rg-ol">'
-            + li(1, t(tr('대시보드 › ‘프로덕션 액세스 신청’'), tr('플레이 콘솔')))
+            + li(1, t(tr('대시보드 › ‘프로덕션 신청’'), tr('플레이 콘솔')))
             + li(2, t(tr('질문마다 답 붙여 넣기'), tr('기록으로 만든 답 초안이 있어요')) + go(`apply${q}`, '답 초안 보기'))
             + li(3, t(tr('‘신청’ 누르기'), tr('누르기 전에 나가면 콘솔 답이 지워져요')))
             + '</ol>'
@@ -1619,8 +1619,8 @@
         + li(3, lockedCheck(sessionStorage.getItem(GROUP_OPENED) === '1', 'vgroup', "'그룹 참여'를 눌렀어요"))
         + '</ol>'
       : '<ol class="rg-ol">'
-        + li(1, t('비공개 테스트가 있는지 보기', '테스트 및 출시 › 비공개 테스트'))
-        + li(2, t('패키지명 보기', '앱 이름 옆 · 등록할 때 적어요'))
+        + li(1, t('비공개 테스트가 있는지 보기', '대시보드 › 테스트 트랙 표시'))
+        + li(2, t('패키지명 보기', '앱 이름 아래 · 등록할 때 적어요'))
         + '</ol>'
         + `<a href="register" class="btn rg-next">${tr('앱 등록')}<span aria-hidden="true">→</span></a>`
         // 테스트는 해 줬는데 내 앱이 없는 사람: 해 준 만큼 받는다는 것과 운영자 첫 테스터 약속(2026-12-06 첫 사람 모으기)
@@ -1641,11 +1641,7 @@
     // 오른쪽: 01은 그룹 페이지, 02는 플레이 콘솔 비공개 테스트(누를 곳·볼 곳에 왼쪽과 같은 번호)
     const pic = cur === 1
       ? shotWin('group', 2, GROUP_PAGE.replace(/^https:\/\//, ''), 'st-win', 0, 'plain')
-      : '<div class="pc st-pc" aria-hidden="true"><div class="pc-bar"><span class="pc-dot"></span>Play Console<span class="pc-app"><span class="pc-ic"></span>'
-        + `<span class="st-aname" translate="no">${tr('앱 이름')}</span><span class="mono hl st-pkg" translate="no">kr.sample.app</span><span class="pin mono">2</span></span></div>`
-        + '<div class="pc-body"><div class="pc-nav"><div>대시보드</div><div class="g">테스트 및 출시</div><div class="s1">테스트</div><div class="on">비공개 테스트</div><div class="s2">내부 테스트</div></div>'
-        + '<div class="pc-main"><div class="pc-h">비공개 테스트</div>'
-        + '<div class="pc-sec st-track"><b translate="no">Alpha</b><span class="hl st-on">활성</span><span class="pin mono">1</span></div></div></div></div>';
+      : shotWin('dash', [1, 2], CONSOLE_BAR, 'st-win', 0, 'app');
     const list = rows.length
       ? rows.slice(0, 2).map((r) => `<a href="${appLink(r.request_id)}" class="mapp"><b translate="no">${esc(r.app)}</b>`
         + `<span class="minibar" aria-hidden="true"><i style="width:${(Math.min(r.testers, r.seats) / r.seats * 100).toFixed(1)}%"></i></span>`
@@ -2083,7 +2079,7 @@
     drawIcon();
     drawRegion();
     $('#group-email').textContent = D.groupEmail;
-    $('#pc-group').textContent = D.groupEmail;
+    $('#pc-cshot').outerHTML = shotImg('testers', [1, 2, 3]); // 실제 캡처(2026-12-13)
     $('#pc-gurl').textContent = GROUP_PAGE.replace(/^https:\/\//, '');
     $('#pc-gshot').outerHTML = shotImg('group', 1); // 실제 캡처(2026-12-13)
     $('#pc-tshot').outerHTML = shotImg('test', 2);
@@ -2119,7 +2115,6 @@
       $('#pkg-hint').textContent = p && !pkgOk ? tr('점으로 나눈 영어 이름이에요. 플레이 콘솔의 패키지명과 똑같이 적어요') : ''; // 틀렸을 때만 보인다
       $('#pkg-hint').style.color = p && !pkgOk ? 'var(--lime)' : '';
       $('#pv-name').textContent = n || tr('앱 이름');
-      $('#pc-app').textContent = n || tr('앱 이름');
       $('#pc-turl').textContent = `play.google.com/apps/testing/${pkgOk ? p : 'kr.sample.app'}`;
       const say = intro.value.trim();
       $('#intro-count').textContent = `${intro.value.length}/300`;
@@ -2843,7 +2838,6 @@
   }
   const picHead = (label, linkHtml) => `<div class="rg-pic-h"><span class="label">${label}</span>${linkHtml || ''}</div>`;
   const pathHtml = (parts) => `<div class="path as-path">${parts.map((p, i) => (i ? '<i aria-hidden="true">›</i>' : '') + `<span${i === parts.length - 1 ? ' class="last"' : ''}>${tr(p)}</span>`).join('')}</div>`;
-  const pcBarOf = (name) => `<div class="pc-bar"><span class="pc-dot"></span>Play Console<span class="pc-app"><span class="pc-ic"></span><span translate="no">${esc(name)}</span></span></div>`;
   const consoleHead = () => picHead(tr('플레이 콘솔에서는 여기예요'), extA(CONSOLE, '플레이 콘솔 열기', 'lime'));
   // 밖의 화면 실제 캡처(2026-12-13 사용자 '실제 화면과 언어도 안 맞고 실제와 다르면 오히려 더 혼동 · 실제 화면을 캡처해서' → '네, 바꿔').
   // 그린 그림(그룹 'andmate-testers' · '그룹 가입', 스토어 '설치' · '업데이트')을 실제 화면으로 바꿨다. 화면 언어에 맞는 캡처(-ko · -en, assets/shots/).
@@ -2855,21 +2849,32 @@
     test: { en: ['tester-mini', 760, 410, [6.3, 74.6, 39.1, 20.5]] },
     install: { ko: ['ps-install-ko', 760, 333, [4.6, 63, 78.6, 22.8]], en: ['ps-install-en', 760, 322, [4.6, 63.8, 78.6, 24]] },
     update: { ko: ['ps-update-ko', 760, 565, [51.4, 60.5, 44.1, 13.5]], en: ['ps-update-en', 760, 565, [51.4, 60.4, 44.1, 13.2]] },
+    // 플레이 콘솔(2026-12-13, 운영자 콘솔을 760 폭으로 찍어 왼쪽 메뉴 · 계정 그림 · 다른 그룹 · 의견 메일 칸을 뺐다). 고리가 여럿이면 번호도 그 순서
+    dash: { ko: ['pc-dash-ko', 695, 256, [[0.7, 74.2, 16.5, 23.4], [12.2, 58.6, 20.9, 10.9]]], en: ['pc-dash-en', 695, 254, [[0.7, 74.8, 18, 22.8], [12.2, 59.1, 20.9, 11]]] },
+    testers: { ko: ['pc-testers-ko', 695, 426, [[23, 16.7, 12.2, 8.9], [8.3, 69.5, 44.9, 10.6], [87.6, 87.3, 11.8, 10.8, 'c']]], en: ['pc-testers-en', 695, 471, [[34.2, 15.1, 12.2, 8.1], [8.3, 66.5, 44.9, 9.6], [86.6, 88.5, 12.8, 9.8, 'c']]] },
+    apply: { ko: ['pc-prodreq-ko', 695, 345, [1.3, 84.1, 20, 14.5, 'c']], en: ['pc-prodreq-en', 695, 365, [1.3, 84.9, 29.1, 13.7, 'c']] }, // 'c': 번호를 고리 오른쪽 위 모서리에(옆 링크를 덮지 않게)
+    result: { ko: ['pc-retest-ko', 695, 460, [1.9, 27.2, 91.2, 38]], en: ['pc-retest-en', 695, 500, [1.9, 28, 91.2, 35.4]] },
+    prod: { ko: ['pc-prod-ko', 695, 185, [73.4, 3.2, 20, 24.9]], en: ['pc-prod-en', 695, 252, [49.6, 22.6, 27.1, 17.9]] },
   };
   const shotImg = (kind, pin) => {
     const s = SHOT[kind];
-    const [f, w, h, [l, t, rw, rh]] = s[window.AM_LANG === 'en' ? 'en' : 'ko'] || s.en;
-    return `<div class="pc-shot"><div class="pc-shot-in"><img src="assets/shots/${f}.png" width="${w}" height="${h}" alt="" loading="lazy">`
-      + `<i class="pc-shot-ring" style="left:${l}%;top:${t}%;width:${rw}%;height:${rh}%"></i>`
-      + (pin ? `<span class="pc-shot-pin at" style="left:${l + rw}%;top:${t}%">${pinOf(pin)}</span>` : '') + '</div></div>';
+    const [f, w, h, r] = s[window.AM_LANG === 'en' ? 'en' : 'ko'] || s.en;
+    const pins = [].concat(pin);
+    const wide = f.startsWith('pc-'); // 플레이 콘솔 캡처: 판 폭 그대로, 번호는 고리 오른쪽 가운데
+    return `<div class="pc-shot"><div class="pc-shot-in${wide ? ' pc-wide' : ''}"><img src="assets/shots/${f}.png" width="${w}" height="${h}" alt="" loading="lazy">`
+      + (Array.isArray(r[0]) ? r : [r]).map(([l, t, rw, rh, at], i) => {
+        const side = wide && at !== 'c';
+        return `<i class="pc-shot-ring" style="left:${l}%;top:${t}%;width:${rw}%;height:${rh}%"></i>`
+          + (pins[i] ? `<span class="pc-shot-pin at${side ? ' pc-side' : ''}" style="left:${l + rw}%;top:${side ? +(t + rh / 2).toFixed(1) : t}%">${pinOf(pins[i])}</span>` : '');
+      }).join('') + '</div></div>';
   };
   const SHOT_OF = { '테스터 되기': 'test', '설치': 'install', '업데이트': 'update' };
   const realCap = (app) => `<p class="pc-cap">${tr('실제 화면이에요')}${app ? ` · ${tr('앱 이름만 달라요')}` : ''}</p>`;
   // 창 하나: 위 줄은 브라우저 주소(bar) 또는 폰 플레이 스토어 앱(bar 없음), barPin은 그 줄에 다는 번호
   const shotWin = (kind, pin, bar, cls, barPin, cap) => `<div class="pc pc-win pc-real${cls ? ` ${cls}` : ''}" aria-hidden="true">`
-    + (bar ? `<div class="pc-url mono" translate="no">${esc(bar)}</div>`
+    + (bar ? `<div class="pc-url mono" translate="no"${barPin ? ' style="gap:10px"' : ''}><span${barPin ? ' class="hl"' : ''}>${esc(bar)}</span>${pinOf(barPin)}</div>`
       : `<div class="pc-url pc-uapp"><span${barPin ? ' class="hl"' : ''}>${tr('폰 · 플레이 스토어 앱')}</span>${pinOf(barPin)}</div>`)
-    + shotImg(kind, pin) + (cap ? realCap(cap === 'app') : '') + '</div>';
+    + shotImg(kind, pin) + (cap === 'app' || cap === 'plain' ? realCap(cap === 'app') : cap ? `<p class="pc-cap">${tr('실제 화면이에요')} · ${tr(cap)}</p>` : '') + '</div>';
   // 그룹 페이지('그룹 참여'에 pin, 주소 줄에 pinOpen)
   const picGroup = (pin, pinOpen) => picHead(tr('그룹 페이지에서는 여기예요'), extA(GROUP_PAGE, '그룹 페이지 열기', 'lime', 'group'))
     + `<div class="pc pc-win as-win pc-real" aria-hidden="true"><div class="pc-url mono" style="gap:10px"><span class="${pinOpen ? 'hl' : ''}" translate="no">${esc(GROUP_PAGE.replace(/^https:\/\//, ''))}</span>${pinOf(pinOpen)}</div>`
@@ -2881,30 +2886,14 @@
   const shotNote = () => `<p class="pc-cap">${tr('실제 화면이에요 · 앱 이름만 달라요')} · ${tr('계정 언어에 따라 한국어로 보여요')}</p>`;
   const picTestPage = (name, pkg, pinOpen, pinCheck) => `<div class="pc pc-win as-win" aria-hidden="true"><div class="pc-url mono" style="gap:10px"><span class="${pinOpen ? 'hl' : ''}" translate="no" style="overflow:hidden;text-overflow:ellipsis">play.google.com/apps/testing/${esc(pkg)}</span>${pinOf(pinOpen)}</div>`
     + `<div class="pc-shot"><div class="pc-shot-in"><img src="assets/shots/tester-before.png" width="380" height="408" alt="" loading="lazy">${pinCheck ? `<i class="pc-shot-ring"></i><span class="pc-shot-pin">${pinOf(pinCheck)}</span>` : ''}</div></div>${shotNote()}</div>`;
-  // 08 출시 신청: 대시보드 › 프로덕션 액세스 신청(1) · 답 붙여 넣기(2) · 신청(3)
-  const picApply = (name) => consoleHead()
-    + `<div class="pc as-pc" aria-hidden="true">${pcBarOf(name)}<div class="pc-body"><div class="pc-nav"><div class="on">대시보드</div><div>테스트 및 출시</div><div>게시 개요</div></div>`
-    + '<div class="pc-main"><div class="pc-row" style="gap:12px"><span class="pc-btn hl">프로덕션 액세스 신청</span><span class="pin mono">1</span></div>'
-    + '<div class="pc-h" style="margin-top:22px">프로덕션 액세스 신청</div>'
-    + '<div class="pc-tabs"><span class="on">1 테스트 정보</span><span>2 앱 정보</span><span>3 출시할 준비</span></div>'
-    + '<div class="pc-sec"><b>테스터 모집 방법</b><div class="pc-inrow"><span class="pin mono">2</span><div class="pc-in hl">…</div></div>'
-    + '<b style="display:block;margin-top:14px">받은 의견</b><div class="pc-inrow"><div class="pc-in">…</div></div>'
-    + '<div class="pc-foot"><span class="pin mono">3</span><span class="pc-btn hl">신청</span></div></div></div></div></div>'
-    + pathHtml(['대시보드', '프로덕션 액세스 신청']);
-  // 09 심사 결과: 대시보드(1) · 프로덕션 액세스 결과(2)
-  const picResult = (name) => consoleHead()
-    + `<div class="pc as-pc" aria-hidden="true">${pcBarOf(name)}<div class="pc-body"><div class="pc-nav"><div class="on" style="display:flex;align-items:center;gap:8px"><span class="hl">대시보드</span><span class="pin mono">1</span></div><div class="g">테스트 및 출시</div><div class="s1">프로덕션</div></div>`
-    + '<div class="pc-main"><div class="pc-h">대시보드</div><div class="pc-sec"><div class="pc-row" style="gap:12px"><b>프로덕션 액세스</b><span class="pin mono">2</span></div>'
-    + '<div class="pc-kv"><span>승인됨</span><b class="hl">프로덕션으로</b></div><div class="pc-kv"><span>추가 테스트 필요</span><b class="hl">14일 더</b></div></div></div></div></div>'
-    + pathHtml(['대시보드', '프로덕션 액세스']);
-  // 10 정식 출시: 새 버전(1) · 검토 보내기(2) · 스토어에 뜨면(3)
-  const picProd = (name) => consoleHead()
-    + `<div class="pc as-pc" aria-hidden="true">${pcBarOf(name)}<div class="pc-body"><div class="pc-nav"><div>대시보드</div><div class="g">테스트 및 출시</div><div class="on">프로덕션</div></div>`
-    + '<div class="pc-main"><div class="pc-h">프로덕션</div><div class="pc-sec"><b>새 버전 만들기</b>'
-    + '<div class="pc-kv"><span>라이브러리에서 추가</span><b class="hl">비공개 테스트 버전</b><span class="pin mono">1</span></div>'
-    + '<div class="pc-kv"><span>국가/지역 · 출시 비율</span><b class="hl">검토 보내기</b><span class="pin mono">2</span></div></div>'
-    + '<div class="pc-next pc-link"><span>스토어에 뜨면 ‘스토어에 떴어요’</span><span class="pin mono">3</span></div></div></div></div>'
-    + pathHtml(['테스트 및 출시', '프로덕션']);
+  // 08 · 09 · 10 콘솔 그림은 실제 캡처다(2026-12-13 사용자 '실제와 다르면 더 혼동 · 실제 화면을 캡처해서'). 주소 줄은 콘솔 주소
+  const CONSOLE_BAR = 'play.google.com/console';
+  // 08 출시 신청: 대시보드 '프로덕션 신청' 단추(1). 신청서 쪽은 14일을 채운 앱이 있어야 열려서 아직 못 찍었다
+  const picApply = () => consoleHead() + shotWin('apply', 1, CONSOLE_BAR, 'as-win', 0, '14일을 채우면 단추가 켜져요') + pathHtml(['대시보드', '프로덕션 신청']);
+  // 09 심사 결과: 대시보드(주소 줄 1) · 결과 칸(2). 추가 테스트가 필요할 때 화면
+  const picResult = () => consoleHead() + shotWin('result', 2, CONSOLE_BAR, 'as-win', 1, '추가 테스트가 필요할 때') + pathHtml(['대시보드', '프로덕션 액세스 신청']);
+  // 10 정식 출시: 프로덕션 › 새 버전 만들기(1)
+  const picProd = () => consoleHead() + shotWin('prod', 1, CONSOLE_BAR, 'as-win', 0, 'plain') + pathHtml(['테스트 및 출시', '프로덕션']);
 
   // ---------- 내 앱 진행판 = 출시 비서 ----------
   const P_STATE = {
@@ -3220,7 +3209,7 @@
       }
       const body = nums
         + '<ol class="rg-ol">'
-        + li(1, t(tr('대시보드 › ‘프로덕션 액세스 신청’'), tr('플레이 콘솔')))
+        + li(1, t(tr('대시보드 › ‘프로덕션 신청’'), tr('플레이 콘솔')))
         + li(2, t(tr('질문마다 답 붙여 넣기'), tr('기록으로 만든 답 초안이 있어요')) + `<a href="apply${q}" class="btn2 sm">${tr('답 초안 보기')}<span aria-hidden="true"> →</span></a>`)
         + li(3, t(tr('‘신청’ 누르기'), tr('누르기 전에 나가면 콘솔 답이 지워져요')))
         + '</ol>'
