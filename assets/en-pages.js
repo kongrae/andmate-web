@@ -62,7 +62,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '폰 앱이 설치 확인': 'The phone app checks installs',
   '에뮬레이터는 안 세요': 'Emulators don\'t count',
   '신청 가능일 계산': 'Apply date worked out',
-  '12명이 각자 14일 채운 날': 'The day 12 testers each reach 14 days',
+  '12명이 14일씩 채운 날<br>빠지면 다시 셈': 'When 12 testers each reach 14 days<br>A dropout resets it',
   '받은 의견까지 옮겨요': 'Tester feedback included',
   '테스트 기록 한 장': 'One-page test record',
   '복사 · PDF': 'Copy · PDF',
