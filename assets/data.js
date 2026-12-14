@@ -169,10 +169,10 @@ window.ANDMATE = {
     { request_id: 'p7', app: '메모 카드', owner: '노을', icon_path: null, seats: 20, testers: 9, phase: 'full', closed: true, joined: false, mine: false },
   ],
   browse: [
-    // 약속 어김(late_n)은 약속 지킴에서 못 지킨 수(back_of − back_n)와 늘 같다(2026-12-12 점검 13: 3/4인데 어김 0이던 것)
+    // 서로 설치(back_n, 2026-12-14): 서로 앱을 설치한 사람 수라 설치해 준 앱(gave)보다 크지 않다. 약속 어김(late_n)은 따로 센다(back_of는 옛 폰 앱 것)
     // 14일 유지(kept · quit, 2026-12-13 두 칸 A): 14일 채움은 설치해 준 앱(gave) 안에 든다. 둘 다 0이면 카드에 gave가 '설치 중'으로
     { back_n: 3, back_of: 4, request_id: 's1', app: '알람 메모', gave: 4, kept: 0, quit: 0, seen: 0, late_n: 1, owner: '바다', seats: 15, keep_open: false, started_at: '2026-11-29T10:00:00+09:00', testers: 1, intro: '알람마다 메모를 붙여 두고, 울릴 때 같이 보여 주는 앱이에요.' },
-    { back_n: 1, back_of: 3, request_id: 's2', app: '단어 카드', gave: 0, kept: 0, quit: 0, seen: 3, late_n: 2, owner: '해', seats: 20, keep_open: false, started_at: '2026-11-29T09:00:00+09:00', testers: 3, intro: '하루 열 장씩 넘기며 외우는 영어 단어 카드예요.' },
+    { back_n: 0, back_of: 2, request_id: 's2', app: '단어 카드', gave: 0, kept: 0, quit: 0, seen: 3, late_n: 2, owner: '해', seats: 20, keep_open: false, started_at: '2026-11-29T09:00:00+09:00', testers: 3, intro: '하루 열 장씩 넘기며 외우는 영어 단어 카드예요.' },
     { back_n: 9, back_of: 9, request_id: 's3', app: '오늘 뭐 먹지', gave: 12, kept: 6, quit: 0, seen: 0, owner: '가을', seats: 20, keep_open: false, started_at: '2026-11-28T10:00:00+09:00', testers: 5, intro: '점심 메뉴가 고민될 때 버튼 한 번으로 골라 주는 앱이에요. 회사 근처 식당을 저장해 두고 룰렛처럼 돌려요.' },
     { back_n: 5, back_of: 6, request_id: 's4', app: '식물 물주기', gave: 7, kept: 3, quit: 1, seen: 1, late_n: 1, owner: '구름', seats: 30, keep_open: false, started_at: '2026-11-27T10:00:00+09:00', testers: 7, joined: true, my: { state: 'keeping', days: 5, became: true, missing: false }, intro: '화분마다 물 주는 날을 알려 줘요.' },
     { request_id: 's5', app: '가계부 한 줄', gave: 1, kept: 0, quit: 0, owner: '달', seats: 15, keep_open: false, started_at: '2026-11-25T10:00:00+09:00', testers: 10 },

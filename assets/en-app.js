@@ -150,6 +150,11 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '{owner}님이 갚을 때가 된 약속 {of}개 가운데 {n}개를 2일 안에 지켰어요': '{owner} kept {n} of {of} due promises within 2 days',
   '약속 어김': 'Missed',
   '갚기 약속': 'Paid back', // 카드 두 칸 A(2026-12-13): 칸 이름표라 짧게
+  '서로 설치': 'Mutual', // 2026-12-14 갚기 약속 → 서로 설치: 칸 이름표라 짧게
+  '아직 서로 앱을 설치한 사람이 없어요': 'No mutual installs yet',
+  '서로 앱을 설치한 사람 {n}명 · 누가 먼저 설치했든 세요': '{n} people installed each other\'s apps · whoever went first',
+  '{owner}님과 서로 앱을 설치한 사람 {n}명 · 누가 먼저 설치했든 세요': '{n} people and {owner} installed each other\'s apps · whoever went first',
+  '갚기 2일을 넘긴 일 {n}번': 'Missed the 2-day payback: {n}',
   '14일 유지': 'Kept 14 days',
   '명': 'people',
   '· 약속 어김 <b class="mono">{n}</b>': '· Missed <b class="mono">{n}</b>',

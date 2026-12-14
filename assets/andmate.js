@@ -917,7 +917,9 @@
   // 약속 지킴 = 갚을 때가 된 약속 가운데 2일 안에 지킨 것(서버 _repay_rate, 아직 2일 전인 건 빼고 늦게 갚은 건 못 지킨 것).
   // 수가 작으면 %만으로는 1/1 = 100%처럼 부풀어 보여서 옆에 n/of를 작게 같이 둔다. 아직 셀 약속이 없으면 '—'
   // 앱 주인 숫자 두 칸(2026-12-13 사용자 '약속 지킴과 설치해 준 앱이 비슷하고 애매' → 시안 비교 'A로 만들어'):
-  // 갚기 약속 = 갚을 때가 된 사람 가운데 2일 안에 돌려준 사람 n/m명(+ 넘긴 일이 있으면 주황 '약속 어김 k', 전 세 칸의 첫째 · 셋째를 합침),
+  // 서로 설치 = 누가 먼저 했든 서로 앱을 설치한 사람 n명(+ 갚기 2일을 넘긴 일이 있으면 주황 '약속 어김 k'). 2026-12-14 사용자 '먼저 하던 받아서 해 주던
+  //   그 연결이 된 커플링의 수를 나타내 줘야 맞는 거 아니겠어' → '네, 바꿔'. 전에는 '갚기 약속 n/m명'(갚을 때가 된 사람 가운데 2일 안에 돌려준 사람)이었고,
+  //   같은 날 R5로 상대가 먼저 설치한 약속만 세자 남의 앱을 먼저 설치해 주는 주인일수록 작아졌다(16개 설치에 1/1명),
   // 설치해 준 앱 = 남의 앱을 설치해 둔 수(gave, 14일 채운 것도 셈) · 옆에 있을 때만 '14일 채움 k' · 주황 '그만둠 q', 셋 다 0이면 '아직 없어요'.
   // 늘 같은 모양이다(2026-12-14 사용자 '14일 유지 밑에 n 설치 중인 사람 · n 채움, 그만둠 n인 사람 · 차이가 뭐야 헷갈리게' → '추천대로 바꿔'):
   // 전에는 이름이 '14일 유지'이고 채움 · 그만둠이 하나라도 있으면 '0 채움 · 그만둠 1'로 바뀌어 설치 29개 해 둔 주인이 설치 3개인 주인보다 나빠 보였다.
@@ -927,12 +929,14 @@
     const cell = (label, value, tip, cls) => `<div class="ost-c${cls || ''}" title="${esc(tip)}"><span class="ost-l">${label}</span><span class="ost-v">${value}</span></div>`;
     const sm = (t, amber) => `<span class="ost-s${amber ? ' amb' : ''}">${t}</span>`;
     const none = `<b class="mono">—</b>${sm(tr('아직 없어요'))}`;
-    const of = o.back_of || 0, n = o.back_n || 0, late = o.late || 0;
-    const payTip = !of ? tr('아직 갚을 때가 된 약속이 없어요')
-      : name == null ? tr('갚을 때가 된 약속 {of}개 가운데 {n}개를 2일 안에 지켰어요', { of, n })
-        : tr('{owner}님이 갚을 때가 된 약속 {of}개 가운데 {n}개를 2일 안에 지켰어요', { owner: name, of, n });
-    const pay = of
-      ? `<b class="mono">${n}</b><span class="ost-of"><span class="mono">/${of}</span> ${tr('명')}</span>${late ? sm(tr('· 약속 어김 <b class="mono">{n}</b>', { n: late }), true) : ''}`
+    // 서로 설치 = 누가 먼저 했든 서로 앱을 설치한 사람 수(서버 _repay_rate의 back, 2026-12-14 사용자 '네, 바꿔'. back_of는 옛 폰 앱 것이라 안 씀)
+    const n = o.back_n || 0, late = o.late || 0, anyMut = n + late > 0;
+    const payTip = !anyMut ? tr('아직 서로 앱을 설치한 사람이 없어요')
+      : (name == null ? tr('서로 앱을 설치한 사람 {n}명 · 누가 먼저 설치했든 세요', { n })
+        : tr('{owner}님과 서로 앱을 설치한 사람 {n}명 · 누가 먼저 설치했든 세요', { owner: name, n }))
+        + (late ? ' · ' + tr('갚기 2일을 넘긴 일 {n}번', { n: late }) : '');
+    const pay = anyMut
+      ? `<b class="mono">${n}</b><span class="ost-of">${tr('명')}</span>${late ? sm(tr('· 약속 어김 <b class="mono">{n}</b>', { n: late }), true) : ''}`
       : none;
     const kept = o.kept || 0, quit = o.quit || 0;
     const gave = Math.max(o.gave || 0, kept); // 14일 채운 뒤 지운 앱은 gave에서 빠질 수 있어서 채움보다 작지 않게
@@ -943,7 +947,7 @@
     const keepTip = any
       ? tr('남의 앱을 설치해 준 수 {g} · 그중 14일 채움 {k} · 14일 전에 그만둔 수 {q}', { g: gave, k: kept, q: quit })
       : tr('아직 남의 앱을 설치해 준 적이 없어요');
-    return `<div class="ost">${cell(tr('갚기 약속'), pay, payTip, of ? '' : ' ost-none')}${cell(tr('설치해 준 앱'), keep, keepTip, any ? '' : ' ost-none')}</div>`;
+    return `<div class="ost">${cell(tr('서로 설치'), pay, payTip, anyMut ? '' : ' ost-none')}${cell(tr('설치해 준 앱'), keep, keepTip, any ? '' : ' ost-none')}</div>`;
   }
   // 참여 중 카드 아래 줄: 내 상태(2026-12-14 사용자 '참여 중 카드에 내 상태도 보이게 해줘', public_browse의 my).
   // 앱 상세 내 차례와 같은 셈: 그룹 가입 → 테스터 되기 → 폰에 설치 → 14일 유지(폰에서 안 보이면 주황 '다시 설치') → 14일 채움(그대로 두기)
@@ -4867,7 +4871,7 @@
     if (A.gave == null) A.gave = row.gave; // 해 준 테스트(2026-12-11): 예시는 둘러보기 줄 값
     if (A.seen === undefined) A.seen = row.seen; // 최근 접속(2026-12-11)도
     if (A.back_of === undefined) { A.back_n = row.back_n; A.back_of = row.back_of; } // 약속 지킴(2026-12-12)도
-    if (A.back_of) A.late = A.back_of - A.back_n; // 약속 어김 = 못 지킨 수(점검 13)
+    if (row.late_n != null) A.late = row.late_n; // 약속 어김: 예시는 둘러보기 줄 값(2026-12-14 서로 설치부터 back_of − back_n과 다름)
     if (row.kept != null) { A.kept = row.kept; A.quit = row.quit; } // 14일 유지(2026-12-13): 카드와 같은 수
     const ago = (d) => new Date(Date.now() - d * 86400000 - 3600000).toISOString();
     const mine = (o) => ({ participation_id: 'sample', state: 'todo', days: 0, is_repay: false, became_tester_at: null, installed_at: null, comment: null, ...o });
@@ -4964,7 +4968,7 @@
           : `<div class="kv"><span class="label">설치한 사람</span><span>${tr('<span class="mono">{i}</span>명 · 설치 전 <span class="mono">{t}</span>명', { i: A.installed, t: Math.max(A.testers - A.installed, 0) })}</span></div>`)
         // 약속 기록은 숫자 셋이라 늘 한 줄 전체(2026-12-10). 설치한 사람 칸이 없으면(옛 서버) 구글 기준도 한 줄 전체로 둬 옆이 비지 않게 한다
         + `<div class="kv${A.installed === undefined ? ' kv-span' : ''}"><span class="label">구글 기준 12명까지</span><span>${toGoogle ? tr('<span class="mono">{n}</span>명 더', { n: toGoogle }) : tr('다 모였어요')}</span></div>`
-        // 약속 기록: 이름표 줄 오른쪽에 최근 접속, 아래에 카드와 같은 두 칸(갚기 약속 · 14일 유지, 2026-12-13 A)
+        // 약속 기록: 이름표 줄 오른쪽에 최근 접속, 아래에 카드와 같은 두 칸(서로 설치 · 설치해 준 앱, 2026-12-13 A · 2026-12-14 이름)
         + `<div class="kv kv-span ost-rec"><div class="ost-h"><span class="label">${tr('{owner}님 약속 기록', { owner: A.mine ? ownMe() : own(A.owner) })}</span>`
           + (A.mine || A.seen == null ? '' : `<span class="ost-seen" title="${esc(tr('{owner}님 최근 접속', { owner: A.owner }))}">${seenText(A.seen)}</span>`) + '</div>'
           + ownerStats({ gave: A.gave == null ? 0 : A.gave, back_n: A.back_n, back_of: A.back_of, late: A.late, kept: A.kept, quit: A.quit }, A.mine ? null : A.owner) + '</div>'
