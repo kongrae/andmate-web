@@ -2656,7 +2656,8 @@
       try { rec = await api.apply(rid); } catch (err) { console.warn('신청서 기록을 불러오지 못했어요', err); }
       if (!rec) { location.replace('my-apps?from=apply'); return; }
       let cms = [];
-      try { cms = (await api.comments(rec.request_id)) || []; } catch (err) { console.warn('한 줄 의견을 불러오지 못했어요', err); }
+      // 구글 플레이 검토 계정이 남긴 의견은 신청서 초안에 넣지 않는다(서버 bot, 2026-12-14)
+      try { cms = ((await api.comments(rec.request_id)) || []).filter((c) => !c.bot); } catch (err) { console.warn('한 줄 의견을 불러오지 못했어요', err); }
       A = applyFromRecord(rec, cms);
       typed = { ...(rec.answers || {}) };
     }
