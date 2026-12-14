@@ -27,7 +27,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   // 2026-12-07 메인 분석: 첫 화면 '먼저 받고, 받은 만큼 갚아요' 흐름 · 등록 판 맨 아래 심사 한 줄
   '먼저 <span class="lime">받고</span>,<br>받은 만큼 갚아요': 'Get testers <span class="lime">first</span>,<br>then return the favor',
   '테스터 받기': 'Get testers',
-  '바로 시작': 'Starts right away',
+  '폰 앱 로그인 뒤': 'After phone app sign-in',
   '받은 만큼 갚기': 'Return the favor',
   '내 앱을 설치한 사람의 앱 · 2일 안에': 'Apps of people who installed yours · within 2 days',
   '출시 신청에서 떨어져도 테스터에게 14일 더 부탁할 수 있어요': 'Rejected for production? You can ask your testers for 14 more days',
@@ -44,7 +44,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '내 앱 등록은 5분': 'Register your app in 5 minutes',
   '그룹 주소 붙여 넣기': 'Paste the group address',
   '‘테스터 되기’가 보이면 체크': 'Tick when “Become a tester” shows',
-  '→ 모집 시작': '→ Start recruiting',
+  '→ 폰 앱 로그인하면 모집 시작': '→ Sign in on the phone app to start recruiting',
   '지금 테스터를 모으는 앱': 'Apps looking for testers',
   '모집 중인 앱 →': 'Recruiting apps\u00a0→',
   '전체 보기 →': 'See all\u00a0→',
@@ -250,17 +250,17 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   "테스트 페이지에서 '테스터 되기'를 먼저 눌러야 플레이 스토어에 설치 버튼이 생겨요.": "The Play Store shows the install button only after you tap 'Become a tester' on the test page.",
   "테스트 페이지에서 '테스터 되기'를 눌렀는지 봐요": "Check that you tapped 'Become a tester' on the test page",
   '누른 뒤 플레이 스토어에 반영되기까지 몇 분 걸릴 수 있어요': 'After you tap it, it can take a few minutes to show up in the Play Store',
-  "안드메이트 참여 화면에서 '플레이 스토어에서 설치하기'를 다시 눌러요": "Tap 'Install from Play Store' again on the join screen in AndMate",
+  "안드메이트 참여 화면에서 '플레이 스토어에서 받기'를 다시 눌러요": "Tap 'Get it on Google Play' again on the join screen in AndMate",
   '14일은 언제부터 세나요?': 'When do the 14 days start?',
   "테스터 되기를 한 때부터 꼭 14×24시간을 세요. 설치는 안드메이트 폰 앱이 확인해요. 14일을 채운 뒤에 지운 것은 그만둔 것으로 치지 않지만, '지워도 돼요' 알림이 올 때까지 두면 요청자에게 큰 도움이 돼요.":
     "We count exactly 14×24 hours from when you became a tester. The AndMate phone app checks the install. Uninstalling after 14 days doesn't count as quitting, but keeping the app until the 'You can uninstall now' notification really helps the app owner.",
   '갚기 규칙이 뭐예요?': 'What are the test-back rules?',
-  "누가 내 앱을 설치해 주면 나도 그 사람 앱 하나를 설치해 14일 둬요. 이걸 '갚는다'고 해요. 한 사람에게 1번만 갚으면 되고, 그 사람 앱이 여러 개여도 하나만 설치하면 돼요.":
-    "When someone installs your app, you install one of their apps and keep it for 14 days. That's a test back. You test back once per person, and one app is enough even if they have several.",
+  "누가 내 앱을 설치해 주면 나도 그 사람 앱 하나를 설치해 14일 둬요. 이걸 '갚는다'고 해요. 받은 만큼 갚아요(설치 하나에 하나). 그 사람 앱이 여러 개면 아무 앱이나 설치하면 돼요.":
+    "When someone installs your app, you install one of their apps and keep it for 14 days. That's a test back. Test back as many as you got (one install for one). If they have several apps, any one of them works.",
   "2일 안에 갚아요. 그 사람이 내 앱을 설치한 때부터 세고, 내가 그 사람 앱을 설치하면 갚은 거예요":
     "Test back within 2 days. The clock starts when they install your app, and it's done once you install theirs",
-  "안 갚은 사람이 3명이 되면 2일이 안 지났어도 내 앱 모집이 멈춰요. 1명에게 갚으면 바로 다시 열려요":
-    "If 3 people are waiting for your test back, your recruiting pauses even before 2 days. Test back 1 and it reopens right away",
+  "안 갚은 사람이 3명이 되면 2일이 안 지났어도 내 앱 모집이 멈춰요. 3명 아래로 줄면 바로 다시 열려요":
+    "If 3 people are waiting for your test back, your recruiting pauses even before 2 days. It reopens as soon as fewer than 3 are waiting",
   "2일을 넘기면 내 앱 모집이 멈추고 출시 신청 도움도 잠겨요. 내 모집 카드에 '약속 어김'이 남아요. 그리고 내 앱을 설치해 준 그 사람은 14일 전에 그만둬도 '그만둠' 기록이 남지 않아서, 내 테스터가 1명 줄 수 있어요. 갚으면 바로 원래대로 돌아오지만 '약속 어김'은 지워지지 않아요":
     "Past 2 days, your recruiting pauses and production help locks. 'Missed' goes on your recruiting card. And the person who installed your app may quit before the 14 days with nothing marked on their record, so you may lose a tester. Everything goes back to normal as soon as you test back, but 'Missed' stays",
   "모집이 멈추면 내 앱이 모집 중인 앱 아래 '지금은 모집 안 해요'로 옮겨 새 참여를 받지 않아요. 이미 참여한 사람의 14일은 그대로 세요. 자리가 다 찼을 때도 같아요.":
@@ -282,8 +282,8 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
     "If you uninstall the app or tap 'Quit' before 14 days, you've quit. The days you did don't count as a test given, and one 'quit test' stays on your track record. If the test ended because the app owner deleted the app, it doesn't count as quitting.",
   '안드메이트 그룹에서 나가면 참여 중인 테스트에서 한꺼번에 빠져요.': "Leaving the AndMate group drops you from every test you're in.",
   '심사에서 떨어지면 어떻게 되나요?': "What if my app isn't approved?",
-  "플레이가 테스트를 더 해 달라고 하면 검토일부터 14일을 더 테스트한 뒤 다시 신청해요. 출시 신청 화면에서 '떨어졌어요'를 누르면 안드메이트가 그날부터 다시 세고, 테스터들에게 14일 더 둬 달라는 부탁 알림을 보내요. 꼭 지켜야 하는 건 아니라서 품앗이 셈은 바뀌지 않아요. 남아 있는 테스터가 12명보다 적으면 모집이 다시 열려 새 테스터를 받아요.":
-    "If Play asks for more testing, test 14 more days from the review date, then apply again. Tap 'Not approved' on the Apply for production screen, and AndMate starts counting again from that day and asks your testers to keep the app 14 more days. It's a request, not a must, so the swap count doesn't change. If fewer than 12 testers remain, recruiting reopens for new testers.",
+  "플레이가 테스트를 더 해 달라고 하면 검토일부터 14일을 더 테스트한 뒤 다시 신청해요. 출시 신청 화면에서 '떨어졌어요'를 누르면 안드메이트가 그날부터 다시 세고, 테스터들에게 14일 더 둬 달라는 부탁 알림을 보내요. 꼭 지켜야 하는 건 아니라서 품앗이 셈은 바뀌지 않아요. 참여한 테스터가 모집 인원보다 적으면 모집이 다시 열려 새 테스터를 받아요.":
+    "If Play asks for more testing, test 14 more days from the review date, then apply again. Tap 'Not approved' on the Apply for production screen, and AndMate starts counting again from that day and asks your testers to keep the app 14 more days. It's a request, not a must, so the swap count doesn't change. If fewer testers than your spots remain, recruiting reopens for new testers.",
   '문의 남기기': 'Contact us',
   '공개 게시판은 없어요. 남긴 문의는 운영자만 봐요.': "There's no public board. Only the operator reads your message.",
   '운영자 메일': 'Operator email',
