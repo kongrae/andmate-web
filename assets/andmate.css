@@ -1326,6 +1326,13 @@ a.oa-n:hover { text-decoration-color: var(--text-2); }
 .bw-stat dt { font-size: 12px; line-height: 16px; color: var(--muted); white-space: nowrap; margin-top: 2px; }
 .bw-stat > div + div dd { color: var(--text-2); }
 .bw-h { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 40px; }
+/* 보기 고르기(2026-12-14): 두 칸 · 고른 칸은 흰 바탕(.seg), 이름 옆 숫자. 바로 아래 ① 머리는 붙여서 */
+.bw-view { display: inline-flex; align-self: flex-start; margin-top: 40px; scroll-margin-top: 96px; } /* '전체 보기 →'로 올라올 때 머리 띠에 안 가리게 */
+.bw-view button { height: 44px; padding: 0 20px; display: inline-flex; align-items: center; gap: 10px; font-size: 15px; }
+.bw-view button .mono { font-size: 14px; font-weight: 500; }
+.bw-view + .bw-h { margin-top: 24px; }
+.bw-more { margin-top: 40px; font-size: 15px; }
+.bw-more .tlink { color: var(--text); font-weight: 600; } /* 라임은 할 일 · 주요 단추만 */
 .bw-h h2 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 10px; font-size: 21px; line-height: 30px; font-weight: 800; letter-spacing: -0.01em; }
 .bw-h h2 i { width: 9px; height: 9px; background: var(--text); align-self: center; flex: none; }
 .bw-h h2 i.o { background: none; border: 1.5px solid var(--text-2); }
@@ -1729,6 +1736,7 @@ body:has(#td-pic .td-qr) #poomasi .pend .qr { flex-wrap: wrap; }
   /* 묶음(2026-12-13): 참여할 수 있어요 → 참여하는 법 → 12명 모였어요 → 출시 → 업데이트 테스트 → 지금은 모집 안 해요.
      지금은 모집 안 해요(#hold-list)에 순서가 없어서 폰 폭에서 맨 위(숫자 줄 바로 아래)에 떴다(2026-12-14 사용자) */
   body[data-page="browse"] #prog-list { order: 3; } body[data-page="browse"] #launch-list { order: 4; } body[data-page="browse"] #ut-list { order: 5; } body[data-page="browse"] #hold-list { order: 6; }
+  body[data-page="browse"] #bw-more { order: 7; } /* 보기 고르기(#bw-view)는 순서가 없어 ① 머리 바로 위에 남는다 */
 }
 /* 대비(2026-12-04 점검 6절): 4.5 아래이던 글만 올린다. 구분 기호 '›'·빈 칸 '—'(2.83~3.09), 끝난 단계 그림의 흐린 주소(11px, 2.19)·그룹 이름(3.11) */
 .crumb i, .path i { color: var(--dim); }

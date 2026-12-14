@@ -1295,6 +1295,11 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '{d} 출시': 'Launched {d}',
   // 모집 중인 앱 세 묶음(2026-12-13)
   '지금 참여할 수 있어요': 'Open to join',
+  // 보기 고르기(2026-12-14, 폰 bw_view_*와 같은 말)
+  '참여할 앱': 'Can join',
+  '전체': 'All',
+  '보기': 'View',
+  '새로 참여할 다른 앱이 없어요': 'No other apps to join right now',
   '테스트 진행 중': 'Testing now',
   '참여는 끝났어요 · 출시에 가까운 순': 'Joining closed · closest to launch first',
   '출시했어요': 'Launched',

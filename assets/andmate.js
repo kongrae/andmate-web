@@ -958,6 +958,7 @@
   // 묶음 넷(2026-12-13 사용자 '네, 둘 다'): ① 지금 참여할 수 있어요 ② 출시 준비 중(더 받지 않고 출시로 가는 앱, 2026-12-14 전 '12명 모였어요') ③ 출시했어요(하나여도)
   // ④ 지금은 모집 안 해요(모집 멈춤 · 자리 다 참 · 모집 끝, 맨 아래). 전에는 ②가 '테스트 진행 중'으로 멈춘 앱과 출시한 앱까지 담았다
   const HOLD_PHASES = ['paused', 'full'];
+  // 묶음을 채우기만 하고 보일지는 돌려준 값으로 보기 고르기(initBrowse의 view)가 정한다(2026-12-14: '참여할 앱' 보기에서는 ②③④를 숨김)
   function drawGroups(nOpen, prog, launched) {
     const L = launched || [];
     const P = (prog || []).filter((p) => !HOLD_PHASES.includes(p.phase));
@@ -968,18 +969,16 @@
     if (P.length) {
       $('#n-prog').textContent = P.length;
       $('#prog-rows').innerHTML = P.map(progRow).join('');
-      $('#prog-list').hidden = false;
     }
     if (L.length) {
       $('#n-launch').textContent = L.length;
       $('#launch-tiles').innerHTML = L.slice(0, 8).map(launchTile).join('');
-      $('#launch-list').hidden = false;
     }
     if (H.length) {
       $('#n-hold').textContent = H.length;
       $('#hold-rows').innerHTML = H.map(progRow).join('');
-      $('#hold-list').hidden = false;
     }
+    return { '#prog-list': P.length > 0, '#launch-list': L.length > 0, '#hold-list': H.length > 0, n: P.length + L.length + H.length };
   }
   // 업데이트 테스트 카드(모집 중인 앱 아래 묶음, 2026-12-09): 앱 · 버전 · 자리 · 3일
   function utCard(u, k) {
@@ -4225,27 +4224,57 @@
       if (!live) prog = [...prog, ...out.map((b) => ({ ...b, phase: b.paused ? 'paused' : 'full', mine: isMine(b.request_id) }))];
     }
     await mineLoad;
-    utLoad.then((us) => {
-      if (!us || !us.length) return;
-      $('#ut-cards').innerHTML = us.map((u, k) => utCard(u, k)).join('');
-      $('#ut-list').hidden = false;
-    });
+    const us = (await utLoad) || [];
+    // 보기 고르기(2026-12-14 사용자 '웹 모집 중인 앱도 같은 보기 고르기', 폰 BrowseView와 같은 셈): 기본 '참여할 앱'은 내 앱 · 참여한 앱을 뺀 ① 카드와
+    // 참여할 수 있는 업데이트 테스트(내가 아직 참여 안 했고 갚을 차례이거나 자리가 남음)만. '전체'는 지금까지처럼 다. 고른 보기는 주소 ?view=all에 남겨 앱 상세에서 돌아와도 그대로
+    const canRows = rows.filter((b) => !b.joined && !b.mine && !isMine(b.request_id));
+    const canUs = us.filter((u) => !u.me_joined && (u.owe || u.joined < u.seats));
+    let view = new URLSearchParams(location.search).get('view') === 'all' ? 'all' : 'can';
+    let groups = {};
+    let nCan = 0;
+    let nAll = 0;
     let sort = 'new'; // 기본은 새로 올라온 순(2026-12-10 사용자 '새로 올라온 순이 기본값이 좋을 듯', 전에는 모자란 순)
     function draw() {
-      const list = [...rows].sort(sort === 'new'
+      const all = view === 'all';
+      const list = [...(all ? rows : canRows)].sort(sort === 'new'
         ? (a, b) => new Date(b.started_at) - new Date(a.started_at)
         : (a, b) => a.testers - b.testers || new Date(a.started_at) - new Date(b.started_at));
       const add = `<a ${signedIn() ? 'href="register"' : 'href="my-apps" data-action="signin" data-after="register"'} class="panel newapp">`
         + `<span class="tile" aria-hidden="true">+</span><b>${tr('내 앱 등록')}</b><span class="muted">${tr('등록하면 여기에 떠요')}</span><span class="pick">${tr('시작하기 →')}</span></a>`;
       $('#cards').innerHTML = (list.length ? list.map((b, k) => appCard(b, k)).join('')
-        : '<p class="muted" style="grid-column:1/-1;font-size:15px;line-height:24px">지금 테스터를 모으는 앱이 없어요. 내 앱을 등록하면 여기에 보여요.</p>') + add;
+        : `<p class="muted" style="grid-column:1/-1;font-size:15px;line-height:24px">${all || !rows.length ? '지금 테스터를 모으는 앱이 없어요. 내 앱을 등록하면 여기에 보여요.' : tr('새로 참여할 다른 앱이 없어요')}</p>`) + add;
+      $('#n-open').textContent = list.length;
       document.querySelectorAll('#sort button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sort === sort)));
+      const uv = all ? us : canUs;
+      $('#ut-cards').innerHTML = uv.map((u, k) => utCard(u, k)).join('');
+      $('#ut-list').hidden = !uv.length;
+      ['#prog-list', '#launch-list', '#hold-list'].forEach((s) => { $(s).hidden = !(all && groups[s]); });
+      $('#bw-more').hidden = all || nAll === nCan; // 전체에 더 볼 것이 없으면 숨김
+      document.querySelectorAll('#bw-view button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
     }
+    function setView(v, jump) {
+      view = v;
+      const q = new URLSearchParams(location.search);
+      if (v === 'all') q.set('view', 'all'); else q.delete('view');
+      history.replaceState(history.state, '', `${location.pathname}${q.toString() ? `?${q}` : ''}${location.hash}`);
+      draw();
+      if (jump) $('#bw-view').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+    $('#bw-view').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-view]');
+      if (b && b.dataset.view !== view) setView(b.dataset.view);
+    });
+    // 맨 아래 '전체 보기 →': 전체로 바꾸고 고르기 칸으로 올라간다(아래에 머물면 전체 목록의 끝을 보게 돼서)
+    $('#bw-more').addEventListener('click', (e) => { if (e.target.closest('button[data-view]')) setView('all', true); });
     $('#sort').addEventListener('click', (e) => {
       const b = e.target.closest('button[data-sort]');
       if (b) { sort = b.dataset.sort; draw(); }
     });
-    drawGroups(rows.length, prog, launched);
+    groups = drawGroups(rows.length, prog, launched);
+    nCan = canRows.length + canUs.length;
+    nAll = rows.length + groups.n + us.length;
+    $('#n-can').textContent = nCan;
+    $('#n-all').textContent = nAll;
     $('#phone-qr').innerHTML = qrIn(tr('안드메이트 폰 앱'), groupLine('{group} 가입 뒤 받아요'), tr('폰 카메라로 비춰요'));
     // 그룹에 가입했다고 적은 사람: 01 그룹 가입은 끝(✓), 지금 할 것은 02(예시 모드는 ?demo=joined)
     if (live ? !!(me && me.group_joined_at) : new URLSearchParams(location.search).get('demo') === 'joined') {
