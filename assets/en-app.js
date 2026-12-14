@@ -1298,6 +1298,8 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '전체': 'All',
   '보기': 'View',
   '새로 참여할 다른 앱이 없어요': 'No other apps to join right now',
+  // 갚을 차례 판(2026-12-14, 폰 browse_owe_line과 같은 말)
+  '{owner}님 · 내 {app}{p} 테스트 중': '{owner} · testing your {app}',
   '테스트 진행 중': 'Testing now',
   '참여는 끝났어요 · 출시에 가까운 순': 'Joining closed · closest to launch first',
   '출시했어요': 'Launched',

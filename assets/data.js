@@ -184,6 +184,11 @@ window.ANDMATE = {
     { back_n: 5, back_of: 5, request_id: 'sample', app: '물 한 잔', gave: 5, kept: 2, quit: 0, seen: 0, owner: '하늘', seats: 20, keep_open: false, started_at: '2026-11-24T10:00:00+09:00', testers: 12, intro: '물 마신 잔 수를 하루 목표와 함께 적어요.' },
   ],
 
+  // 모집 중인 앱 갚을 차례 판(2026-12-14, 서버 app_browse()의 owe와 같은 모양): 품앗이 예시와 같은 나무님 독서 타이머(자리가 남아도 카드 대신 판에)
+  browseOwe: [
+    { request_id: 's7', app: '독서 타이머', owner: '나무', package_name: 'kr.sample.reading', icon_path: null, their: { app: '물 한 잔', days: 2 }, due_at: new Date(Date.now() + 1.21 * 86400000).toISOString(), late: false },
+  ],
+
   // 업데이트 테스트(2026-12-09, 서버 public_updates()와 같은 모양): 정식 출시한 앱의 새 버전을 3일 써 보고 한 줄 의견.
   // 한 쪽(update.html?t=u1)은 이 줄로 만든다. ?demo=out(로그인 전) · owe(갚을 차례) · group · get(받기 전) · using · note(의견 차례) · done · full · closed · owner
   updates: [

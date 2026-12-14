@@ -556,6 +556,7 @@
     testRecord: (appId) => run(sb.rpc('my_test_record', { p_app: appId })), // 테스트 기록 한 장(2026-12-11, 남의 앱이면 null)
     deleteApp: (appId) => run(sb.rpc('delete_app', { p_app: appId })), // 알림을 보낸 테스터 수
     browse: () => run(sb.rpc('public_browse')), // 로그인 전에도 부른다
+    appBrowse: () => run(sb.rpc('app_browse')), // 폰 모집 중인 앱과 같은 읽기. 웹은 owe(갚을 차례 판, 2026-12-14)만 쓴다
     launched: () => run(sb.rpc('public_launched')), // 안드메이트로 출시한 앱(로그인 전에도, 2026-12-11)
     publicProgress: () => run(sb.rpc('public_progress')), // (이름 progress는 위 my_progress가 쓴다: 같은 이름이면 뒤의 것이 덮는다) 테스트 진행 중인 앱(모집 멈춤 · 다 참 · 14일 · 심사, 로그인 전에도, 2026-12-13)
     pulse: () => run(sb.rpc('public_pulse')), // 메인 숫자(지금 테스트 중인 사람 수, 모집 앱 주인 수). 로그인 전에도
@@ -950,6 +951,16 @@
     return `<a href="${appHref(p.request_id)}" class="bw-row"><span class="tile" translate="no">${tileOf(p.app, p.icon_path)}</span>`
       + `<span class="g"><b translate="no">${esc(p.app)}</b><span>${who}${p.joined && !mine ? ` · ✓ ${tr('참여 중')}` : ''}</span></span>`
       + `<span class="r">${right}</span></a>`;
+  }
+  // 갚을 차례 판 한 줄(2026-12-14, 폰 모집 중인 앱 맨 위 판과 같은 말): 아이콘 · 앱 · '{주인}님 · 내 {앱} 테스트 중' · 남은 때 · 참여하기. 누르면 앱 상세
+  function oweRow(o) {
+    const their = o.their && o.their.app;
+    const line = their ? tr('{owner}님 · 내 {app}{p} 테스트 중', { owner: own(o.owner), app: esc(their), p: josa(their, '을', '를').slice(their.length) })
+      : tr('{owner}님 앱', { owner: own(o.owner) });
+    const due = dueBit(o);
+    return `<a href="${swapHref(o.request_id, 'owe')}" class="bw-orow"><span class="tile" translate="no">${tileOf(o.app, o.icon_path)}</span>`
+      + `<span class="g"><b translate="no">${esc(o.app)}</b><span>${line}</span>${due ? `<span class="due">${due}</span>` : ''}</span>`
+      + `<span class="btn sm">${tr('참여하기')}<span aria-hidden="true">→</span></span></a>`;
   }
   function launchTile(l) {
     return `<a href="${storeUrl(l.package_name)}" target="_blank" rel="noopener" class="bw-lt"><span class="ar" aria-hidden="true">↗</span><span class="tile" translate="no">${tileOf(l.app, l.icon_path)}</span>`
@@ -4209,6 +4220,12 @@
     // 세 묶음(2026-12-13 사용자 '추천대로 진행'): 진행 중(public_progress) · 출시(public_launched)도 같이 읽는다. 못 읽으면 그 묶음만 숨긴다
     const demo = new URLSearchParams(location.search).get('demo');
     const progLoad = live ? api.publicProgress().catch((err) => { console.warn('진행 중인 앱을 불러오지 못했어요', err); return null; }) : Promise.resolve(D.publicProgress || []);
+    // 갚을 차례(2026-12-14): 로그인했을 때만. 못 읽으면 판만 숨긴다
+    const oweLoad = live ? (user ? api.appBrowse().then((x) => (x && x.owe) || []).catch((err) => { console.warn('갚을 차례를 불러오지 못했어요', err); return []; }) : Promise.resolve([]))
+      // 예시 ?demo=owe2: 기한 넘긴 사람이 하나 더(두 줄 모양 확인용)
+      : Promise.resolve(new URLSearchParams(location.search).get('demo') === 'owe2'
+        ? [...(D.browseOwe || []), { request_id: 's5', app: '가계부 한 줄', owner: '달', icon_path: null, their: null, due_at: new Date(Date.now() - 3600000).toISOString(), late: true }]
+        : (D.browseOwe || []));
     const launchLoad = live ? api.launched().catch((err) => { console.warn('출시한 앱을 불러오지 못했어요', err); return []; })
       : Promise.resolve(demo === 'few' ? (D.launched || []).slice(0, 1) : (D.launched || []));
     if (live) {
@@ -4224,6 +4241,15 @@
     }
     await mineLoad;
     const us = (await utLoad) || [];
+    const owe = (await oweLoad) || [];
+    const nOpenAll = rows.length;
+    // 갚을 차례 판에 있는 앱은 아래 카드에서 뺀다(폰은 서버 app_browse가 lacking에서 뺀다)
+    const oweIds = new Set(owe.map((o) => String(o.request_id)));
+    rows = rows.filter((b) => !oweIds.has(String(b.request_id)));
+    if (owe.length) {
+      $('#owe-rows').innerHTML = owe.map(oweRow).join('');
+      $('#owe-panel').hidden = false;
+    }
     // 보기 고르기(2026-12-14 사용자 '웹 모집 중인 앱도 같은 보기 고르기', 폰 BrowseView와 같은 셈): 기본 '참여할 앱'은 내 앱 · 참여한 앱을 뺀 ① 카드와
     // 참여할 수 있는 업데이트 테스트(내가 아직 참여 안 했고 갚을 차례이거나 자리가 남음)만. '전체'는 지금까지처럼 다. 고른 보기는 주소 ?view=all에 남겨 앱 상세에서 돌아와도 그대로
     const canRows = rows.filter((b) => !b.joined && !b.mine && !isMine(b.request_id));
@@ -4241,7 +4267,7 @@
       const add = `<a ${signedIn() ? 'href="register"' : 'href="my-apps" data-action="signin" data-after="register"'} class="panel newapp">`
         + `<span class="tile" aria-hidden="true">+</span><b>${tr('내 앱 등록')}</b><span class="muted">${tr('등록하면 여기에 떠요')}</span><span class="pick">${tr('시작하기 →')}</span></a>`;
       $('#cards').innerHTML = (list.length ? list.map((b, k) => appCard(b, k)).join('')
-        : `<p class="muted" style="grid-column:1/-1;font-size:15px;line-height:24px">${all || !rows.length ? '지금 테스터를 모으는 앱이 없어요. 내 앱을 등록하면 여기에 보여요.' : tr('새로 참여할 다른 앱이 없어요')}</p>`) + add;
+        : `<p class="muted" style="grid-column:1/-1;font-size:15px;line-height:24px">${!rows.length && !owe.length ? '지금 테스터를 모으는 앱이 없어요. 내 앱을 등록하면 여기에 보여요.' : tr('새로 참여할 다른 앱이 없어요')}</p>`) + add;
       $('#n-open').textContent = list.length;
       document.querySelectorAll('#sort button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sort === sort)));
       const uv = all ? us : canUs;
@@ -4269,9 +4295,9 @@
       const b = e.target.closest('button[data-sort]');
       if (b) { sort = b.dataset.sort; draw(); }
     });
-    groups = drawGroups(rows.length, prog, launched);
-    nCan = canRows.length + canUs.length;
-    nAll = rows.length + groups.n + us.length;
+    groups = drawGroups(nOpenAll, prog, launched);
+    nCan = owe.length + canRows.length + canUs.length;
+    nAll = owe.length + rows.length + groups.n + us.length;
     $('#n-can').textContent = nCan;
     $('#n-all').textContent = nAll;
     $('#phone-qr').innerHTML = qrIn(tr('안드메이트 폰 앱'), groupLine('{group} 가입 뒤 받아요'), tr('폰 카메라로 비춰요'));
