@@ -925,12 +925,12 @@
       + `<div class="ac-foot"><span class="pick">${tr(mine ? '출시 진행 보기 →' : '자세히 보기 →')}</span>${foot ? `<span class="ac-fr">${foot}</span>` : ''}</div></a>`;
   }
   // ---------- 모집 중인 앱 세 묶음(2026-12-13 사용자 '추천대로 진행', 캔버스 browsestate BS3) ----------
-  // ② 12명 모였어요 · ④ 지금은 모집 안 해요: 참여는 끝난 앱을 한 줄 카드로(누르면 앱 상세, 내 앱은 출시 진행). 상태는 회색 글, 모집 멈춤도 주황 아님
+  // ② 출시 준비 중(2026-12-14 전 '12명 모였어요') · ④ 지금은 모집 안 해요: 참여는 끝난 앱을 한 줄 카드로(누르면 앱 상세, 내 앱은 출시 진행). 상태는 회색 글, 모집 멈춤도 주황 아님
   //    (약속 어김은 카드에 이미 보여서). 서버 public_progress가 출시에 가까운 순으로 준다.
   // ③ 출시했어요: 3개부터 최근 8개(누르면 플레이 스토어) + '모두 보기 →' launched. 3개 전에는 ② 맨 앞에 '출시 ✓' 줄로.
   function progRow(p) {
     const st = {
-      done: [tr('심사 통과'), tr('출시 준비 중')],
+      done: [tr('심사 통과'), tr('정식 출시 전')],
       review: [tr('출시 심사 중'), p.applied_at ? tr('{d} 신청', { d: `<span class="mono">${mdDot(new Date(p.applied_at))}</span>` }) : ''],
       ready: [tr('14일 끝'), tr('출시 신청 전')],
       paused: [tr('모집 멈춤'), tr('참여 {n}', { n: `<span class="mono">${p.testers}/${p.seats}</span>` })],
@@ -953,7 +953,7 @@
     return `<a href="${storeUrl(l.package_name)}" target="_blank" rel="noopener" class="bw-lt"><span class="ar" aria-hidden="true">↗</span><span class="tile" translate="no">${tileOf(l.app, l.icon_path)}</span>`
       + `<b translate="no">${esc(l.app)}</b><span class="s"><span>${tr('{d} 출시', { d: `<span class="mono">${mdDot(new Date(l.launched_at))}</span>` })}</span> · <span>${tr('테스터 {n}', { n: `<span class="mono">${l.testers}</span>` })}</span></span></a>`;
   }
-  // 묶음 넷(2026-12-13 사용자 '네, 둘 다'): ① 지금 참여할 수 있어요 ② 12명 모였어요(출시로 가는 앱) ③ 출시했어요(하나여도)
+  // 묶음 넷(2026-12-13 사용자 '네, 둘 다'): ① 지금 참여할 수 있어요 ② 출시 준비 중(더 받지 않고 출시로 가는 앱, 2026-12-14 전 '12명 모였어요') ③ 출시했어요(하나여도)
   // ④ 지금은 모집 안 해요(모집 멈춤 · 자리 다 참 · 모집 끝, 맨 아래). 전에는 ②가 '테스트 진행 중'으로 멈춘 앱과 출시한 앱까지 담았다
   const HOLD_PHASES = ['paused', 'full'];
   function drawGroups(nOpen, prog, launched) {
@@ -961,7 +961,7 @@
     const P = (prog || []).filter((p) => !HOLD_PHASES.includes(p.phase));
     const H = (prog || []).filter((p) => HOLD_PHASES.includes(p.phase));
     $('#n-open').textContent = nOpen;
-    $('#bw-stat').innerHTML = [[nOpen, '모집 중'], [prog ? P.length : '—', '12명 모였어요'], [L.length, '출시했어요']]
+    $('#bw-stat').innerHTML = [[nOpen, '모집 중'], [prog ? P.length : '—', '출시 준비 중'], [L.length, '출시했어요']]
       .map(([n, k]) => `<div><dd>${n}</dd><dt>${tr(k)}</dt></div>`).join('');
     if (P.length) {
       $('#n-prog').textContent = P.length;

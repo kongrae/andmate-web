@@ -157,7 +157,7 @@ window.ANDMATE = {
     { app: '분리수거 알림', package_name: 'kr.sample.recycle', icon_path: null, intro: '동네 분리수거 요일을 전날 저녁에 알려 줘요.', launched_at: '2026-12-06T11:00:00+09:00', testers: 12 },
     { app: '주차 위치 메모', package_name: 'kr.sample.parking', icon_path: null, intro: '어디에 주차했는지 사진 한 장으로 남겨요.', launched_at: '2026-12-02T10:00:00+09:00', testers: 13 },
   ],
-  // 12명 모였어요 · 지금은 모집 안 해요(2026-12-13 묶음 넷, 처음엔 '테스트 진행 중' 하나, 서버 public_progress()와 같은 모양, 출시에 가까운 순). 지어낸 앱
+  // 출시 준비 중(전 '12명 모였어요') · 지금은 모집 안 해요(2026-12-13 묶음 넷, 처음엔 '테스트 진행 중' 하나, 서버 public_progress()와 같은 모양, 출시에 가까운 순). 지어낸 앱
   // phase: done 심사 통과 · review 출시 심사 중 · ready 14일 끝 · counting 14일 세는 중(day) · paused 모집 멈춤 · full 자리 다 참
   // 출시가 3개 전인 모습은 browse?demo=few
   // 이름은 publicProgress: progress는 위 출시 진행 예시가 쓴다(같은 이름이면 뒤의 것이 덮어 출시 진행 예시가 깨졌다, 2026-12-13)
