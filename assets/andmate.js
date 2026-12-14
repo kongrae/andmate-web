@@ -552,6 +552,7 @@
     saveAnswers: (requestId, answers) => run(sb.from('requests').update({ apply_answers: answers }).eq('id', requestId).select('id').single()),
     markApplied: (requestId) => run(sb.rpc('mark_applied', { p_request: requestId })),
     markAppliedEarly: (requestId) => run(sb.rpc('mark_applied_early', { p_request: requestId })), // 안드메이트 밖 테스터와 합쳐 먼저 신청(06·07, 2026-12-09)
+    undoApplied: (requestId) => run(sb.rpc('undo_applied', { p_request: requestId })), // 잘못 누른 출시 신청 되돌리기(하루 안, 2026-12-15)
     closeRecruit: (requestId, close) => run(sb.rpc('close_recruit', { p_request: requestId, p_close: close })), // 모집 닫기 · 다시 열기(2026-12-13), 정리한 설치 전 참여 수
     markResult: (requestId, passed) => run(sb.rpc('mark_result', { p_request: requestId, p_passed: passed })),
     markLaunched: (requestId, launched) => run(sb.rpc('mark_launched', { p_request: requestId, p_launched: launched })), // 스토어에 떴어요(테스터에게 알림) / 되돌리기
@@ -736,6 +737,11 @@
     b.innerHTML = b.dataset.label;
     clearTimeout(b.armTimer);
   }
+  // 잘못 누른 출시 신청 되돌리기(2026-12-15 문의 → 사용자 '네, 만들어', 서버 undo_applied): 신청한 지 하루 안이면 '신청 취소'(두 번 눌러야),
+  // 지나면 문의로. 출시 진행 09와 출시 신청 04가 같이 쓴다
+  const unapplyLine = (at, id) => (at && Date.now() - new Date(at).getTime() < 864e5
+    ? `<p class="hint">${tr('잘못 눌렀으면')} · <button type="button" class="tlink" id="${id}">${tr('신청 취소')}</button> · ${tr('신청한 지 하루 안에만')}</p>`
+    : `<p class="hint">${tr('잘못 적혔으면')} · <a href="help#ask" class="tlink">${tr('문의하기')}</a></p>`);
   function armTwice(b, group) {
     if (b.dataset.armed) return true;
     (group || []).forEach((o) => { if (o !== b) disarm(o); });
@@ -2912,6 +2918,10 @@
       $('#applied').setAttribute('aria-disabled', String(stv !== 'ready'));
       $('#applied-desc').hidden = stv !== 'ready';
       $('#result').hidden = stv !== 'review';
+      // 잘못 누른 신청 되돌리기(하루 안, 2026-12-15). 예시는 방금 신청한 것으로. 바뀔 때만 다시 그린다(두 번 누르기 도중에 풀리지 않게)
+      const ubox = $('#unapply-box');
+      const uh = stv === 'review' ? unapplyLine(rec ? rec.applied_at : new Date().toISOString(), 'unapply') : '';
+      if (ubox.dataset.h !== uh) { ubox.innerHTML = uh; ubox.dataset.h = uh; }
       // 04 그림의 지금 자리: 신청 전 1 · 심사 중 2 · 통과면 다 ✓
       const at = { ready: 1, review: 2, done: 4 }[stv] || 0;
       document.querySelectorAll('#pic-after li').forEach((li, i) => {
@@ -3010,6 +3020,12 @@
       const passed = b.dataset.result === 'pass';
       markThen(b, () => api.markResult(rec.request_id, passed),
         tr(passed ? '심사 통과를 적었어요' : '떨어진 것을 적었어요 · 오늘부터 14일 더 테스트하고 다시 신청해요. 테스터들에게 부탁 알림을 보냈어요'));
+    });
+    $('#unapply-box').addEventListener('click', (e) => {
+      const b = e.target.closest('#unapply');
+      if (!b || b.disabled || !armTwice(b, [b])) return;
+      if (!live) { disarm(b); toast(tr('예시 화면이에요')); return; }
+      markThen(b, () => api.undoApplied(rec.request_id), tr('신청을 취소했어요 · 다시 모집 중이에요'));
     });
     update();
   }
@@ -3194,6 +3210,7 @@
       case 'retest': r.status = 'retest'; r.retest_from = iso(-3); r.ready_on = iso(11); r.done = 0; break;
       case 'ready': filled(); r.status = 'ready'; break;
       case 'review': filled(); r.status = 'review'; r.applied_at = iso(-2); break;
+      case 'applied': filled(); r.status = 'review'; r.applied_at = iso(-0.2); break; // 방금 신청(하루 안이라 '신청 취소'가 보임, 2026-12-15)
       case 'done': filled(); r.status = 'done'; r.applied_at = iso(-9); s.row.decided_at = iso(-1); break;
       case 'launched': filled(); r.status = 'done'; r.applied_at = iso(-12); s.row.decided_at = iso(-4); s.row.launched_at = iso(-0.1); break;
       case 'readylate': filled(); r.status = 'ready'; break;
@@ -3484,7 +3501,8 @@
           + `<div class="as-two"><button type="button" class="btn" data-result="pass">${tr('통과했어요')}<span aria-hidden="true">→</span></button>`
           + `<button type="button" class="btn2" data-result="retest">${tr('14일 더 필요해요')}</button></div>`)
         + '</ol>'
-        + `<p class="hint" style="margin-top:14px">${tr('떨어져도 처음부터가 아니에요 · 검토일부터 14일 다시 세요')}</p>`;
+        + `<p class="hint" style="margin-top:14px">${tr('떨어져도 처음부터가 아니에요 · 검토일부터 14일 다시 세요')}</p>`
+        + unapplyLine(r.applied_at, 'as-unapply');
       const pic = picResult(app.name);
       return [body, pic];
     }
@@ -3652,6 +3670,14 @@
         ea.disabled = true;
         try { await api.markAppliedEarly(r.id); reload(tr('신청했다고 적었어요 · 모집을 닫았어요')); }
         catch (err) { ea.disabled = false; disarm(ea); toast(saveError(err, '저장')); }
+      });
+      const ua = $('#as-unapply');
+      if (ua) ua.addEventListener('click', async () => {
+        if (ua.disabled || !armTwice(ua, [ua])) return;
+        if (!live) { disarm(ua); demoSay(); return; }
+        ua.disabled = true;
+        try { await api.undoApplied(r.id); reload(tr('신청을 취소했어요 · 다시 모집 중이에요')); }
+        catch (err) { ua.disabled = false; disarm(ua); toast(saveError(err, '저장')); }
       });
       const la = $('#as-launch');
       if (la) la.addEventListener('click', async () => {
