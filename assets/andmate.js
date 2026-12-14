@@ -3741,11 +3741,10 @@
     const ps = P.participants || [];
     let all = false;
     const SHOW = 9;
-    // 설치 표시(2026-12-03 B): 본인 체크만 하고 폰 앱이 못 본 사람 · 폰 앱이 열렸는데 안 깔려 있던 사람. 표시만 하고 상태는 그대로.
+    // 설치 표시(2026-12-03 B): 폰 앱이 열렸는데 안 깔려 있던 사람. 표시만 하고 상태는 그대로.
+    // '본인 체크'(폰 앱이 못 본 설치) 표시는 2026-12-14에 뺐다: 본인 체크 설치를 막고 남은 것도 설치 전으로 되돌려서(사용자 '본인 체크 표시도 빼 줘')
     const installMark = (p) => (p.install === 'missing'
       ? `<span class="chip care" title="${esc(tr('{d}부터 테스터 폰에서 이 앱이 안 보여요', { d: mdDot(new Date(p.missing_at)) }))}">${tr('폰에서 안 보임')}</span>`
-      : p.install === 'self'
-      ? `<span class="chip care" style="color:var(--muted)" title="${esc(tr('폰 앱이 설치를 못 봤어요 · 테스터가 직접 체크했어요'))}">${tr('본인 체크')}</span>`
       : '')
       // 설치를 본 기기가 에뮬레이터(가상 폰). 2026-12-13부터 에뮬레이터 설치는 세지 않아서(사용자 '에뮬레이터는 사용하지 못하게끔'), 남은 것은 그 전에 확인된 설치뿐이다
       + (p.emulator ? `<span class="chip care" style="color:var(--muted)" title="${esc(tr('12월 13일 전에 에뮬레이터(가상 폰)로 확인된 설치예요 · 그대로 세요'))}">${tr('에뮬레이터')}</span>` : '')
