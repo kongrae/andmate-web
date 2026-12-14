@@ -1678,8 +1678,9 @@ body:has(#td-pic .td-qr) #poomasi .pend .qr { flex-wrap: wrap; }
   body[data-page="browse"] #open-h, body[data-page="browse"] #cards { order: 1; }
   body[data-page="browse"] #cards { margin-top: 16px !important; }
   body[data-page="browse"] #phone { order: 2; margin-top: 16px !important; }
-  /* 세 묶음(2026-12-13): 참여할 수 있어요 → 참여하는 법 → 진행 중 → 출시 → 업데이트 테스트 */
-  body[data-page="browse"] #prog-list { order: 3; } body[data-page="browse"] #launch-list { order: 4; } body[data-page="browse"] #ut-list { order: 5; }
+  /* 묶음(2026-12-13): 참여할 수 있어요 → 참여하는 법 → 12명 모였어요 → 출시 → 업데이트 테스트 → 지금은 모집 안 해요.
+     지금은 모집 안 해요(#hold-list)에 순서가 없어서 폰 폭에서 맨 위(숫자 줄 바로 아래)에 떴다(2026-12-14 사용자) */
+  body[data-page="browse"] #prog-list { order: 3; } body[data-page="browse"] #launch-list { order: 4; } body[data-page="browse"] #ut-list { order: 5; } body[data-page="browse"] #hold-list { order: 6; }
 }
 /* 대비(2026-12-04 점검 6절): 4.5 아래이던 글만 올린다. 구분 기호 '›'·빈 칸 '—'(2.83~3.09), 끝난 단계 그림의 흐린 주소(11px, 2.19)·그룹 이름(3.11) */
 .crumb i, .path i { color: var(--dim); }
