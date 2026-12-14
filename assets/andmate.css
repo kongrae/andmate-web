@@ -642,6 +642,27 @@ h1, h2, p { margin: 0; }
 .rp-form .field { margin-top: 0; flex: 1; min-width: 0; height: 40px; font-size: 14px; }
 .rp-form .tlink { flex: none; font-size: 13px; }
 @media (max-width: 760px) { .rp-form { flex-wrap: wrap; } .rp-form .field { flex: 1 1 100%; } }
+/* 써 보니 어땠나요(2026-12-14): 앱 주인 질문 · 고르기 셋 · 고쳤어요. 고르기 표시는 네모 + 글(오류나 멈춤만 주황 네모, 문제 표시) */
+.ot-ask { margin-top: 6px; font-size: 13px; line-height: 18px; }
+.ot-ask p { margin-top: 2px; font-size: 15px; line-height: 22px; color: var(--text); }
+.ot-feel { margin-top: 12px; }
+.ot-feel button { height: 38px; padding: 0 12px; font-size: 13px; }
+.ot-fixed { margin-top: 10px; font-size: 13px; line-height: 18px; color: var(--text-2); }
+.cm-feel { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 13px; line-height: 18px; color: var(--muted); }
+.cm-feel i, .cm-n i { width: 7px; height: 7px; flex: none; background: var(--muted); }
+.cm-feel.bad i, .cm-n.bad i { background: var(--amber); }
+.cm-acts { display: flex; gap: 14px; flex: none; }
+.q .cm-fx { margin-top: 8px; }
+.q .cm-fx span { display: inline; margin-top: 0; font-size: inherit; color: var(--text-2); }
+.q .cm-fx b { color: var(--text-2); }
+.q .cm-fx-say { margin-top: 6px; font-size: 13px; line-height: 18px; color: var(--dim); }
+.cm-ask { display: flex; align-items: baseline; gap: 10px; padding: 10px 0 4px; font-size: 14px; line-height: 20px; }
+.cm-ask .dim { flex: none; font-size: 13px; }
+.cm-ask .grow { flex: 1; min-width: 0; }
+.cm-ask .tlink { flex: none; font-size: 13px; }
+.cm-ns { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 6px 0 4px; font-size: 13px; line-height: 18px; color: var(--muted); }
+.cm-n { display: inline-flex; align-items: center; gap: 6px; }
+.cm-n b { font-weight: 600; color: var(--text); }
 /* 출시 신청 '테스트 뒤 고친 점' 아래 내 답장(참고) */
 .ap-refs { margin-top: 10px; }
 .ap-refs .label { font-size: 13px; line-height: 18px; color: var(--dim); }

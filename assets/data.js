@@ -43,7 +43,7 @@ window.ANDMATE = {
 
   // 앱 등록 · 테스터 모으기 예시 앱
   newApp: { name: '알뜰 장보기', pkg: 'kr.sample.cartsaver', intro: '장 보기 전에 살 것을 적어 두고, 마트에서 지난번에 산 값과 비교해 주는 앱이에요.' },
-  recruit: { count: 20, note: '장보기 목록을 하나 만들어 보고, 불편했던 점을 한 줄로 남겨 주세요.', owe: { who: '나무', app: '독서 타이머', days: 0, request_id: 's7' }, start: { month: 12, day: 14, weekday: '월요일' } },
+  recruit: { count: 20, note: '장보기 목록을 하나 만들어 보고, 불편했던 점을 한 줄로 남겨 주세요.', ask: '지난번 값과 비교하는 화면을 바로 찾았나요?', owe: { who: '나무', app: '독서 타이머', days: 0, request_id: 's7' }, start: { month: 12, day: 14, weekday: '월요일' } },
 
   // 신청서 초안 · 버스 언제 와
   apply: {
@@ -52,7 +52,7 @@ window.ANDMATE = {
       { label: { ko: '테스터', en: 'Testers' }, num: 14, unit: { ko: '명', en: '' } },
       { label: { ko: '이어서 테스트한 날', en: 'Days in a row' }, num: 14, unit: { ko: '일', en: '' } },
       { label: { ko: '14일 내내 설치해 둔 사람', en: 'Kept it all 14 days' }, num: 13, unit: { ko: '명', en: '' } },
-      { label: { ko: '받은 한 줄 의견', en: 'One-line comments' }, num: 9, unit: { ko: '개', en: '' } },
+      { label: { ko: '받은 의견', en: 'Feedback answers' }, num: 9, unit: { ko: '개', en: '' } },
     ],
     questions: [
       {
@@ -62,24 +62,19 @@ window.ANDMATE = {
       },
       {
         key: 'took_part',
-        ko: { q: '테스터들은 어떻게 참여했나요?', a: '14명 가운데 13명은 14일 내내 앱을 설치해 두었고, 9명은 써 본 뒤 한 줄 의견을 남겼어요.', src: '기록에서 가져온 내용이에요 · 설치 기록, 한 줄 의견', tip: '콘솔은 테스터가 써 본 기능도 물어요 · 붙여 넣은 뒤 한 줄 덧붙여요' },
-        en: { q: 'How did testers take part?', a: '13 of the 14 testers kept the app installed for all 14 days, and 9 left a one-line comment after trying it.', src: 'From your records · installs, one-line comments', tip: 'The console also asks which features testers used · Add a line after pasting' },
+        ko: { q: '테스터들은 어떻게 참여했나요?', a: '14명 가운데 13명은 14일 내내 앱을 설치해 두었고, 9명은 써 본 뒤 어땠는지 답했어요.', src: '기록에서 가져온 내용이에요 · 설치 기록, 한 줄 의견', tip: '콘솔은 테스터가 써 본 기능도 물어요 · 붙여 넣은 뒤 한 줄 덧붙여요' },
+        en: { q: 'How did testers take part?', a: '13 of the 14 testers kept the app installed for all 14 days, and 9 told us how it went after trying it.', src: 'From your records · installs, one-line comments', tip: 'The console also asks which features testers used · Add a line after pasting' },
       },
       {
         key: 'feedback',
-        ko: { q: '테스터에게서 어떤 의견을 받았나요?', a: '안드메이트 테스트 화면의 한 줄 의견 칸으로 의견 9개를 받았어요. 도착 시간이 1분씩 늦게 보인다는 의견과, 자주 가는 정류장을 맨 위에 두고 싶다는 의견이 많았어요. 그 가운데 2개에는 직접 답장했어요.', src: '테스터가 남긴 한 줄 의견 9개를 모았어요' },
-        en: { q: 'What feedback did you receive?', a: 'We collected 9 one-line comments through the comment box on AndMate\'s test page. Many said arrival times showed about one minute late, and that they wanted their usual stops at the top. We replied to 2 of them.', src: 'Collected from 9 one-line comments' },
+        ko: { q: '테스터에게서 어떤 의견을 받았나요?', a: '테스트 중에 안드메이트 테스트 화면으로 써 보니 어땠는지 물었고(앱에 맞춘 질문 \'자주 타는 버스를 바로 찾았나요?\'도 함께), 9명이 답했어요. 그 가운데 5명은 문제없이 썼다고, 3명은 헷갈린 곳이 있었다고, 1명은 오류나 멈춤이 있었다고 답했어요. 남긴 의견으로는 \'도착 시간이 1분씩 늦게 보여요.\', \'자주 가는 정류장을 맨 위에 두고 싶어요.\' 같은 것이 있었어요. 의견 2개에는 직접 답장했어요.', src: '받은 의견 9개에서 가져왔어요' },
+        en: { q: 'What feedback did you receive?', a: 'During the test, AndMate\'s test page asked testers how the app went (along with our own question, "Did you find your usual bus right away?"), and 9 answered. 5 said it worked fine, 3 found something confusing and 1 hit an error or freeze. Comments included "Arrival times show about a minute late." and "I want my usual stops at the top." We replied to 2 of them.', src: 'From the 9 answers you received' },
       },
       {
+        // 출시 진행에서 '고쳤어요'로 적은 의견으로 만든 답(2026-12-14)
         key: 'fix',
-        write: true,
-        ko: { q: '테스트 뒤에 무엇을 고쳤나요?', ph: '직접 써 주세요', src: '한 줄 의견을 보고 고친 점을 직접 써 주세요' },
-        en: { q: 'What did you change after the test?', ph: 'Write this yourself', src: 'AndMate can\'t know what you changed, so this is left blank. Use the one-line comments as a guide.' },
-        // 내가 단 답장(참고, 2026-12-11)
-        refs: [
-          { comment: '도착 시간이 1분씩 늦게 보여요.', reply: '1.0.3에서 새로 고침 간격을 줄여 바로 보이게 고쳤어요.' },
-          { comment: '자주 가는 정류장을 맨 위에 두고 싶어요.', reply: '즐겨찾기 정류장을 맨 위에 고정하는 기능을 넣었어요.' },
-        ],
+        ko: { q: '테스트 뒤에 무엇을 고쳤나요?', a: '테스터 의견 2개를 보고 앱을 고쳤어요(1.0.3에 반영). 고친 의견은 \'도착 시간이 1분씩 늦게 보여요.\', \'자주 가는 정류장을 맨 위에 두고 싶어요.\' 같은 것이었어요.', src: '\'고쳤어요\'로 적은 의견 2개에서 가져왔어요', tip: '무엇을 어떻게 고쳤는지 한 줄 덧붙이면 좋아요' },
+        en: { q: 'What did you change after the test?', a: 'We fixed 2 issues raised by testers (shipped in 1.0.3). For example: "Arrival times show about a minute late." and "I want my usual stops at the top."', src: 'From the 2 comments you marked as fixed', tip: 'Add a line on what you changed and how' },
       },
       {
         key: 'ease',
@@ -103,7 +98,7 @@ window.ANDMATE = {
   // 내 앱 진행판 · 물 한 잔 (서버 my_progress()와 같은 모양)
   progress: {
     app: { id: 'sample', name: '물 한 잔', package_name: 'kr.sample.water' },
-    request: { id: 'sample', status: 'recruiting', seats: 20, keep_open: false, started_at: '2026-11-24T10:00:00+09:00', applied_at: null, testers: 12, done: 0, ready_on: new Date(Date.now() + 12 * 86400000).toISOString() }, // 신청 가능일은 오늘 예시(내 앱 물 한 잔)와 같게 12일 뒤(점검 13)
+    request: { id: 'sample', status: 'recruiting', seats: 20, keep_open: false, ask: '목표 잔 수를 바꾸는 곳을 바로 찾았나요?', started_at: '2026-11-24T10:00:00+09:00', applied_at: null, testers: 12, done: 0, ready_on: new Date(Date.now() + 12 * 86400000).toISOString() }, // 신청 가능일은 오늘 예시(내 앱 물 한 잔)와 같게 12일 뒤(점검 13)
     participants: [
       // swap: 맞품앗이(2026-12-10 갚을 시계) — due 내 차례(swap_at까지) · late 밀림 · done 갚음 · 없으면 갚을 것 없음
       { who: '나무', joined_at: '2026-11-24T10:00:00+09:00', state: 'keeping', days: 6, commented: true, care: false, kept: 12, quits: 0, version: '1.2.0',
@@ -124,12 +119,14 @@ window.ANDMATE = {
       { who: '별', joined_at: '2026-11-28T15:00:00+09:00', state: 'quit', days: 0, commented: false, care: false, kept: 3, quits: 0, cant: 'country' },
       { who: '달', joined_at: '2026-11-29T10:00:00+09:00', state: 'quit', days: 0, commented: false, care: false, kept: 1, quits: 0, cant: 'other', cant_note: '설치 버튼이 회색으로 눌리지 않아요' },
     ],
-    comment_count: 3,
+    comment_count: 4,
     comments: [
       // 한 줄 의견 답장(2026-12-11): id는 참여 id, 답장한 의견엔 reply · replied_at
-      { id: 'c1', who: '구름', comment: '목표 잔 수를 바꾸는 곳을 찾기 어려웠어요.', at: '2026-12-01T10:00:00+09:00' },
-      { id: 'c2', who: '바다', comment: '위젯이 있으면 더 자주 쓸 것 같아요.', at: '2026-11-30T10:00:00+09:00' },
-      { id: 'c3', who: '나무', comment: '알림이 두 번 울려요. 한 번이면 좋겠어요.', at: '2026-11-29T10:00:00+09:00', reply: '1.2.1에서 알림을 한 번만 울리게 고쳤어요. 고마워요!', replied_at: '2026-11-30T09:00:00+09:00' },
+      // 써 보니 어땠나요(2026-12-14): feel(ok · confused · bug, 고르기만 남길 수도), 고쳤어요는 fixed_at · fixed_version
+      { id: 'c1', who: '구름', feel: 'confused', comment: '목표 잔 수를 바꾸는 곳을 찾기 어려웠어요.', at: '2026-12-01T10:00:00+09:00' },
+      { id: 'c4', who: '윤슬', feel: 'ok', comment: null, at: '2026-11-30T21:00:00+09:00' },
+      { id: 'c2', who: '바다', feel: 'ok', comment: '위젯이 있으면 더 자주 쓸 것 같아요.', at: '2026-11-30T10:00:00+09:00' },
+      { id: 'c3', who: '나무', feel: 'bug', fixed_at: '2026-12-02T09:00:00+09:00', fixed_version: '1.2.1', comment: '알림이 두 번 울려요. 한 번이면 좋겠어요.', at: '2026-11-29T10:00:00+09:00', reply: '1.2.1에서 알림을 한 번만 울리게 고쳤어요. 고마워요!', replied_at: '2026-11-30T09:00:00+09:00' },
     ],
     receive: [
       { who: '별', app: '영수증 정리', state: 'done', days: 14 },

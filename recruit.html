@@ -41,6 +41,12 @@
 <div style="margin-top:10px;display:flex;justify-content:space-between;gap:16px;font-size:13px;line-height:20px;color:var(--dim)"><span>앱 화면에 누구나 보이게 올라가요</span><span class="mono" id="note-count"></span></div>
 <div style="margin-top:14px;display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap"><span class="label" id="ex-label">예시</span><div class="exchips" id="examples" role="group" aria-labelledby="ex-label"></div></div>
 </section>
+<section class="panel rise" aria-label="테스터에게 물을 것" style="animation-delay:.09s;padding:26px 32px 24px">
+<div class="phead"><h2 class="ptitle">테스터에게 물을 것 <span style="font-size:15px;font-weight:500;color:var(--dim)">(선택)</span></h2></div>
+<input class="field" id="ask" maxlength="120" aria-label="테스터에게 물을 것" placeholder="써 본 뒤 답해 줬으면 하는 질문 하나" style="margin-top:18px">
+<div style="margin-top:10px;display:flex;justify-content:space-between;gap:16px;font-size:13px;line-height:20px;color:var(--dim)"><span>설치 3일째에 테스터에게 물어요 · 비우면 &#39;써 보니 어땠나요?&#39;</span><span class="mono" id="ask-count"></span></div>
+<div style="margin-top:14px;display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap"><span class="label" id="ask-ex-label">예시</span><div class="exchips" id="ask-ex" role="group" aria-labelledby="ask-ex-label"></div></div>
+</section>
 </div>
 <aside class="panel rise sum-side" aria-label="올라갈 요청" style="animation-delay:.1s;padding:26px 28px 24px">
 <div class="label">이렇게 올라가요</div>
@@ -55,6 +61,7 @@
 <div class="kv"><span class="label">모집 인원</span><span><span class="mono" id="sum-count"></span><span data-lang="ko">명</span></span></div>
 <div class="kv" id="sum-testers-row" hidden><span class="label">지금 참여</span><span><span class="mono" id="sum-testers"></span><span data-lang="ko">명</span></span></div>
 <div class="kv"><span class="label">테스터에게 할 말</span><span id="sum-note"></span></div>
+<div class="kv"><span class="label">테스터에게 물을 것</span><span id="sum-ask"></span></div>
 </div>
 </aside>
 </div>

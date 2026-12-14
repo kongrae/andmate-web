@@ -31,6 +31,15 @@
   const PLAY_TEST = 'https://play.google.com/apps/testing/kr.hongrae.andmate';
   // 안드메이트 폰 앱 자체: 출시 뒤에도 설치 확인에 쓰여서 테스터에게 '지워도 돼요'를 띄우지 않는다(서버 _keep_pkg와 같음, 2026-12-14 글 점검 W3)
   const SELF_PKG = 'kr.hongrae.andmate';
+  // 써 보니 어땠나요(2026-12-14 피드백 조사 → '네, 만들어'): 테스터가 고르는 답 셋(서버 participations.feel)과
+  // 앱 주인이 테스터에게 묻는 것 예시(requests.ask, 앱 등록 04 · 테스터 모으기 · 출시 진행 05). 영어는 tr()로
+  const FEEL_TEXT = { ok: '문제없이 썼어요', confused: '헷갈린 곳이 있어요', bug: '오류나 멈춤이 있어요' };
+  const ASK_EXAMPLES = [
+    ['첫 화면', '첫 화면에서 무엇을 해야 할지 바로 알겠나요?'],
+    ['가입 · 로그인', '가입이나 로그인에서 막힌 곳이 있었나요?'],
+    ['주요 기능', '가장 먼저 써 본 기능이 생각대로 됐나요?'],
+    ['다시 쓸지', '내일도 이 앱을 열 것 같나요? 왜요?'],
+  ];
   const GROUP_PAGE = 'https://groups.google.com/g/andmate-testers';
   // 이메일 알림을 보내기 시작하는 때(서버 run_email과 같음, 2026-12-11 처리방침에 알림)
   const EMAIL_START = Date.parse('2026-12-18T00:00:00+09:00');
@@ -549,7 +558,7 @@
       if (error) throw error;
       return path;
     },
-    request: (appId) => run(sb.from('requests').select('id, seats, note, status, started_at, closed_at').eq('app_id', appId).maybeSingle()),
+    request: (appId) => run(sb.from('requests').select('id, seats, note, ask, status, started_at, closed_at').eq('app_id', appId).maybeSingle()),
     createRequest: (row) => run(sb.from('requests').insert(row).select('id').single()),
     updateRequest: (id, row) => run(sb.from('requests').update(row).eq('id', id).select('id').single()),
     progress: (appId) => run(sb.rpc('my_progress', { p_app: appId })), // 진행판 한 번에(없거나 남의 앱이면 null)
@@ -569,10 +578,13 @@
     markPageOk: (appId) => run(sb.rpc('mark_page_ok', { p_app: appId })), // 내 테스트 페이지에 '테스터 되기'가 보여요(멈춘 요청이 있으면 바로 시작)
     pageOks: () => run(sb.from('apps').select('id, page_ok_at')), // 내 앱마다 테스트 페이지를 확인했는지
     becameTester: (pid) => run(sb.rpc('mark_became_tester', { p_participation: pid })),
-    comment: (pid, text) => run(sb.rpc('leave_comment', { p_participation: pid, p_text: text })),
+    // feel: ok · confused · bug, ''이면 지움(2026-12-14 써 보니 어땠나요)
+    comment: (pid, text, feel) => run(sb.rpc('leave_comment', { p_participation: pid, p_text: text, p_feel: feel ?? null })),
     // 한 줄 의견 답장(2026-12-11 사용자 '의견 답장부터'): 앱 주인이 보는 의견 전부와 답장, 답장 달기(빈 글이면 지움, 처음 단 답장만 테스터에게 알림)
     comments: (rid) => run(sb.rpc('my_comments', { p_request: rid })),
     reply: (pid, text) => run(sb.rpc('reply_comment', { p_participation: pid, p_text: text })),
+    // 고쳤어요 · 버전(앱 주인, 2026-12-14). on이 false면 표시를 지운다. 처음만 테스터에게 알림
+    markFixed: (pid, on, version) => run(sb.rpc('mark_fixed', { p_participation: pid, p_on: on, p_version: version || null })),
     quit: (pid) => run(sb.rpc('quit_participation', { p_participation: pid })), // 14일 전 그만두기(폰 앱과 같은 함수)
     cantInstall: (pid, why, note) => run(sb.rpc('cant_install', { p_participation: pid, p_reason: why, ...(note ? { p_note: note } : {}) })), // 설치가 안 돼요: 설치 전 참여를 이유와 함께 취소(그만둠으로 안 남음)
     cancelJoin: (pid) => run(sb.rpc('cancel_join', { p_participation: pid })), // 참여 취소: 설치 전 참여를 기록 없이 취소(2026-12-11 '이 앱은 안 할래요')
@@ -823,7 +835,31 @@
       note.focus();
     });
     draw();
-    return { count: () => count, note: () => note.value.trim() };
+    // 테스터에게 물을 것(2026-12-14): 칸이 있는 화면만(앱 등록 04 · 테스터 모으기 · 출시 진행 05). 예시를 누르면 칸을 그 질문으로 바꾼다
+    const ask = $('#ask');
+    if (ask) {
+      const drawAsk = () => {
+        $('#ask-count').textContent = `${ask.value.length}/120`;
+        document.querySelectorAll('#ask-ex .exc').forEach((b) => {
+          const on = ask.value.trim() === tr(ASK_EXAMPLES[Number(b.dataset.ex)][1]);
+          b.classList.toggle('on', on);
+          b.setAttribute('aria-pressed', String(on));
+          b.querySelector('b').textContent = on ? '✓' : '+';
+        });
+        onDraw(count);
+      };
+      $('#ask-ex').innerHTML = ASK_EXAMPLES.map(([label, t], i) => `<button type="button" class="exc" data-ex="${i}" aria-pressed="false" title="${esc(tr(t))}"><b aria-hidden="true">+</b>${esc(tr(label))}</button>`).join('');
+      $('#ask-ex').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-ex]');
+        if (!b) return;
+        ask.value = tr(ASK_EXAMPLES[Number(b.dataset.ex)][1]);
+        drawAsk();
+        ask.focus();
+      });
+      ask.addEventListener('input', drawAsk);
+      drawAsk();
+    }
+    return { count: () => count, note: () => note.value.trim(), ask: () => (ask ? ask.value.trim() : '') || null };
   }
   // 시작 예상 칸(#start-label #start-word #start-date #start-month #start-day #start-note). 테스터 모으기와 앱 등록 04가 같이 쓴다.
   function showStart(d, label, text) {
@@ -2357,7 +2393,7 @@
           const pageOk = await markHeld(made.id, row.package_name);
           // 앱은 등록됐는데 요청을 못 올렸으면 테스터 모으기에서 다시 올린다
           try {
-            await api.createRequest({ app_id: made.id, seats: seats.count(), note: seats.note() });
+            await api.createRequest({ app_id: made.id, seats: seats.count(), note: seats.note(), ask: seats.ask() });
           } catch (err) {
             console.warn('요청을 올리지 못했어요', err);
             toast(tr('등록했어요 · 요청은 테스터 모으기에서 다시 올려 주세요'));
@@ -2458,6 +2494,7 @@
         } catch (err) { console.warn('참여한 사람 수를 불러오지 못했어요', err); }
       }
       note.value = req ? req.note : '';
+      $('#ask').value = (req && req.ask) || '';
       if (req) $('#post').firstChild.textContent = tr('고친 내용 저장');
       if (req && req.started_at) {
         // 이미 모집 중
@@ -2490,10 +2527,12 @@
     } else if (demo === 'verify') {
       count = R.count;
       note.value = R.note;
+      $('#ask').value = R.ask || '';
       $('#owe-panel').hidden = true;
     } else {
       count = R.count;
       note.value = R.note;
+      $('#ask').value = R.ask || '';
       $('#owe-text').innerHTML = gateText([{ who: R.owe.who, app_name: R.owe.app }]);
       putPhoneLine($('#owe-text'));
       $('#owe-bar').hidden = true;
@@ -2580,6 +2619,7 @@
       $('#sum-testers-row').hidden = testers === null;
       if (testers !== null) $('#sum-testers').textContent = testers;
       $('#sum-note').textContent = tr(note.value.trim() ? '있음' : '없음');
+      $('#sum-ask').textContent = tr($('#ask').value.trim() ? '있음' : '기본 질문');
     });
     let busy = false;
     $('#post').addEventListener('click', async (e) => {
@@ -2587,7 +2627,7 @@
       if (!live) { toast(demo === 'verify' ? tr('요청을 올려 뒀어요 · 테스트 페이지를 확인하면 시작돼요') : tr('요청을 올려 뒀어요 · {who}님 앱을 설치하면 시작돼요', { who: R.owe.who })); return; }
       if (busy) return;
       busy = true;
-      const row = { seats: count, note: note.value.trim() };
+      const row = { seats: count, note: note.value.trim(), ask: ($('#ask') && $('#ask').value.trim()) || null };
       try {
         if (req) {
           await api.updateRequest(req.id, row);
@@ -2623,15 +2663,26 @@
   });
   const TIP_FEATURES = { ko: '콘솔은 테스터가 써 본 기능도 물어요 · 붙여 넣은 뒤 한 줄 덧붙여요', en: 'The console also asks which features testers used · Add a line after pasting' };
   // cms: 받은 의견과 내 답장(my_comments, 2026-12-11). 답장 수는 '받은 의견' 답에, 답장은 '테스트 뒤 고친 점' 아래 참고로 넣는다
+  // 써 보니 어땠나요(2026-12-14): 고르기만 남긴 답도 받은 의견으로 세고, 고르기 수 · '고쳤어요'로 적은 의견을 답에 넣는다
   function applyFromRecord(rec, cms = []) {
-    const replied = cms.filter((c) => c.reply);
-    const rn = replied.length;
+    const replied = cms.filter((c) => c.reply && c.comment);
+    const rn = cms.filter((c) => c.reply).length;
     const n = rec.testers;
     const m = rec.done;
-    const k = rec.comments;
+    const k = cms.length || rec.comments; // 답한 사람(고르기 · 한 줄 가운데 하나라도)
     const d = rec.test_days || 0;
     const g = rec.gather_days;
-    const quotes = (rec.comment_list || []).slice(0, 2);
+    const texts = cms.filter((c) => c.comment).map((c) => c.comment);
+    const quotes = (texts.length ? texts : rec.comment_list || []).slice(0, 2);
+    const fc = { ok: 0, confused: 0, bug: 0 };
+    cms.forEach((c) => { if (fc[c.feel] != null) fc[c.feel] += 1; });
+    const feelKo = [fc.ok && `${fc.ok}명은 문제없이 썼다고`, fc.confused && `${fc.confused}명은 헷갈린 곳이 있었다고`, fc.bug && `${fc.bug}명은 오류나 멈춤이 있었다고`].filter(Boolean);
+    const feelEn = [fc.ok && `${fc.ok} said it worked fine`, fc.confused && `${fc.confused} found something confusing`, fc.bug && `${fc.bug} hit an error or freeze`].filter(Boolean);
+    const andEn = (a) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a[0] || '');
+    const fixed = cms.filter((c) => c.fixed_at);
+    const vers = [...new Set(fixed.map((c) => c.fixed_version).filter(Boolean))];
+    const fixedQ = fixed.filter((c) => c.comment).slice(0, 2);
+    const ask = rec.ask;
     const fromRec = (ko, en) => ({ ko: `기록에서 가져온 내용이에요 · ${ko}`, en: `From your records · ${en}` });
     const s1 = fromRec('테스터 수, 참여 기간', 'tester count, test period');
     const s2 = fromRec('설치 기록, 한 줄 의견', 'installs, one-line comments');
@@ -2645,15 +2696,47 @@
       {
         key: 'took_part',
         // 콘솔은 '모든 기능을 써 봤는지, 실제 사용자와 어떻게 달랐는지'도 묻는다(구글 14151465). 안드메이트는 모르니 덧붙일 것만 한 줄로(tip, 2026-12-09)
-        ko: { q: '테스터들은 어떻게 참여했나요?', a: k ? `${n}명 가운데 ${m}명은 14일 내내 앱을 설치해 두었고, ${k}명은 써 본 뒤 한 줄 의견을 남겼어요.` : `${n}명 가운데 ${m}명은 14일 내내 앱을 설치해 두었어요.`, src: s2.ko, tip: TIP_FEATURES.ko },
-        en: { q: 'How did testers take part?', a: k ? `${m} of the ${n} testers kept the app installed for all 14 days, and ${k} left a one-line comment after trying it.` : `${m} of the ${n} testers kept the app installed for all 14 days.`, src: s2.en, tip: TIP_FEATURES.en },
+        ko: { q: '테스터들은 어떻게 참여했나요?', a: k ? `${n}명 가운데 ${m}명은 14일 내내 앱을 설치해 두었고, ${k}명은 써 본 뒤 어땠는지 답했어요.` : `${n}명 가운데 ${m}명은 14일 내내 앱을 설치해 두었어요.`, src: s2.ko, tip: TIP_FEATURES.ko },
+        en: { q: 'How did testers take part?', a: k ? `${m} of the ${n} testers kept the app installed for all 14 days, and ${k} told us how it went after trying it.` : `${m} of the ${n} testers kept the app installed for all 14 days.`, src: s2.en, tip: TIP_FEATURES.en },
       },
       k ? {
         key: 'feedback',
-        ko: { q: '테스터에게서 어떤 의견을 받았나요?', a: `안드메이트 테스트 화면의 한 줄 의견 칸으로 의견 ${k}개를 받았어요. 예를 들면 ${quotes.map((c) => `'${c}'`).join(', ')} 같은 의견이 있었어요.${rn ? ` 그 가운데 ${rn}개에는 직접 답장했어요.` : ''}`, src: `테스터가 남긴 한 줄 의견 ${k}개 가운데 최근 ${quotes.length}개를 옮겼어요` },
-        en: { q: 'What feedback did you receive?', a: `We collected ${k} one-line comments through the comment box on AndMate's test page, for example ${quotes.map((c) => `"${c}"`).join(' and ')}.${rn ? ` We replied to ${rn} of them.` : ''}`, src: `Quoted from the latest ${quotes.length} of ${k} one-line comments` },
+        // 묻는 방법 · 고르기 수 · 한 줄 예시 · 답장 수(2026-12-14). 구글은 의견을 어떻게 모았는지와 무엇을 받았는지를 본다
+        ko: {
+          q: '테스터에게서 어떤 의견을 받았나요?',
+          a: `테스트 중에 안드메이트 테스트 화면으로 써 보니 어땠는지 물었고${ask ? `(앱에 맞춘 질문 '${ask}'도 함께)` : ''}, ${k}명이 답했어요.`
+            + (feelKo.length ? ` 그 가운데 ${feelKo.join(', ')} 답했어요.` : '')
+            + (quotes.length ? ` 남긴 의견으로는 ${quotes.map((c) => `'${c}'`).join(', ')} 같은 것이 있었어요.` : '')
+            + (rn ? ` 의견 ${rn}개에는 직접 답장했어요.` : ''),
+          src: `받은 의견 ${k}개에서 가져왔어요`,
+        },
+        en: {
+          q: 'What feedback did you receive?',
+          a: `During the test, AndMate's test page asked testers how the app went${ask ? ` (along with our own question, "${ask}")` : ''}, and ${k} answered.`
+            + (feelEn.length ? ` ${andEn(feelEn)}.` : '')
+            + (quotes.length ? ` Comments included ${quotes.map((c) => `"${c}"`).join(' and ')}.` : '')
+            + (rn ? ` We replied to ${rn} of them.` : ''),
+          src: `From the ${k} answers you received`,
+        },
       } : { key: 'feedback', ...writeQ('테스터에게서 어떤 의견을 받았나요?', 'What feedback did you receive?', '아직 받은 한 줄 의견이 없어요', 'No one-line comments yet') },
-      { key: 'fix', ...writeQ('테스트 뒤에 무엇을 고쳤나요?', 'What did you change after the test?', '한 줄 의견을 보고 고친 점을 직접 써 주세요', "AndMate can't know what you changed, so this is left blank. Use the one-line comments as a guide."), refs: replied.slice(0, 3) },
+      // 출시 진행에서 '고쳤어요'로 적은 의견이 있으면 그것으로 답 초안을 만든다(무엇을 어떻게 고쳤는지는 한 줄 덧붙이기)
+      fixed.length ? {
+        key: 'fix',
+        ko: {
+          q: '테스트 뒤에 무엇을 고쳤나요?',
+          a: `테스터 의견 ${fixed.length}개를 보고 앱을 고쳤어요${vers.length ? `(${vers.join(', ')}에 반영)` : ''}.`
+            + (fixedQ.length ? ` 고친 의견은 ${fixedQ.map((c) => `'${c.comment}'`).join(', ')} 같은 것이었어요.` : ''),
+          src: `'고쳤어요'로 적은 의견 ${fixed.length}개에서 가져왔어요`,
+          tip: '무엇을 어떻게 고쳤는지 한 줄 덧붙이면 좋아요',
+        },
+        en: {
+          q: 'What did you change after the test?',
+          a: `We fixed ${fixed.length} issue${fixed.length > 1 ? 's' : ''} raised by testers${vers.length ? ` (shipped in ${vers.join(', ')})` : ''}.`
+            + (fixedQ.length ? ` For example: ${fixedQ.map((c) => `"${c.comment}"`).join(' and ')}.` : ''),
+          src: `From the ${fixed.length} comment${fixed.length > 1 ? 's' : ''} you marked as fixed`,
+          tip: 'Add a line on what you changed and how',
+        },
+      } : { key: 'fix', ...writeQ('테스트 뒤에 무엇을 고쳤나요?', 'What did you change after the test?', '받은 의견을 보고 고친 점을 직접 써 주세요 · 출시 진행에서 의견마다 \'고쳤어요\'를 적으면 여기 채워져요', "AndMate can't know what you changed, so write it yourself. Mark comments as fixed on the release progress page and they'll show up here."), refs: replied.slice(0, 3) },
       // 콘솔에서 고르는 칸(복사할 답 없음). 모집 기간은 고를 때 참고로만 보인다
       {
         key: 'ease',
@@ -2670,7 +2753,7 @@
       { label: { ko: '테스터', en: 'Testers' }, num: n, unit: { ko: '명', en: '' } },
       { label: { ko: '이어서 테스트한 날', en: 'Days in a row' }, num: d, unit: { ko: '일', en: '' } },
       { label: { ko: '14일 내내 설치해 둔 사람', en: 'Kept it all 14 days' }, num: m, unit: { ko: '명', en: '' } },
-      { label: { ko: '받은 한 줄 의견', en: 'One-line comments' }, num: k, unit: { ko: '개', en: '' } },
+      { label: { ko: '받은 의견', en: 'Feedback answers' }, num: k, unit: { ko: '개', en: '' } },
     ];
     return { app: rec.app, stats, questions };
   }
@@ -2692,8 +2775,9 @@
     if (live) {
       const appId = appParam();
       let rid = null;
+      let askOf = null; // 앱 주인 질문(2026-12-14, 받은 의견 답에 넣는다)
       if (appId) {
-        try { const r = await api.request(appId); rid = r && r.id; } catch (err) { console.warn('요청을 불러오지 못했어요', err); }
+        try { const r = await api.request(appId); rid = r && r.id; askOf = r && r.ask; } catch (err) { console.warn('요청을 불러오지 못했어요', err); }
       }
       // ?app=을 적었는데 그 앱의 요청을 못 찾으면 서버가 고른 다른 앱 신청서를 보이지 않는다(2026-12-07 전수 점검)
       if (new URLSearchParams(location.search).has('app') && !rid) { location.replace('my-apps?from=apply'); return; }
@@ -2702,7 +2786,7 @@
       let cms = [];
       // 구글 플레이 검토 계정이 남긴 의견은 신청서 초안에 넣지 않는다(서버 bot, 2026-12-14)
       try { cms = ((await api.comments(rec.request_id)) || []).filter((c) => !c.bot); } catch (err) { console.warn('한 줄 의견을 불러오지 못했어요', err); }
-      A = applyFromRecord(rec, cms);
+      A = applyFromRecord({ ...rec, ask: askOf }, cms);
       typed = { ...(rec.answers || {}) };
     }
     const status = () => (rec ? rec.status : APPLY_STATE[demo] ? demo : 'ready');
@@ -3220,7 +3304,11 @@
           + '<details class="rg-more" id="note-box" style="margin-top:18px"><summary><span aria-hidden="true">+</span>테스터에게 할 말 <span class="dim">(선택)</span></summary>'
           + '<textarea class="area" id="note" maxlength="200" aria-label="테스터에게 할 말" placeholder="참여한 사람에게 부탁하고 싶은 것을 한두 줄로 써 주세요" style="margin-top:10px"></textarea>'
           + '<div class="rg-cnt"><span>앱 화면에 누구나 보이게 올라가요</span><span class="mono" id="note-count"></span></div>'
-          + '<div class="exchips" id="examples" role="group" aria-label="예시" style="margin-top:12px"></div></details>'));
+          + '<div class="exchips" id="examples" role="group" aria-label="예시" style="margin-top:12px"></div></details>'
+          + '<details class="rg-more" id="ask-box" style="margin-top:12px"><summary><span aria-hidden="true">+</span>테스터에게 물을 것 <span class="dim">(선택)</span></summary>'
+          + '<input class="field" id="ask" maxlength="120" aria-label="테스터에게 물을 것" placeholder="써 본 뒤 답해 줬으면 하는 질문 하나" style="margin-top:10px">'
+          + '<div class="rg-cnt"><span>설치 3일째에 테스터에게 물어요 · 비우면 &#39;써 보니 어땠나요?&#39;</span><span class="mono" id="ask-count"></span></div>'
+          + '<div class="exchips" id="ask-ex" role="group" aria-label="질문 예시" style="margin-top:12px"></div></details>'));
         after = `<button type="button" class="btn rg-next" id="as-post">${tr('모집 시작')}<span aria-hidden="true">→</span></button>`
           + (gate.length ? `<p class="hint">${tr('갚을 앱을 설치하면 시작돼요')}</p>` : !pageOk ? `<p class="hint">${tr('테스트 페이지를 확인하면 모집이 시작돼요')}</p>`
             : !phoneOk() ? `<p class="hint">${tr('폰 앱에 로그인하면 모집이 시작돼요')}</p>` : '');
@@ -3483,7 +3571,7 @@
           if (busy) return;
           busy = true;
           try {
-            await api.createRequest({ app_id: app.id, seats, note: $('#note').value.trim() });
+            await api.createRequest({ app_id: app.id, seats, note: $('#note').value.trim(), ask: ($('#ask') && $('#ask').value.trim()) || null });
             reload(tr(gate.length ? '요청을 올려 뒀어요 · 갚을 앱을 설치하면 시작돼요'
               : !pageOk ? '요청을 올려 뒀어요 · 테스트 페이지를 확인하면 시작돼요'
               : !phoneOk() ? '요청을 올려 뒀어요 · 폰 앱에 로그인하면 시작돼요' : '요청을 올렸어요 · 오늘부터 모집해요'));
@@ -3937,10 +4025,14 @@
     }
     let cmAll = false;
     let cmEdit = null; // 답장을 쓰는 의견(참여 id)
+    let fxEdit = null; // '고쳤어요'를 적는 의견(참여 id, 2026-12-14)
     const CM_SHOW = 3;
+    // 고르기(써 보니 어땠나요): 네모 + 글. 오류나 멈춤만 주황 네모(문제 표시)
+    const feelTag = (f) => (FEEL_TEXT[f] ? `<div class="cm-feel${f === 'bug' ? ' bad' : ''}"><i aria-hidden="true"></i>${tr(FEEL_TEXT[f])}</div>` : '');
     const cmItem = (c) => {
-      const head = `<div class="q-row"><span>${own(c.who)} · ${md(new Date(c.at))}</span>`
-        + (c.reply || cmEdit === c.id ? '' : `<button type="button" class="tlink" data-rp-open="${esc(c.id)}">${tr('답장')}</button>`) + '</div>';
+      const acts = (c.reply || cmEdit === c.id ? '' : `<button type="button" class="tlink" data-rp-open="${esc(c.id)}">${tr('답장')}</button>`)
+        + (c.fixed_at || fxEdit === c.id ? '' : `<button type="button" class="tlink" data-fx-open="${esc(c.id)}">${trc('고쳤어요', 'mark')}</button>`);
+      const head = `<div class="q-row"><span>${own(c.who)} · ${md(new Date(c.at))}</span>${acts ? `<div class="cm-acts">${acts}</div>` : ''}</div>`;
       let rp = '';
       if (cmEdit === c.id) {
         rp = `<div class="rp-form"><input class="field" id="rp-in" maxlength="100" value="${esc(c.reply || '')}" placeholder="${esc(tr('{who}님에게 보낼 답장 한 줄', { who: c.who }))}" aria-label="${esc(tr('답장'))}">`
@@ -3950,17 +4042,61 @@
         rp = `<div class="rp"><div class="rp-h"><b>${tr('내 답장')}</b>${c.replied_at ? ` · ${md(new Date(c.replied_at))}` : ''}`
           + `<button type="button" class="tlink" data-rp-open="${esc(c.id)}">${tr('고치기')}</button></div><p translate="no">${esc(c.reply)}</p></div>`;
       }
-      return `<div class="q"><p translate="no">“${esc(c.comment)}”</p>${head}${rp}</div>`;
+      // 고쳤어요 · 버전(2026-12-14): 처음 적을 때만 테스터에게 '내 의견을 보고 고쳤어요'가 간다
+      let fx = '';
+      if (fxEdit === c.id) {
+        fx = `<div class="rp-form"><input class="field" id="fx-in" maxlength="30" value="${esc(c.fixed_version || '')}" placeholder="${esc(tr('고친 버전 · 선택 · 예: 1.0.3'))}" aria-label="${esc(tr('고친 버전'))}">`
+          + `<button type="button" class="btn2 sm" data-fx-send="${esc(c.id)}">${tr(c.fixed_at ? '고치기' : '적기')}</button>`
+          + (c.fixed_at ? `<button type="button" class="tlink" data-fx-off="${esc(c.id)}">${tr('표시 지우기')}</button>` : '')
+          + `<button type="button" class="tlink" data-fx-cancel>${tr('취소')}</button></div>`
+          + (c.fixed_at ? '' : `<p class="cm-fx-say">${tr('{who}님에게 알려요', { who: c.who })}</p>`);
+      } else if (c.fixed_at) {
+        fx = `<div class="rp-h cm-fx"><b>✓ ${trc('고쳤어요', 'fixed')}</b>${c.fixed_version ? ` · <span class="mono" translate="no">${esc(c.fixed_version)}</span>` : ''} · ${md(new Date(c.fixed_at))}`
+          + `<button type="button" class="tlink" data-fx-open="${esc(c.id)}">${tr('고치기')}</button></div>`;
+      }
+      return `<div class="q">${feelTag(c.feel)}${c.comment ? `<p translate="no">“${esc(c.comment)}”</p>` : ''}${head}${fx}${rp}</div>`;
+    };
+    // 의견 판 머리 아래: 내 질문 · 고르기 수(2026-12-14)
+    const drawCmSum = () => {
+      const n = { ok: 0, confused: 0, bug: 0 };
+      cms.forEach((c) => { if (n[c.feel] != null) n[c.feel] += 1; });
+      const feels = Object.keys(n).filter((f) => n[f]).map((f) => `<span class="cm-n${f === 'bug' ? ' bad' : ''}"><i aria-hidden="true"></i>${tr(FEEL_TEXT[f])} <b class="mono">${n[f]}</b></span>`).join('');
+      const ask = r && r.ask;
+      $('#cm-sum').innerHTML = (r ? `<div class="cm-ask"><span class="dim">${tr('내 질문')}</span>`
+          + (ask ? `<span class="grow" translate="no">“${esc(ask)}”</span>` : `<span class="grow muted">${tr('써 보니 어땠나요? · 기본')}</span>`)
+          + `<a class="tlink" href="recruit${q}">${tr(ask ? '바꾸기' : '질문 적기')}</a></div>` : '')
+        + (feels ? `<div class="cm-ns">${feels}</div>` : '');
     };
     const drawComments = () => {
       $('#c-count').textContent = live ? cms.length : (P.comment_count || cms.length);
+      drawCmSum();
       $('#c-list').innerHTML = cms.length ? (cmAll ? cms : cms.slice(0, CM_SHOW)).map(cmItem).join('')
         : `<p class="muted" style="padding:14px 0;font-size:14px;line-height:22px">${tr('아직 남긴 의견이 없어요. 테스터가 폰 앱에서 남기면 여기에 보여요.')}</p>`;
       const more = $('#c-more');
       more.hidden = cms.length <= CM_SHOW;
       more.innerHTML = cmAll ? `${tr('접기')} <span aria-hidden="true">↑</span>` : `${tr('나머지 {n}개 보기', { n: cms.length - CM_SHOW })} <span aria-hidden="true">↓</span>`;
-      const inp = $('#rp-in');
+      const inp = $('#rp-in') || $('#fx-in');
       if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+    };
+    const sendFixed = async (id, on) => {
+      const c = cms.find((x) => x.id === id);
+      const inp = $('#fx-in');
+      if (!c) return;
+      const ver = on && inp ? inp.value.trim() : '';
+      const first = !c.fixed_at;
+      document.querySelectorAll('#c-list [data-fx-send], #c-list [data-fx-off]').forEach((b) => { b.disabled = true; });
+      try {
+        if (live) await api.markFixed(id, on, ver);
+        c.fixed_at = on ? new Date().toISOString() : null;
+        c.fixed_version = on ? ver || null : null;
+        fxEdit = null;
+        drawComments();
+        toast(!on ? tr('고쳤어요 표시를 지웠어요') : first ? tr('적었어요 · {who}님에게 알렸어요', { who: c.who }) : tr('고친 버전을 바꿨어요'));
+      } catch (err) {
+        document.querySelectorAll('#c-list [data-fx-send], #c-list [data-fx-off]').forEach((b) => { b.disabled = false; });
+        console.warn('fixed', err);
+        toast(saveError(err, '저장'));
+      }
     };
     const sendReply = async (id) => {
       const c = cms.find((x) => x.id === id);
@@ -3986,7 +4122,14 @@
     $('#c-more').addEventListener('click', () => { cmAll = !cmAll; drawComments(); });
     $('#c-list').addEventListener('click', (e) => {
       const o = e.target.closest('[data-rp-open]');
-      if (o) { cmEdit = o.dataset.rpOpen; drawComments(); return; }
+      if (o) { cmEdit = o.dataset.rpOpen; fxEdit = null; drawComments(); return; }
+      const fo = e.target.closest('[data-fx-open]');
+      if (fo) { fxEdit = fo.dataset.fxOpen; cmEdit = null; drawComments(); return; }
+      if (e.target.closest('[data-fx-cancel]')) { fxEdit = null; drawComments(); return; }
+      const fs = e.target.closest('[data-fx-send]');
+      if (fs) { sendFixed(fs.dataset.fxSend, true); return; }
+      const ff = e.target.closest('[data-fx-off]');
+      if (ff) { sendFixed(ff.dataset.fxOff, false); return; }
       if (e.target.closest('[data-rp-cancel]')) { cmEdit = null; drawComments(); return; }
       const sb2 = e.target.closest('[data-rp-send]');
       if (sb2) sendReply(sb2.dataset.rpSend);
@@ -4001,6 +4144,10 @@
       b.textContent = c.reply && !v ? tr('지우기') : tr(c.reply ? '고치기' : '보내기');
     });
     $('#c-list').addEventListener('keydown', (e) => {
+      if (e.target.id === 'fx-in') {
+        if (e.key === 'Escape') { fxEdit = null; drawComments(); } else if (e.key === 'Enter' && !e.isComposing) sendFixed(fxEdit, true);
+        return;
+      }
       if (e.target.id !== 'rp-in') return;
       if (e.key === 'Escape') { cmEdit = null; drawComments(); } else if (e.key === 'Enter' && !e.isComposing) sendReply(cmEdit);
     });
@@ -4739,6 +4886,13 @@
     else if (demo === 'install') J.mine = mine({ became_tester_at: ago(0) });
     // 맞품앗이로 설치해 둔 앱(그만두면 다시 갚을 차례, R4). 주소에 &qe=lose 같은 값이면 그 경우로
     else if (demo === 'days') { J.mine = mine({ state: 'keeping', days: 5, became_tester_at: ago(5), installed_at: ago(5) }); J.quit_effect = new URLSearchParams(location.search).get('qe') || 'owe_again'; }
+    // 써 보니 어땠나요(2026-12-14): 앱 주인 질문이 있는 앱 3일째(ask), 고르고 한 줄 남긴 뒤 주인이 고쳤어요 · 답장(fixed)
+    else if (demo === 'ask') { J.mine = mine({ state: 'keeping', days: 3, became_tester_at: ago(3), installed_at: ago(3), asked_at: ago(0) }); J.ask = '메뉴를 고를 때 룰렛이 너무 빨리 멈추지 않았나요?'; J.quit_effect = 'owe_again'; }
+    else if (demo === 'fixed') {
+      J.mine = mine({ state: 'keeping', days: 6, became_tester_at: ago(6), installed_at: ago(6), feel: 'confused', comment: '룰렛이 너무 빨리 멈춰서 결과를 못 봤어요',
+        fixed_at: ago(1), fixed_version: '1.0.4', reply: '멈추는 속도를 늦췄어요. 고마워요!', replied_at: ago(1) });
+      J.ask = '메뉴를 고를 때 룰렛이 너무 빨리 멈추지 않았나요?'; J.quit_effect = 'owe_again';
+    }
     // 앱 주인이 내게 갚을 차례를 2일 넘긴 앱(2026-12-12): 그만둬도 기록이 안 남는다
     else if (demo === 'freequit') { J.mine = mine({ state: 'keeping', days: 6, became_tester_at: ago(6), installed_at: ago(6) }); J.free_quit = true; J.quit_effect = 'lose'; A.late = 1; }
     // 이어서 갚기(2026-12-10): 방금 설치를 확인했고 다음 갚을 차례가 남은 때(next) · 밀린 때(nextlate)
@@ -5237,13 +5391,19 @@
           : li(1, tt(tr(done ? '14일 다 채웠어요' : '폰에 그대로 두기'), done ? tr('{d} 끝', { d: end })
             // 14일이 끝나는 날을 '지워도 되는 날'로 읽지 않게 맨 위에 라임 굵게(2026-12-14 사용자 '테스터들 눈에 잘 들어오도록')
             : `<span class="ot-keep">${tr('14일이 지나도 ‘지워도 돼요’ 알림까지 그대로')}</span>${tr('{n}일 남음 · {d} 끝', { n: 14 - days, d: end })} · ${extA(playStore(pkg), '지웠으면 다시 받기', 'tlink')}`), done))
-        + li(2, `<label class="t" for="cmt">${tr('한 줄 의견')} <span class="ot-opt">${tr('(선택)')}</span></label>`
-          + `<div class="s">${tr('{owner}님 출시 신청서에 쓰여요.', { owner: own(A.owner) })}</div>`
-          + `<div class="cmt"><input class="field" id="cmt" maxlength="100" placeholder="${esc(tr('써 보고 느낀 점 한 줄'))}" value="${esc(M.comment || '')}">`
+        // 써 보니 어땠나요(2026-12-14): 앱 주인 질문(있으면) · 고르기 셋 · 한 줄(선택). 설치 3일째에 폰 앱이 한 번 묻는다
+        + li(2, `<label class="t" for="cmt">${tr('써 보니 어땠나요?')} <span class="ot-opt">${tr('(선택)')}</span></label>`
+          + (J.ask ? `<div class="ot-ask"><div class="dim">${tr('{owner}님 질문', { owner: own(A.owner) })}</div><p translate="no">“${esc(J.ask)}”</p></div>`
+            : `<div class="s">${tr('{owner}님 출시 신청서에 쓰여요.', { owner: own(A.owner) })}</div>`)
+          + `<div class="seg2 ot-feel" id="feel" role="group" aria-label="${esc(tr('써 보니 어땠나요?'))}">`
+          + Object.keys(FEEL_TEXT).map((f) => `<button type="button" data-feel="${f}" aria-pressed="${M.feel === f}">${tr(FEEL_TEXT[f])}</button>`).join('') + '</div>'
+          + `<div class="cmt"><input class="field" id="cmt" maxlength="100" aria-label="${esc(tr('한 줄 의견'))}" placeholder="${esc(tr(J.ask ? '질문에 한 줄로 답하기 · 선택' : '써 보고 느낀 점 한 줄 · 선택'))}" value="${esc(M.comment || '')}">`
           // 바꾼 게 없으면 흐리게(빈 칸에서 누르면 '의견을 지웠어요'가 떴다, 2026-12-05 실제 계정 점검). 폰 앱 FB3와 같은 모양
           + `<button type="button" class="btn2" data-do="comment" disabled>${tr('남기기')}</button></div>`
+          // 앱 주인이 '고쳤어요'로 적음(2026-12-14)
+          + (M.fixed_at ? `<div class="ot-fixed">✓ ${tr('{owner}님이 이 의견을 보고 고쳤어요', { owner: own(A.owner) })}${M.fixed_version ? ` · <span class="mono" translate="no">${esc(M.fixed_version)}</span>` : ''}</div>` : '')
           // 앱 주인 답장(2026-12-11 사용자 '의견 답장부터')
-          + (M.comment && M.reply ? `<div class="rp"><div class="rp-h"><b>${tr('{owner}님 답장', { owner: own(A.owner) })}</b>${M.replied_at ? ` · ${md(new Date(M.replied_at))}` : ''}</div><p translate="no">${esc(M.reply)}</p></div>` : ''))
+          + ((M.comment || M.feel) && M.reply ? `<div class="rp"><div class="rp-h"><b>${tr('{owner}님 답장', { owner: own(A.owner) })}</b>${M.replied_at ? ` · ${md(new Date(M.replied_at))}` : ''}</div><p translate="no">${esc(M.reply)}</p></div>` : ''))
         + (keep ? '' : free ? li(3, tt(tr('이제 지워도 돼요'), tr(launched ? '스토어에 나왔어요' : '심사를 통과했어요')), true)
           : liWait(3, tr("'지워도 돼요' 알림"), tr('심사를 통과하면 폰 앱이 알려요')))
         + '</ol>' + (done ? '' : quitRow(null));
@@ -5470,8 +5630,10 @@
           toast(tr('적었어요 · 이제 폰에 설치해요'));
         } else if (kind === 'comment') {
           const text = $('#cmt').value.trim();
-          await api.comment(J.mine.participation_id, text);
-          toast(text ? tr('의견을 남겼어요 · {owner}님 신청서에 쓰여요', { owner: A.owner }) : tr('의견을 지웠어요'));
+          const fb = $('#feel button[aria-pressed="true"]');
+          const feel = fb ? fb.dataset.feel : '';
+          await api.comment(J.mine.participation_id, text, feel);
+          toast(text || feel ? tr('의견을 남겼어요 · {owner}님 신청서에 쓰여요', { owner: A.owner }) : tr('의견을 지웠어요'));
         }
       } catch (err) {
         if (el && el.type === 'checkbox') el.checked = false;
@@ -5520,10 +5682,21 @@
     document.addEventListener('visibilitychange', () => (document.hidden ? leftPage() : backPage()));
     window.addEventListener('blur', leftPage);
     window.addEventListener('focus', backPage);
-    $('main').addEventListener('input', (e) => {
-      if (e.target.id !== 'cmt') return;
-      const b = $('main button[data-do="comment"]');
-      if (b) b.disabled = e.target.value.trim() === ((J && J.mine && J.mine.comment) || '');
+    // 남기기는 고르기나 한 줄이 바뀌었을 때만 켠다
+    const cmtDirty = () => {
+      const M = (J && J.mine) || {};
+      const fb = $('#feel button[aria-pressed="true"]');
+      return ($('#cmt') ? $('#cmt').value.trim() : '') !== (M.comment || '') || ((fb && fb.dataset.feel) || '') !== (M.feel || '');
+    };
+    const cmtButton = () => { const b = $('main button[data-do="comment"]'); if (b) b.disabled = !cmtDirty(); };
+    $('main').addEventListener('input', (e) => { if (e.target.id === 'cmt') cmtButton(); });
+    // 고르기 셋: 하나만, 다시 누르면 풀림
+    $('main').addEventListener('click', (e) => {
+      const fb = e.target.closest('#feel button[data-feel]');
+      if (!fb) return;
+      const on = fb.getAttribute('aria-pressed') !== 'true';
+      document.querySelectorAll('#feel button').forEach((b) => b.setAttribute('aria-pressed', String(b === fb && on)));
+      cmtButton();
     });
     try { await load(); } catch (err) { console.warn('앱을 불러오지 못했어요', err); toast(tr('앱을 불러오지 못했어요')); A = null; }
     drawAll();
