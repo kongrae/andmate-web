@@ -805,6 +805,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '콘솔에서 ‘신청’을 눌렀으면 여기서도 눌러 주세요': 'After you click ‘Apply’ in Console, tap this too',
   '심사 결과가 나오면 골라 주세요': 'Pick the result when it comes',
   '심사를 통과했어요 · 테스터에게 ‘지워도 돼요’ 알림이 갔어요': 'Approved · Your testers were told they can uninstall',
+  '심사를 통과했어요 · 이 앱은 테스터에게 ‘지워도 돼요’를 보내지 않아요': 'Approved · Testers aren\'t told to uninstall this app',
   '통과했어요': 'Approved',
   '떨어졌어요': 'Not approved',
   '신청서 답 초안이 준비됐어요': 'Your answer drafts are ready',
