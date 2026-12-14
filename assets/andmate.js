@@ -4253,11 +4253,12 @@
       $('#owe-rows').innerHTML = owe.map(oweRow).join('');
       $('#owe-panel').hidden = false;
     }
-    // 보기 고르기(2026-12-14 사용자 '웹 모집 중인 앱도 같은 보기 고르기', 폰 BrowseView와 같은 셈): 기본 '참여할 앱'은 내 앱 · 참여한 앱을 뺀 ① 카드와
-    // 참여할 수 있는 업데이트 테스트(내가 아직 참여 안 했고 갚을 차례이거나 자리가 남음)만. '전체'는 지금까지처럼 다. 고른 보기는 주소 ?view=all에 남겨 앱 상세에서 돌아와도 그대로
+    // 보기 고르기(2026-12-14 사용자 '웹 모집 중인 앱도 같은 보기 고르기', 폰 BrowseView와 같은 셈): '참여할 앱'은 내 앱 · 참여한 앱을 뺀 ① 카드와
+    // 참여할 수 있는 업데이트 테스트(내가 아직 참여 안 했고 갚을 차례이거나 자리가 남음)만. '전체'는 다.
+    // 웹 기본은 '전체'(같은 날 사용자 '웹에서는 전체를 기본값으로', 폰은 '참여할 앱'이 기본 그대로). 고른 보기는 주소 ?view=can에 남겨 앱 상세에서 돌아와도 그대로(옛 ?view=all도 전체)
     const canRows = rows.filter((b) => !b.joined && !b.mine && !isMine(b.request_id));
     const canUs = us.filter((u) => !u.me_joined && (u.owe || u.joined < u.seats));
-    let view = new URLSearchParams(location.search).get('view') === 'all' ? 'all' : 'can';
+    let view = new URLSearchParams(location.search).get('view') === 'can' ? 'can' : 'all';
     let groups = {};
     let nCan = 0;
     let nAll = 0;
@@ -4283,7 +4284,7 @@
     function setView(v, jump) {
       view = v;
       const q = new URLSearchParams(location.search);
-      if (v === 'all') q.set('view', 'all'); else q.delete('view');
+      if (v === 'can') q.set('view', 'can'); else q.delete('view');
       history.replaceState(history.state, '', `${location.pathname}${q.toString() ? `?${q}` : ''}${location.hash}`);
       draw();
       if (jump) $('#bw-view').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
