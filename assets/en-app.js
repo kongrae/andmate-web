@@ -1374,7 +1374,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '테스트 페이지에서 ‘테스터 되기’를 눌러요': "Tap 'Become a tester' on the test page",
   '플레이 스토어에서 앱을 설치해요': 'Install the app from the Play Store',
   '14일 동안 지우지 말고 두세요': 'Keep it installed for 14 days',
-  '‘지워도 돼요’ 알림까지 지우지 말고 두세요': "Keep it until the 'You can uninstall now' notice",
+  '‘지워도 돼요’ 알림까지 지우거나 나가지 말고 두세요': "Keep it and stay in the test until the 'You can uninstall now' notice",
   '아직': 'Not yet',
   '설치 확인': 'Install check',
   '안드메이트 폰 앱을 열면 바로 확인돼요 · 안 열어도 몇 시간 안에 저절로 돼요': "Open the AndMate phone app to check now · It also checks on its own within a few hours",
@@ -1403,7 +1403,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '곧 출시 신청': 'Applying soon',
   '{d} 신청 예정': 'Applies {d}',
   '테스터 모으는 중': 'Still gathering testers',
-  '아직 지우지 마세요': "Don't uninstall yet",
+  '아직 지우거나 나가지 마세요': "Don't uninstall or leave yet",
   '이 앱 {w}': 'This app: {w}',
   '내 14일 ✓': 'My 14 days ✓',
   // 출시 비서 06·07 그림(2026-12-04 '응, 합쳐')
