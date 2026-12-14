@@ -909,6 +909,18 @@
       : tr('아직 남의 앱을 설치해 준 적이 없어요');
     return `<div class="ost">${cell(tr('갚기 약속'), pay, payTip, of ? '' : ' ost-none')}${cell(tr('설치해 준 앱'), keep, keepTip, any ? '' : ' ost-none')}</div>`;
   }
+  // 참여 중 카드 아래 줄: 내 상태(2026-12-14 사용자 '참여 중 카드에 내 상태도 보이게 해줘', public_browse의 my).
+  // 앱 상세 내 차례와 같은 셈: 그룹 가입 → 테스터 되기 → 폰에 설치 → 14일 유지(폰에서 안 보이면 주황 '다시 설치') → 14일 채움(그대로 두기)
+  function myLine(m) {
+    if (!m) return '';
+    if (m.state === 'done') return `<span class="pick ac-my done">✓ ${tr('14일 채움 · 그대로 두기')}</span>`;
+    if (m.state === 'keeping') {
+      return m.missing ? `<span class="pick ac-my amb">${tr('다시 설치해 주세요')} →</span>`
+        : `<span class="pick ac-my">${tr('14일 유지 · {n}/14', { n: `<span class="mono">${Math.min(m.days || 0, 14)}</span>` })}</span>`;
+    }
+    const grp = me && 'group_joined_at' in me ? !!me.group_joined_at : true;
+    return `<span class="pick ac-my todo">${tr('할 일 · {s}', { s: tr(m.became ? '폰에 설치' : grp ? '테스터 되기' : '그룹 가입') })} →</span>`;
+  }
   function appCard(b, k) {
     const left = b.seats - b.testers;
     const lime = b.testers <= 3;
@@ -932,7 +944,7 @@
       + `<span class="mono" style="font-size:14px"><span style="color:${color}">${b.testers}</span><span class="dim">/${b.seats}</span></span>`
       // 참여한 앱은 모집이 멈춰도 목록에 남는다(2026-12-12 '셋 다 고쳐', public_browse): 자리 대신 '모집 멈춤'
       + `<b style="font-size:14px;color:${b.paused || b.closed ? 'var(--muted)' : color}">${b.closed ? tr('모집 끝') : b.paused ? tr('모집 멈춤') : left > 0 ? tr('{n}자리 남음', { n: left }) : tr('다 찼어요')}</b></div>`
-      + `<div class="ac-foot"><span class="pick">${tr(mine ? '출시 진행 보기 →' : '자세히 보기 →')}</span>${foot ? `<span class="ac-fr">${foot}</span>` : ''}</div></a>`;
+      + `<div class="ac-foot">${(!mine && b.joined && myLine(b.my)) || `<span class="pick">${tr(mine ? '출시 진행 보기 →' : '자세히 보기 →')}</span>`}${foot ? `<span class="ac-fr">${foot}</span>` : ''}</div></a>`;
   }
   // ---------- 모집 중인 앱 세 묶음(2026-12-13 사용자 '추천대로 진행', 캔버스 browsestate BS3) ----------
   // ② 출시 준비 중(2026-12-14 전 '12명 모였어요') · ④ 지금은 모집 안 해요: 참여는 끝난 앱을 한 줄 카드로(누르면 앱 상세, 내 앱은 출시 진행). 상태는 회색 글, 모집 멈춤도 주황 아님
