@@ -312,6 +312,46 @@ h1, h2, p { margin: 0; }
 /* 예시 값은 입력칸처럼 보이지 않게 칸 없이 글로만(2026-12-07 메인 분석 4번) */
 .reg-ex { display: block; margin-top: 6px; font-size: 14px; line-height: 20px; color: var(--muted); overflow-wrap: anywhere; }
 .reg-ex.go { color: var(--text-2); font-weight: 600; } /* 라임 글자는 링크처럼 보여서 흰 글자 */
+/* 메인 소개 판(2026-12-14 캔버스 intro B): 출시 단계 다섯 칸 + 단계마다 안드메이트가 하는 일. 760px 아래는 세로 노선 */
+.ivp { padding: 28px 30px 30px; }
+.ivp + .regp { margin-top: 16px; }
+.iv-t { font-size: 28px; line-height: 38px; font-weight: 800; letter-spacing: -0.03em; }
+.iv-sub { margin-top: 8px; font-size: 16px; line-height: 24px; color: var(--text-2); }
+/* 칸마다 이름 줄 높이가 달라도(영어 'Apply for production' 두 줄) 선이 한 높이에 오게 li를 subgrid 세 줄로 */
+.iv-route { list-style: none; margin: 30px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.iv-route > li { position: relative; padding-right: 22px; display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; }
+.ir-top { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; align-self: end; min-height: 26px; }
+.ir-top b { font-size: 18px; line-height: 26px; font-weight: 700; letter-spacing: -0.02em; }
+.ir-time { font-size: 14px; line-height: 20px; color: var(--dim); white-space: nowrap; }
+.ir-dot { position: relative; display: block; height: 14px; margin: 14px 0 18px; }
+.ir-dot::before { content: ''; position: absolute; left: 0; right: -22px; top: 6px; height: 2px; background: var(--line-strong); }
+.ir-end .ir-dot::before { right: 0; height: 0; background: none; border-top: 2px dashed var(--line-strong); }
+.ir-dot::after { content: ''; position: absolute; left: 0; top: 0; width: 14px; height: 14px; box-sizing: border-box; background: var(--bg); border: 2px solid var(--text-2); }
+.ir-do { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; align-content: start; }
+.ir-do li { display: grid; grid-template-columns: 6px minmax(0, 1fr); column-gap: 10px; font-size: 15px; line-height: 22px; color: var(--text-2); }
+.ir-do li::before { content: ''; width: 6px; height: 6px; margin-top: 8px; background: var(--text-2); grid-row: span 2; }
+.ir-do small { display: block; font-size: 14px; line-height: 20px; color: var(--dim); }
+.iv-foot { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; font-size: 15px; line-height: 22px; color: var(--muted); }
+.iv-more { font-size: 15px; line-height: 22px; font-weight: 600; color: var(--lime); white-space: nowrap; }
+.iv-more:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 1080px) {
+  .iv-route { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 28px; }
+  .iv-route > li:nth-child(3) .ir-dot::before { right: 0; }
+}
+@media (max-width: 760px) {
+  .ivp { padding: 22px 20px 24px; }
+  .iv-t { font-size: 24px; line-height: 32px; }
+  .iv-sub { font-size: 15px; line-height: 22px; }
+  .iv-route { grid-template-columns: minmax(0, 1fr); row-gap: 0; margin-top: 22px; }
+  .iv-route > li { display: block; padding: 0 0 22px 30px; }
+  .iv-route > li:last-child { padding-bottom: 0; }
+  .ir-dot { position: absolute; left: 0; top: 6px; bottom: 0; width: 14px; height: auto; margin: 0; }
+  .ir-dot::before, .iv-route > li:nth-child(3) .ir-dot::before { left: 6px; right: auto; top: 14px; bottom: -6px; width: 2px; height: auto; }
+  .ir-end .ir-dot::before { display: none; }
+  .ir-top { justify-content: flex-start; gap: 10px; }
+  .ir-do { margin-top: 10px; }
+}
+
 .fanp { margin-top: 16px; padding: 26px 28px 18px; }
 .fan-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .fan-all { font-size: 15px; font-weight: 600; white-space: nowrap; }
