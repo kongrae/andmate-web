@@ -162,6 +162,16 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '· 14일 채움 <b class="mono">{n}</b>': '· 14 days done <b class="mono">{n}</b>',
   '남의 앱을 설치해 준 수 {g} · 그중 14일 채움 {k} · 14일 전에 그만둔 수 {q}': 'Other people’s apps installed: {g} · Kept 14 days: {k} · Quit before 14 days: {q}',
   '아직 남의 앱을 설치해 준 적이 없어요': 'Hasn’t installed anyone else’s app yet',
+  // 약속 기록 칸(2026-12-14 D)
+  '남의 앱을 설치해 준 수 {g} · 그중 14일 채움 {k}': 'Other people’s apps installed: {g} · Kept 14 days: {k}',
+  '약속 어김 <b class="mono">{n}</b>': 'Missed <b class="mono">{n}</b>',
+  '그만둠 <b class="mono">{n}</b>': 'Quit <b class="mono">{n}</b>',
+  '어긴 적 없음': 'None broken',
+  '아직 기록이 없어요': 'No record yet',
+  '갚기 2일을 넘긴 일 {l}번 · 설치하고 14일 전에 그만둔 앱 {q}개': 'Missed the 2-day payback: {l} · Quit within 14 days of installing: {q}',
+  '갚기 2일을 넘긴 일도, 14일 전에 그만둔 앱도 없어요': 'Never missed the 2-day payback or quit before 14 days',
+  '{owner}님은 갚기 2일을 넘긴 일도, 14일 전에 그만둔 앱도 없어요': '{owner} never missed the 2-day payback or quit before 14 days',
+  '{owner}님 기록': "{owner}'s record",
   '14일 채움#ost': 'Completed', // 칸 이름표라 짧게
   '14일을 다 채운 테스트 수': 'Tests completed for 14 days',
   '14일 전에 그만둔 테스트 수': 'Tests quit before 14 days',

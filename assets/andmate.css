@@ -707,6 +707,9 @@ h1, h2, p { margin: 0; }
 .ost-of { font-size: 12px; line-height: 14px; color: var(--dim); white-space: nowrap; }
 .ost-of .mono { margin-right: -3px; } /* '/4 명'이 벌어져 보이지 않게(고정폭 글꼴 뒤 띄어쓰기) */
 .ost-c.ost-none .ost-v > b { color: var(--faint); }
+.ost-t { flex: 0 0 100%; font-size: 16px; line-height: 20px; font-weight: 700; color: var(--text); } /* 약속 기록 칸(2026-12-14 D): 어김 · 그만둠이 둘 다면 한 줄씩 */
+.ost-t b { font-size: 16px; font-weight: 700; color: inherit; }
+.ost-t.amb { color: var(--amber); }
 /* 모집 중인 앱 카드(2026-12-12): 머리는 한 줄, 자리 막대부터는 카드 아래에 붙여 옆 카드와 줄이 맞는다 */
 .cards .panel.ac { display: flex; flex-direction: column; }
 .ac-meta { font-size: 13px; line-height: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
