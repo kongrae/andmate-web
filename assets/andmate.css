@@ -618,6 +618,8 @@ h1, h2, p { margin: 0; }
 .ptr .chip.st-quit::before { height: 2px; }
 .ptr .pver { max-width: 100%; font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* 설치된 버전(2026-12-05) */
 .ptr .pwhy { font-size: 13px; color: var(--muted); } /* 설치가 안 돼 취소한 이유(2026-12-10) */
+.ptr .pdev { grid-column: 3 / -1; margin: -2px 0 12px; font-size: 13px; line-height: 18px; color: var(--muted); } /* 설치가 안 돼요를 누른 테스터 폰(2026-12-14): 상태 칸부터 줄 끝까지 한 줄 */
+.ptr .pdev-k { margin-right: 8px; color: var(--dim); }
 .chip.care { font-size: 13px; color: var(--lime); }
 .ptr .chip.care { color: var(--amber); } /* 참여자 표의 문제 표시는 주황(계기판 경고등), 라임은 할 일·버튼에만(2026-12-07 사용자 결정 B). '본인 체크'는 글 안 색(회색)이 이긴다 */
 /* 설치 전 테스터에게 '알려 주기'(2026-12-07): 참여자 표 이름 옆 작은 단추 */
@@ -846,6 +848,7 @@ h1, h2, p { margin: 0; }
   .ptr.head { display: none; }
   /* 줄마다 칸 폭이 같게(이름 옆 '챙길 사람' 때문에 두 번째 칸이 밀렸다), 열 이름 대신 작은 이름표 */
   .ptr.row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); row-gap: 8px; padding: 12px 0; }
+  .ptr .pdev { grid-column: 1 / -1; margin: 0; }
   .ptr .who { flex-wrap: wrap; }
   .ptr .ml { display: inline; margin-right: 8px; font-size: 13px; font-weight: 500; color: var(--muted); }
   .ptr .d14 { grid-template-columns: repeat(14, minmax(2px, 7px)); gap: 2px; } /* 좁은 폰에서 '6/14'가 판 밖으로 나가지 않게 막대가 줄어든다 */
