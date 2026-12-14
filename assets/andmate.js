@@ -775,7 +775,7 @@
       ['둘러보기만', '첫 화면만 둘러봐도 괜찮아요. 불편한 점이 있으면 한 줄 남겨 주세요.'],
       ['가입 없이', '회원가입 없이 바로 써 볼 수 있어요. 버튼이 잘 눌리는지 봐 주세요.'],
       ['알림 확인', '알림을 켜 두고, 제때 오는지 봐 주세요.'],
-      ['지우지만 말기', '14일 동안 지우지만 말아 주세요. 고마워요!'],
+      ['지우지만 말기', '‘지워도 돼요’ 알림이 올 때까지 지우지만 말아 주세요. 고마워요!'], // 14일만 두고 지우면 신청하는 날 12명이 모자랄 수 있다(2026-12-14)
     ].map(([label, text]) => [tr(label), tr(text)]); // 영어 화면이면 영어 문장이 칸에 들어간다
     function draw(typing) {
       if (!typing) $('#count').value = count;
@@ -4826,11 +4826,13 @@
       const k = Math.min(Math.max(J.stop, 1), 10);
       const launched = k >= 10 && !!J.launched_at;
       let date = '';
-      let line = '14일 동안 지우지 말아 주세요';
+      // 14일이 지나도 지우지 않게 '지워도 돼요' 알림까지로 쓰고 굵게(2026-12-14 사용자 '테스터들 눈에 잘 들어오도록'). 지워도 되는 때만 보통 글
+      let line = '‘지워도 돼요’ 알림까지 그대로 두세요';
+      let em = true;
       const self = J.package_name === SELF_PKG;
-      if (launched) { date = `${mdDot(new Date(J.launched_at))} ✓`; line = self ? '스토어에 나왔어요 · 그대로 쓰면 돼요' : '스토어에 나왔어요 · 이제 지워도 돼요'; }
-      else if (k >= 10 && self) { date = tr('출시 {d}', { d: soon(addDays(new Date(J.decided_at || Date.now()), PROD_DAYS)) }); line = '심사를 통과했어요 · 출시 뒤에도 그대로 쓰면 돼요'; }
-      else if (k >= 10) { date = tr('출시 {d}', { d: soon(addDays(new Date(J.decided_at || Date.now()), PROD_DAYS)) }); line = '심사를 통과했어요 · 이제 지워도 돼요'; }
+      if (launched) { date = `${mdDot(new Date(J.launched_at))} ✓`; line = self ? '스토어에 나왔어요 · 그대로 쓰면 돼요' : '스토어에 나왔어요 · 이제 지워도 돼요'; em = false; }
+      else if (k >= 10 && self) { date = tr('출시 {d}', { d: soon(addDays(new Date(J.decided_at || Date.now()), PROD_DAYS)) }); line = '심사를 통과했어요 · 출시 뒤에도 그대로 쓰면 돼요'; em = false; }
+      else if (k >= 10) { date = tr('출시 {d}', { d: soon(addDays(new Date(J.decided_at || Date.now()), PROD_DAYS)) }); line = '심사를 통과했어요 · 이제 지워도 돼요'; em = false; }
       else if (k === 9) { date = tr('결과 {d}', { d: soon(addDays(new Date(J.applied_at || Date.now()), REVIEW_DAYS)) }); line = '결과가 나올 때까지 지우지 말아 주세요'; }
       else if (k === 8) line = '곧 출시 신청을 해요 · 지우지 말아 주세요';
       else if (M.state === 'done') line = '다른 테스터를 기다리는 중 · 지우지 말아 주세요'; // 14일은 채웠고 앱은 아직 모으는 중(2026-12-09)
@@ -4842,7 +4844,7 @@
       return '<div class="td-sp"></div><div class="ot-now">'
         + `<div class="rg-pic-h"><span class="label">${tr('이 앱은 지금')}</span>${date ? `<span class="ot-date">${date}</span>` : ''}</div>`
         + `<div class="as-route mono ot-rt" aria-hidden="true">${cells}</div>`
-        + `<div class="ot-now-l"><b><span class="mono lime">${two(k)}</span> ${tr(STOP_SHORT[k])}${launched ? ' ✓' : ''}</b><span>${tr(line)}</span>${pinOf(pin)}</div>`
+        + `<div class="ot-now-l"><b><span class="mono lime">${two(k)}</span> ${tr(STOP_SHORT[k])}${launched ? ' ✓' : ''}</b><span${em ? ' class="ot-keepl"' : ''}>${tr(line)}</span>${pinOf(pin)}</div>`
         + (launched ? extA(playStore(J.package_name), '스토어에서 보기', 'tlink ot-golink') : '')
         + '</div>';
     }
@@ -5135,7 +5137,7 @@
     const STEP = ['', '참여하기', '그룹 가입', '테스터 되기', '폰에 설치', '14일 유지', '지워도 돼요'];
     const STEP_WHERE = ['', '여기 · 앱마다', '그룹 페이지 · 처음 한 번', '구글 플레이 · 앱마다', '플레이 스토어 · 앱마다', '폰 · 14일', '출시 심사 통과 뒤'];
     // 머리 제목은 단계 이름 대신 지금 할 일 한 문장, 막대 아래엔 여섯 단계 이름(2026-12-09 사용자 '절차가 눈에 안 들어오고 어디까지 됐는지 모르겠다')
-    const STEP_DO = ['', '이 앱 테스트에 참여해요', '구글 그룹에 가입해요', '테스트 페이지에서 ‘테스터 되기’를 눌러요', '플레이 스토어에서 앱을 설치해요', '14일 동안 지우지 말고 두세요', '‘지워도 돼요’ 알림까지 지우거나 나가지 말고 두세요'];
+    const STEP_DO = ['', '이 앱 테스트에 참여해요', '구글 그룹에 가입해요', '테스트 페이지에서 ‘테스터 되기’를 눌러요', '플레이 스토어에서 앱을 설치해요', '‘지워도 돼요’ 알림까지 지우지 말고 두세요', '‘지워도 돼요’ 알림까지 지우거나 나가지 말고 두세요'];
     const STEP_SHORT = ['', '참여', '그룹 가입', '테스터 되기', '설치', '14일', '지워도 돼요'];
     const groupOk = () => !out && group;
     const endOf = (M) => new Date(new Date(M.became_tester_at).getTime() + 14 * 86400000);
@@ -5233,7 +5235,8 @@
           : done && !free ? li(1, tt(tr('아직 지우거나 나가지 마세요'), `${tr('이 앱 {w}', { w: holdWhen(J) })} · ${tr('내 14일 ✓')}`))
           : early ? li(1, tt(tr('테스트가 끝났어요'), tr('앱이 먼저 통과했어요 · {d}에 해 준 테스트로 세요', { d: end })), true)
           : li(1, tt(tr(done ? '14일 다 채웠어요' : '폰에 그대로 두기'), done ? tr('{d} 끝', { d: end })
-            : `${tr('{n}일 남음 · {d} 끝', { n: 14 - days, d: end })} · ${extA(playStore(pkg), '지웠으면 다시 받기', 'tlink')}`), done))
+            // 14일이 끝나는 날을 '지워도 되는 날'로 읽지 않게 맨 위에 라임 굵게(2026-12-14 사용자 '테스터들 눈에 잘 들어오도록')
+            : `<span class="ot-keep">${tr('14일이 지나도 ‘지워도 돼요’ 알림까지 그대로')}</span>${tr('{n}일 남음 · {d} 끝', { n: 14 - days, d: end })} · ${extA(playStore(pkg), '지웠으면 다시 받기', 'tlink')}`), done))
         + li(2, `<label class="t" for="cmt">${tr('한 줄 의견')} <span class="ot-opt">${tr('(선택)')}</span></label>`
           + `<div class="s">${tr('{owner}님 출시 신청서에 쓰여요.', { owner: own(A.owner) })}</div>`
           + `<div class="cmt"><input class="field" id="cmt" maxlength="100" placeholder="${esc(tr('써 보고 느낀 점 한 줄'))}" value="${esc(M.comment || '')}">`

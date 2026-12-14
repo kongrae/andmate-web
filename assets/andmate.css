@@ -1046,6 +1046,14 @@ h1, h2, p { margin: 0; }
 .ot-now-l { margin-top: 12px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; line-height: 20px; color: var(--text-2); }
 .ot-now-l b { font-size: 16px; line-height: 22px; color: var(--text); }
 .ot-now-l .pin { margin-left: auto; }
+/* 14일이 지나도 '지워도 돼요' 알림까지 그대로(2026-12-14 사용자 '테스터들 눈에 잘 들어오도록'): 할 일 1은 라임 굵게, 그림 쪽 한 줄과 참여하는 법은 흰 굵게 */
+.ot-now-l .ot-keepl { color: var(--text); font-weight: 700; }
+.rg-ol .s .ot-keep { display: block; margin-bottom: 2px; color: var(--lime); font-weight: 700; }
+.jsub .jkeep { color: var(--text); font-weight: 600; }
+/* 모집 인원 넉넉하게(2026-12-14) */
+.seat-tip { margin: 12px 0 0; font-size: 14px; line-height: 20px; color: var(--text-2); }
+.seat-tip b { color: var(--text); font-weight: 700; }
+.seat-tip b::after { content: ' · '; font-weight: 400; color: var(--dim); }
 .ot-golink { display: inline-block; margin-top: 8px; font-size: 14px; color: var(--lime); }
 @media (max-width: 1080px) { .detail.info { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'main' 'status' 'owner'; } }
 .h3 { margin-top: 10px; font-size: 20px; line-height: 28px; font-weight: 800; letter-spacing: -0.02em; }
