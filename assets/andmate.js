@@ -917,10 +917,12 @@
     // 아래 줄 오른쪽: 나라(한국만) · 앱 주인 최근 접속(2026-12-12 머리 한 줄에서 옮김: 머리가 두 줄이 되면 카드끼리 줄이 어긋나서)
     const foot = [b.regions === 'kr' ? regionText('kr') : '', mine || b.seen == null ? '' : seenText(b.seen)].filter(Boolean).join(' · ');
     return `<a href="${appHref(b.request_id)}" class="panel rise ac" style="animation-delay:${(k * 0.06).toFixed(2)}s">`
-      + `<div style="display:flex;align-items:center;gap:12px"><span class="tile">${tileOf(b.app, b.icon_path)}</span><div style="min-width:0">`
-      + `<b translate="no" style="display:block;font-size:17px;line-height:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(b.app)}</b>`
-      + `<div class="muted ac-meta">${mine ? `${trc('내 앱', 'one')} · ${since(b.started_at)}` : tr('{owner}님 앱 · {since}', { owner: own(b.owner), since: since(b.started_at) })}</div></div>`
-      + `${b.joined ? `<span class="chip first joined">${tr('참여 중')}</span>` : b.testers === 0 ? `<span class="chip care first">${tr('첫 테스터')}</span>` : ''}</div>`
+      // 머리(2026-12-14 모집 중인 앱 점검 4번): 이름은 두 줄까지(1280에서 25개 중 14개가 '뚝딱 대장간: 도...'로 잘렸다), '참여 중' · '첫 테스터'는 이름 옆이 아니라
+      // 아래 '…님 앱' 줄 오른쪽에. 머리 높이가 달라도 숫자 띠부터는 카드 아래에 붙어(.ac > .ost) 한 줄의 카드끼리 같은 높이다
+      + `<div class="ac-h"><span class="tile">${tileOf(b.app, b.icon_path)}</span><div class="ac-hg">`
+      + `<b translate="no" class="ac-name">${esc(b.app)}</b>`
+      + `<div class="ac-sub"><span class="muted ac-meta">${mine ? `${trc('내 앱', 'one')} · ${since(b.started_at)}` : tr('{owner}님 앱 · {since}', { owner: own(b.owner), since: since(b.started_at) })}</span>`
+      + `${b.joined ? `<span class="chip joined">${tr('참여 중')}</span>` : b.testers === 0 ? `<span class="chip care">${tr('첫 테스터')}</span>` : ''}</div></div></div>`
       + ownerStats({ gave: b.gave, back_n: b.back_n, back_of: b.back_of, late: b.late_n, kept: b.kept, quit: b.quit }, mine ? null : b.owner)
       // 앱 소개 첫 줄(2026-12-05 스몰뎁 비교: 카드만 보고 무슨 앱인지 알게). 없는 앱도 한 줄 높이는 비워 둔다
       + `<p class="card-intro" translate="no">${esc(String(b.intro || '').split('\n')[0])}</p>`
@@ -979,8 +981,12 @@
     const P = (prog || []).filter((p) => !HOLD_PHASES.includes(p.phase));
     const H = (prog || []).filter((p) => HOLD_PHASES.includes(p.phase));
     $('#n-open').textContent = nOpen;
-    $('#bw-stat').innerHTML = [[nOpen, '모집 중'], [prog ? P.length : '—', '출시 준비 중'], [L.length, '출시했어요']]
-      .map(([n, k]) => `<div><dd>${n}</dd><dt>${tr(k)}</dt></div>`).join('');
+    // 숫자를 누르면 그 묶음으로(2026-12-14 점검 2번). 0이거나 못 읽었으면 글만
+    $('#bw-stat').innerHTML = [[nOpen, '모집 중', '#open-h'], [prog ? P.length : '—', '출시 준비 중', '#prog-list'], [L.length, '출시했어요', '#launch-list']]
+      .map(([n, k, to]) => {
+        const in_ = `<b class="n">${n}</b><span class="k">${tr(k)}</span>`;
+        return n > 0 ? `<a href="${to}">${in_}</a>` : `<div>${in_}</div>`;
+      }).join('');
     if (P.length) {
       $('#n-prog').textContent = P.length;
       $('#prog-rows').innerHTML = P.map(progRow).join('');
@@ -4266,16 +4272,27 @@
     let groups = {};
     let nCan = 0;
     let nAll = 0;
+    const CLIP = 6;
+    let cardsOpen = false;
     let sort = 'new'; // 기본은 새로 올라온 순(2026-12-10 사용자 '새로 올라온 순이 기본값이 좋을 듯', 전에는 모자란 순)
     function draw() {
       const all = view === 'all';
-      const list = [...(all ? rows : canRows)].sort(sort === 'new'
+      // '전체'에서는 참여할 수 있는 앱을 먼저, 그 뒤 참여 중 · 내 앱(2026-12-14 모집 중인 앱 점검 3번: 새로 올라온 순으로 섞여서
+      // '지금 참여할 수 있어요' 안에서 참여할 앱을 골라 보기 어려웠다). 묶음 안에서는 고른 정렬 그대로
+      const rank = (b) => (b.mine || isMine(b.request_id) ? 2 : b.joined ? 1 : 0);
+      const by = sort === 'new'
         ? (a, b) => new Date(b.started_at) - new Date(a.started_at)
-        : (a, b) => a.testers - b.testers || new Date(a.started_at) - new Date(b.started_at));
+        : (a, b) => a.testers - b.testers || new Date(a.started_at) - new Date(b.started_at);
+      const list = [...(all ? rows : canRows)].sort((a, b) => rank(a) - rank(b) || by(a, b));
       const add = `<a ${signedIn() ? 'href="register"' : 'href="my-apps" data-action="signin" data-after="register"'} class="panel newapp">`
         + `<span class="tile" aria-hidden="true">+</span><b>${tr('내 앱 등록')}</b><span class="muted">${tr('등록하면 여기에 떠요')}</span><span class="pick">${tr('시작하기 →')}</span></a>`;
       $('#cards').innerHTML = (list.length ? list.map((b, k) => appCard(b, k)).join('')
         : `<p class="muted" style="grid-column:1/-1;font-size:15px;line-height:24px">${!rows.length && !owe.length ? '지금 테스터를 모으는 앱이 없어요. 내 앱을 등록하면 여기에 보여요.' : tr('새로 참여할 다른 앱이 없어요')}</p>`) + add;
+      // 폰 폭(760 아래)에서는 처음 6개만, 아래 '나머지 n개 보기'(넓은 화면은 CSS가 모두 보인다). 한두 개 남을 때는 접지 않는다. 한 번 펼치면 보기 · 정렬을 바꿔도 펼친 채
+      const clip = !cardsOpen && list.length > CLIP + 2;
+      $('#cards').classList.toggle('bw-clip', clip);
+      $('#cards-more').hidden = !clip;
+      if (clip) $('#cards-more button').textContent = tr('나머지 {n}개 보기', { n: list.length - CLIP });
       $('#n-open').textContent = list.length;
       document.querySelectorAll('#sort button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sort === sort)));
       const uv = all ? us : canUs;
@@ -4299,6 +4316,22 @@
     });
     // 맨 아래 '전체 보기 →': 전체로 바꾸고 고르기 칸으로 올라간다(아래에 머물면 전체 목록의 끝을 보게 돼서)
     $('#bw-more').addEventListener('click', (e) => { if (e.target.closest('button[data-view]')) setView('all', true); });
+    $('#cards-more').addEventListener('click', (e) => {
+      if (!e.target.closest('button')) return;
+      cardsOpen = true;
+      draw();
+      const next = $('#cards').children[CLIP];
+      if (next) next.focus({ preventScroll: true });
+    });
+    // 위 숫자 셋: 그 묶음으로 내려간다. '참여할 앱' 보기면 숫자가 센 전체로 바꾼 뒤(②③은 전체에만 있어서)
+    $('#bw-stat').addEventListener('click', (e) => {
+      const a = e.target.closest('a[href^="#"]');
+      if (!a) return;
+      e.preventDefault();
+      if (view !== 'all') setView('all');
+      const to = $(a.getAttribute('href'));
+      if (to && !to.hidden) to.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
     $('#sort').addEventListener('click', (e) => {
       const b = e.target.closest('button[data-sort]');
       if (b) { sort = b.dataset.sort; draw(); }

@@ -690,6 +690,17 @@ h1, h2, p { margin: 0; }
 .cards .panel.ac { display: flex; flex-direction: column; }
 .ac-meta { font-size: 13px; line-height: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ac-seat { margin-top: auto; padding-top: 14px; }
+/* 모집 중인 앱 카드 머리(2026-12-14 점검 4번): 이름 두 줄까지, '참여 중' · '첫 테스터'는 '…님 앱' 줄 오른쪽. 머리 아래 남는 자리는 숫자 띠 위로 가서
+   한 줄의 카드끼리 숫자 띠 · 소개 · 자리 막대가 같은 높이 */
+.ac-h { display: flex; align-items: center; gap: 12px; }
+.ac-hg { flex: 1; min-width: 0; }
+.ac-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size: 17px; line-height: 24px; }
+.ac-sub { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.ac-sub .ac-meta { flex: 0 1 auto; min-width: 0; }
+.ac-sub .chip { margin-left: auto; flex: none; }
+.cards .ac > .ost { margin-top: auto; }
+.cards .ac > .ac-h { margin-bottom: 16px; }
+.cards .ac > .ac-seat { margin-top: 0; }
 .ac-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 14px; }
 .cards .ac-foot .pick { margin-top: 0; }
 .ac-fr { font-size: 13px; line-height: 20px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
@@ -1321,10 +1332,16 @@ a.oa-n:hover { text-decoration-color: var(--text-2); }
 /* 모집 중인 앱 세 묶음(2026-12-13 사용자 '추천대로 진행', 캔버스 browsestate BS3): 지금 참여할 수 있어요 · 테스트 진행 중 · 출시했어요.
    위 숫자 셋, 묶음 머리, 진행 중은 한 줄 카드(누르면 앱 상세, 상태는 회색 글), 출시는 작은 칸(누르면 플레이 스토어). 클래스 앞이름 bw- */
 .bw-stat { display: flex; margin: 0; border-left: 1px solid var(--line-soft); }
-.bw-stat > div { padding: 0 22px; border-right: 1px solid var(--line-soft); }
-.bw-stat dd { margin: 0; font-family: var(--mono); font-size: 30px; line-height: 34px; font-weight: 700; color: var(--text); }
-.bw-stat dt { font-size: 12px; line-height: 16px; color: var(--muted); white-space: nowrap; margin-top: 2px; }
-.bw-stat > div + div dd { color: var(--text-2); }
+.bw-stat > * { display: block; padding: 0 22px; border-right: 1px solid var(--line-soft); color: inherit; text-decoration: none; }
+.bw-stat .n { display: block; font-family: var(--mono); font-size: 30px; line-height: 34px; font-weight: 700; color: var(--text); }
+.bw-stat .k { display: block; font-size: 12px; line-height: 16px; color: var(--muted); white-space: nowrap; margin-top: 2px; }
+.bw-stat > * + * .n { color: var(--text-2); }
+/* 누르면 그 묶음으로(2026-12-14): 이름에 밑줄 */
+.bw-stat > a .k { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
+.bw-stat > a:hover .k { color: var(--text); text-decoration-color: currentColor; }
+body[data-page="browse"] :is(#open-h, #prog-list, #launch-list) { scroll-margin-top: 96px; }
+.bw-clip-more { display: none; }
+.bw-clip-more .btn2 { width: 100%; }
 .bw-h { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 40px; }
 /* 보기 고르기(2026-12-14): 두 칸 · 고른 칸은 흰 바탕(.seg), 이름 옆 숫자. 바로 아래 ① 머리는 붙여서 */
 .bw-view { display: inline-flex; align-self: flex-start; margin-top: 40px; scroll-margin-top: 96px; } /* '전체 보기 →'로 올라올 때 머리 띠에 안 가리게 */
@@ -1376,7 +1393,7 @@ a.oa-n:hover { text-decoration-color: var(--text-2); }
 .bw-lt .mono { font-size: 12px; } .bw-lt > span.s > span { white-space: nowrap; }
 @media (max-width: 1080px) { .bw-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bw-lgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 760px) {
-  .bw-stat { width: 100%; } .bw-stat > div { flex: 1; padding: 0 12px; } .bw-stat > div:first-child { padding-left: 0; } .bw-stat { border-left: 0; } .bw-stat dd { font-size: 22px; line-height: 28px; }
+  .bw-stat { width: 100%; } .bw-stat > * { flex: 1; padding: 0 12px; } .bw-stat > :first-child { padding-left: 0; } .bw-stat { border-left: 0; } .bw-stat .n { font-size: 22px; line-height: 28px; }
   .bw-rows { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .bw-lgrid { display: flex; overflow-x: auto; margin-right: -20px; padding-right: 20px; } .bw-lgrid .bw-lt { width: 150px; flex: none; }
   .bw-h h2 { font-size: 18px; } .bw-hint { display: none; }
@@ -1745,6 +1762,10 @@ body:has(#td-pic .td-qr) #poomasi .pend .qr { flex-wrap: wrap; }
   body[data-page="browse"] main.wrap { display: flex; flex-direction: column; }
   body[data-page="browse"] #open-h, body[data-page="browse"] #cards { order: 1; }
   body[data-page="browse"] #cards { margin-top: 16px !important; }
+  /* 처음 6개만(2026-12-14 점검 1번) */
+  body[data-page="browse"] #cards.bw-clip > :nth-child(n+7) { display: none; }
+  body[data-page="browse"] #cards-more { order: 1; }
+  body[data-page="browse"] #cards-more:not([hidden]) { display: block; margin-top: 16px; }
   body[data-page="browse"] #phone { order: 2; margin-top: 16px !important; }
   /* 묶음(2026-12-13): 참여할 수 있어요 → 참여하는 법 → 12명 모였어요 → 출시 → 업데이트 테스트 → 지금은 모집 안 해요.
      지금은 모집 안 해요(#hold-list)에 순서가 없어서 폰 폭에서 맨 위(숫자 줄 바로 아래)에 떴다(2026-12-14 사용자) */

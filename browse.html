@@ -37,7 +37,8 @@
 <div class="rise" style="display:flex;align-items:flex-end;justify-content:space-between;gap:32px;flex-wrap:wrap">
 <div><h1 class="h44">모집 중인 앱</h1><p class="lead">앱을 누르면 소개를 보고 바로 참여해요.</p></div>
 <!-- 세 묶음 숫자(2026-12-13 사용자 '추천대로 진행': 출시했거나 멈춘 앱도 목록에서 빼지 않고 묶음으로) -->
-<dl class="bw-stat" id="bw-stat" aria-label="모집 중인 앱 숫자"></dl>
+<!-- 숫자를 누르면 그 묶음으로 내려간다(2026-12-14 모집 중인 앱 점검 2번) -->
+<nav class="bw-stat" id="bw-stat" aria-label="모집 중인 앱 숫자"></nav>
 </div>
 <!-- 2026-12-13 사용자 '맞품앗이 약속 줄이 직관적이지 않다' → 개선안 G '참여하는 법에 합치기': 4 돌려받기를 더하고 따로 있던 약속 줄과 ? 글은 뺐다 -->
 <aside class="panel now rise phone-strip" id="phone" aria-label="참여하는 법" style="animation-delay:.1s;margin-top:32px">
@@ -60,6 +61,8 @@
 <div class="bw-h" id="open-h"><h2><i aria-hidden="true"></i>지금 참여할 수 있어요<span class="mono" id="n-open"></span></h2>
 <div class="seg2" id="sort" role="group" aria-label="정렬"><button type="button" data-sort="new" aria-pressed="true">새로 올라온 순</button><button type="button" data-sort="lack" aria-pressed="false">모자란 순</button></div></div>
 <div class="cards four" id="cards" aria-label="지금 참여할 수 있어요" style="margin-top:16px"></div>
+<!-- 폰 폭에서는 처음 6개만(2026-12-14 점검 1번: 카드 25개면 페이지가 10,500px라 아래 묶음과 참여하는 법이 8,000px 아래였다) -->
+<div class="bw-clip-more" id="cards-more" hidden><button type="button" class="btn2"></button></div>
 <!-- 출시 준비 중(2026-12-14 전 '12명 모였어요': 12명 넘고 자리 남은 앱은 ①에 있어서 이름이 안 맞았다): 14일 테스트 · 14일 끝 · 출시 심사 중 · 심사 통과(서버 public_progress). 참여 단추 없이 한 줄 카드.
      2026-12-13 사용자 '테스트 진행 중에 출시된 앱 · 모집 멈춤이 같이 있는 게 맞나' → '네, 둘 다': 출시로 가는 앱만 여기, 멈춘 앱은 맨 아래 따로 -->
 <section id="prog-list" aria-label="출시 준비 중" hidden>
