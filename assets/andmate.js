@@ -1123,7 +1123,7 @@
     const unchecked = waiting && okIds && !okIds.has(a.id);
     // nophone: 테스트 페이지는 확인했는데 폰 앱에 로그인한 적이 없어 시작 전(2026-12-13). 갚을 차례가 있어도 폰 앱이 있어야 갚으니 이것부터
     const nophone = waiting && !unchecked && !phoneOk();
-    const closed = a.status === 'recruiting' && a.started_at && a.testers < 12 && closedIds && closedIds.has(a.id);
+    const closed = a.status === 'recruiting' && a.started_at && !a.ready_on && closedIds && closedIds.has(a.id);
     const status = unchecked ? 'unchecked' : nophone ? 'nophone' : waiting ? 'waiting' : closed ? 'closed' : a.status === 'done' && a.launched_at ? 'launched' : a.status;
     const filled = ['ready', 'review', 'done'].includes(a.status);
     return {
@@ -1133,8 +1133,9 @@
       seats: a.seats, page_ok: okIds ? okIds.has(a.id) : false,
     };
   }
-  // 노선 칸의 정거장(05~10). 출시한 앱은 10에 체크
-  const rowStop = (a) => ({ registered: 5, waiting: 5, unchecked: 5, nophone: 5, ready: 8, retest: 7, review: 9, done: 10, launched: 10 }[a.status] || (a.joined >= 12 ? 7 : 6));
+  // 노선 칸의 정거장(05~10). 출시한 앱은 10에 체크.
+  // 07은 설치 12명부터(2026-12-14 사용자 '설치 수로 세기'): 신청 가능일(ready_on)이 생기는 때와 같다(서버 _stop · public_progress counting)
+  const rowStop = (a) => ({ registered: 5, waiting: 5, unchecked: 5, nophone: 5, ready: 8, retest: 7, review: 9, done: 10, launched: 10 }[a.status] || (a.ready_on ? 7 : 6));
   // 예상 칸: [이름, 값, 색]
   function estOf(a) {
     const now = new Date();
@@ -3012,7 +3013,7 @@
   // 지금 정거장(05~10). 출시했으면 11(다 끝남)
   function asStop(r, launched) {
     if (!r || r.status === 'waiting') return 5;
-    if (r.status === 'recruiting') return r.testers >= 12 ? 7 : 6;
+    if (r.status === 'recruiting') return r.ready_on ? 7 : 6; // 07은 설치 12명부터(2026-12-14, rowStop과 같음)
     return { retest: 7, ready: 8, review: 9, done: launched ? 11 : 10 }[r.status] || 6;
   }
   // 예시 모드 업데이트 테스트 판(출시 진행 ?demo=launched&ut=open · wait, 없으면 열기 전)
@@ -3270,18 +3271,20 @@
       ? `<div class="as-late as-closed"><b>${tr('모집을 닫았어요')}</b><span>${tr('설치한 테스터는 14일 그대로')} · <button type="button" class="tlink" id="as-reopen">${tr('다시 열기')}</button></span></div>` : '');
     function stop6() {
       const todo = people.filter((p) => p.state === 'todo').length;
+      // 07은 설치 12명부터(2026-12-14 사용자 '설치 수로 세기'): 막대는 참여 수가 아니라 설치를 확인한 사람(유지 중 · 14일 채움)
+      const inst = people.filter((p) => p.state === 'keeping' || p.state === 'done').length;
       if (closed) { // 닫았으면 모으는 할 일 없이 지금 수와 설치 전(갚으러 온 사람)만
-        return [lateBox() + closedBox() + meter('테스터', r.testers)
+        return [lateBox() + closedBox() + meter('설치한 테스터', inst)
           + (todo ? '<ol class="rg-ol">' + li(1, t(tr('설치 전인 사람 챙기기'), tr('{n}명 · 알림은 저절로 가요', { n: todo }))) + '</ol>' : '')
           + earlyLine(), gatherPic(0, todo ? 1 : 0, todo, '설치 전')];
       }
-      const body = lateBox() + meter('테스터', r.testers)
+      const body = lateBox() + meter('설치한 테스터', inst)
         + '<ol class="rg-ol">'
         + li(1, t(tr('먼저 해 주기'), tr('내 앱을 아직 안 한 사람의 앱을 설치하면 그 사람이 해 줘요')) + `<a href="browse" class="btn2 sm">${tr('모집 중인 앱')}<span aria-hidden="true"> →</span></a>`)
         + li(2, t(tr('밖에 알리기'), tr('이 주소를 보내면 바로 참여 화면이 열려요')) + addr())
         + li(3, t(tr('설치 전인 사람 챙기기'), todo ? tr('{n}명 · 알림은 저절로 가요', { n: todo }) : tr('설치 전인 사람이 없어요')))
         + '</ol>'
-        + `<p class="hint" style="margin-top:14px">${tr('12명이 모이면 07 14일 테스트로 넘어가요')} · <a href="recruit${q}" class="tlink">${tr('모집 인원·할 말 고치기')}</a></p>`
+        + `<p class="hint" style="margin-top:14px">${tr('12명이 설치하면 07 14일 테스트로 넘어가요')} · <a href="recruit${q}" class="tlink">${tr('모집 인원·할 말 고치기')}</a></p>`
         + closeLine() + earlyLine();
       return [body, gatherPic(2, 3, todo, '설치 전')];
     }
@@ -5545,7 +5548,7 @@
   function stopOf(a) {
     if (a.status === 'done' && a.launched_at) return 11; // 정식 출시까지 다 끝남
     if (a.status === 'registered' || (a.status === 'recruiting' && !a.started_at)) return 5;
-    if (a.status === 'recruiting') return a.testers >= 12 ? 7 : 6;
+    if (a.status === 'recruiting') return a.ready_on ? 7 : 6; // 07은 설치 12명부터(2026-12-14, rowStop과 같음)
     return { retest: 7, ready: 8, review: 9, done: 10 }[a.status] || 6;
   }
   async function initGuide() {
