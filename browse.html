@@ -55,9 +55,7 @@
 <!-- 보기 고르기(2026-12-14 사용자 '웹 모집 중인 앱도 같은 보기 고르기', 폰 BrowseView와 같다): '참여할 앱'은 내가 참여 안 한 다른 사람 앱과 참여할 수 있는 업데이트 테스트만,
      '전체'는 내 앱 · ✓ 참여 중 · 출시 준비 중 · 출시했어요 · 지금은 모집 안 해요까지. 웹 기본은 '전체'(같은 날 사용자 '웹에서는 전체를 기본값으로'), 고른 보기는 주소 ?view=can으로 남는다 -->
 <div class="seg bw-view" id="bw-view" role="group" aria-label="보기"><button type="button" data-view="all" aria-pressed="true">전체<span class="mono" id="n-all"></span></button><button type="button" data-view="can" aria-pressed="false">참여할 앱<span class="mono" id="n-can"></span></button></div>
-<!-- 갚을 차례(2026-12-14 사용자 '웹 모집 중인 앱에도 갚을 차례 판', 폰 모집 중인 앱 맨 위 판과 같다): 로그인했을 때 app_browse()의 owe(사람마다 고른 앱 하나, 아직 참여 안 한 것).
-     두 보기 모두에 보이고, 여기 있는 앱은 아래 카드에서 뺀다. 자리가 다 차거나 모집이 멈춘 앱도 갚으러 가는 참여는 들어간다 -->
-<section class="panel now bw-owe" id="owe-panel" aria-label="갚을 차례" hidden><div class="today"><span class="dot" aria-hidden="true"></span>갚을 차례</div><div class="bw-owe-rows" id="owe-rows"></div></section>
+<!-- 갚을 차례는 ① 맨 앞 카드에 딱지로(2026-12-15 사용자 '네, 바꿔', 전에는 여기 따로 된 판이었다) -->
 <div class="bw-h" id="open-h"><h2><i aria-hidden="true"></i>지금 참여할 수 있어요<span class="mono" id="n-open"></span></h2>
 <div class="seg2" id="sort" role="group" aria-label="정렬"><button type="button" data-sort="new" aria-pressed="true">새로 올라온 순</button><button type="button" data-sort="lack" aria-pressed="false">모자란 순</button></div></div>
 <div class="cards four" id="cards" aria-label="지금 참여할 수 있어요" style="margin-top:16px"></div>

@@ -975,20 +975,29 @@
     const grp = me && 'group_joined_at' in me ? !!me.group_joined_at : true;
     return `<span class="pick ac-my todo">${tr('할 일 · {s}', { s: tr(m.became ? '폰에 설치' : grp ? '테스터 되기' : '그룹 가입') })} →</span>`;
   }
+  // 갚을 차례 카드(2026-12-15 사용자 '맨 위 판은 오늘 할 일과 겹쳐 헷갈린다' → '네, 바꿔'): 맨 위 따로 된 판 대신 ① 맨 앞 카드에
+  // 라임 줄(할 차례) · 딱지 '갚을 차례'(넘겼으면 주황 '기한 넘김') · 아래 '참여하기 · 남은 때'. 다른 앱을 먼저 골라 설치하지 않게 카드 사이에서 눈에 띄게만 한다
+  function oweFoot(o) {
+    const late = o.late || !dueLeft(o.due_at);
+    return `<span class="pick ac-my ${late ? 'amb' : 'todo'}">${tr('참여하기')}${o.due_at ? ` · ${dueBit(o)}` : ''} →</span>`;
+  }
   function appCard(b, k) {
     const left = b.seats - b.testers;
     const lime = b.testers <= 3;
     const color = lime ? 'var(--lime)' : 'var(--text)';
     const mine = isMine(b.request_id);
+    const o = b.oweDue; // 갚을 차례면 서버 app_browse()의 owe 한 줄
+    const oweLate = o && (o.late || (o.due_at && !dueLeft(o.due_at)));
     // 아래 줄 오른쪽: 나라(한국만) · 앱 주인 최근 접속(2026-12-12 머리 한 줄에서 옮김: 머리가 두 줄이 되면 카드끼리 줄이 어긋나서)
     const foot = [b.regions === 'kr' ? regionText('kr') : '', mine || b.seen == null ? '' : seenText(b.seen)].filter(Boolean).join(' · ');
-    return `<a href="${appHref(b.request_id)}" class="panel rise ac" style="animation-delay:${(k * 0.06).toFixed(2)}s">`
+    return `<a href="${o && !live ? swapHref(b.request_id, 'owe') : appHref(b.request_id)}" class="panel rise ac${o ? ' now' : ''}" style="animation-delay:${(k * 0.06).toFixed(2)}s">`
       // 머리(2026-12-14 모집 중인 앱 점검 4번): 이름은 두 줄까지(1280에서 25개 중 14개가 '뚝딱 대장간: 도...'로 잘렸다), '참여 중' · '첫 테스터'는 이름 옆이 아니라
       // 아래 '…님 앱' 줄 오른쪽에. 머리 높이가 달라도 숫자 띠부터는 카드 아래에 붙어(.ac > .ost) 한 줄의 카드끼리 같은 높이다
       + `<div class="ac-h"><span class="tile">${tileOf(b.app, b.icon_path)}</span><div class="ac-hg">`
       + `<b translate="no" class="ac-name">${esc(b.app)}</b>`
       + `<div class="ac-sub"><span class="muted ac-meta">${mine ? `${trc('내 앱', 'one')} · ${since(b.started_at)}` : tr('{owner}님 앱 · {since}', { owner: own(b.owner), since: since(b.started_at) })}</span>`
-      + `${b.joined ? `<span class="chip joined">${tr('참여 중')}</span>` : b.testers === 0 ? `<span class="chip care">${tr('첫 테스터')}</span>` : ''}</div></div></div>`
+      + `${o ? `<span class="chip owe${oweLate ? ' amb' : ''}">${tr(oweLate ? '기한 넘김' : '갚을 차례')}</span>`
+        : b.joined ? `<span class="chip joined">${tr('참여 중')}</span>` : b.testers === 0 ? `<span class="chip care">${tr('첫 테스터')}</span>` : ''}</div></div></div>`
       + ownerStats({ gave: b.gave, back_n: b.back_n, back_of: b.back_of, late: b.late_n, kept: b.kept, quit: b.quit }, mine ? null : b.owner)
       // 앱 소개 첫 줄(2026-12-05 스몰뎁 비교: 카드만 보고 무슨 앱인지 알게). 없는 앱도 한 줄 높이는 비워 둔다
       // 2026-12-14 점검 7번: 두 줄까지(.ac .card-intro), 첫 문단이 짧아도 두 줄을 채우게 문단을 이어 붙인다
@@ -998,7 +1007,7 @@
       + `<span class="mono" style="font-size:14px"><span style="color:${color}">${b.testers}</span><span class="dim">/${b.seats}</span></span>`
       // 참여한 앱은 모집이 멈춰도 목록에 남는다(2026-12-12 '셋 다 고쳐', public_browse): 자리 대신 '모집 멈춤'
       + `<b style="font-size:14px;color:${b.paused || b.closed ? 'var(--muted)' : color}">${b.closed ? tr('모집 끝') : b.paused ? tr('모집 멈춤') : left > 0 ? tr('{n}자리 남음', { n: left }) : tr('다 찼어요')}</b></div>`
-      + `<div class="ac-foot">${(!mine && b.joined && myLine(b.my)) || `<span class="pick">${tr(mine ? '출시 진행 보기 →' : '자세히 보기 →')}</span>`}${foot ? `<span class="ac-fr">${foot}</span>` : ''}</div></a>`;
+      + `<div class="ac-foot">${(o && oweFoot(o)) || (!mine && b.joined && myLine(b.my)) || `<span class="pick">${tr(mine ? '출시 진행 보기 →' : '자세히 보기 →')}</span>`}${foot ? `<span class="ac-fr">${foot}</span>` : ''}</div></a>`;
   }
   // ---------- 모집 중인 앱 세 묶음(2026-12-13 사용자 '추천대로 진행', 캔버스 browsestate BS3) ----------
   // ② 출시 준비 중(2026-12-14 전 '12명 모였어요') · ④ 지금은 모집 안 해요: 참여는 끝난 앱을 한 줄 카드로(누르면 앱 상세, 내 앱은 출시 진행). 상태는 회색 글, 모집 멈춤도 주황 아님
@@ -1024,16 +1033,6 @@
     return `<a href="${appHref(p.request_id)}" class="bw-row"><span class="tile" translate="no">${tileOf(p.app, p.icon_path)}</span>`
       + `<span class="g"><b translate="no">${esc(p.app)}</b><span>${who}${p.joined && !mine ? ` · ✓ ${tr('참여 중')}` : ''}</span></span>`
       + `<span class="r">${right}</span></a>`;
-  }
-  // 갚을 차례 판 한 줄(2026-12-14, 폰 모집 중인 앱 맨 위 판과 같은 말): 아이콘 · 앱 · '{주인}님 · 내 {앱} 테스트 중' · 남은 때 · 참여하기. 누르면 앱 상세
-  function oweRow(o) {
-    const their = o.their && o.their.app;
-    const line = their ? tr('{owner}님 · 내 {app}{p} 테스트 중', { owner: own(o.owner), app: esc(their), p: josa(their, '을', '를').slice(their.length) })
-      : tr('{owner}님 앱', { owner: own(o.owner) });
-    const due = dueBit(o);
-    return `<a href="${swapHref(o.request_id, 'owe')}" class="bw-orow"><span class="tile" translate="no">${tileOf(o.app, o.icon_path)}</span>`
-      + `<span class="g"><b translate="no">${esc(o.app)}</b><span>${line}</span>${due ? `<span class="due">${due}</span>` : ''}</span>`
-      + `<span class="btn sm">${tr('참여하기')}<span aria-hidden="true">→</span></span></a>`;
   }
   function launchTile(l) {
     return `<a href="${storeUrl(l.package_name)}" target="_blank" rel="noopener" class="bw-lt"><span class="ar" aria-hidden="true">↗</span><span class="tile" translate="no">${tileOf(l.app, l.icon_path)}</span>`
@@ -4462,6 +4461,7 @@
     if (live) {
       try { rows = await api.browse(); } catch (err) { console.warn('모집 중인 앱을 불러오지 못했어요', err); toast(tr('모집 중인 앱을 불러오지 못했어요')); rows = []; }
     }
+    const browseAll = rows; // 모집 멈춤 · 다 참으로 아래에서 빠지는 줄까지(갚을 차례 카드가 씀)
     let prog = await progLoad;
     const launched = (await launchLoad) || [];
     // 참여한 앱은 모집이 멈추거나 다 차도 public_browse에 남는다: 진행 중 묶음을 읽었으면 그쪽에서 보이고 여기서는 뺀다
@@ -4474,17 +4474,14 @@
     const us = (await utLoad) || [];
     const owe = (await oweLoad) || [];
     const nOpenAll = rows.length;
-    // 갚을 차례 판에 있는 앱은 아래 카드에서 뺀다(폰은 서버 app_browse가 lacking에서 뺀다)
+    // 갚을 차례(2026-12-15 사용자 '네, 바꿔'): 맨 위 따로 된 판(12-14) 대신 ① 맨 앞 카드로. 같은 앱의 public_browse 줄이 있으면 그 줄에 owe를 달고,
+    // 모집 멈춤 · 다 참 · 모집 끝이라 목록에서 빠진 앱(갚으러 가는 참여는 받음)은 app_browse의 owe 줄로 카드를 만든다. ②④ 묶음에서는 뺀다
     const oweIds = new Set(owe.map((o) => String(o.request_id)));
+    const byId = new Map(browseAll.map((b) => [String(b.request_id), b]));
+    const oweCards = owe.map((o) => ({ ...o, ...(byId.get(String(o.request_id)) || {}), oweDue: o }))
+      .sort((a, b) => Number(!!b.oweDue.late) - Number(!!a.oweDue.late) || new Date(a.oweDue.due_at) - new Date(b.oweDue.due_at));
     rows = rows.filter((b) => !oweIds.has(String(b.request_id)));
-    if (owe.length) {
-      $('#owe-rows').innerHTML = owe.map(oweRow).join('');
-      $('#owe-panel').hidden = false;
-      // 맨 위로(2026-12-14 점검 6번: '참여하는 법' 아래라 기한 넘김이 있어도 첫 화면 아래쪽이었다).
-      // 보기 고르기도 같이 올려 그 바로 아래에 둔다(2026-12-15 사용자 '참여할 앱 1인데 누르면 그 앱이 안 보인다': 숫자에 든 갚을 차례 앱이
-      // 고르기 칸 위에 있어서 칸 아래 목록은 '없어요'였다. 폰도 고르기 → 갚을 차례 순서)
-      $('#phone').before($('#bw-view'), $('#owe-panel'));
-    }
+    if (prog) prog = prog.filter((p) => !oweIds.has(String(p.request_id)));
     // 보기 고르기(2026-12-14 사용자 '웹 모집 중인 앱도 같은 보기 고르기', 폰 BrowseView와 같은 셈): '참여할 앱'은 내 앱 · 참여한 앱을 뺀 ① 카드와
     // 참여할 수 있는 업데이트 테스트(내가 아직 참여 안 했고 갚을 차례이거나 자리가 남음)만. '전체'는 다.
     // 웹 기본은 '전체'(같은 날 사용자 '웹에서는 전체를 기본값으로', 폰은 '참여할 앱'이 기본 그대로). 고른 보기는 주소 ?view=can에 남겨 앱 상세에서 돌아와도 그대로(옛 ?view=all도 전체)
@@ -4505,7 +4502,7 @@
       const by = sort === 'new'
         ? (a, b) => new Date(b.started_at) - new Date(a.started_at)
         : (a, b) => a.testers - b.testers || new Date(a.started_at) - new Date(b.started_at);
-      const list = [...(all ? rows : canRows)].sort((a, b) => rank(a) - rank(b) || by(a, b));
+      const list = [...oweCards, ...[...(all ? rows : canRows)].sort((a, b) => rank(a) - rank(b) || by(a, b))]; // 갚을 차례는 늘 맨 앞(기한 넘김 → 마감 이른 순)
       const add = `<a ${signedIn() ? 'href="register"' : 'href="my-apps" data-action="signin" data-after="register"'} class="panel newapp">`
         + `<span class="tile" aria-hidden="true">+</span><b>${tr('내 앱 등록')}</b><span class="muted">${tr('등록하면 여기에 떠요')}</span><span class="pick">${tr('시작하기 →')}</span></a>`;
       $('#cards').innerHTML = (list.length ? list.map((b, k) => appCard(b, k)).join('')
