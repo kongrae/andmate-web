@@ -1404,7 +1404,7 @@ body[data-page="browse"] :is(#open-h, #prog-list, #launch-list) { scroll-margin-
 .bw-view + .bw-h, .bw-view + .bw-owe[hidden] + .bw-h { margin-top: 24px; }
 /* 갚을 차례 판(2026-12-14, 폰 모집 중인 앱 맨 위 판과 같다): 줄마다 아이콘 · 앱 · 누가 · 남은 때, 참여하기는 오른쪽 끝. 한 줄뿐일 때 반쪽이 비지 않게 늘 한 칸 */
 .bw-owe { margin-top: 24px; padding: 20px 24px 12px; }
-#owe-panel:has(+ #phone) { margin-top: 32px; } /* 갚을 차례가 맨 위로 올라갔을 때(2026-12-14) */
+#bw-view:has(+ #owe-panel + #phone) { margin-top: 32px; } /* 갚을 차례가 보기 고르기와 함께 맨 위로 올라갔을 때(2026-12-14 · 12-15) */
 .bw-owe-rows { margin-top: 6px; }
 .bw-orow { display: flex; align-items: center; gap: 14px; min-width: 0; padding: 12px 0; color: inherit; text-decoration: none; }
 .bw-orow + .bw-orow { border-top: 1px solid var(--line-soft); }
