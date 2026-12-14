@@ -699,7 +699,13 @@
     });
   }
   let toastTimer;
-  function toast(msg) {
+  // 다음 화면에서 띄울 알림(2026-12-14 등록 절차 점검: 앱 등록 뒤 알림이 0.9초 뜨고 화면이 넘어가 못 읽었다)
+  const NEXT_TOAST = 'andmate-next-toast';
+  function toastNext(msg, href) {
+    try { sessionStorage.setItem(NEXT_TOAST, msg); } catch (err) { /* 못 적어도 넘어간다 */ }
+    location.href = href;
+  }
+  function toast(msg, ms = 2400) {
     let t = $('.toast');
     if (!t) {
       t = document.createElement('div');
@@ -710,7 +716,7 @@
     t.textContent = msg;
     t.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { t.hidden = true; }, 2400);
+    toastTimer = setTimeout(() => { t.hidden = true; }, ms);
   }
   // 되돌리기 힘든 단추(심사 결과 · 출시)는 두 번 눌러야 적는다(2026-12-07 전수 점검).
   // 무엇을 적는지 글에 남기고, 옆 단추는 풀고, 5초 안에 다시 안 누르면 저절로 풀린다
@@ -1269,6 +1275,10 @@
     apps.filter((a) => MINE_TODO.includes(a.status) && rowStop(a) !== 7)
       .sort((p, q) => MINE_TODO.indexOf(p.status) - MINE_TODO.indexOf(q.status))
       .forEach((a) => todo.push({ kind: 'mine', x: a }));
+    // 시작 전 내 앱(테스트 페이지 확인)은 맨 앞(2026-12-14 등록 절차 점검: 남의 앱 할 일 아래 한 줄로 밀려 등록이 끝난 줄 알았다.
+    // 몇 초면 끝나고, 안 하면 아무도 못 들어온다)
+    const isHeld = (it) => (it.kind === 'mine' && it.x.status === 'unchecked' ? 1 : 0);
+    todo.sort((p, q) => isHeld(q) - isHeld(p));
     // 밀린 갚을 차례(2일 넘김)는 내 모집을 멈추게 해서 맨 위로(2026-12-10, 정렬은 순서를 지킨다)
     todo.sort((p, q) => (q.x && q.x.late ? 1 : 0) - (p.x && p.x.late ? 1 : 0));
     apps.forEach((a) => {
@@ -1472,7 +1482,7 @@
       // 폰 앱 로그인 전이라 시작 전(2026-12-13): 1 폰 앱 받기 · 2 이 계정으로 로그인 → 바로 시작
       case 'nophone':
         return {
-          ...base, where: tr('폰에서'),
+          ...base, who: tr('시작 전 · 폰 앱 로그인'), where: tr('폰에서'),
           body: '<ol class="rg-ol">'
             + li(1, t(tr('안드메이트 폰 앱 받기'), tr('설치 확인은 폰 앱만 해요 · 갚은 것도 폰 앱이 확인해요')) + getApp('btn2 sm'))
             + li(2, t(tr('이 계정으로 로그인'), tr(gated ? '로그인하고 갚을 앱을 설치하면 시작돼요' : '로그인하면 모집이 바로 시작돼요')))
@@ -1492,7 +1502,7 @@
         items.push(li(pinCheck, t(tr("'테스터 되기'가 보이면 체크"), tr('안 보이면 아직 검토 중이에요'))
           + lockedCheck(sessionStorage.getItem(PAGE_OPENED) === a.pkg, 'vpage', tr("'테스터 되기'가 보여요"))));
         return {
-          ...base, where: tr('테스트 페이지'),
+          ...base, who: tr('시작 전 · 테스트 페이지 확인'), where: tr('테스트 페이지'),
           // 갚을 품앗이가 남았으면 확인해도 바로 시작하지 않는다(서버 _start_waiting, 2026-12-07 전수 점검)
           body: `<ol class="rg-ol">${items.join('')}</ol>${notShown()}<p class="hint" style="margin-top:14px">${tr(gated ? '확인해도 갚을 앱을 설치한 뒤 시작돼요' : !phoneOk() ? '확인하고 폰 앱에 로그인하면 모집이 시작돼요' : '확인하면 바로 모집이 시작돼요')}</p>`,
           pic: !group ? picGroup(1) : picHead(tr('내 테스트 페이지에서는 여기예요'), extA(playTest(a.pkg), '테스트 페이지 열기', 'lime', 'page')) + picTestPage(a.name, a.pkg, pinOpen, pinCheck, a.icon_path),
@@ -2261,12 +2271,16 @@
       $('#sum2').textContent = cur !== 2 && saved.checked ? tr('넣음') : '';
       $('#sum3').textContent = cur === 3 ? '' : okPage ? tr('열림 확인') : cur === 4 ? tr('나중에') : '';
       $('#rg-no').textContent = cur;
-      // 03: 그룹 가입 → 테스트 페이지 열기. 확인 전이면 '나중에 할게요'로 넘어갈 수 있다
+      // 03: 그룹 가입 → 테스트 페이지 열기. 확인 전이면 '나중에 할게요' 링크로 넘어갈 수 있다
       $('#verify').innerHTML = verifyRows({ group, pageOk: okPage, pkg: p });
       $('#verify-hint').hidden = okPage;
+      // 확인 전이면 큰 단추 대신 '확인해야 모집이 시작돼요 · 나중에 할게요' 작은 링크(2026-12-14 등록 절차 점검:
+      // '다음'과 같은 크기의 '나중에 할게요'가 그냥 넘어가는 길처럼 보여 확인 없이 등록한 주인이 있었다)
       const n3 = $('#next3');
-      n3.className = (okPage || editId ? 'btn' : 'btn2') + ' rg-next';
-      n3.firstChild.textContent = tr(editId ? '고친 내용 저장' : okPage ? '다음' : '나중에 할게요');
+      const later = !okPage && !editId;
+      n3.hidden = later;
+      $('#later3').hidden = !later;
+      n3.firstChild.textContent = tr(editId ? '고친 내용 저장' : '다음');
       // 오른쪽 그림
       const [pic, title] = PIC[cur];
       ['#pic1', '#pic2', '#pic3'].forEach((q) => { $(q).hidden = q !== pic; });
@@ -2276,7 +2290,15 @@
       $('#pv-bar').innerHTML = seatBar(seats.count(), 0, { dims: cur === 4 }); // 04에서만 '기준 12명' 눈금
       // 04: 갚을 품앗이가 있거나 03을 미뤘으면 요청만 올려 두고, 아니면 바로 모집
       startWhen(gated, okPage);
-      finish.firstChild.textContent = tr(gated || !okPage || !phoneOk() ? '등록하고 요청 올려 두기' : '등록하고 모집 시작');
+      // 바로 시작하지 않으면 단추 이름을 '등록만 해 두기'로, 바로 위에 아직 시작 전인 까닭을 한 줄(2026-12-14 등록 절차 점검:
+      // 단계 이름 '모집 시작' · 그림 '이렇게 올라가요' 사이에서 '요청 올려 두기'만 달라 모집이 시작된 줄 알았다)
+      const startsNow = !gated && okPage && phoneOk();
+      finish.firstChild.textContent = tr(startsNow ? '등록하고 모집 시작' : '등록만 해 두기');
+      const left = [gated && tr('갚을 앱 설치'), !okPage && tr('테스트 페이지 확인'), !phoneOk() && tr('폰 앱 로그인')].filter(Boolean);
+      $('#held-t').hidden = startsNow;
+      $('#held-left').textContent = left.length ? tr('{what} 뒤에 시작돼요', { what: left.join(' · ') }) : '';
+      $('#held-go').hidden = okPage;
+      $('#first-t').hidden = !startsNow;
       finish.setAttribute('aria-disabled', String(!(ok1 && saved.checked)));
     }
     function go(n) {
@@ -2320,6 +2342,8 @@
       go(3);
     });
     $('#next3').addEventListener('click', (e) => { e.preventDefault(); if (editId) save(); else go(4); });
+    $('#skip3').addEventListener('click', (e) => { e.preventDefault(); go(4); });
+    $('#held-go').addEventListener('click', () => go(3));
     const step3 = $('#s3');
     step3.addEventListener('click', (e) => verifyOpen(e, step3, pkg.value.trim()));
     step3.addEventListener('change', async (e) => {
@@ -2353,10 +2377,10 @@
       if (heldPkg !== p) return false;
       try { await api.markPageOk(id); return true; } catch (err) { console.warn('테스트 페이지 확인을 적지 못했어요', err); return false; }
     };
-    // 요청을 올린 뒤 알림: 갚을 품앗이 → 테스트 페이지 확인 → 오늘부터
-    const postedSay = (pageOk) => tr(gated ? '요청을 올려 뒀어요 · 갚을 앱을 설치하면 시작돼요'
-      : !pageOk ? '요청을 올려 뒀어요 · 테스트 페이지를 확인하면 시작돼요'
-      : !phoneOk() ? '요청을 올려 뒀어요 · 폰 앱에 로그인하면 시작돼요' : '요청을 올렸어요 · 오늘부터 모집해요');
+    // 요청을 올린 뒤 알림: 갚을 품앗이 → 테스트 페이지 확인 → 오늘부터. '오늘'에 가서 6초 보인다(시작 전이면 그 할 일이 맨 위에 펼쳐져 있다)
+    const postedSay = (pageOk) => tr(gated ? '등록했어요 · 모집은 갚을 앱을 설치하면 시작돼요'
+      : !pageOk ? '등록했어요 · 모집은 테스트 페이지를 확인하면 시작돼요'
+      : !phoneOk() ? '등록했어요 · 모집은 폰 앱에 로그인하면 시작돼요' : '등록했어요 · 오늘부터 모집해요');
     let busy = false;
     async function save() {
       if (!(ok1Now() && saved.checked)) {
@@ -2366,8 +2390,7 @@
       // 처음 앱을 등록하는 회원은 품앗이 규칙을 한 번 보고 등록한다(2026-12-12)
       if (!editId && !rules.seen && !(await openRules({ go: tr('규칙을 확인했어요 · 등록하기') }))) return;
       if (!live) {
-        toast(postedSay(heldPkg === pkg.value.trim() || okPkg === pkg.value.trim()));
-        setTimeout(() => { location.href = 'my-apps'; }, 900);
+        toastNext(postedSay(heldPkg === pkg.value.trim() || okPkg === pkg.value.trim()), 'my-apps');
         return;
       }
       if (busy) return;
@@ -2397,8 +2420,7 @@
             setTimeout(() => { location.href = `recruit?app=${encodeURIComponent(made.id)}`; }, 1400);
             return;
           }
-          toast(postedSay(pageOk));
-          setTimeout(() => { location.href = 'my-apps'; }, 900);
+          toastNext(postedSay(pageOk), 'my-apps');
         }
       } catch (err) {
         toast(saveError(err, editId ? '저장' : '등록', '이미 등록된 패키지명이에요'));
@@ -6445,6 +6467,8 @@
       launched: initLaunched,
       'email-off': initEmailOff,
     })[page]?.();
+    const nextToast = sessionStorage.getItem(NEXT_TOAST);
+    if (nextToast) { sessionStorage.removeItem(NEXT_TOAST); toast(nextToast, 6000); }
     // 이미 품앗이 중인데 규칙을 아직 안 본 회원에게 한 번(읽는 쪽 · 운영 현황 · 기록 인쇄에서는 안 띄운다)
     badgesReady.then(() => { if (rules.now && RULE_PAGES.has(page)) openRules(); });
     if (page === 'start' && new URLSearchParams(location.search).get('login') === 'fail') {
