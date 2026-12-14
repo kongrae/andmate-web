@@ -4737,9 +4737,10 @@
     else if (demo === 'group') { J.mine = mine({}); group = false; }
     else if (demo === 'tester') J.mine = mine({});
     else if (demo === 'install') J.mine = mine({ became_tester_at: ago(0) });
-    else if (demo === 'days') J.mine = mine({ state: 'keeping', days: 5, became_tester_at: ago(5), installed_at: ago(5) });
+    // 맞품앗이로 설치해 둔 앱(그만두면 다시 갚을 차례, R4). 주소에 &qe=lose 같은 값이면 그 경우로
+    else if (demo === 'days') { J.mine = mine({ state: 'keeping', days: 5, became_tester_at: ago(5), installed_at: ago(5) }); J.quit_effect = new URLSearchParams(location.search).get('qe') || 'owe_again'; }
     // 앱 주인이 내게 갚을 차례를 2일 넘긴 앱(2026-12-12): 그만둬도 기록이 안 남는다
-    else if (demo === 'freequit') { J.mine = mine({ state: 'keeping', days: 6, became_tester_at: ago(6), installed_at: ago(6) }); J.free_quit = true; A.late = 1; }
+    else if (demo === 'freequit') { J.mine = mine({ state: 'keeping', days: 6, became_tester_at: ago(6), installed_at: ago(6) }); J.free_quit = true; J.quit_effect = 'lose'; A.late = 1; }
     // 이어서 갚기(2026-12-10): 방금 설치를 확인했고 다음 갚을 차례가 남은 때(next) · 밀린 때(nextlate)
     else if (demo === 'next' || demo === 'nextlate') {
       J.mine = mine({ state: 'keeping', days: 0, is_repay: true, became_tester_at: ago(0), installed_at: ago(0) });
@@ -5061,18 +5062,30 @@
       if (!M || $('.dim-bg')) return;
       const days = Math.min(M.days || 0, 14);
       const more = M.installed_at ? tr('<b class="mono">{n}</b>일만 더 두면 끝나요.', { n: 14 - days }) : '';
+      // 그만두면 품앗이가 어떻게 되는지는 서버가 실제 셈으로 알려 준다(app_join_info quit_effect, 2026-12-14 글 점검 R4).
+      // 전에는 참여할 때 적은 is_repay만 보고 '받을 차례도 없어져요'라고 했는데, 맞품앗이면 내가 다시 갚을 차례가 됐다
+      const QE = {
+        owe_again: '{owner}님에게 <b>다시 갚을 차례</b>가 돼요. 그만둔 때부터 2일 안에 {owner}님 다른 앱을 설치해요.',
+        owe_again_later: '{owner}님에게 <b>다시 갚을 차례</b>가 돼요. {owner}님 다음 앱에서 갚아요.',
+        owe_still: '{owner}님에게 갚을 차례는 그대로 남아요.',
+        lose: '{owner}님에게 받을 차례도 없어져요.',
+        less: '{owner}님에게 받을 차례가 하나 줄어요.',
+      };
+      const qe = 'quit_effect' in J ? J.quit_effect : (M.is_repay ? 'owe_still' : 'lose');
+      const swap = QE[qe] ? tr(QE[qe], { owner: own(A.owner) }) : '';
       const lines = J.free_quit
         // 앱 주인이 2일 넘게 안 갚은 앱(2026-12-12, 12-13 5일 → 2일): 기록 없이 그만둔다
         ? [
           tr('{owner}님이 2일 넘게 안 갚아서 그만둬도 약속 기록에 <b>안 남아요</b>.', { owner: own(A.owner) }),
-          tr(M.is_repay ? '{owner}님에게 갚을 차례는 그대로 남아요.' : '{owner}님에게 받을 차례도 없어져요.', { owner: own(A.owner) }),
+          swap,
           more,
         ].filter(Boolean)
+        // '앱을 지워도 그만둔 걸로 세요'는 뺐다: 앱만 지우면 그만둔 게 아니라 다시 설치 알림이 간다(R1, 도움말 faq-5와 같게)
         : [
           tr('14일 전에 그만두면 해 준 테스트로 세지 않아요. 약속 기록에 <b>중간에 그만둔 테스트</b>로 남아요.'),
-          tr(M.is_repay ? '{owner}님에게 갚을 차례는 그대로 남아요.' : '{owner}님에게 받을 차례도 없어져요.', { owner: own(A.owner) }),
-          tr('앱을 지워도 그만둔 걸로 세요.') + (more ? ' ' + more : ''),
-        ];
+          swap,
+          more,
+        ].filter(Boolean);
       const bg = document.createElement('div');
       bg.className = 'dim-bg';
       bg.innerHTML = '<section class="panel dialog" role="dialog" aria-modal="true" aria-labelledby="quit-title">'
