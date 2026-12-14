@@ -925,7 +925,8 @@
       + `${b.joined ? `<span class="chip joined">${tr('참여 중')}</span>` : b.testers === 0 ? `<span class="chip care">${tr('첫 테스터')}</span>` : ''}</div></div></div>`
       + ownerStats({ gave: b.gave, back_n: b.back_n, back_of: b.back_of, late: b.late_n, kept: b.kept, quit: b.quit }, mine ? null : b.owner)
       // 앱 소개 첫 줄(2026-12-05 스몰뎁 비교: 카드만 보고 무슨 앱인지 알게). 없는 앱도 한 줄 높이는 비워 둔다
-      + `<p class="card-intro" translate="no">${esc(String(b.intro || '').split('\n')[0])}</p>`
+      // 2026-12-14 점검 7번: 두 줄까지(.ac .card-intro), 첫 문단이 짧아도 두 줄을 채우게 문단을 이어 붙인다
+      + `<p class="card-intro" translate="no">${esc(String(b.intro || '').trim().replace(/\s*\n+\s*/g, ' '))}</p>`
       + `<div class="ac-seat">${seatBar(b.seats, b.testers, { lime })}</div>`
       + '<div style="margin-top:10px;display:flex;justify-content:space-between;align-items:baseline">'
       + `<span class="mono" style="font-size:14px"><span style="color:${color}">${b.testers}</span><span class="dim">/${b.seats}</span></span>`
@@ -4262,6 +4263,8 @@
     if (owe.length) {
       $('#owe-rows').innerHTML = owe.map(oweRow).join('');
       $('#owe-panel').hidden = false;
+      // 맨 위로(2026-12-14 점검 6번: '참여하는 법' 아래라 기한 넘김이 있어도 첫 화면 아래쪽이었다)
+      $('#phone').before($('#owe-panel'));
     }
     // 보기 고르기(2026-12-14 사용자 '웹 모집 중인 앱도 같은 보기 고르기', 폰 BrowseView와 같은 셈): '참여할 앱'은 내 앱 · 참여한 앱을 뺀 ① 카드와
     // 참여할 수 있는 업데이트 테스트(내가 아직 참여 안 했고 갚을 차례이거나 자리가 남음)만. '전체'는 다.
@@ -4343,7 +4346,8 @@
     $('#n-all').textContent = nAll;
     $('#phone-qr').innerHTML = qrIn(tr('안드메이트 폰 앱'), groupLine('{group} 가입 뒤 받아요'), tr('폰 카메라로 비춰요'));
     // 그룹에 가입했다고 적은 사람: 01 그룹 가입은 끝(✓), 지금 할 것은 02(예시 모드는 ?demo=joined)
-    if (live ? !!(me && me.group_joined_at) : new URLSearchParams(location.search).get('demo') === 'joined') {
+    const groupDone = live ? !!(me && me.group_joined_at) : demo === 'joined';
+    if (groupDone) {
       const s1 = $('#how-1');
       const s2 = $('#how-2');
       s1.className = 'jstop done';
@@ -4356,6 +4360,33 @@
       const go = $('#phone-go');
       go.removeAttribute('data-action');
       go.firstChild.textContent = tr('오늘 할 일 보기');
+    }
+    // 2026-12-14 모집 중인 앱 점검 5번: 폰 앱에 로그인한 사람에게는 QR을 숨기고, 그룹 가입까지 끝낸 사람에게는 '참여하는 법'을 한 줄로 접는다
+    // (매번 맨 위 큰 판이라 첫 화면에 카드 윗부분만 보였다). '펼치기'를 누르면 이 브라우저에 기억해 다음에도 펼친 채
+    if (signedIn() && phoneOk()) {
+      const box = $('#phone');
+      $('#phone-qr').hidden = true;
+      box.classList.add('ps-noqr');
+      if (groupDone) {
+        const tg = document.createElement('button');
+        tg.type = 'button';
+        tg.className = 'tlink ps-toggle';
+        const set = (open) => {
+          box.classList.toggle('ps-min', !open);
+          box.classList.toggle('now', open); // 접었을 때는 할 차례 판(라임 줄)이 아니다: 맨 위 갚을 차례와 헷갈리지 않게
+          tg.textContent = tr(open ? '접기' : '펼치기');
+          tg.setAttribute('aria-expanded', String(open));
+        };
+        tg.addEventListener('click', () => {
+          const open = box.classList.contains('ps-min');
+          try { localStorage.setItem('am_how_open', open ? '1' : '0'); } catch (err) { /* 기억 못 해도 그대로 */ }
+          set(open);
+        });
+        box.append(tg);
+        let open = false;
+        try { open = localStorage.getItem('am_how_open') === '1'; } catch (err) { /* 기본은 접음 */ }
+        set(open);
+      }
     }
     draw();
   }

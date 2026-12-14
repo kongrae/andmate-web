@@ -899,6 +899,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '아직 참여한 테스터가 없어요. 아래 ‘밖에서 테스터 모으기’로 알려 보세요.': 'No testers yet. Spread the word with “Find testers outside AndMate” below.',
   '모집을 시작하면 참여한 테스터가 여기에 보여요.': 'Testers show up here once recruiting starts.',
   '접기': 'Show less',
+  '펼치기': 'Show more',
   '나머지 {n}명 보기': 'See {n} more',
   '아직 남긴 의견이 없어요. 테스터가 폰 앱에서 남기면 여기에 보여요.': 'No feedback yet. It shows up here when testers leave it in the phone app.',
   '먼저 해 줌': 'Tested first',
