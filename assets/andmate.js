@@ -882,7 +882,9 @@
   // 수가 작으면 %만으로는 1/1 = 100%처럼 부풀어 보여서 옆에 n/of를 작게 같이 둔다. 아직 셀 약속이 없으면 '—'
   // 앱 주인 숫자 두 칸(2026-12-13 사용자 '약속 지킴과 설치해 준 앱이 비슷하고 애매' → 시안 비교 'A로 만들어'):
   // 갚기 약속 = 갚을 때가 된 사람 가운데 2일 안에 돌려준 사람 n/m명(+ 넘긴 일이 있으면 주황 '약속 어김 k', 전 세 칸의 첫째 · 셋째를 합침),
-  // 14일 유지 = 남의 앱을 테스트해 14일 채운 수 · 중간에 그만둔 수(그만둠이 있으면 주황). 둘 다 0이면 지금 설치 중인 수(gave), 그것도 없으면 '아직 없어요'.
+  // 설치해 준 앱 = 남의 앱을 설치해 둔 수(gave, 14일 채운 것도 셈) · 옆에 있을 때만 '14일 채움 k' · 주황 '그만둠 q', 셋 다 0이면 '아직 없어요'.
+  // 늘 같은 모양이다(2026-12-14 사용자 '14일 유지 밑에 n 설치 중인 사람 · n 채움, 그만둠 n인 사람 · 차이가 뭐야 헷갈리게' → '추천대로 바꿔'):
+  // 전에는 이름이 '14일 유지'이고 채움 · 그만둠이 하나라도 있으면 '0 채움 · 그만둠 1'로 바뀌어 설치 29개 해 둔 주인이 설치 3개인 주인보다 나빠 보였다.
   // 수가 작을 때 %가 부풀려 보여서 %는 뺐다. 신호 막대도 뺐다. 카드와 앱 상세가 같은 두 칸이다
   function ownerStats(o, name) {
     if (o.gave == null) return '';
@@ -897,13 +899,15 @@
       ? `<b class="mono">${n}</b><span class="ost-of"><span class="mono">/${of}</span> ${tr('명')}</span>${late ? sm(tr('· 약속 어김 <b class="mono">{n}</b>', { n: late }), true) : ''}`
       : none;
     const kept = o.kept || 0, quit = o.quit || 0;
-    const keep = kept + quit
-      ? `<b class="mono">${kept}</b>${sm(tr('채움'))}${sm(tr('· 그만둠 <b class="mono">{n}</b>', { n: quit }), quit > 0)}`
-      : o.gave ? `<b class="mono">${o.gave}</b>${sm(tr('설치 중'))}` : none;
-    const keepTip = kept + quit
-      ? tr('남의 앱을 테스트해 14일 채운 수 {k} · 14일 전에 그만둔 수 {q}', { k: kept, q: quit })
-      : tr('아직 14일을 채운 테스트가 없어요 · 지금 설치해 둔 남의 앱 {n}개', { n: o.gave });
-    return `<div class="ost">${cell(tr('갚기 약속'), pay, payTip, of ? '' : ' ost-none')}${cell(tr('14일 유지'), keep, keepTip, kept + quit || o.gave ? '' : ' ost-none')}</div>`;
+    const gave = Math.max(o.gave || 0, kept); // 14일 채운 뒤 지운 앱은 gave에서 빠질 수 있어서 채움보다 작지 않게
+    const any = gave + quit > 0;
+    const keep = any
+      ? `<b class="mono">${gave}</b>${kept ? sm(tr('· 14일 채움 <b class="mono">{n}</b>', { n: kept })) : ''}${quit ? sm(tr('· 그만둠 <b class="mono">{n}</b>', { n: quit }), true) : ''}`
+      : none;
+    const keepTip = any
+      ? tr('남의 앱을 설치해 준 수 {g} · 그중 14일 채움 {k} · 14일 전에 그만둔 수 {q}', { g: gave, k: kept, q: quit })
+      : tr('아직 남의 앱을 설치해 준 적이 없어요');
+    return `<div class="ost">${cell(tr('갚기 약속'), pay, payTip, of ? '' : ' ost-none')}${cell(tr('설치해 준 앱'), keep, keepTip, any ? '' : ' ost-none')}</div>`;
   }
   function appCard(b, k) {
     const left = b.seats - b.testers;
