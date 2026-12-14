@@ -1283,7 +1283,7 @@
     const go = (href, label) => `<a href="${href}" class="btn2 sm">${tr(label)}<span aria-hidden="true"> →</span></a>`;
     // 밖의 화면: 주소 줄 · 앱 이름 · 누를 단추(pin). grow면 남은 높이를 채운다
     // 테스터 되기 · 설치 · 업데이트는 실제 캡처(2026-12-13), 안드메이트 쪽('참여하기' · '남기기')만 그린 그림
-    const win = (url, name, btn, pin, grow) => (SHOT_OF[btn] ? shotWin(SHOT_OF[btn], pin, SHOT_OF[btn] === 'test' ? url : '', `td-win${grow ? ' td-grow' : ''}`)
+    const win = (url, name, btn, pin, grow) => (SHOT_OF[btn] ? shotWin(SHOT_OF[btn], pin, SHOT_OF[btn] === 'test' ? url : '', `td-win${grow ? ' td-grow' : ''}`, 0, '', { name, icon: it.x && it.x.icon_path })
       : `<div class="pc pc-win td-win${grow ? ' td-grow' : ''}" aria-hidden="true"><div class="pc-url mono" translate="no">${esc(url)}</div>`
       + `<div class="pc-page"><div class="pc-tname" translate="no">${esc(name)}</div><div class="as-sk"><i style="width:78%"></i><i style="width:56%"></i></div>`
       + `<div class="pc-row" style="margin-top:20px"><span class="pc-btn fill hl">${tr(btn)}</span>${pinOf(pin)}</div></div></div>`);
@@ -1425,7 +1425,7 @@
           ...base, where: tr('테스트 페이지'),
           // 갚을 품앗이가 남았으면 확인해도 바로 시작하지 않는다(서버 _start_waiting, 2026-12-07 전수 점검)
           body: `<ol class="rg-ol">${items.join('')}</ol>${notShown()}<p class="hint" style="margin-top:14px">${tr(gated ? '확인해도 갚을 앱을 설치한 뒤 시작돼요' : '확인하면 바로 모집이 시작돼요')}</p>`,
-          pic: !group ? picGroup(1) : picHead(tr('내 테스트 페이지에서는 여기예요'), extA(playTest(a.pkg), '테스트 페이지 열기', 'lime', 'page')) + picTestPage(a.name, a.pkg, pinOpen, pinCheck),
+          pic: !group ? picGroup(1) : picHead(tr('내 테스트 페이지에서는 여기예요'), extA(playTest(a.pkg), '테스트 페이지 열기', 'lime', 'page')) + picTestPage(a.name, a.pkg, pinOpen, pinCheck, a.icon_path),
         };
       }
       case 'registered':
@@ -1437,7 +1437,7 @@
             + li(3, t(tr('모집 시작'), tr('테스터에게 할 말은 선택')))
             + '</ol>' + next('모집 시작하러 가기'),
           pic: picHead(tr('내 테스트 페이지에서는 여기예요'), extA(playTest(a.pkg), '테스트 페이지 열기', 'lime', 'page'))
-            + picTestPage(a.name, a.pkg, 0, a.page_ok ? 0 : 1)
+            + picTestPage(a.name, a.pkg, 0, a.page_ok ? 0 : 1, a.icon_path)
             + `<div class="rg-pic-h as-pic-sub"><span class="label">${tr('테스터에게 이렇게 보여요')}</span></div>${card(2)}`,
         };
       case 'ready': // 3주를 기다린 가장 큰 소식이라 접힌 줄에서도 라임 딱지로(2026-12-04 점검 11번, 순서는 그대로)
@@ -2082,6 +2082,8 @@
       $('#ico-pick').classList.toggle('set', !!img);
       $('#ico-del').hidden = !img;
       $('#pv-ico').innerHTML = img ? `<span class="tile" style="width:52px;height:52px;border-radius:12px">${img}</span>` : pvDef;
+      const shotIco = $('#pc-turl') && $('#pc-turl').parentElement.querySelector('.sa-ico'); // 03 테스트 페이지 그림 속 아이콘(2026-12-14)
+      if (shotIco) shotIco.innerHTML = img || esc(Array.from(name.value.trim() || tr('내 앱'))[0]);
     };
     $('#ico-pick').addEventListener('click', () => $('#ico-file').click());
     $('#ico-file').addEventListener('change', async (e) => {
@@ -2119,7 +2121,8 @@
     $('#pc-cshot').outerHTML = shotImg('testers', [1, 2, 3]); // 실제 캡처(2026-12-13)
     $('#pc-gurl').textContent = GROUP_PAGE.replace(/^https:\/\//, '');
     $('#pc-gshot').outerHTML = shotImg('group', 1); // 실제 캡처(2026-12-13)
-    $('#pc-tshot').outerHTML = shotImg('test', 2);
+    $('#pc-tshot').outerHTML = shotImg('test', 2, { name: name.value.trim() || tr('내 앱') });
+    drawIcon(); // 그림 속 아이콘도 고른 아이콘으로
     $('#copy-group').addEventListener('click', () => copyText(D.groupEmail));
     // 04 먼저 갚을 품앗이: 있으면 그 사람 앱을 설치한 뒤 모집이 시작된다(2026-12-10, 전에는 14일 뒤).
     // joined면 참여는 했고 설치만 남았다. 맨 앞은 아직 참여하지 않은 것
@@ -2153,6 +2156,10 @@
       $('#pkg-hint').style.color = p && !pkgOk ? 'var(--lime)' : '';
       $('#pv-name').textContent = n || tr('앱 이름');
       $('#pc-turl').textContent = `play.google.com/apps/testing/${pkgOk ? p : 'kr.sample.app'}`;
+      const shotNm = $('#pc-turl').parentElement.querySelector('.sa-nm'); // 03 테스트 페이지 그림 속 앱 이름(2026-12-14)
+      if (shotNm) shotNm.textContent = n || tr('내 앱');
+      const shotIc = shotNm && shotNm.closest('.pc-shot-in').querySelector('.sa-ico');
+      if (shotIc && !shotIc.querySelector('img')) shotIc.textContent = Array.from(n || tr('내 앱'))[0];
       const say = intro.value.trim();
       $('#intro-count').textContent = `${intro.value.length}/300`;
       $('#pv-intro').textContent = say;
@@ -2894,25 +2901,47 @@
     result: { ko: ['pc-retest-ko', 695, 460, [1.9, 27.2, 91.2, 38]], en: ['pc-retest-en', 695, 500, [1.9, 28, 91.2, 35.4]] },
     prod: { ko: ['pc-prod-ko', 695, 185, [73.4, 3.2, 20, 24.9]], en: ['pc-prod-en', 695, 252, [49.6, 22.6, 27.1, 17.9]] },
   };
-  const shotImg = (kind, pin) => {
+  // 캡처 속 앱 자리(2026-12-14 사용자 '샘플 앱으로 포토 디톡스를 해 놓으면 사용자가 더 헷갈리지 않을까' → '네, 바꿔'):
+  // 운영자 앱(OMI · 포토 디톡스 · AndMate)으로 찍어서 할 일과 그림의 앱이 달랐다. 캡처에서 앱 아이콘 · 이름 · 개발자 줄을 흰색으로 지우고
+  // 그 자리에 지금 그 할 일의 앱(아이콘 · 이름)을 얹는다. ico · name: [왼 · 위 · 너비 · 높이 %], name 뒤는 [글자 cqw, 줄 수, 'c' 가운데, 줄 높이]
+  const UP_APP = { ico: [4.21, 18.94, 18.42, 24.78], name: [28.68, 20.35, 68.68, 23.89, 5.79, 2, '', 1.5] };
+  const SHOT_APP = {
+    'tester-mini': { ico: [42.63, 2.93, 14.74, 27.32], name: [5.26, 36.59, 89.47, 16.1, 6.05, 1, 'c', 1.3] },
+    'tester-after-badge': { name: [3.95, 4.02, 92.1, 50.57, 6.84, 2, 'c', 1.18] },
+    'ps-install-ko': { ico: [4.21, 26.43, 12.37, 28.23] },
+    'ps-install-en': { ico: [4.21, 26.4, 12.37, 29.19] },
+    'ps-update-ko': UP_APP,
+    'ps-update-en': UP_APP,
+  };
+  const pct = ([l, t, w, h]) => `left:${l}%;top:${t}%;width:${w}%;height:${h}%`;
+  const shotApp = (f, app) => {
+    const s = SHOT_APP[f];
+    if (!s) return '';
+    const name = (app && String(app.name || '').trim()) || '';
+    const ico = s.ico ? `<span class="sa-ico" translate="no" style="${pct(s.ico)};font-size:${(s.ico[2] * 0.45).toFixed(2)}cqw">${name ? tileOf(name, app.icon) : ''}</span>` : '';
+    const n = s.name;
+    return ico + (n ? `<span class="sa-name${n[6] === 'c' ? ' c' : ''}" style="${pct(n)};font-size:${n[4]}cqw;line-height:${n[7] || 1.3}"><span class="sa-nm" translate="no" style="-webkit-line-clamp:${n[5]}">${name ? esc(name) : `<i class="sa-sk"></i>`}</span></span>` : '');
+  };
+  // pin: 고리마다 번호(0이면 번호 없이 고리만), null이면 고리도 없다. app: { name, icon } 캡처 속 앱 자리에 얹을 앱
+  const shotImg = (kind, pin, app) => {
     const s = SHOT[kind];
     const [f, w, h, r] = s[window.AM_LANG === 'en' ? 'en' : 'ko'] || s.en;
     const pins = [].concat(pin);
     const wide = f.startsWith('pc-'); // 플레이 콘솔 캡처: 판 폭 그대로, 번호는 고리 오른쪽 가운데
-    return `<div class="pc-shot"><div class="pc-shot-in${wide ? ' pc-wide' : ''}"><img src="assets/shots/${f}.png" width="${w}" height="${h}" alt="" loading="lazy">`
-      + (Array.isArray(r[0]) ? r : [r]).map(([l, t, rw, rh, at], i) => {
+    return `<div class="pc-shot"><div class="pc-shot-in${wide ? ' pc-wide' : ''}"><img src="assets/shots/${f}.png" width="${w}" height="${h}" alt="" loading="lazy">${shotApp(f, app)}`
+      + (pin === null ? [] : Array.isArray(r[0]) ? r : [r]).map(([l, t, rw, rh, at], i) => {
         const side = wide && at !== 'c';
         return `<i class="pc-shot-ring" style="left:${l}%;top:${t}%;width:${rw}%;height:${rh}%"></i>`
           + (pins[i] ? `<span class="pc-shot-pin at${side ? ' pc-side' : ''}" style="left:${l + rw}%;top:${side ? +(t + rh / 2).toFixed(1) : t}%">${pinOf(pins[i])}</span>` : '');
       }).join('') + '</div></div>';
   };
   const SHOT_OF = { '테스터 되기': 'test', '설치': 'install', '업데이트': 'update' };
-  const realCap = (app) => `<p class="pc-cap">${tr('실제 화면이에요')}${app ? ` · ${tr('앱 이름만 달라요')}` : ''}</p>`;
+  const realCap = () => `<p class="pc-cap">${tr('실제 화면이에요')}</p>`; // 앱 자리는 지금 앱으로 바꿔 넣어서 '앱 이름만 달라요'는 뺐다(2026-12-14)
   // 창 하나: 위 줄은 브라우저 주소(bar) 또는 폰 플레이 스토어 앱(bar 없음), barPin은 그 줄에 다는 번호
-  const shotWin = (kind, pin, bar, cls, barPin, cap) => `<div class="pc pc-win pc-real${cls ? ` ${cls}` : ''}" aria-hidden="true">`
+  const shotWin = (kind, pin, bar, cls, barPin, cap, app) => `<div class="pc pc-win pc-real${cls ? ` ${cls}` : ''}" aria-hidden="true">`
     + (bar ? `<div class="pc-url mono" translate="no"${barPin ? ' style="gap:10px"' : ''}><span${barPin ? ' class="hl"' : ''}>${esc(bar)}</span>${pinOf(barPin)}</div>`
       : `<div class="pc-url pc-uapp"><span${barPin ? ' class="hl"' : ''}>${tr('폰 · 플레이 스토어 앱')}</span>${pinOf(barPin)}</div>`)
-    + shotImg(kind, pin) + (cap === 'app' || cap === 'plain' ? realCap(cap === 'app') : cap ? `<p class="pc-cap">${tr('실제 화면이에요')} · ${tr(cap)}</p>` : '') + '</div>';
+    + shotImg(kind, pin, app) + (cap === 'app' || cap === 'plain' ? realCap() : cap ? `<p class="pc-cap">${tr('실제 화면이에요')} · ${tr(cap)}</p>` : '') + '</div>';
   // 그룹 페이지('그룹 참여'에 pin, 주소 줄에 pinOpen)
   const picGroup = (pin, pinOpen) => picHead(tr('그룹 페이지에서는 여기예요'), extA(GROUP_PAGE, '그룹 페이지 열기', 'lime', 'group'))
     + `<div class="pc pc-win as-win pc-real" aria-hidden="true"><div class="pc-url mono" style="gap:10px"><span class="${pinOpen ? 'hl' : ''}" translate="no">${esc(GROUP_PAGE.replace(/^https:\/\//, ''))}</span>${pinOf(pinOpen)}</div>`
@@ -2920,10 +2949,10 @@
   // 내 테스트 페이지(주소 줄에 pinOpen, '테스터 되기'에 pinCheck)
   // 구글 테스트 페이지 그림은 실제 화면 캡처다(2026-12-12 사용자 '실제 문구 사진을 보여 주면서 · 실제 캡처 같은 걸': 그린 그림의 '테스터 되기'와
   // 실제 단추 'Become a tester'가 달라 다른 것처럼 보였다). 운영자 앱의 테스트 페이지를 폰 폭으로 찍어 이메일 줄만 잘랐다(assets/shots/).
-  // 주소 줄은 그 앱 것 그대로, 단추 자리에 라임 점선과 번호. name은 이제 안 쓴다(부르는 곳은 그대로)
-  const shotNote = () => `<p class="pc-cap">${tr('실제 화면이에요 · 앱 이름만 달라요')} · ${tr('계정 언어에 따라 한국어로 보여요')}</p>`;
-  const picTestPage = (name, pkg, pinOpen, pinCheck) => `<div class="pc pc-win as-win" aria-hidden="true"><div class="pc-url mono" style="gap:10px"><span class="${pinOpen ? 'hl' : ''}" translate="no" style="overflow:hidden;text-overflow:ellipsis">play.google.com/apps/testing/${esc(pkg)}</span>${pinOf(pinOpen)}</div>`
-    + `<div class="pc-shot"><div class="pc-shot-in"><img src="assets/shots/tester-before.png" width="380" height="408" alt="" loading="lazy">${pinCheck ? `<i class="pc-shot-ring"></i><span class="pc-shot-pin">${pinOf(pinCheck)}</span>` : ''}</div></div>${shotNote()}</div>`;
+  // 주소 줄은 그 앱 것 그대로, 단추 자리에 라임 점선과 번호. 2026-12-14부터 안내 문단을 뺀 캡처(tester-mini)에 그 앱 아이콘 · 이름을 얹는다
+  const shotNote = () => `<p class="pc-cap">${tr('실제 화면이에요')} · ${tr('계정 언어에 따라 한국어로 보여요')}</p>`;
+  const picTestPage = (name, pkg, pinOpen, pinCheck, icon) => `<div class="pc pc-win as-win pc-real" aria-hidden="true"><div class="pc-url mono" style="gap:10px"><span class="${pinOpen ? 'hl' : ''}" translate="no" style="overflow:hidden;text-overflow:ellipsis">play.google.com/apps/testing/${esc(pkg)}</span>${pinOf(pinOpen)}</div>`
+    + shotImg('test', pinCheck || null, { name, icon }) + shotNote() + '</div>';
   // 08 · 09 · 10 콘솔 그림은 실제 캡처다(2026-12-13 사용자 '실제와 다르면 더 혼동 · 실제 화면을 캡처해서'). 주소 줄은 콘솔 주소
   const CONSOLE_BAR = 'play.google.com/console';
   // 08 출시 신청: 대시보드 '프로덕션 신청' 단추(1). 신청서 쪽은 14일을 채운 앱이 있어야 열려서 아직 못 찍었다
@@ -3167,7 +3196,7 @@
           + `<div class="rg-pic-h as-pic-sub"><span class="label">${tr('테스터에게 이렇게 보여요')}</span></div>${pvCard(pinSeats)}`;
       } else {
         pic = picHead(tr('내 테스트 페이지에서는 여기예요'), extA(playTest(pkg), '테스트 페이지 열기', 'lime', 'page'))
-          + picTestPage(app.name, pkg, pinOpen, pinCheck)
+          + picTestPage(app.name, pkg, pinOpen, pinCheck, app.icon_path)
           + `<div class="rg-pic-h as-pic-sub"><span class="label">${tr('테스터에게 이렇게 보여요')}</span></div>${pvCard(pinSeats)}`;
       }
       return [body, pic];
@@ -4332,7 +4361,7 @@
       : '');
     const d3 = (n) => `<div class="d14 ut-d" aria-hidden="true">${'<i class="f"></i>'.repeat(Math.min(n, 3))}${'<i></i>'.repeat(3 - Math.min(n, 3))}</div>`;
     // 밖의 화면: 주소 줄 · 앱 이름 · 누를 단추(pin)
-    const win = (url, name, btn, pin) => shotWin(SHOT_OF[btn], pin, '', 'td-win'); // '업데이트'만 부른다(실제 캡처, 2026-12-13)
+    const win = (url, name, btn, pin) => shotWin(SHOT_OF[btn], pin, '', 'td-win', 0, '', { name, icon: U.icon_path }); // '업데이트'만 부른다(실제 캡처, 2026-12-13)
     const qrFoot = (sub) => `<div class="td-sp"></div><div class="td-qr">${qrBox(tr('안드메이트 폰 앱'), tr(sub), tr('폰 카메라로 비춰 받아요'))}</div>`;
     function picHtml(cur) {
       const M = U.me;
@@ -4346,7 +4375,7 @@
         const p0 = group ? 0 : 1;
         return (group ? '' : picGroup(1))
           + picHead(tr('테스트 페이지에서는 여기예요'), extA(playTest(pkg), '테스트 페이지 열기', 'lime'))
-          + picTestPage(U.app, pkg, 0, p0 + 1)
+          + picTestPage(U.app, pkg, 0, p0 + 1, U.icon_path)
           + win(`play.google.com/store/apps/details?id=${pkg}`, U.app, '업데이트', p0 + 2)
           + qrFoot('새 버전을 받았는지 확인해요');
       }
@@ -4750,9 +4779,10 @@
         + `<p class="hint" style="margin-top:8px">${tr('테스트 페이지에서 눌렀으면 다음은 설치예요')}</p>`
         // 실제 테스트 페이지 캡처 둘: 누를 단추 → 누른 뒤 바뀐 모습(2026-12-12 사용자 '실제 캡처 같은 걸')
         + '<div class="ba-shots" aria-hidden="true">'
-        + `<figure><img src="assets/shots/tester-before-btn.png" width="380" height="133" alt=""><figcaption><span class="mono">1</span>${tr('이 파란 단추를 누르면')}</figcaption></figure>`
-        + `<figure><img src="assets/shots/tester-after-badge.png" width="380" height="174" alt=""><figcaption><span class="mono">2</span>${tr('이렇게 바뀌어요')}</figcaption></figure>`
-        + `</div><p class="hint ba-note">${tr('실제 화면이에요 · 앱 이름만 달라요')} · ${tr('계정 언어에 따라 한국어로 보여요')}</p>`
+        // 2026-12-14: 캡처 속 앱 자리에 이 앱(아이콘 · 이름)을 얹는다(전에는 운영자 앱 OMI · AndMate 이름이 보였다)
+        + `<figure><div class="pc-shot-in"><img src="assets/shots/tester-mini.png" width="380" height="205" alt="">${shotApp('tester-mini', { name: A && A.app, icon: A && A.icon_path })}</div><figcaption><span class="mono">1</span>${tr('이 파란 단추를 누르면')}</figcaption></figure>`
+        + `<figure><div class="pc-shot-in"><img src="assets/shots/tester-after-badge.png" width="380" height="174" alt="">${shotApp('tester-after-badge', { name: A && A.app })}</div><figcaption><span class="mono">2</span>${tr('이렇게 바뀌어요')}</figcaption></figure>`
+        + `</div><p class="hint ba-note">${tr('실제 화면이에요')} · ${tr('계정 언어에 따라 한국어로 보여요')}</p>`
         + '<div class="ba-act">'
         + `<button type="button" class="btn" data-ba="yes">${tr('네, 눌렀어요')}<span aria-hidden="true">✓</span></button>`
         + `<a href="${playTest(pkg)}" target="_blank" rel="noopener" class="btn2" data-ba="again">${tr('아직이요 · 다시 열기')}<span aria-hidden="true"> ↗</span></a>`
@@ -5049,7 +5079,7 @@
       if (cur === 1) { // 참여하면 열 밖의 화면 셋(단계 번호)
         // 실제 화면 캡처(2026-12-13, 전에는 앱 이름과 가짜 단추를 그린 그림)
         const mini = (n, where, kind, url) => `<div class="ot-mini${n === 2 && groupOk() ? ' ok' : ''}"><div class="ot-mini-h">${stepMk(n === 2 && groupOk() ? 'done' : 'ahead')}<b>${tr(STEP[n])}</b><span>${tr(where)}</span></div>`
-          + shotWin(kind, 0, url, 'jpic') + '</div>';
+          + shotWin(kind, 0, url, 'jpic', 0, '', { name: A.app, icon: A.icon_path }) + '</div>';
         return picHead(tr('참여하면 이 화면들을 열어요'))
           + mini(2, groupOk() ? '가입함' : '처음 한 번', 'group', GROUP_PAGE.replace(/^https:\/\//, ''))
           + mini(3, '앱마다', 'test', `play.google.com/apps/testing/${pk}`)
@@ -5058,10 +5088,10 @@
           + qrFoot(0);
       }
       if (cur === 2) return picGroup(2, 1);
-      if (cur === 3) return picHead(tr('테스트 페이지에서는 여기예요'), extA(playTest(pkg), '테스트 페이지 열기', 'tlink')) + picTestPage(A.app, pkg, 1, 2);
+      if (cur === 3) return picHead(tr('테스트 페이지에서는 여기예요'), extA(playTest(pkg), '테스트 페이지 열기', 'tlink')) + picTestPage(A.app, pkg, 1, 2, A.icon_path);
       if (cur === 4) {
         return picHead(tr('플레이 스토어에서는 여기예요'), extA(playStore(pkg), '플레이 스토어 열기', 'tlink'))
-          + shotWin('install', 2, '', 'as-win', 1, 'app')
+          + shotWin('install', 2, '', 'as-win', 1, 'app', { name: A.app, icon: A.icon_path })
           + qrFoot(3, true);
       }
       // 05 · 06: 14일 칸(1) · 앱 주인 출시 신청서의 받은 의견(2) · 이 앱은 지금(3)

@@ -726,6 +726,14 @@ h1, h2, p { margin: 0; }
 .pc-shot-in img { display: block; width: 100%; height: auto; }
 .pc-shot-ring { position: absolute; left: 4.4%; top: 81.6%; width: 43%; height: 12.8%; border: 2px dashed #9BC21C; pointer-events: none; }
 .pc-shot-pin { position: absolute; left: 51%; top: 84.4%; }
+/* 캡처 속 앱 자리(2026-12-14 사용자 '샘플 앱으로 포토 디톡스를 해 놓으면 더 헷갈리지 않을까' → '네, 바꿔'): 지운 자리에 지금 앱 아이콘 · 이름. 글자는 캡처 폭 기준(cqw) */
+.pc-shot-in { container-type: inline-size; }
+.sa-ico { position: absolute; display: flex; align-items: center; justify-content: center; border-radius: 22%; overflow: hidden; background: #16191D; color: #F2F3F5; font-weight: 700; line-height: 1; }
+.pc-shot-in .sa-ico img { width: 100%; height: 100%; object-fit: cover; background: none; }
+.sa-name { position: absolute; display: flex; align-items: flex-start; color: #1F1F1F; font-family: Roboto, Pretendard, sans-serif; font-weight: 400; letter-spacing: 0; }
+.sa-name.c { align-items: center; justify-content: center; text-align: center; }
+.sa-nm { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; word-break: keep-all; overflow-wrap: anywhere; }
+.sa-sk { display: block; width: 6em; max-width: 100%; height: .6em; margin: .4em auto; border-radius: 4px; background: #E3E5E8; }
 /* 다른 밖의 화면도 실제 캡처(2026-12-13 '네, 바꿔'): 단추 자리는 SHOT 표의 %로, 번호는 점선 오른쪽 위 모서리에.
    폰 플레이 스토어 앱 캡처는 주소가 없어 위 줄에 '폰 · 플레이 스토어 앱'(글이라 고정폭 아님) */
 .pc-shot-pin.at { transform: translate(-50%, -50%); }
