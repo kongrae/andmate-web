@@ -939,17 +939,14 @@
     }[p.closed && (p.phase === 'full' || p.phase === 'paused') ? 'closed' : p.phase];
     // 14일 테스트: 12명이 설치를 마친 날이 1일째(서버 day는 지난 날 수 0~13, 2026-12-13 사용자 '0/14는 무슨 뜻이냐'), 아래 신청 가능일
     const day = p.phase === 'counting' ? Math.max(1, Math.min(14, (p.day || 0) + 1)) : 0;
-    const mine = p.mine || isMine(p.request_id);
-    // 여유 모집(2026-12-14 사용자 '네, 수정안으로'): 12명이 설치했어도 모집 인원까지 받는다. 누르면 앱 상세에서 참여.
-    // 오른쪽 칸은 좁은 폭에서 넘쳐서 '○○님 앱' 뒤에 잇는다(참여 중과 같은 자리)
-    const extra = p.extra && !p.joined ? ` · ${tr('여유 모집 {n}자리', { n: Math.max(0, p.seats - p.testers) })}` : '';
     const right = p.phase === 'counting'
       ? `<b>${tr('14일 테스트 · {n}일째', { n: `<span class="mono">${day}</span>` })}</b><span class="bw-d14" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<i${i < day ? ' class="f"' : ''}></i>`).join('')}</span>`
         + (p.ready_on ? `<span>${tr('{d} 신청 가능', { d: `<span class="mono">${mdDot(new Date(p.ready_on))}</span>` })}</span>` : '')
       : `<b>${st ? st[0] : ''}</b>${st && st[1] ? `<span>${st[1]}</span>` : ''}`;
+    const mine = p.mine || isMine(p.request_id);
     const who = mine ? trc('내 앱', 'one') : tr('{owner}님 앱', { owner: own(p.owner) });
     return `<a href="${appHref(p.request_id)}" class="bw-row"><span class="tile" translate="no">${tileOf(p.app, p.icon_path)}</span>`
-      + `<span class="g"><b translate="no">${esc(p.app)}</b><span>${who}${p.joined && !mine ? ` · ✓ ${tr('참여 중')}` : extra}</span></span>`
+      + `<span class="g"><b translate="no">${esc(p.app)}</b><span>${who}${p.joined && !mine ? ` · ✓ ${tr('참여 중')}` : ''}</span></span>`
       + `<span class="r">${right}</span></a>`;
   }
   function launchTile(l) {
@@ -1838,7 +1835,7 @@
         : apps.map((a, i) => {
         const sk = a.status === 'recruiting' && rowStop(a) === 7 ? 'counting' : a.status;
         const s0 = STATUS[sk] || STATUS.registered;
-        // 여유 모집(2026-12-14): 12명이 모여도 모집 인원까지 받는다. 모집 중인 앱 목록에서는 '12명 모였어요'에 보인다
+        // 여유 모집(2026-12-14): 12명이 모여도 모집 인원까지 받는다(목록에서도 다른 앱과 똑같이 보인다)
         const s = sk === 'counting' && a.joined < a.seats && !closedOf(H).has(a.id)
           ? { ...s0, next: tr('여유 모집 {n}/{m}', { n: a.joined, m: a.seats }) } : s0;
         const q = a.id ? `?app=${encodeURIComponent(a.id)}` : '';
@@ -3279,9 +3276,9 @@
         + `<div class="v mono">${r.ready_on ? mdDot(new Date(r.ready_on)) : '—'}</div>${from}</div>${meter(retest ? '추가 14일 채운 사람' : '14일 채운 사람', n)}</div>`
         + '<ol class="rg-ol">'
         + li(1, t(tr('기다리기'), tr(retest ? '검토일부터 14일 다시 세요' : '폰 앱이 설치를 확인하고 날을 세요')))
-        // 여유 모집(2026-12-14): 12명이 모여도 모집 인원까지 받는다. 모집 중인 앱 목록에서는 '12명 모였어요'에 보인다
+        // 여유 모집(2026-12-14): 12명이 모여도 모집 인원까지 받는다(목록에서도 다른 앱과 똑같이 보인다)
         + li(2, t(tr('12명 아래로 줄지 않게'), closed ? tr('빠지는 사람이 있으면 모집을 다시 열어요')
-          : r.testers < r.seats ? tr('여유 모집 {n}/{m} · 목록에선 12명 모였어요에 보여요', { n: `<span class="mono">${r.testers}</span>`, m: `<span class="mono">${r.seats}</span>` })
+          : r.testers < r.seats ? tr('여유 모집 {n}/{m}', { n: `<span class="mono">${r.testers}</span>`, m: `<span class="mono">${r.seats}</span>` })
           : tr('빠지는 사람이 있으면 더 모아요')) + (r.testers < r.seats && !closed ? addr() : ''))
         + '</ol>'
         + `<p class="hint" style="margin-top:14px">${tr('14일을 채우면 08 출시 신청이 열려요')}</p>`

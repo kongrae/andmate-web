@@ -164,8 +164,7 @@ window.ANDMATE = {
   publicProgress: [
     { request_id: 'p1', app: '하루 한 줄', owner: '봄', icon_path: null, seats: 20, testers: 16, phase: 'review', applied_at: new Date(Date.now() - 86400000).toISOString(), joined: false, mine: false },
     { request_id: 'p2', app: '주차 메모', owner: '제이', icon_path: null, seats: 15, testers: 14, phase: 'ready', joined: false, mine: false },
-    // 여유 모집(2026-12-14): 12명이 설치했어도 모집 인원까지 받는다(extra)
-    { request_id: 'p3', app: '산책 기록', owner: '윤', icon_path: null, seats: 20, testers: 14, phase: 'counting', day: 9, ready_on: new Date(Date.now() + 4.4 * 86400000).toISOString(), joined: false, mine: false, extra: true },
+    { request_id: 'p3', app: '산책 기록', owner: '윤', icon_path: null, seats: 12, testers: 12, phase: 'counting', day: 9, ready_on: new Date(Date.now() + 4.4 * 86400000).toISOString(), joined: false, mine: false },
     { request_id: 'p4', app: '습관 체크', owner: '린', icon_path: null, seats: 12, testers: 12, phase: 'counting', day: 0, ready_on: new Date(Date.now() + 13.6 * 86400000).toISOString(), joined: true, mine: false },
     // 지금은 모집 안 해요(2026-12-13 묶음 넷): 모집 멈춤 · 자리 다 참 · 모집 끝(closed)
     { request_id: 'p5', app: '소리 일기', owner: '단비', icon_path: null, seats: 20, testers: 11, phase: 'paused', joined: false, mine: false },

@@ -1305,9 +1305,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '모집 멈춤 · 자리 다 참 · 모집 끝 · 참여한 사람은 14일 그대로': 'Paused · Full · Closed · joined testers keep their 14 days',
   '14일 테스트 · {n}일째': '14-day test · day {n}',
   // 여유 모집(2026-12-14): 12명이 설치했어도 모집 인원까지 받는다
-  '여유 모집 {n}자리': '{n} spare {n|spot|spots} open',
   '여유 모집 {n}/{m}': 'Spare spots {n}/{m}',
-  '여유 모집 {n}/{m} · 목록에선 12명 모였어요에 보여요': 'Spare spots {n}/{m} · Listed under 12 testers in',
   '안드메이트 테스터 {n}명': '{n} AndMate testers',
   '스토어': 'Store',
   '테스터 {n}': '{n} testers',
