@@ -62,6 +62,7 @@
 <tr><td>When you turn on notifications</td><td>Your phone's push token</td></tr>
 <tr><td>When you sign in to the phone app (from December 21, 2026)</td><td>Your phone's country (from the SIM), maker and model name, Android version, and CPU type</td></tr>
 <tr><td>When you open the web or the phone app (from December 22, 2026)</td><td>Your device's time zone (for example, Asia/Seoul)</td></tr>
+<tr><td>When you sign up on the web (from December 22, 2026)</td><td>Where you first came from (the channel name in the link, or else the domain of the site you came from; for example, reddit)</td></tr>
 <tr><td>When you contact us</td><td>What you were stuck on, your message, screenshot (only if you attach one), email address for the reply (the signed-in account)</td></tr>
 <tr><td>When you view the web (collected automatically)</td><td>Pages visited and time spent, how you arrived, device and browser type, approximate region (country and city), Google Analytics cookie identifier. Names and email addresses are not sent.</td></tr>
 </tbody></table>
@@ -70,6 +71,7 @@
 <li>The phone mark is the Android device ID (ANDROID_ID, a value used only by the AndMate app) turned into a value that cannot be reversed. We use it only so that several accounts on one phone are not counted as separate testers of the same app, and so that installs from phones known to be emulators are not accepted. We do not send the device name, phone number, or hardware ID (IMEI).</li>
 <li>Your phone's country, model name, Android version, and CPU type are used only to show the requester of an app, when you press "Can't install", what may be blocking it (country limits, supported devices and Android versions). The country is not your location but the two-letter country on your SIM. We do not send the device name you gave your phone.</li>
 <li>The time zone is used only to send the morning email in your morning, to hold phone notifications during the night (10 p.m. to 8 a.m.) for members in a time zone outside Korea and send them in the morning, and to write times in notifications in your time zone.</li>
+<li>Where you first came from is used only so the operator can see, as totals per promotion channel, whether people who signed up started using the service (joined someone else's app within 48 hours of signing up). Before you sign up it stays only in your browser's storage for 30 days, and it is written to your account once, on the day you sign up. Other members cannot see it.</li>
 <li>We do not collect phone numbers, location, contacts, or profile photos.</li>
 </ul>
 
@@ -84,7 +86,7 @@
 <h2>4. Processing and retention periods</h2>
 <table>
 <tbody><tr><th>Item</th><th>Period</th></tr>
-<tr><td>Account information (Google account identifier, name, email, when you last opened the service)</td><td>Until the account is deleted</td></tr>
+<tr><td>Account information (Google account identifier, name, email, when you last opened the service, where you came from when signing up)</td><td>Until the account is deleted</td></tr>
 <tr><td>Apps, test requests, participation records, one-line feedback, notification records</td><td>Until the account is deleted. Even if an app is deleted, its name and participation records are kept to protect other testers' 14-day records and test swaps, and are hidden from other people. In that case, the message and application answers are deleted.</td></tr>
 <tr><td>Push token and phone information (country, model name, Android version, CPU type)</td><td>Until you sign out, delete your account, or the token becomes invalid. Phone information left with "Can't install" is kept with that participation record.</td></tr>
 <tr><td>Marks for phones found to be emulators</td><td>Kept so that installs from that phone are not accepted again. They are stored apart from account information; when you delete your account, the participation records linked to it (including the phone mark) are deleted with it.</td></tr>
@@ -171,6 +173,7 @@
 <p>Changes: Announced on December 11, 2026 (applies from December 18): we record when you last opened the web or the phone app, and show the requester's last active day (today, yesterday or a number of days ago) on the recruiting apps list and app pages.</p>
 <p>Changes: Announced on December 14, 2026 (applies from December 21): when you sign in to the phone app, we record your phone's country (from the SIM), model name, Android version, and CPU type, and when a tester presses "Can't install", we show these to the requester of that app together with the reason.</p>
 <p>Changes: Announced on December 15, 2026 (applies from December 22): when you open the web or the phone app, we record your device's time zone, and send the morning email and phone notifications at times that fit it.</p>
+<p>Changes: Announced on December 15, 2026 (applies from December 22): when you sign up on the web, we record where you first came from (the channel name in the link, or else the domain of the site you came from), and the operator uses it to see the share of people from each promotion channel who start using the service.</p>
 <p>Correction: On December 13, 2026, we corrected this page to say that a phone mark is sent with the install check. The phone app has sent this value since December 9, but this page wrongly said "We do not send … any device ID." From the same day, installs on an emulator (virtual phone) are not counted as testers, and marks for phones found to be emulators are kept.</p>
 
 <nav><a href="en">AndMate</a><a href="terms.en">Terms of service</a><a href="delete-account.en">Account deletion</a></nav>

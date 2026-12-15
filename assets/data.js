@@ -252,7 +252,7 @@ window.ANDMATE = {
           users: 42, bots: 82, bot_signups: 30, signups: 9, signup_days: [0, 1, 2, 1, 1, 1, 3],
           joins: 31, joins_installed: 23, install_days: [2, 3, 4, 3, 5, 4, 2],
           fill_days: 4.5, fill_n: 6, owes: 5, owes_late: 1, empty: 63, to12: 29, phone: 29,
-          first48: { n: 8, joined: 5, abroad_n: 3, abroad_joined: 1 },
+          first48: { n: 8, joined: 5, abroad_n: 3, abroad_joined: 1, by: [{ src: 'reddit', n: 3, joined: 2, abroad_n: 2 }, { src: 'direct', n: 2, joined: 1, abroad_n: 0 }, { src: null, n: 2, joined: 1, abroad_n: 1 }, { src: 'geeknews', n: 1, joined: 1, abroad_n: 0 }] },
         },
       },
       rows: [

@@ -692,6 +692,36 @@
   const regionText = (r) => (r === 'kr' ? tr('한국만') : r === 'world' ? tr('전 세계') : '');
   // 기기 시간대(IANA). 모르면 ''
   const deviceTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (err) { return ''; } };
+  // 들어온 곳(2026-12-15 해외 확장 '재는 법': 채널마다 48시간 안 첫 참여를 본다). 링크의 utm_source · ref(프로덕트 헌트 같은 곳),
+  // 없으면 들어오기 전 사이트의 도메인, 둘 다 없으면 direct. 가입 전까지 이 브라우저에만 두고(am_src, 30일, 새 채널이면 바꿈),
+  // 가입한 날 로그인하면 서버 set_came_from(12월 22일부터, 가입 하루 안 · 폰 앱 로그인 전 · 한 번만)에 알린다. 처리방침 2 · 15
+  const SRC_KEY = 'am_src';
+  const SRC_START = Date.parse('2026-12-22T00:00:00+09:00');
+  const cleanSrc = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 40);
+  const readSrc = () => { try { return JSON.parse(localStorage.getItem(SRC_KEY) || 'null'); } catch (err) { return null; } };
+  function noteCameFrom() {
+    try {
+      const old = readSrc();
+      if (old && old.done) return;
+      const q = new URLSearchParams(location.search);
+      let s = cleanSrc(q.get('utm_source') || q.get('ref'));
+      if (!s && document.referrer) {
+        const h = new URL(document.referrer).hostname.replace(/^(www|m)\./, '');
+        // 내 사이트 · 구글 로그인 · 로그인 서버 · 맥 안 주소는 들어온 곳이 아니다
+        if (h && !/(^|\.)(andmate\.app|supabase\.co|localhost)$/.test(h) && !/^(accounts\.google\.|127\.0\.0\.1$)/.test(h)) s = cleanSrc(h);
+      }
+      const fresh = old && Date.now() - old.at < 30 * 86400000;
+      if (s ? !(fresh && old.s === s) : !fresh) localStorage.setItem(SRC_KEY, JSON.stringify({ s: s || 'direct', at: Date.now() }));
+    } catch (err) { /* 못 적어도 그대로 */ }
+  }
+  function sendCameFrom() {
+    const o = readSrc();
+    if (!o || o.done || !o.s || Date.now() < SRC_START) return;
+    const done = () => { try { localStorage.setItem(SRC_KEY, JSON.stringify({ ...o, done: 1 })); } catch (err) { /* 그대로 */ } };
+    // 가입하고 하루가 지난 계정은 서버가 안 적으니 묻지 않고 끝낸다
+    if (user && user.created_at && Date.now() - Date.parse(user.created_at) > 86400000) { done(); return; }
+    sb.rpc('set_came_from', { p_src: o.s }).then(({ error }) => { if (!error) done(); }, () => {});
+  }
   // 해외에 있는 사람(2026-12-15 해외 확장): 화면이 한국어가 아니고 기기 시간대도 한국이 아니면. '한국만' 앱을 깔 수 없는 사람으로 본다. 예시 ?abroad=1
   const abroad = () => (new URLSearchParams(location.search).get('abroad') === '1') || (window.AM_LANG !== 'ko' && !!deviceTz() && deviceTz() !== 'Asia/Seoul');
 
@@ -6228,9 +6258,16 @@
     const first48 = (f) => {
       if (!f) return '';
       const part = (label, k, n, sub) => `<div><div class="od-wl">${label}</div><div class="od-wn"><span class="mono">${n ? Math.round((k / n) * 100) : '—'}</span><small>${n ? '%' : ''}</small></div><div class="od-ws">${sub}</div></div>`;
-      return `<div class="od-wc od-w2" title="가입하고 48시간이 다 지난 최근 7일 가입자(가입 2~9일 전) 가운데 48시간 안에 남의 앱에 참여한 사람 · 뒤에 그만뒀거나 참여 취소한 것도 셈 · 해외는 기기 시간대가 한국이 아닌 사람(시간대를 모르면 영어 화면)">`
+      // 들어온 곳별(서버 first48.by, 12월 22일 가입부터): 링크의 utm_source · ref, 없으면 들어오기 전 사이트, 둘 다 없으면 '바로'. 모름 = 폰 앱으로 먼저 가입했거나 22일 전
+      const by = Array.isArray(f.by) ? f.by : null;
+      const srcName = (s) => (s == null ? '모름' : s === 'direct' ? '바로(링크 없이)' : esc(s));
+      const bySrc = !by ? '' : `<div><div class="od-wl">들어온 곳별 · 48시간 안 참여</div>${by.some((b) => b.src != null)
+        ? `<ul class="od-src">${by.map((b) => `<li${b.src == null ? ' class="dim"' : ''}><span>${srcName(b.src)}${b.abroad_n ? ` <small>해외 ${b.abroad_n}</small>` : ''}</span><span class="mono">${b.joined}/${b.n}</span></li>`).join('')}</ul>`
+        : '<div class="od-ws">12월 22일 가입부터 셈 · 홍보 링크에 ?utm_source=채널</div>'}</div>`;
+      return `<div class="od-wc od-w2" title="가입하고 48시간이 다 지난 최근 7일 가입자(가입 2~9일 전) 가운데 48시간 안에 남의 앱에 참여한 사람 · 뒤에 그만뒀거나 참여 취소한 것도 셈 · 해외는 기기 시간대가 한국이 아닌 사람(시간대를 모르면 영어 화면) · 들어온 곳은 웹으로 가입할 때 링크의 utm_source · ref, 없으면 들어오기 전 사이트(12월 22일 가입부터, 모름은 폰 앱으로 먼저 가입했거나 그 전)">`
         + part('가입 48시간 안 첫 참여', f.joined, f.n, `${f.n}명 중 ${f.joined}명 · 2~9일 전 가입`)
         + part('그 가운데 해외', f.abroad_joined, f.abroad_n, `${f.abroad_n}명 중 ${f.abroad_joined}명`)
+        + bySrc
         + '</div>';
     };
     // ---- 규모(2026-12-12 사용자 '회원수, 모집 중인 앱 수 등 시각화'): 서버 dash.scale, 최근 30일 날마다 그날 밤 자정 기준 수 ----
@@ -6628,6 +6665,7 @@
   }
   async function boot() {
     cleanAddress();
+    noteCameFrom();
     if (live) {
       const params = new URLSearchParams(location.search);
       if (params.has('error')) { location.replace('./?login=fail'); return; }
@@ -6665,6 +6703,7 @@
         if (me && tz && me.tz !== tz && !tzTried && Date.now() >= TZ_START) {
           sb.rpc('set_tz', { p_tz: tz }).then(({ data, error }) => { if (!error && data) me.tz = tz; }, () => {});
         }
+        sendCameFrom();
       }
     }
     drawTop();
