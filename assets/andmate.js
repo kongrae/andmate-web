@@ -1022,6 +1022,8 @@
   // 바탕은 그대로 두고 숫자와 칸만: 처음 보일 때 한 번 칸이 왼쪽부터 차고 숫자가 0부터 올라간다. 다시 그릴 때(정렬 · 보기 바꾸기)는 안 한다.
   // 움직임 줄이기를 켠 사람은 모두 건너뛴다. 숫자는 화면 읽기 프로그램이 처음부터 진짜 값을 읽게 aria-label로 둔다
   const FX_OFF = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cntNum = (n, cls = 'mono') => (Number.isInteger(Number(n)) && Number(n) > 0 && String(n).trim() !== ''
+    ? `<span class="${cls} cnt" data-n="${Number(n)}">${n}</span>` : `<span class="${cls}">${n}</span>`);
   function countUp(el, ms = 600, delay = 0) {
     const n = Number(el.dataset.n);
     if (FX_OFF || !(n > 0)) return;
@@ -1182,8 +1184,9 @@
     await mineLoad;
     if (pulse && pulse.owners < 2) {
       // 지금 테스트 중(5명 이상일 때만) + 그룹 한 번이면 열리는 폰 앱 줄. 폰 앱도 비공개 테스트라 그룹에 가입해야 받는다
+      setTimeout(() => $('#recruiting').querySelectorAll('.cnt').forEach((c) => countUp(c, 900, 300)));
       $('#recruiting').innerHTML = (pulse.testing >= 5
-        ? `<div class="rrow pulse-row"><span class="mono pulse-n">${pulse.testing}</span><span>${tr('지금 14일을 채우는 중인 사람')}</span></div>` : '')
+        ? `<div class="rrow pulse-row">${cntNum(pulse.testing, 'mono pulse-n')}<span>${tr('지금 14일을 채우는 중인 사람')}</span></div>` : '')
         + `<div class="rrow pulse-app"><span><b>${tr('안드메이트 폰 앱')}</b><span class="muted">${tr('설치 확인·14일은 폰에서')}</span></span><span class="chip lime opened">${tr('열림')}</span></div>`;
       return;
     }
@@ -1194,10 +1197,11 @@
       return `<a href="${appHref(a.request_id)}" class="rrow"><span title="${esc(a.name)}"><b translate="no">${esc(a.name)}</b><span class="muted">${isMine(a.request_id) ? trc('내 앱', 'one') : tr('{owner}님 앱', { owner: own(a.owner) })}</span></span>`
         + `<span class="bar" aria-hidden="true"><i class="wipe" style="width:${(Math.min(a.testers, a.seats) / a.seats * 100).toFixed(1)}%;background:${color};animation-delay:${(0.6 + i * 0.1).toFixed(2)}s"></i>`
         + `<b class="tick" style="left:${(12 / a.seats * 100).toFixed(1)}%"></b></span>`
-        + `<span class="mono num">${a.testers}/${a.seats}</span><span class="seats" style="color:${color}">${left > 0 ? tr('{n}자리 남음', { n: left }) : tr('다 찼어요')}</span>`
+        + `<span class="mono num"><span class="cnt" data-n="${a.testers}" data-d="${600 + i * 100}">${a.testers}</span>/${a.seats}</span><span class="seats" style="color:${color}">${left > 0 ? tr('{n}자리 남음', { n: left }) : tr('다 찼어요')}</span>`
         + `<span class="chip lime opened">${tr('열림')}</span></a>`; // 그룹 한 번 가입이면 이 앱 테스트 페이지가 열린다
     }).join('')
       : '<div class="rrow"><span class="muted" style="grid-column:1/-1">지금 테스터를 모으는 앱이 없어요</span></div>';
+    $('#recruiting').querySelectorAll('.cnt').forEach((c) => countUp(c, 900, Number(c.dataset.d) || 300)); // 막대가 차는 동안 숫자도
   }
 
   // ---------- 내 앱 ----------
@@ -2713,7 +2717,7 @@
       fill.hidden = testers === null;
       if (testers !== null) {
         const left = n - testers;
-        fill.innerHTML = `<span>${tr('<span class="mono">{n}</span>명 참여 중', { n: testers })}</span><b>${left > 0 ? tr('{n}자리 남음', { n: left }) : tr('다 찼어요 · 모집 중인 앱에서 빠져요')}</b>`;
+        fill.innerHTML = `<span>${tr('<span class="mono">{n}</span>명 참여 중', { n: `<span class="cnt" data-n="${testers}">${testers}</span>` })}</span><b>${left > 0 ? tr('{n}자리 남음', { n: left }) : tr('다 찼어요 · 모집 중인 앱에서 빠져요')}</b>`;
       }
       $('#sum-count').textContent = n;
       $('#sum-testers-row').hidden = testers === null;
@@ -2721,6 +2725,7 @@
       $('#sum-note').textContent = tr(note.value.trim() ? '있음' : '없음');
       $('#sum-ask').textContent = tr($('#ask').value.trim() ? '있음' : '기본 질문');
     });
+    fxReveal([$('#gauge'), $('#fill')].filter(Boolean)); // 처음 한 번: 자리 막대가 차고 참여 수가 올라감
     let busy = false;
     $('#post').addEventListener('click', async (e) => {
       e.preventDefault();
@@ -3009,7 +3014,7 @@
       }
       const ui = EN ? 'en' : 'ko';
       $('#stats').innerHTML = A.stats.map((x) => `<div><div class="label">${esc(x.label[ui])}</div>`
-        + `<div class="statv"><span class="mono">${x.num}</span><span class="muted">${esc(x.unit[ui])}</span></div></div>`).join('');
+        + `<div class="statv">${cntNum(x.num)}<span class="muted">${esc(x.unit[ui])}</span></div></div>`).join('');
       document.querySelectorAll('#lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.alang === lang)));
       $('#apply-app').textContent = A.app;
       $('#crumb-app').textContent = A.app;
@@ -3094,6 +3099,7 @@
       markThen(b, () => api.undoApplied(rec.request_id), tr('신청을 취소했어요 · 다시 모집 중이에요'));
     });
     update();
+    if ($('#stats')) fxReveal([$('#stats')]); // 처음 한 번: 숫자가 올라감
   }
 
   // ---------- 밖의 화면 그림(출시 비서 · 오늘이 같이 쓴다) ----------
@@ -4343,6 +4349,14 @@
   async function initRecord() {
     const demo = live ? null : new URLSearchParams(location.search).get('demo');
     let R = null;
+    // 읽는 동안 빈칸 대신 회색 자리(2026-12-15 사용자 '나머지 화면도'): 숫자 다섯 · 막대 · 테스터 줄
+    if (live || new URLSearchParams(location.search).get('demo') === 'loading') {
+      $('#app-tile').classList.add('sk-tile');
+      $('#tl-stats').innerHTML = '<div class="sk-tiles sk-five" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>';
+      $('#tl-chart').innerHTML = '<div class="sk-chart" aria-hidden="true"></div>';
+      $('#tl-rows').innerHTML = '<div class="sk-rows" aria-hidden="true"><i></i><i></i><i></i></div>';
+      if (!live) return;
+    }
     if (live) {
       const id = appParam();
       if (!id) { location.replace('my-apps'); return; }
@@ -4352,6 +4366,7 @@
         return;
       }
       if (!R) { location.replace('my-apps'); return; }
+      $('#app-tile').classList.remove('sk-tile');
     } else R = sampleRecord(demo);
     const app = R.app;
     const r = R.request;
@@ -4388,7 +4403,7 @@
     const cnt = (s) => ts.filter((t) => stOf(t) === s).length;
     const stats = [[trc('설치', 'rec'), ts.length], [tr('14일 채움'), cnt('done')], [tr('유지 중'), cnt('keeping')], [tr('그만둠'), cnt('quit')],
       [tr('에뮬레이터'), ts.filter((t) => t.emulator).length]];
-    $('#tl-stats').innerHTML = stats.map(([k, n]) => `<div class="tl-stat"><div class="label">${esc(k)}</div><span class="mono${n ? '' : ' dim'}">${n}</span></div>`).join('');
+    $('#tl-stats').innerHTML = stats.map(([k, n]) => `<div class="tl-stat"><div class="label">${esc(k)}</div>${cntNum(n, `mono${n ? '' : ' dim'}`)}</div>`).join('');
 
     // 날마다 유지 수
     const over = days.filter((d) => d.n >= 12).length;
@@ -4405,7 +4420,7 @@
       const pct = (n) => `${((Math.min(n, top) / top) * 100).toFixed(2)}%`;
       chart.innerHTML = `<div class="tl-plot" id="tl-plot" tabindex="0" role="group" aria-label="${esc(tr('날마다 유지 수 · 화살표 키로 날짜를 옮겨요'))}">`
         + `<div class="tl-y" aria-hidden="true"><span class="mono" style="bottom:0">0</span><span class="mono th12" style="bottom:${pct(12)}">12</span><span class="mono" style="bottom:100%">${top}</span></div>`
-        + `<div class="tl-area"><div class="tl-top" aria-hidden="true"></div><div class="tl-cols" aria-hidden="true">${days.map((d, i) => `<div class="tl-col${d.n >= 12 ? ' ok' : ''}" style="--h:${pct(d.n)}">${i === last ? `<span class="v mono">${d.n}</span>` : ''}<i></i></div>`).join('')}</div>`
+        + `<div class="tl-area"><div class="tl-top" aria-hidden="true"></div><div class="tl-cols" aria-hidden="true" style="--s:${Math.min(16, 640 / days.length).toFixed(1)}ms">${days.map((d, i) => `<div class="tl-col${d.n >= 12 ? ' ok' : ''}" style="--h:${pct(d.n)};--i:${i}">${i === last ? `<span class="v mono">${d.n}</span>` : ''}<i></i></div>`).join('')}</div>`
         + `<div class="tl-line" style="bottom:${pct(12)}" aria-hidden="true"></div></div>`
         + '<div class="tl-x" id="tl-x" aria-hidden="true"></div><div class="tl-tip" id="tl-tip" role="status" hidden></div></div>'
         + `<details class="tl-tbl"><summary>${tr('표로 보기')}</summary><table class="tl-dt"><thead><tr><th>${tr('날짜')}</th><th>${tr('유지')}</th>${emuAny ? `<th>${tr('에뮬레이터')}</th>` : ''}</tr></thead><tbody>`
@@ -4516,6 +4531,7 @@
     };
     $('#tl-copy').addEventListener('click', () => copyText(textOf()));
     $('#tl-print').addEventListener('click', () => window.print());
+    fxReveal([$('#tl-sum')]); // 처음 한 번: 숫자가 올라가고 날마다 막대가 아래에서 자람
   }
 
   // ---------- 둘러보기 (로그인 전에도) ----------
@@ -4830,7 +4846,7 @@
     const utReply = (M) => (M.comment && M.reply
       ? `<div class="rp"><div class="rp-h"><b>${tr('{owner}님 답장', { owner: own(U.owner) })}</b>${M.replied_at ? ` · ${md(new Date(M.replied_at))}` : ''}</div><p translate="no">${esc(M.reply)}</p></div>`
       : '');
-    const d3 = (n) => `<div class="d14 ut-d" aria-hidden="true">${'<i class="f"></i>'.repeat(Math.min(n, 3))}${'<i></i>'.repeat(3 - Math.min(n, 3))}</div>`;
+    const d3 = (n) => `<div class="d14 ut-d" aria-hidden="true">${Array.from({ length: Math.min(n, 3) }, (_, i) => `<i class="f" style="--i:${i}"></i>`).join('')}${'<i></i>'.repeat(3 - Math.min(n, 3))}</div>`;
     // 밖의 화면: 주소 줄 · 앱 이름 · 누를 단추(pin)
     const win = (url, name, btn, pin) => shotWin(SHOT_OF[btn], pin, '', 'td-win', 0, '', { name, icon: U.icon_path }); // '업데이트'만 부른다(실제 캡처, 2026-12-13)
     const qrFoot = (sub) => `<div class="td-sp"></div><div class="td-qr">${qrBox(tr('안드메이트 폰 앱'), tr(sub), tr('폰 카메라로 비춰 받아요'))}</div>`;
@@ -4872,7 +4888,7 @@
       $('#ut-route').innerHTML = Array.from({ length: 4 }, (_, i) => {
         const n = i + 1;
         const d = n < cur || (n === cur && done);
-        return `<div class="${d ? 'd' : n === cur ? 'cur' : ''}"><i class="${d ? 'on' : n === cur ? 'half' : ''}"></i><span>${d ? '✓ ' : ''}${tr(STEP_SHORT[n])}</span></div>`;
+        return `<div class="${d ? 'd' : n === cur ? 'cur' : ''}"><i class="${d ? 'on' : n === cur ? 'half' : ''}" style="--i:${i}"></i><span>${d ? '✓ ' : ''}${tr(STEP_SHORT[n])}</span></div>`;
       }).join('');
       const sum = (n, isDone) => {
         if (isDone && n === 1) return tr('참여함');
@@ -4935,7 +4951,7 @@
         + (U.note ? `<div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line-soft)"><div class="label">${tr('봐 줬으면 하는 것')}</div><p class="say" translate="no">“${esc(U.note)}”</p></div>` : '')
         + '</section>';
       $('#status').innerHTML = `<div class="label">${tr('업데이트 테스트')}</div>`
-        + `<div class="dstat"><span class="mono">${U.joined}<span>/${U.seats}</span></span><b>${tr(chip === '모집 중' ? tr('{n}자리 남음', { n: left() }) : chip)}</b></div>`
+        + `<div class="dstat"><span class="mono"><b class="cnt" data-n="${U.joined}">${U.joined}</b><span>/${U.seats}</span></span><b>${tr(chip === '모집 중' ? tr('{n}자리 남음', { n: left() }) : chip)}</b></div>`
         + `<div class="sg big" aria-hidden="true" style="margin-top:14px;grid-template-columns:repeat(${U.seats},minmax(0,1fr))">${Array.from({ length: U.seats }, (_, i) => `<i${i < U.joined ? ' class="f"' : ''}></i>`).join('')}</div>`
         + '<div class="kvs">'
         + `<div class="kv"><span class="label">${tr('테스트 버전')}</span><span class="mono" translate="no">${esc(verTag(U.version_name))}</span></div>`
@@ -5006,8 +5022,15 @@
       const b = $('main button[data-do="comment"]');
       if (b) b.disabled = !e.target.value.trim() || e.target.value.trim() === ((U.me && U.me.comment) || '');
     });
+    // 읽는 동안 빈칸 대신 회색 자리(2026-12-15 사용자 '나머지 화면도'): 앱 머리 · 소개 판. 다 읽으면 drawAll이 그 자리에 그린다
+    if (live || q.get('demo') === 'loading') {
+      $('#head').innerHTML = '<span class="tile sk-tile" aria-hidden="true"></span><div class="sk-lines" aria-hidden="true"><i></i><i class="s"></i></div>';
+      $('#main').innerHTML = '<section class="panel sk-box" aria-hidden="true"><i class="s"></i><i></i><i></i><i class="s"></i></section>';
+      if (q.get('demo') === 'loading') return;
+    }
     try { await load(); } catch (err) { console.warn('업데이트 테스트를 불러오지 못했어요', err); toast(tr('업데이트 테스트를 불러오지 못했어요')); }
     drawAll();
+    fxReveal([$('#ut-head'), $('#ut-flow'), $('#status')].filter((el) => el && !el.hidden)); // 처음 한 번: 네 칸 · 3일 칸 · 참여 수
   }
 
   // ---------- 앱 상세 (로그인 전에도) ----------
@@ -6163,7 +6186,7 @@
     const drawDash = (d, T, now) => {
       dash = d;
       const t = d.todo;
-      const num = (n, unit, cls) => `<div class="od-n mono${n > 0 ? cls : ' zero'}">${n}<small>${unit}</small></div>`;
+      const num = (n, unit, cls) => `<div class="od-n mono${n > 0 ? cls : ' zero'}"><b class="cnt" data-n="${n}">${n}</b><small>${unit}</small></div>`;
       const go = (attr, label = '보기') => `<button type="button" class="od-go" ${attr}>${label}<span aria-hidden="true"> →</span></button>`;
       const probs = [['설치 안 됨', t.cant], ['그만둠', t.quit], ['폰에서 안 보임', t.missing]].filter((x) => x[1] > 0);
       $('#ops-todo').innerHTML = `<div class="od-c${t.asks > 0 ? ' hot' : ''}"><div class="od-l">${t.asks > 0 ? '<span class="sq" aria-hidden="true"></span>' : ''}답할 문의</div>${num(t.asks, '개', ' lime')}`
@@ -6178,15 +6201,15 @@
       $('#ops-fun').innerHTML = f.map((n, i) => {
         const pct = i && f[i - 1] ? `${Math.round((n / f[i - 1]) * 100)}%` : '';
         return `<div class="od-fr${i === f.length - 1 ? ' last' : ''}" title="${OD_FUN[i]} ${n}${pct ? ` · ${OD_FUN[i - 1]}의 ${pct}` : ''}"><span>${OD_FUN[i]}</span>`
-          + `<span class="od-fb" aria-hidden="true"><i style="width:${((n / top) * 100).toFixed(1)}%"></i></span><b class="mono">${n}</b><em class="mono">${pct}</em></div>`;
+          + `<span class="od-fb" aria-hidden="true"><i style="width:${((n / top) * 100).toFixed(1)}%;--i:${i}"></i></span>${cntNum(n).replace(/^<span/, '<b').replace(/span>$/, 'b>')}<em class="mono">${pct}</em></div>`;
       }).join('')
         + `<div class="od-fn">지금 <b class="mono">${d.now.recruiting}</b> 모집 중 · <b class="mono">${d.now.counting}</b> 14일 세는 중 · <b class="mono">${d.now.ready}</b> 신청 가능 · <b class="mono">${d.now.review}</b> 심사 중</div>`;
       // 이번 주 여섯 칸: 오늘을 넣은 7일. 7일 막대는 오른쪽 끝이 오늘(라임)
       const w = d.week;
       const from = new Date(`${w.from}T00:00:00+09:00`);
       $('#ops-week-d').textContent = `${mdDot(from)} ~ ${mdDot(now)}`;
-      const spark = (v) => { const m = Math.max(1, ...v); return `<span class="od-sp" aria-hidden="true">${v.map((x, k) => `<i class="${x ? (k === v.length - 1 ? 't' : 'f') : ''}" style="height:${Math.max(3, Math.round((x / m) * 24))}px"></i>`).join('')}</span>`; };
-      const cell = (label, n, unit, sub, v, title) => `<div class="od-wc"${title ? ` title="${title}"` : ''}><div class="od-wl">${label}</div><div class="od-wn"><span class="mono">${n}</span><small>${unit}</small>${v ? spark(v) : ''}</div><div class="od-ws">${sub}</div></div>`;
+      const spark = (v) => { const m = Math.max(1, ...v); return `<span class="od-sp" aria-hidden="true">${v.map((x, k) => `<i class="${x ? (k === v.length - 1 ? 't' : 'f') : ''}" style="height:${Math.max(3, Math.round((x / m) * 24))}px;--i:${k}"></i>`).join('')}</span>`; };
+      const cell = (label, n, unit, sub, v, title) => `<div class="od-wc"${title ? ` title="${title}"` : ''}><div class="od-wl">${label}</div><div class="od-wn">${cntNum(n)}<small>${unit}</small>${v ? spark(v) : ''}</div><div class="od-ws">${sub}</div></div>`;
       const fill = w.fill_days == null ? null : Number(w.fill_days);
       // 구글 플레이 검토 계정(폰 앱 검토 때마다 가입하는 기기)은 서버가 모든 숫자에서 빼고, 뺀 수만 준다
       const bots = w.bots ? ` · 검토 계정 ${w.bots} 뺌` : '';
@@ -6240,7 +6263,7 @@
         const pts = v.map((x, i) => `${((i / (v.length - 1)) * 300).toFixed(1)},${y(x).toFixed(1)}`).join(' ');
         const last = v[v.length - 1];
         return `<div class="od-sc" data-k="${k}"><div class="od-wl" title="${tip}">${label}</div>`
-          + `<div class="od-wn"><span class="mono">${last}</span><small>${unit}</small></div>`
+          + `<div class="od-wn">${cntNum(last)}<small>${unit}</small></div>`
           + `<div class="od-sr">${scaleNote(v, unit)}</div>`
           + `<div class="od-ln" role="img" aria-label="${label} 최근 30일: ${v[0]}${unit}에서 ${last}${unit}">`
           + `<svg viewBox="0 0 300 56" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="55.5" x2="300" y2="55.5" class="od-l0"/><polyline points="${pts}"/></svg>`
@@ -6490,7 +6513,13 @@
       btn.disabled = false;
     });
 
-    const show = () => { $('#ops-wait').hidden = true; $('#ops').hidden = false; };
+    const show = () => {
+      const first = $('#ops').hidden;
+      $('#ops-wait').hidden = true;
+      $('#ops').hidden = false;
+      // 처음 한 번(1분마다 다시 읽을 때는 그대로): 숫자가 올라가고 흐름 막대 · 이번 주 막대 · 30일 선이 참
+      if (first) fxReveal(['#ops-todo', '#ops-fun', '#ops-week', '#ops-scale'].map((x) => $(x)).filter(Boolean));
+    };
     if (!live) { draw(D.ops); show(); loadActs(true); return; }
     const load = async () => {
       try {
@@ -6515,6 +6544,11 @@
   async function initLaunched() {
     const box = $('#launched');
     let list;
+    // 읽는 동안 빈칸 대신 회색 카드(2026-12-15 사용자 '나머지 화면도')
+    if (live || new URLSearchParams(location.search).get('demo') === 'loading') {
+      box.innerHTML = '<div class="panel sk" aria-hidden="true"><div style="display:flex;align-items:center;gap:12px"><span class="tile"></span><div class="ac-hg" style="flex:1"><i></i><i></i></div></div><i class="s"></i><i></i></div>'.repeat(4);
+      if (!live) return;
+    }
     try { list = live ? await api.launched() : D.launched || []; }
     catch (err) {
       console.warn('출시한 앱을 불러오지 못했어요', err);
@@ -6525,13 +6559,14 @@
       + `<div style="display:flex;align-items:center;gap:12px"><span class="tile" translate="no">${tileOf(l.app, l.icon_path)}</span><div style="min-width:0">`
       + `<b translate="no" style="display:block;font-size:17px;line-height:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(l.app)}</b>`
       + `<div class="muted" style="font-size:13px;line-height:18px">${tr('{d} 출시', { d: md(new Date(l.launched_at)) })}</div></div></div>`
-      + `<div class="gv${l.testers ? '' : ' zero'}"><span class="gv-g"><b class="mono">${l.testers}</b><span class="gv-l">${tr('안드메이트 테스터')}</span></span></div>`
+      + `<div class="gv${l.testers ? '' : ' zero'}"><span class="gv-g">${cntNum(l.testers).replace(/^<span/, '<b').replace(/span>$/, 'b>')}<span class="gv-l">${tr('안드메이트 테스터')}</span></span></div>`
       + `<p class="card-intro" translate="no">${esc(String(l.intro || '').split('\n')[0])}</p>`
       + `<span class="pick">${tr('플레이 스토어에서 보기')} <span aria-hidden="true">↗</span></span></a>`;
     const add = `<a ${signedIn() ? 'href="register"' : 'href="my-apps" data-action="signin" data-after="register"'} class="panel newapp">`
       + `<span class="tile" aria-hidden="true">+</span><b>${tr('내 앱 등록')}</b><span class="muted">${tr('출시하면 여기에 떠요')}</span><span class="pick">${tr('시작하기 →')}</span></a>`;
     box.innerHTML = (list.length ? list.map(card).join('')
       : `<p class="muted" style="grid-column:1/-1;font-size:15px;line-height:24px">${tr('아직 없어요 · 첫 출시가 여기에 떠요')}</p>`) + add;
+    fxReveal(box.querySelectorAll('a.panel.rise')); // 처음 한 번: 테스터 수가 올라감
   }
 
   // ---------- 시작 ----------
