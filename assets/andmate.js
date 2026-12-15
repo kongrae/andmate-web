@@ -1025,12 +1025,14 @@
   function countUp(el, ms = 600, delay = 0) {
     const n = Number(el.dataset.n);
     if (FX_OFF || !(n > 0)) return;
-    el.setAttribute('aria-label', String(n));
-    el.textContent = '0';
+    const pad = Number(el.dataset.pad) || 0;
+    const fmt = (v) => String(v).padStart(pad, '0');
+    el.setAttribute('aria-label', fmt(n));
+    el.textContent = fmt(0);
     const t0 = performance.now() + delay;
     const step = (t) => {
       const p = Math.min(1, Math.max(0, (t - t0) / ms));
-      el.textContent = String(Math.round(n * (1 - (1 - p) ** 3)));
+      el.textContent = fmt(Math.round(n * (1 - (1 - p) ** 3)));
       if (p < 1) requestAnimationFrame(step);
       else el.removeAttribute('aria-label');
     };
@@ -1048,6 +1050,7 @@
       el.style.setProperty('--d', `${Math.round(wait)}ms`);
       el.classList.add('fx-go');
       el.querySelectorAll('.cnt').forEach((c) => countUp(c, 650, wait + 150));
+      setTimeout(() => el.classList.remove('fx', 'fx-go'), wait + 1600); // 처음 한 번만: 다시 그릴 때(참여하기 · 체크 뒤)는 그대로
     }), { threshold: 0.2 });
     items.forEach((el) => {
       el.classList.add('fx');
@@ -3211,7 +3214,7 @@
   const REPORT_WHY = [['spam', '광고·도배'], ['bad', '불쾌한 내용'], ['fake', '남의 앱·가짜'], ['other', '그 밖에']];
   const CANT_WHY = [['not_available', '‘App not available’이 떠요'], ['not_found', '‘항목을 찾을 수 없습니다’가 떠요'], ['country', '내 나라에서는 받을 수 없대요'], ['device', '내 폰과 맞지 않는대요'], ['other', '그 밖에']];
   const CANT_SHORT = { not_available: '테스트 버전 없음', not_found: '항목을 찾을 수 없음', country: '이 나라에서 안 됨', device: '폰과 안 맞음', other: '그 밖에' };
-  const d14 = (n, lime) => `<div class="d14${lime ? ' l' : ''}" aria-hidden="true">${'<i class="f"></i>'.repeat(n)}${'<i></i>'.repeat(14 - n)}</div>`;
+  const d14 = (n, lime) => `<div class="d14${lime ? ' l' : ''}" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i class="f" style="--i:${i}"></i>`).join('')}${'<i></i>'.repeat(14 - n)}</div>`;
   // 출시 비서(2026-12-04 사용자 'C로 만들어', 캔버스 assistc): 앱 하나 = 한 쪽. 위에 출시까지 열 정거장,
   // 끝난 정거장은 ✓ 한 줄로 묶고 지금 정거장만 펼쳐 할 일 번호(1·2·3), 오른쪽은 지금 볼 화면 그림(같은 번호).
   // 아래는 참여자 표 · 한 줄 의견 · 받을 품앗이(예전 진행판). 01~04(콘솔 준비)는 서버가 모르니, 안드메이트에 올린 앱은 04까지 끝난 것으로 본다.
@@ -3307,6 +3310,17 @@
     let group = true; // 앱 주인이 그룹에 가입했는지
     let gate = []; // 새 요청을 멈추게 하는 갚을 품앗이
     let row = {}; // my_apps() 한 줄(등록한 날 · 심사 통과 · 출시한 날)
+    // 읽는 동안 빈칸 대신 회색 자리(2026-12-15 사용자 '출시 진행도'): 앱 이름 · 열 칸 · 지금 단계 판 · 그림 · 참여자 줄. 다 읽으면 그 자리에 그린다
+    if (live || new URLSearchParams(location.search).get('demo') === 'loading') {
+      $('#app-tile').classList.add('sk-tile');
+      $('#app-chip').hidden = true; // 빈 상태 칸의 네모만 남지 않게
+      $('#app-name').innerHTML = '<i class="sk-name" aria-hidden="true"></i>';
+      $('#as-route').innerHTML = '<div><i></i><span></span></div>'.repeat(10);
+      $('#as-rail').innerHTML = '<section class="panel sk-box" aria-hidden="true"><i class="s"></i><i></i><i></i><i class="s"></i></section>';
+      $('#as-pic').innerHTML = '<div class="sk-lines" aria-hidden="true"><i class="s"></i><i></i><i></i></div>';
+      $('#p-rows').innerHTML = '<div class="sk-rows" aria-hidden="true"><i></i><i></i><i></i></div>';
+      if (!live) return;
+    }
     if (live) {
       const id = appParam();
       if (!id) { location.replace('my-apps'); return; }
@@ -3319,6 +3333,8 @@
       if (!P) { location.replace('my-apps'); return; }
       if (ar.status === 'fulfilled' && ar.value) pageOk = !!ar.value.page_ok_at;
       if (mr.status === 'fulfilled') row = (mr.value || []).find((m) => m.id === id) || {};
+      $('#app-tile').classList.remove('sk-tile');
+      $('#app-chip').hidden = false;
     } else {
       const s = sampleProgress(demo);
       ({ P, pageOk, group, gate, row } = s);
@@ -3351,10 +3367,12 @@
     // ---- 머리: 출시까지 0n/10과 열 칸 ----
     $('#as-title').textContent = k > 10 ? tr('정식 출시 ✓') : `${two(k)} ${tr(STOP_SHORT[k])}`;
     $('#as-no').textContent = two(Math.min(k, 10));
+    Object.assign($('#as-no').dataset, { n: Math.min(k, 10), pad: 2 });
+    $('#as-no').classList.add('cnt');
     $('#as-route').innerHTML = Array.from({ length: 10 }, (_, i) => {
       const n = i + 1;
       // 칸에 마우스를 올리면 단계 이름이 보인다(숫자만으로는 무슨 단계인지 몰라서, 2026-12-04)
-      return `<div class="${n < k ? 'd' : n === k ? 'cur' : ''}" title="${esc(`${two(n)} ${tr(STOP_SHORT[n])}`)}"><i class="${n < k ? 'on' : n === k ? 'half' : ''}"></i><span>${two(n)}</span></div>`;
+      return `<div class="${n < k ? 'd' : n === k ? 'cur' : ''}" title="${esc(`${two(n)} ${tr(STOP_SHORT[n])}`)}"><i class="${n < k ? 'on' : n === k ? 'half' : ''}" style="--i:${i}"></i><span>${two(n)}</span></div>`;
     }).join('');
 
     const people = (P.participants || []).filter((p) => p.state !== 'quit');
@@ -3366,7 +3384,7 @@
     const addr = () => `<div class="rg-addr"><div class="field mono" translate="no">${esc(link)}</div>`
       + `<button type="button" class="btn2" data-copylink title="${esc(tr('주소 복사'))}">${COPY}<span>${tr('주소 복사')}</span></button></div>`
       + `<button type="button" class="btn2 sm rg-post" data-share>${COPY}${tr('모집 글 복사')}</button>`; // 주소 옆 그림 단추는 주소만, 이 단추는 모집 글(2026-12-05)
-    const meter = (label, n, lime) => `<div class="as-meter"><div class="rg-sub"><span class="flabel">${tr(label)}</span><span class="mono">${n}<span class="dim">/12</span></span></div>`
+    const meter = (label, n, lime) => `<div class="as-meter"><div class="rg-sub"><span class="flabel">${tr(label)}</span><span class="mono"><b class="cnt" data-n="${n}">${n}</b><span class="dim">/12</span></span></div>`
       + `<div class="as-bar"><i${lime ? ' class="l"' : ''} style="width:${(Math.min(n, 12) / 12 * 100).toFixed(1)}%"></i></div></div>`;
     // 출시 예상(남은 정거장 줄): 신청 가능일 + 심사 보통 7일 + 정식 출시 몇 시간~7일
     function launchEst() {
@@ -3379,7 +3397,7 @@
     // 테스터에게 보이는 카드(둘러보기 · 앱 상세 모집 현황). pinNo가 있으면 모집 인원에 할 일 번호
     const pvCard = (pinNo) => `<div class="as-pv" aria-hidden="true"><div style="display:flex;align-items:center;gap:14px"><span class="tile" style="width:44px;height:44px;border-radius:12px;font-size:22px">${tileOf(app.name)}</span>`
       + `<div style="min-width:0"><div translate="no" style="font-size:17px;line-height:24px;font-weight:700">${esc(app.name)}</div><div class="muted" style="font-size:13px">${tr('{owner}님 앱', { owner: ownMe() })}</div></div></div>`
-      + `<div class="r"><span class="label">${tr('테스터')}</span><span class="mono cnt"><span id="pv-n">${r ? r.testers : 0}</span><span class="dim">/<span id="pv-seats">${seats}</span></span></span>${pinNo ? `<span class="pin mono">${pinNo}</span>` : ''}</div>`
+      + `<div class="r"><span class="label">${tr('테스터')}</span><span class="mono cnt"><span id="pv-n" class="cnt" data-n="${r ? r.testers : 0}">${r ? r.testers : 0}</span><span class="dim">/<span id="pv-seats">${seats}</span></span></span>${pinNo ? `<span class="pin mono">${pinNo}</span>` : ''}</div>`
       + `<div style="margin-top:8px" id="as-pv-bar">${seatBar(seats, r ? r.testers : 0)}</div></div>`;
     // ---- 정거장마다: [할 일 html, 오른쪽 그림 html] ----
     function stop5() {
@@ -4084,6 +4102,7 @@
       }
     });
     drawPeople();
+    fxReveal([document.querySelector('.as-head'), $('#as-rail'), $('#as-pic'), $('#people')].filter(Boolean)); // 처음 한 번: 칸이 차고 숫자가 올라감
     // 새 버전 알리기(2026-12-12 사용자 '버전은 따로 입력 안 받고도 보낼 수 있도록 · 최신 빌드를 받아 달라는 뜻 · 알림으로만 가면 된다'):
     // 단추를 두 번 누르면 설치한 테스터 모두에게 '새 버전이 나왔어요 · 플레이 스토어에서 업데이트해 주세요' 알림이 간다(서버 ask_update, 하루 한 번).
     // 테스터의 폰 홈 · 웹 오늘에는 '새 버전' 할 일로 뜨고, 폰이 알려 온 버전이 바뀌면 받은 사람으로 센다. 테스트 중(모집 중 ~ 심사 중)인 앱만.
