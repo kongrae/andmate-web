@@ -27,6 +27,15 @@
 
   const LOGO = '<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="8.5" width="17" height="17" fill="none" stroke="#F2F3F5" stroke-width="1.6"/><rect x="9" y="2" width="17" height="17" fill="#D4F55A"/></svg>';
   const COPY = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 2H2v9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+  const SHARE = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V2M4.5 5.5 8 2l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 7.5H2.5v6.5h11V7.5H11" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+  // 모집 글 공유(2026-12-15 사용자 '네, 만들어'): 폰 브라우저(손가락으로 누르는 화면 + 공유 창이 있음)는 공유 창을 열고, PC는 복사한다.
+  // 공유 창을 닫은 건(AbortError) 그대로 두고, 공유 창이 못 열리면 복사한다
+  const canShare = () => !!(navigator.share && window.matchMedia && matchMedia('(pointer: coarse)').matches);
+  const postBtn = () => `<button type="button" class="btn2 sm rg-post" data-share>${canShare() ? SHARE : COPY}${tr(canShare() ? '모집 글 공유' : '모집 글 복사')}</button>`;
+  function sendPost(text) {
+    if (!canShare()) { copyText(text); return; }
+    navigator.share({ text }).catch((e) => { if (!e || e.name !== 'AbortError') copyText(text); });
+  }
   // 폰 앱 받기: AndMate 비공개 테스트 참여 링크와 서비스 구글 그룹(그룹 가입자만 테스트 페이지가 열린다).
   const PLAY_TEST = 'https://play.google.com/apps/testing/kr.hongrae.andmate';
   // 안드메이트 폰 앱 자체: 출시 뒤에도 설치 확인에 쓰여서 테스터에게 '지워도 돼요'를 띄우지 않는다(서버 _keep_pkg와 같음, 2026-12-14 글 점검 W3)
@@ -1660,7 +1669,7 @@
           body: '<ol class="rg-ol">'
             + li(1, t(tr('먼저 해 주기'), tr('내 앱을 아직 안 한 사람의 앱을 설치하면 그 사람이 해 줘요')) + go('browse', '모집 중인 앱'))
             + li(2, t(tr('밖에 알리기'), tr('이 주소를 보내면 바로 참여 화면이 열려요'))
-              + (link ? `<div class="rg-addr"><div class="field mono" translate="no">${esc(link)}</div><button type="button" class="btn2" data-copylink title="${esc(tr('주소 복사'))}">${COPY}<span>${tr('주소 복사')}</span></button></div><button type="button" class="btn2 sm rg-post" data-share>${COPY}${tr('모집 글 복사')}</button>` : ''))
+              + (link ? `<div class="rg-addr"><div class="field mono" translate="no">${esc(link)}</div><button type="button" class="btn2" data-copylink title="${esc(tr('주소 복사'))}">${COPY}<span>${tr('주소 복사')}</span></button></div>${postBtn()}` : ''))
             + li(3, t(tr('설치 전인 사람 챙기기'), tr('출시 진행의 참여자 표에서 봐요')))
             + '</ol>' + next('출시 진행 열기'),
           // 2번 주소를 열면 보이는 참여 화면
@@ -1758,7 +1767,8 @@
       const a = it.x;
       if (e.target.closest('[data-share], [data-copylink]')) {
         const link = new URL(appLink(a.request_id), document.baseURI).href;
-        copyText(e.target.closest('[data-copylink]') ? link : shareText({ name: a.name }, { seats: a.seats || 20, testers: a.joined || 0 }, link));
+        if (e.target.closest('[data-copylink]')) copyText(link);
+        else sendPost(shareText({ name: a.name }, { seats: a.seats || 20, testers: a.joined || 0 }, link));
         return;
       }
       const b = e.target.closest('[data-act]');
@@ -3257,10 +3267,12 @@
   // 예시 모드: progress?demo=new(요청 전) · nogroup(그룹 가입 전) · verify(테스트 페이지 확인 전) · owe(갚을 품앗이) · gather(모으는 중)
   //           · (없음) 14일 · retest · ready · review · done · launched
   const STOP_TIME = ['', '하루', '1시간', '1시간', '몇 시간~7일', '5분', '며칠', '14일', '30분', '보통 7일 안', '몇 시간~7일'];
+  // 모집 글(2026-12-15): 앱 링크로 와서 참여한 지인 11명 중 10명이 폰 앱이 없어 설치에서 멈춰서 안드로이드 폰 · 폰 앱을 미리 말한다.
+  // 링크에 utm_source=share를 붙여 운영 현황 '들어온 곳별 · 48시간 안 참여'에 share로 센다(주소 복사는 보이는 주소 그대로)
   function shareText(app, r, link) {
     const left = r.seats - r.testers;
-    return tr('[비공개 테스트 품앗이] {app} · {seats}\n14일 동안 설치만 해 두면 돼요. 저도 테스트해 드려요!\n{link}', {
-      app: app.name, link,
+    return tr('[비공개 테스트 품앗이] {app} · {seats}\n안드로이드 폰에 설치해 14일 두면 돼요. 저도 테스트해 드려요!\n설치 확인은 안드메이트 폰 앱으로 해요\n{link}', {
+      app: app.name, link: link + (link.includes('?') ? '&' : '?') + 'utm_source=share',
       seats: left > 0 ? tr('테스터 {n}자리 남았어요', { n: left }) : tr('테스터 자리가 다 찼어요'),
     });
   }
@@ -3419,7 +3431,7 @@
     const t = (x, sub) => `<div class="t">${x}</div>${sub ? `<div class="s">${sub}</div>` : ''}`;
     const addr = () => `<div class="rg-addr"><div class="field mono" translate="no">${esc(link)}</div>`
       + `<button type="button" class="btn2" data-copylink title="${esc(tr('주소 복사'))}">${COPY}<span>${tr('주소 복사')}</span></button></div>`
-      + `<button type="button" class="btn2 sm rg-post" data-share>${COPY}${tr('모집 글 복사')}</button>`; // 주소 옆 그림 단추는 주소만, 이 단추는 모집 글(2026-12-05)
+      + postBtn(); // 주소 옆 그림 단추는 주소만, 이 단추는 모집 글(2026-12-05, 폰 브라우저는 공유 창 2026-12-15)
     const meter = (label, n, lime) => `<div class="as-meter"><div class="rg-sub"><span class="flabel">${tr(label)}</span><span class="mono"><b class="cnt" data-n="${n}">${n}</b><span class="dim">/12</span></span></div>`
       + `<div class="as-bar"><i${lime ? ' class="l"' : ''} style="width:${(Math.min(n, 12) / 12 * 100).toFixed(1)}%"></i></div></div>`;
     // 출시 예상(남은 정거장 줄): 신청 가능일 + 심사 보통 7일 + 정식 출시 몇 시간~7일
@@ -3821,7 +3833,7 @@
     rail.addEventListener('click', (e) => {
       verifyOpen(e, rail, pkg);
       if (e.target.closest('[data-copylink]')) copyText(link);
-      else if (e.target.closest('[data-share]')) copyText(shareText(app, r, link));
+      else if (e.target.closest('[data-share]')) sendPost(shareText(app, r, link));
     });
     $('#as-pic').addEventListener('click', (e) => verifyOpen(e, rail, pkg));
     rail.addEventListener('change', async (e) => {
