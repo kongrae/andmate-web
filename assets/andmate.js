@@ -582,6 +582,7 @@
     markAppliedEarly: (requestId) => run(sb.rpc('mark_applied_early', { p_request: requestId })), // 안드메이트 밖 테스터와 합쳐 먼저 신청(06·07, 2026-12-09)
     undoApplied: (requestId) => run(sb.rpc('undo_applied', { p_request: requestId })), // 잘못 누른 출시 신청 되돌리기(하루 안, 2026-12-15)
     reopenCant: (requestId) => run(sb.rpc('reopen_cant', { p_request: requestId })), // 설치 안 됨 멈춤 다시 열기(2026-12-16)
+    cantFixed: (requestId) => run(sb.rpc('notify_cant_fixed', { p_request: requestId })), // 설치 못 한 사람에게 '이제 설치할 수 있어요'(2026-12-16)
     closeRecruit: (requestId, close) => run(sb.rpc('close_recruit', { p_request: requestId, p_close: close })), // 모집 닫기 · 다시 열기(2026-12-13), 정리한 설치 전 참여 수
     markResult: (requestId, passed) => run(sb.rpc('mark_result', { p_request: requestId, p_passed: passed })),
     markLaunched: (requestId, launched) => run(sb.rpc('mark_launched', { p_request: requestId, p_launched: launched })), // 스토어에 떴어요(테스터에게 알림) / 되돌리기
@@ -643,7 +644,8 @@
     closeUpdate: (testId) => run(sb.rpc('close_update_test', { p_test: testId })),
     // 새 버전(2026-12-11): 테스트 중인 앱 주인이 플레이 콘솔에 올린 버전을 알린다(빈 값이면 지움) · 알린 버전과 받은 사람 수
     myVersion: (requestId) => run(sb.rpc('my_version', { p_request: requestId })),
-    askUpdate: (requestId) => run(sb.rpc('ask_update', { p_request: requestId })), // 새 버전 알리기: 버전 없이 설치한 테스터 모두에게 알림(하루 한 번)
+    askUpdate: (requestId) => run(sb.rpc('ask_update', { p_request: requestId })), // 새 버전 알리기: 버전 없이 설치한 테스터 모두에게 알림(하루 한 번). 2026-12-16부터 30분 뒤에 간다
+    cancelUpdateAsk: (requestId) => run(sb.rpc('cancel_update_ask', { p_request: requestId })), // 보내기 전(30분 안) 새 버전 알림 취소(2026-12-16)
     updates: () => run(sb.rpc('public_updates')), // 참여할 수 있는 업데이트 테스트(로그인 전에도)
     updateInfo: (testId) => run(sb.rpc('update_info', { p_test: testId })), // 업데이트 테스트 한 쪽(로그인 전에도, 없으면 null)
     joinUpdate: (testId) => run(sb.rpc('join_update', { p_test: testId })),
@@ -3612,7 +3614,7 @@
     const cantBox = () => (cantHold
       ? `<div class="as-late"><b class="amber">${tr('모집이 멈췄어요')}</b><span>${tr('설치가 안 된다는 보고 {n}건', { n: `<span class="mono">${cantHold.reports || 3}</span>` })} · <a href="#people" class="tlink">${tr('참여자 표')} ↓</a></span>`
         + `<p class="hint">${tr('콘솔에서 확인: 비공개 테스트 게시 · 국가/지역 · 테스터에 안드메이트 그룹')}</p>`
-        + `<p class="hint"><button type="button" class="tlink" id="as-cantok">${tr('고쳤어요 · 다시 열기')}</button> · ${tr('누가 설치해도 다시 열려요')}</p></div>` : '');
+        + `<p class="hint"><button type="button" class="tlink" id="as-cantok">${tr('고쳤어요 · 다시 열기')}</button> · ${tr('보고한 사람에게도 알려요')} · ${tr('누가 설치해도 다시 열려요')}</p></div>` : '');
     const closedBox = () => (closed
       ? `<div class="as-late as-closed"><b>${tr('모집을 닫았어요')}</b><span>${tr('설치한 테스터는 14일 그대로')} · <button type="button" class="tlink" id="as-reopen">${tr('다시 열기')}</button></span></div>` : '');
     function stop6() {
@@ -4185,7 +4187,7 @@
           + `<div role="cell" class="who">${own(p.who)}${p.care ? `<span class="chip care">${tr('챙길 사람')}</span>` : ''}${installMark(p)}${oldMark(p)}${nudgeMark(p)}</div>`
           + `<span role="cell" class="sub">${md(new Date(p.joined_at))}</span>`
           // 설치된 버전(2026-12-05): 폰 앱이 본 버전 이름. 새 버전을 올렸을 때 누가 받았는지 보인다
-          + `<span role="cell" class="pvst"><span class="chip st-${p.state}" style="color:${st.color}">${tr(st.label)}</span>${p.cant ? `<span class="pwhy">${tr(CANT_SHORT[p.cant] || '')}${p.cant_note ? ` · <span translate="no">${esc(p.cant_note)}</span>` : ''}</span>` : ''}${p.unpaid ? `<span class="pwhy">${tr('안 갚아서')}</span>` : ''}${p.version ? `<span class="mono pver" translate="no" title="${esc(tr('설치된 버전'))}">${esc(vTag(p.version))}</span>` : ''}</span>`
+          + `<span role="cell" class="pvst"><span class="chip st-${p.state}" style="color:${st.color}">${tr(st.label)}</span>${p.cant ? `<span class="pwhy">${tr(CANT_SHORT[p.cant] || '')}${p.cant_note ? ` · <span translate="no">${esc(p.cant_note)}</span>` : ''}${p.cant_told ? ` · ${tr('{d} 알림 보냄', { d: md(new Date(p.cant_told)) })}` : ''}</span>` : ''}${p.unpaid ? `<span class="pwhy">${tr('안 갚아서')}</span>` : ''}${p.version ? `<span class="mono pver" translate="no" title="${esc(tr('설치된 버전'))}">${esc(vTag(p.version))}</span>` : ''}</span>`
           + `<div role="cell">${days}</div>`
           + `<span role="cell" style="font-size:14px;color:${p.commented ? 'var(--lime)' : 'var(--dim)'}"><span class="ml">${tr('의견')}</span>${p.commented ? '✓' : '—'}</span>`
           + `<span role="cell" class="rec"><span class="ml">${tr('약속 기록')}</span><span class="rec-v"><span class="rec-k">${tr('14일 채움')}</span> <span class="mono" style="color:var(--text-2)">${p.kept}</span></span>${p.quits ? ` <span class="dim">${tr('· 그만둠 {n}', { n: p.quits })}</span>` : ''}</span>`
@@ -4198,8 +4200,42 @@
       const more = $('#p-more');
       more.hidden = ps.length <= SHOW;
       more.innerHTML = all ? `${tr('접기')} <span aria-hidden="true">↑</span>` : `${tr('나머지 {n}명 보기', { n: ps.length - SHOW })} <span aria-hidden="true">↓</span>`;
+      drawCfix();
     }
     $('#p-more').addEventListener('click', () => { all = !all; drawPeople(); });
+    // 설치 못 한 사람에게 '이제 설치할 수 있어요'(2026-12-16 문의: 콘솔 국가를 넓힌 뒤 알릴 길이 없어 새 버전 알리기를 눌렀다).
+    // 아직 안 알린 '설치 안 됨' 줄이 있고 모집 중(닫음 · 멈춤 아님)일 때만. 두 번 눌러야 간다. 설치 안 됨 멈춤은 위 '다시 열기'가 같이 보낸다
+    const cfixOpen = !!(r && ['recruiting', 'counting', 'ready', 'retest'].includes(r.status) && !closed && !r.paused && !cantHold);
+    function drawCfix() {
+      const box = $('#cfix');
+      if (!box) return;
+      const n = ps.filter((p) => p.state === 'quit' && p.cant && !p.cant_told).length;
+      box.hidden = !(cfixOpen && n);
+      if (box.hidden) return;
+      box.innerHTML = `<div class="newv-row"><span class="label">${tr('설치 안 됨')}</span><span class="newv-st">${tr('설치 못 한 {n}명 · 고쳤으면 다시 참여하라고 알려요', { n: `<span class="mono">${n}</span>` })}</span>`
+        + `<button type="button" class="btn2 sm" id="cfix-go">${tr('이제 설치돼요 알리기')}</button></div>`;
+      const go = $('#cfix-go');
+      go.addEventListener('click', async () => {
+        if (go.dataset.armed !== '1') {
+          go.dataset.armed = '1';
+          go.classList.add('armed');
+          go.textContent = tr('한 번 더 누르면 {n}명에게 알림이 가요', { n });
+          setTimeout(() => { if (go.isConnected && !go.disabled) drawCfix(); }, 5000);
+          return;
+        }
+        const mark = () => { const at = new Date().toISOString(); ps.forEach((p) => { if (p.state === 'quit' && p.cant && !p.cant_told) p.cant_told = at; }); };
+        if (!live) { mark(); demoSay(); drawPeople(); return; }
+        go.disabled = true;
+        try {
+          const sent = await api.cantFixed(r.id);
+          mark();
+          toast(tr('{n}명에게 이제 설치할 수 있다고 알렸어요', { n: sent }));
+        } catch (err) {
+          toast(err && err.code === 'P0001' && err.message ? err.message : saveError(err, '저장'));
+        }
+        drawPeople();
+      });
+    }
     $('#p-rows').addEventListener('click', async (e) => {
       const b = e.target.closest('button.nudge');
       if (!b) return;
@@ -4231,20 +4267,52 @@
       const demoV = () => {
         const vs = ps.filter((p) => p.state !== 'quit' && p.version && verKey(p.version).length);
         return { version: null, at: null, avail: latestVer || null, known: vs.length,
-          got: vs.filter((p) => verCmp(verKey(p.version), verKey(latestVer)) >= 0).length, asked_at: null, asked: 0, asked_got: 0 };
+          got: vs.filter((p) => verCmp(verKey(p.version), verKey(latestVer)) >= 0).length, asked_at: null, asked: 0, asked_got: 0,
+          can: ps.filter((p) => p.state === 'keeping' || p.state === 'done').length,
+          due_at: demo === 'askdue' ? new Date(Date.now() + 18 * 6e4).toISOString() : null }; // ?demo=askdue 보내기 전(2026-12-16)
       };
       let V = live ? await api.myVersion(r.id) : demoV();
       if (!V) return;
       const box = $('#newv');
+      const hm = (d) => `${two(d.getHours())}:${two(d.getMinutes())}`;
+      const can = () => (V.can != null ? V.can : ps.filter((p) => p.state === 'keeping' || p.state === 'done').length);
+      const refresh = async () => {
+        try { V = await api.myVersion(r.id) || V; } catch (err) { console.warn('새 버전을 다시 불러오지 못했어요', err); }
+        paint();
+      };
       const paint = () => {
         availVer = V.avail || '';
         drawPeople();
+        clearTimeout(box._t);
+        // 누른 뒤 30분은 보내기 전(2026-12-16 문의 → 사용자 '30분 뒤 보내고 그 안에는 취소'): 보낼 때 · 받을 사람 수 · 알림 취소.
+        // 취소하면 아무것도 안 가고 바로 다시 누를 수 있다. 보낼 때가 지나면 다시 읽는다(서버가 매분 보냄)
+        const due = V.due_at ? new Date(V.due_at) : null;
+        if (due) {
+          box.innerHTML = `<div class="newv-row"><span class="label">${tr('새 버전')}</span><span class="newv-st">${tr('{t}에 설치한 테스터 {n}명에게 가요', { t: `<span class="mono">${hm(due)}</span>`, n: `<span class="mono">${can()}</span>` })}</span>`
+            + `<button type="button" class="btn2 sm" id="newv-undo">${tr('알림 취소')}</button></div>`;
+          box.hidden = false;
+          if (live) box._t = setTimeout(() => { if (box.isConnected) refresh(); }, Math.max(due - Date.now(), 0) + 90e3);
+          const undo = $('#newv-undo');
+          undo.addEventListener('click', async () => {
+            if (!live) { V.due_at = null; toast(tr('새 버전 알림을 취소했어요')); paint(); return; }
+            undo.disabled = true;
+            try {
+              V = await api.cancelUpdateAsk(r.id);
+              toast(tr('새 버전 알림을 취소했어요'));
+              paint();
+            } catch (err) {
+              toast(err && err.code === 'P0001' && err.message ? err.message : saveError(err, '저장'));
+              refresh();
+            }
+          });
+          return;
+        }
         const since = V.asked_at ? Date.now() - new Date(V.asked_at) : null;
         const st = since != null && since < 3 * 864e5
           ? `${tr('{d} 알림', { d: `<span class="mono">${md(new Date(V.asked_at))}</span>` })} · ${tr('받은 사람')} <span class="mono">${V.asked_got}/${V.asked}</span>`
           : V.avail
             ? `<span class="mono" translate="no">${esc(vTag(V.avail))}</span> · ${tr('받은 사람')} <span class="mono">${V.got}/${V.known}</span>`
-            : `<span class="dim">${tr('새 빌드를 올린 뒤 누르면 설치한 테스터 모두에게 알림이 가요')}</span>`;
+            : `<span class="dim">${tr('새 빌드를 올린 뒤 누르면 설치한 테스터 {n}명에게 가요 · 30분 안에는 취소할 수 있어요', { n: can() })}</span>`;
         const today = since != null && since < 20 * 36e5; // 서버도 20시간에 한 번만 받는다
         box.innerHTML = `<div class="newv-row"><span class="label">${tr('새 버전')}</span><span class="newv-st">${st}</span>`
           + `<button type="button" class="btn2 sm" id="newv-go"${today ? ' disabled' : ''}>${tr(today ? '오늘 알렸어요' : '새 버전 알리기')}</button></div>`;
@@ -4254,15 +4322,15 @@
           if (go.dataset.armed !== '1') {
             go.dataset.armed = '1';
             go.classList.add('armed');
-            go.textContent = tr('한 번 더 누르면 테스터에게 알림이 가요');
+            go.textContent = tr('한 번 더 누르면 30분 뒤 테스터 {n}명에게 가요', { n: can() });
             setTimeout(() => { if (go.isConnected && !go.disabled) paint(); }, 5000);
             return;
           }
-          if (!live) { demoSay(); paint(); return; }
+          if (!live) { V.due_at = new Date(Date.now() + 30 * 6e4).toISOString(); demoSay(); paint(); return; }
           go.disabled = true;
           try {
             V = await api.askUpdate(r.id);
-            toast(tr('테스터 {n}명에게 알렸어요', { n: V.asked }));
+            toast(tr('30분 뒤에 테스터 {n}명에게 가요 · 그 전에 취소할 수 있어요', { n: can() }));
           } catch (err) {
             toast(err && err.code === 'P0001' && err.message ? err.message : saveError(err, '저장'));
           }
