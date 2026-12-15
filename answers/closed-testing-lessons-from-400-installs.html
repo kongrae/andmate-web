@@ -114,7 +114,7 @@
 <h1>What 400 closed testing installs taught us about the 12 testers rule</h1>
 <p class="deck">Real numbers from two weeks of Android developers testing each other's apps for Google Play's 12 testers, 14 days rule: how fast testers install, why installs fail, and what makes the count slip.</p>
 <p class="stamp">Updated December 15, 2026</p>
-<section class="panel tldr" aria-label="Short answer"><span class="label">Short answer</span><p>Testers who agree to help mostly <b>install within a day</b> (91%) and <b>stay</b> (5 of 402 left early). What blocked installs was the release itself: <b>country limits</b> (17 of 39 "can't install" reports), <b>"Item not found"</b> (14, usually the wrong Google account in the Play Store) and devices. Self-reported installs and emulators were the other traps.</p></section>
+<section class="panel tldr" aria-label="Short answer"><span class="label">Short answer</span><p>Testers who agree to help mostly <b>install within a day</b> (91%) and <b>stay</b> (5 of 402 left early). What blocked installs was mostly setup: <b>"Item not found"</b> hit 7 testers on 7 apps (usually the wrong Google account in the Play Store), <b>"App not available"</b> hit 6 testers on just 2 apps (the release wasn't out to them), and <b>country limits</b> stopped 2 testers on 13 apps. Self-reported installs and emulators were the other traps.</p></section>
 <h2>Where the numbers come from</h2>
 <p>AndMate is a free test swap: Android developers test each other's apps so each of them reaches 12 testers for 14 days. The AndMate phone app checks on the tester's phone that the app is really installed, so we can see what happens after someone says "I'll test it".</p>
 <div class="tbl"><table class="ans-kv">
@@ -123,7 +123,7 @@
 <tr><td>Installs confirmed on the phone</td><td class="mono">402</td></tr>
 <tr><td>Apps that started recruiting</td><td class="mono">40</td></tr>
 <tr><td>Apps that reached 12 installed testers</td><td class="mono">17</td></tr>
-<tr><td>"Can't install" reports</td><td class="mono">39</td></tr>
+<tr><td>"Can't install" reports</td><td class="mono">40</td></tr>
 </table></div>
 
 <h2>1. Testers who say yes install quickly</h2>
@@ -131,17 +131,17 @@
 <p>For the apps that reached 12 installed testers, it took 3.2 days from the start of recruiting in the middle case (fastest about 7 hours, slowest 11 days). Then the 14 days begin.</p>
 
 <h2>2. What actually blocks installs</h2>
-<p>When a tester couldn't install, we asked why. The 39 answers:</p>
+<p>When a tester couldn't install, we asked why. Counting reports alone is misleading, so here are the people and apps behind them too:</p>
 <div class="tbl"><table>
-<thead><tr><th>What the tester saw</th><th>Reports</th><th>Usual cause and fix</th></tr></thead>
+<thead><tr><th>What the tester saw</th><th>Reports</th><th>Testers</th><th>Apps</th><th>Usual cause and fix</th></tr></thead>
 <tbody>
-<tr><td>Not available in my country</td><td data-label="Reports"><span class="mono">17</span></td><td>The closed testing track only lists some countries. 16 of the 40 apps were limited to one country. Open the track → <i>Countries / regions</i> and add the countries your testers are in.</td></tr>
-<tr><td>"Item not found"</td><td data-label="Reports"><span class="mono">14</span></td><td>The Play Store on the phone is signed in to a different Google account from the one that opted in. Less often, the opt-in happened a few minutes ago and the store hasn't caught up.</td></tr>
-<tr><td>"App not available"</td><td data-label="Reports"><span class="mono">6</span></td><td>The release isn't published on that track yet, or the phone doesn't meet the app's minimum Android version or device rules.</td></tr>
-<tr><td>Doesn't fit my phone, or other</td><td data-label="Reports"><span class="mono">2</span></td><td>Device limits in the app's settings.</td></tr>
+<tr><td>"Item not found"</td><td data-label="Reports"><span class="mono">15</span></td><td data-label="Testers"><span class="mono">7</span></td><td data-label="Apps"><span class="mono">7</span></td><td>The most widespread one. The Play Store on the phone is signed in to a different Google account from the one that opted in. Less often, the opt-in happened a few minutes ago and the store hasn't caught up.</td></tr>
+<tr><td>Not available in my country</td><td data-label="Reports"><span class="mono">17</span></td><td data-label="Testers"><span class="mono">2</span></td><td data-label="Apps"><span class="mono">13</span></td><td>Only two testers, whose Play Store country wasn't on those apps' list. Both installed many other apps without trouble. If you have testers abroad, open the closed testing track → <i>Countries / regions</i> and add their countries.</td></tr>
+<tr><td>"App not available"</td><td data-label="Reports"><span class="mono">6</span></td><td data-label="Testers"><span class="mono">6</span></td><td data-label="Apps"><span class="mono">2</span></td><td>Six testers, but only two apps: the problem was the app, not the testers. The release wasn't published on that track yet, or its device or Android version settings left phones out.</td></tr>
+<tr><td>Doesn't fit my phone, or other</td><td data-label="Reports"><span class="mono">2</span></td><td data-label="Testers"><span class="mono">2</span></td><td data-label="Apps"><span class="mono">2</span></td><td>Device limits in the app's settings.</td></tr>
 </tbody>
 </table></div>
-<p>Country limits were the biggest single reason. They're easy to miss because the developer's own phone is always in an allowed country.</p>
+<p>By reports alone, country limits look like the top problem. By people, the wrong Play Store account is. If several testers report the same error on your app, look at your release first. If one tester reports it on many apps, look at that tester's account or country.</p>
 
 <h2>3. Don't trust "I installed it"</h2>
 <p>For a while testers could tap "I installed it but it isn't detected". Of 28 such reports, 24 came within a minute of becoming a tester, most within one second: the button sat where the next button had been, and people tapped it by accident. Every app that was really on a phone was detected automatically. We removed the button and undid the reports. If you track testers in a spreadsheet, a tester's "done" means less than it seems. Ask for a screenshot of the installed app, or check the count in Play Console.</p>
@@ -157,8 +157,8 @@
 
 <h2>A checklist from all of this</h2>
 <ul>
-<li>Add every country your testers are in to the closed testing track.</li>
 <li>Send the group link and the opt-in link together, in order, with a note to use the Play Store's account.</li>
+<li>If several testers hit the same error on your app, check your release and its countries before blaming testers.</li>
 <li>Recruit more than 12. Some people can't install, whatever they intend.</li>
 <li>Count installs you can check, not "done" messages.</li>
 <li>Use real phones.</li>
