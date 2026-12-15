@@ -158,6 +158,8 @@ window.ANDMATE = {
   // phase: done 심사 통과 · review 출시 심사 중 · ready 14일 끝 · counting 14일 세는 중(day) · paused 모집 멈춤 · full 자리 다 참
   // 출시가 3개 전인 모습은 browse?demo=few
   // 이름은 publicProgress: progress는 위 출시 진행 예시가 쓴다(같은 이름이면 뒤의 것이 덮어 출시 진행 예시가 깨졌다, 2026-12-13)
+  // 모집 멈춘 까닭(public_holds, 2026-12-15 A안): 소리 일기는 안 갚은 사람 4명
+  holds: [{ request_id: 'p5', hold: 'cap', unpaid: 4 }],
   publicProgress: [
     { request_id: 'p1', app: '하루 한 줄', owner: '봄', icon_path: null, seats: 20, testers: 16, phase: 'review', applied_at: new Date(Date.now() - 86400000).toISOString(), joined: false, mine: false },
     { request_id: 'p2', app: '주차 메모', owner: '제이', icon_path: null, seats: 15, testers: 14, phase: 'ready', joined: false, mine: false },

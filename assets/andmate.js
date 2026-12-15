@@ -593,6 +593,7 @@
     publicProgress: () => run(sb.rpc('public_progress')), // (이름 progress는 위 my_progress가 쓴다: 같은 이름이면 뒤의 것이 덮는다) 테스트 진행 중인 앱(모집 멈춤 · 다 참 · 14일 · 심사, 로그인 전에도, 2026-12-13)
     pulse: () => run(sb.rpc('public_pulse')), // 메인 숫자(지금 테스트 중인 사람 수, 모집 앱 주인 수). 로그인 전에도
     publicApp: (requestId) => run(sb.rpc('public_app', { p_request: requestId })), // 앱 상세(로그인 전에도). 없으면 null
+    holds: (requestId) => run(sb.rpc('public_holds', requestId ? { p_request: requestId } : {})), // 모집 멈춘 까닭(late · cap · unpaid, 로그인 전에도, 2026-12-15)
     // 웹에서 참여하기(앱 상세). 설치 확인(mark_installed)만 폰 앱에서 한다.
     joinInfo: (requestId) => run(sb.rpc('app_join_info', { p_request: requestId })), // 내 참여 상태·갚을 차례(남의 앱일 때)
     join: (requestId) => run(sb.rpc('join_request', { p_request: requestId })),
@@ -1054,7 +1055,7 @@
       + '<div style="margin-top:10px;display:flex;justify-content:space-between;align-items:baseline">'
       + `<span class="mono" style="font-size:14px"><span style="color:${color}" class="cnt" data-n="${b.testers}">${b.testers}</span><span class="dim">/${b.seats}</span></span>`
       // 참여한 앱은 모집이 멈춰도 목록에 남는다(2026-12-12 '셋 다 고쳐', public_browse): 자리 대신 '모집 멈춤'
-      + `<b style="font-size:14px;color:${b.paused || b.closed ? 'var(--muted)' : color}">${b.closed ? tr('모집 끝') : b.paused ? tr('모집 멈춤') : left > 0 ? tr('{n}자리 남음', { n: left }) : tr('다 찼어요')}</b></div>`
+      + `<b style="font-size:14px;color:${b.paused || b.closed ? 'var(--muted)' : color}">${b.closed ? tr('주인이 닫음') : b.paused ? tr('모집 멈춤 · 규칙') : left > 0 ? tr('{n}자리 남음', { n: left }) : tr('다 찼어요')}</b></div>`
       + `<div class="ac-foot">${(o && oweFoot(o)) || (!mine && b.joined && myLine(b.my)) || `<span class="pick">${tr(mine ? '출시 진행 보기 →' : '자세히 보기 →')}</span>`}${foot ? `<span class="ac-fr">${foot}</span>` : ''}</div></a>`;
   }
   // ---------- 움직임(2026-12-15 사용자 '웹 디자인을 좀 더 꾸며 보면 · 애니메이션 · 디테일' → '모집 중인 앱에 먼저') ----------
@@ -1107,9 +1108,9 @@
       done: [tr('심사 통과'), tr('정식 출시 전')],
       review: [tr('출시 심사 중'), p.applied_at ? tr('{d} 신청', { d: `<span class="mono">${mdDot(new Date(p.applied_at))}</span>` }) : ''],
       ready: [tr('14일 끝'), tr('출시 신청 전')],
-      paused: [tr('모집 멈춤'), tr('참여 {n}', { n: `<span class="mono">${p.testers}/${p.seats}</span>` })],
+      paused: [tr('모집 멈춤 · 규칙'), [holdWhy(p), tr('참여 {n}', { n: `<span class="mono">${p.testers}/${p.seats}</span>` })].filter(Boolean).join(' · ')],
       full: [tr('자리 다 참'), tr('참여 {n}', { n: `<span class="mono">${p.testers}/${p.seats}</span>` })],
-      closed: [tr('모집 끝'), tr('참여 {n}', { n: `<span class="mono">${p.testers}/${p.seats}</span>` })],
+      closed: [tr('모집 닫음 · 주인이 닫음'), tr('참여 {n}', { n: `<span class="mono">${p.testers}/${p.seats}</span>` })],
     }[p.closed && (p.phase === 'full' || p.phase === 'paused') ? 'closed' : p.phase];
     // 14일 테스트: 12명이 설치를 마친 날이 1일째(서버 day는 지난 날 수 0~13, 2026-12-13 사용자 '0/14는 무슨 뜻이냐'), 아래 신청 가능일
     const day = p.phase === 'counting' ? Math.max(1, Math.min(14, (p.day || 0) + 1)) : 0;
@@ -1130,6 +1131,13 @@
   // 묶음 넷(2026-12-13 사용자 '네, 둘 다'): ① 지금 참여할 수 있어요 ② 출시 준비 중(더 받지 않고 출시로 가는 앱, 2026-12-14 전 '12명 모였어요') ③ 출시했어요(하나여도)
   // ④ 지금은 모집 안 해요(모집 멈춤 · 자리 다 참 · 모집 끝, 맨 아래). 전에는 ②가 '테스트 진행 중'으로 멈춘 앱과 출시한 앱까지 담았다
   const HOLD_PHASES = ['paused', 'full'];
+  // 모집 멈춤 까닭(2026-12-15 사용자 'A안으로 바꿔'): 주인이 직접 하는 건 모집 닫기뿐이고 모집 멈춤은 늘 규칙이다.
+  // 서버 public_holds의 hold(late 갚기 2일 넘김 · cap 안 갚은 사람 3명)와 unpaid. 못 읽었으면 까닭 없이 '모집 멈춤 · 규칙'만
+  const holdWhy = (x) => (x && x.hold === 'late' ? tr('갚기 2일 넘김') : x && x.hold === 'cap' ? tr('안 갚은 사람 {n}명', { n: x.unpaid || 3 }) : '');
+  const withHolds = (list, holds) => {
+    const m = new Map((holds || []).map((h) => [String(h.request_id), h]));
+    return (list || []).map((x) => (m.has(String(x.request_id)) ? { ...x, hold: m.get(String(x.request_id)).hold, unpaid: m.get(String(x.request_id)).unpaid } : x));
+  };
   // 묶음을 채우기만 하고 보일지는 돌려준 값으로 보기 고르기(initBrowse의 view)가 정한다(2026-12-14: '참여할 앱' 보기에서는 ②③④를 숨김)
   function drawGroups(nOpen, prog, launched) {
     const L = launched || [];
@@ -4591,6 +4599,7 @@
     // 세 묶음(2026-12-13 사용자 '추천대로 진행'): 진행 중(public_progress) · 출시(public_launched)도 같이 읽는다. 못 읽으면 그 묶음만 숨긴다
     const demo = new URLSearchParams(location.search).get('demo');
     const progLoad = live ? api.publicProgress().catch((err) => { console.warn('진행 중인 앱을 불러오지 못했어요', err); return null; }) : Promise.resolve(D.publicProgress || []);
+    const holdLoad = live ? api.holds().catch((err) => { console.warn('모집 멈춘 까닭을 불러오지 못했어요', err); return []; }) : Promise.resolve(D.holds || []);
     // 갚을 차례(2026-12-14): 로그인했을 때만. 못 읽으면 판만 숨긴다
     const oweLoad = live ? (user ? api.appBrowse().then((x) => (x && x.owe) || []).catch((err) => { console.warn('갚을 차례를 불러오지 못했어요', err); return []; }) : Promise.resolve([]))
       // 예시 ?demo=owe2: 기한 넘긴 사람이 하나 더(두 줄 모양 확인용)
@@ -4611,6 +4620,9 @@
     }
     const browseAll = rows; // 모집 멈춤 · 다 참으로 아래에서 빠지는 줄까지(갚을 차례 카드가 씀)
     let prog = await progLoad;
+    const holds = (await holdLoad) || [];
+    if (prog) prog = withHolds(prog, holds);
+    rows = withHolds(rows, holds);
     const launched = (await launchLoad) || [];
     // 참여한 앱은 모집이 멈추거나 다 차도 public_browse에 남는다: 진행 중 묶음을 읽었으면 그쪽에서 보이고 여기서는 뺀다
     if (prog) {
@@ -5109,8 +5121,8 @@
     else if (demo === 'owe') { J.owe = true; J.their = { app: '물 한 잔', days: 14 }; J.due_at = new Date(Date.now() + 1.21 * 86400000).toISOString(); }
     else if (demo === 'owelate') { J.owe = true; J.their = { app: '물 한 잔', days: 3 }; J.due_at = ago(0.1); J.due_late = true; }
     // 앱 주인이 갚을 차례를 2일 넘겨 모집이 잠깐 멈춘 앱(2026-12-10): 갚을 차례인 사람만 참여할 수 있다
-    else if (demo === 'paused') { A.paused = true; A.late = 1; }
-    else if (demo === 'pausedout') { out = true; A.paused = true; A.late = 1; }
+    else if (demo === 'paused') { A.paused = true; A.late = 1; A.hold = 'late'; }
+    else if (demo === 'pausedout') { out = true; A.paused = true; A.late = 1; A.hold = 'cap'; A.unpaid = 3; }
     else if (demo === 'group') { J.mine = mine({}); group = false; }
     else if (demo === 'tester') J.mine = mine({});
     else if (demo === 'install') J.mine = mine({ became_tester_at: ago(0) });
@@ -5172,6 +5184,8 @@
         return;
       }
       A = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rid || '') ? await api.publicApp(rid.toLowerCase()) : null;
+      // 모집 멈춤이면 까닭(2026-12-15). 못 읽어도 그대로
+      if (A && A.paused) { try { [A] = withHolds([A], await api.holds(A.request_id || rid.toLowerCase())); } catch (err) { console.warn('모집 멈춘 까닭을 불러오지 못했어요', err); } }
       // 내 참여만 못 읽었으면 앱은 그대로 보이고 한 줄 알린다(2026-12-07 전수 점검: '앱을 찾지 못했어요'가 떴다)
       J = null;
       if (A && user && !A.mine) {
@@ -5186,7 +5200,7 @@
       const left = A.seats - A.testers;
       const toGoogle = Math.max(12 - A.testers, 0);
       return '<div class="label">모집 현황</div>'
-        + `<div class="dstat"><span class="mono"><b class="cnt" data-n="${A.testers}">${A.testers}</b><span>/${A.seats}</span></span><b>${tr(!A.open || A.closed ? (A.started_at ? '모집 끝' : '시작 전') : A.paused ? '모집 멈춤' : left > 0 ? tr('{n}자리 남음', { n: left }) : '다 찼어요')}</b></div>`
+        + `<div class="dstat"><span class="mono"><b class="cnt" data-n="${A.testers}">${A.testers}</b><span>/${A.seats}</span></span><b>${tr(A.open && A.closed ? '모집 닫음 · 주인이 닫음' : !A.open ? (A.started_at ? '모집 끝' : '시작 전') : A.paused ? '모집 멈춤 · 규칙' : left > 0 ? tr('{n}자리 남음', { n: left }) : '다 찼어요')}</b></div>`
         + `<div style="margin-top:14px">${seatBar(A.seats, A.testers, { big: true, dims: true })}</div>`
         + '<div class="kvs">'
         // 참여한 사람 중 설치까지 확인된 사람(2026-12-05 스몰뎁 비교: 실제로 돌아가는지 숫자로). 옛 서버라 칸이 없으면 줄을 뺀다
@@ -5770,7 +5784,10 @@
           + '<p class="ptext">그만둔 앱은 다시 참여할 수 없어요. 다른 앱을 둘러봐 주세요.</p>' + browseBtn, false];
       }
       if ((out || J) && A.open && A.paused) {
-        return [askLabel + `<p class="ptext" style="margin-top:12px">${tr('모집이 멈췄어요 · 앱 주인이 갚으면 다시 열려요')}</p>` + browseBtn
+        // 누가 멈췄는지(2026-12-15 A안): 규칙으로 저절로 + 까닭 한 줄
+        const why = A.hold === 'late' ? tr('앱 주인이 갚기를 2일 넘겼어요 · 갚으면 다시 열려요')
+          : A.hold === 'cap' ? tr('앱 주인이 아직 갚지 않은 사람이 {n}명이에요 · 갚으면 다시 열려요', { n: A.unpaid || 3 }) : tr('앱 주인이 갚으면 다시 열려요');
+        return [askLabel + `<p class="ptext" style="margin-top:12px">${tr('규칙에 따라 모집이 저절로 멈췄어요')}</p><p class="hint">${why} · <a href="help#faq-4" class="tlink">${tr('갚기 규칙')}</a></p>` + browseBtn
           + (out ? `<p class="hint">${tr('갚을 차례면 참여할 수 있어요')} · <a href="my-apps" class="tlink" data-action="signin" data-after="app?r=${esc(A.request_id)}">${tr('로그인해서 보기')}<span aria-hidden="true"> →</span></a></p>` : ''), false];
       }
       if ((out || J) && A.open && A.closed) {
@@ -5805,7 +5822,7 @@
       // 공개 쪽은 머리에 적은 제목(검색에 나오는 것)을 그대로 둔다. 영어 화면만 바꾼다
       if (!document.body.dataset.r || window.AM_LANG === 'en') document.title = `${tr('안드메이트')} · ${A.app}`;
       $('#crumb-app').innerHTML = own(A.app);
-      const chip = !A.open || A.closed ? (A.started_at ? '모집 끝' : '시작 전') : A.paused ? '모집 멈춤' : A.testers >= A.seats ? '다 찼어요' : '모집 중';
+      const chip = A.open && A.closed ? '모집 닫음 · 주인이 닫음' : !A.open ? (A.started_at ? '모집 끝' : '시작 전') : A.paused ? '모집 멈춤 · 규칙' : A.testers >= A.seats ? '다 찼어요' : '모집 중';
       $('#head').innerHTML = `<span class="tile" aria-hidden="true">${tileOf(A.app, A.icon_path)}</span>`
         + `<div style="min-width:0"><h1 translate="no">${esc(A.app)}</h1><div class="sub">${A.started_at
           ? tr('{owner}님 앱 · {d}부터 모집', { owner: A.mine ? ownMe() : own(A.owner), d: md(new Date(A.started_at)) })
