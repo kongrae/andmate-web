@@ -1406,6 +1406,8 @@ body[data-page="browse"] :is(#open-h, #prog-list, #launch-list) { scroll-margin-
 .chip.owe { color: var(--lime); }
 .chip.owe.amb { color: var(--amber); }
 .bw-more { margin-top: 40px; font-size: 15px; }
+/* 해외에서 뺀 '한국만' 앱 한 줄(2026-12-15): 카드 바로 아래 */
+.bw-kr { margin-top: 16px; font-size: 14px; line-height: 22px; }
 .bw-more .tlink { color: var(--text); font-weight: 600; } /* 라임은 할 일 · 주요 단추만 */
 .bw-h h2 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 10px; font-size: 21px; line-height: 30px; font-weight: 800; letter-spacing: -0.01em; }
 .bw-h h2 i { width: 9px; height: 9px; background: var(--text); align-self: center; flex: none; }
@@ -1818,7 +1820,7 @@ body:has(#td-pic .td-qr) #poomasi .pend .qr { flex-wrap: wrap; }
   body[data-page="browse"] #cards { margin-top: 16px !important; }
   /* 처음 6개만(2026-12-14 점검 1번) */
   body[data-page="browse"] #cards.bw-clip > :nth-child(n+7) { display: none; }
-  body[data-page="browse"] #cards-more { order: 1; }
+  body[data-page="browse"] #cards-more, body[data-page="browse"] #kr-more { order: 1; }
   body[data-page="browse"] #cards-more:not([hidden]) { display: block; margin-top: 16px; }
   body[data-page="browse"] .phone-strip.ps-min .jtrack { display: none; } /* 폰 폭에서 접으면 단계가 한 줄씩 쌓여 높아서 제목과 '펼치기'만 */
   body[data-page="browse"] #phone { order: 2; margin-top: 16px !important; }

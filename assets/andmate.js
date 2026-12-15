@@ -47,6 +47,8 @@
   const SEEN_START = EMAIL_START;
   // '설치가 안 돼요'에 테스터 폰 정보(나라 · 기종 · 안드로이드 버전 · CPU)를 담는 때(2026-12-14, 처리방침 7일 전 알림, 서버 _device_from과 같음)
   const DEVICE_START = Date.parse('2026-12-21T00:00:00+09:00');
+  // 기기 시간대를 적고 알림 · 아침 메일을 그 시간대로 보내는 때(2026-12-15, 처리방침 7일 전 알림, 서버 _tz_from과 같음)
+  const TZ_START = Date.parse('2026-12-22T00:00:00+09:00');
   // 테스터 폰 한 줄: '베트남 · Samsung SM-S911N · Android 14 (API 34) · arm64-v8a'(나라 이름은 브라우저가 화면 언어로)
   function devLine(d) {
     if (!d) return '';
@@ -287,6 +289,8 @@
         // 처리방침의 '7일 전에 알림'에 맞춰 12월 18일부터 보내서 그 전에는 시작 날을 한 줄 보인다
         + '<label class="kv who-chk"><span class="label">이메일 알림 · 폰 앱이 없을 때</span><input type="checkbox" id="who-email"></label>'
         + (Date.now() < EMAIL_START ? '<p class="hint">12월 18일부터 · 아침에 한 번</p>' : '')
+        // 시간대(2026-12-15 해외 확장): 아침 메일은 내 아침에, 해외에 있으면 그곳 밤에는 폰 알림을 미룬다. 시작 날까지만 한 줄
+        + (Date.now() < TZ_START ? '<p class="hint">12월 22일부터 알림 · 아침 메일이 내 시간대를 따라요</p>' : '')
         + '<a href="./" class="who-out" data-action="signout">로그아웃</a></form>'
       : '';
     top.innerHTML = `<div class="wrap"><a href="./" class="logo">${LOGO}<span>AndMate</span></a>`
@@ -532,7 +536,7 @@
   const APP_COLS = 'id, name, package_name, intro, page_ok_at, icon_path, regions'; // page_ok_at: 앱 주인이 내 테스트 페이지를 확인한 때(확인해야 모집이 시작된다)
   const api = {
     // lang: 서버에 적힌 화면 언어(알림·오류 문구용). 서버에 lang 칸이 아직 없으면 빼고 다시 읽는다.
-    profile: () => run(sb.from('profiles').select('name, email, group_joined_at, lang, notify_new_apps, notify_email, phone_at, push_todo, push_news').eq('id', user.id).maybeSingle())
+    profile: () => run(sb.from('profiles').select('name, email, group_joined_at, lang, notify_new_apps, notify_email, phone_at, push_todo, push_news, tz').eq('id', user.id).maybeSingle())
       .catch(() => run(sb.from('profiles').select('name, email, group_joined_at, lang, notify_new_apps, notify_email, phone_at').eq('id', user.id).maybeSingle()))
       .catch(() => run(sb.from('profiles').select('name, email, group_joined_at, lang, notify_new_apps, notify_email').eq('id', user.id).maybeSingle()))
       .catch(() => run(sb.from('profiles').select('name, email, group_joined_at, lang, notify_new_apps').eq('id', user.id).maybeSingle()))
@@ -686,6 +690,10 @@
     || (!live && D.marks && D.marks[name]) || esc(Array.from(String(name).trim())[0] || '?');
   // 받을 수 있는 나라(2026-12-05 스몰뎁 비교 3-5): 'kr' 한국만 · 'world' 전 세계 · 없으면 안 적음
   const regionText = (r) => (r === 'kr' ? tr('한국만') : r === 'world' ? tr('전 세계') : '');
+  // 기기 시간대(IANA). 모르면 ''
+  const deviceTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (err) { return ''; } };
+  // 해외에 있는 사람(2026-12-15 해외 확장): 화면이 한국어가 아니고 기기 시간대도 한국이 아니면. '한국만' 앱을 깔 수 없는 사람으로 본다. 예시 ?abroad=1
+  const abroad = () => (new URLSearchParams(location.search).get('abroad') === '1') || (window.AM_LANG !== 'ko' && !!deviceTz() && deviceTz() !== 'Asia/Seoul');
 
   // ---------- 작은 도구 ----------
   // 고른 그림을 가운데 정사각형으로 잘라 size×size PNG로 만든다(앱 아이콘)
@@ -2210,7 +2218,11 @@
       drawIcon();
     });
     const regionBtns = Array.from(document.querySelectorAll('#region button'));
-    const drawRegion = () => regionBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === region)));
+    const drawRegion = () => {
+      regionBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === region)));
+      // '한국만'이면 해외 회원 목록에서 빠진다(2026-12-15 해외 확장). 콘솔 '국가/지역'과 같게 고르면 된다
+      $('#region-hint').textContent = region === 'kr' ? tr('해외 회원에게는 모집 중인 앱에 안 보여요 · 테스터가 줄어요') : '';
+    };
     regionBtns.forEach((b) => b.addEventListener('click', () => {
       region = region === b.dataset.v ? null : b.dataset.v; // 한 번 더 누르면 안 적음으로
       drawRegion();
@@ -4473,7 +4485,12 @@
     await mineLoad;
     const us = (await utLoad) || [];
     const owe = (await oweLoad) || [];
-    const nOpenAll = rows.length;
+    // 해외에서는 '한국만' 앱을 뺀다(2026-12-15 사용자 '다음 할일 진행해', 해외 확장 점검: 해외 테스터는 깔 수 없는데 작은 '한국만' 글씨만 달고 목록에 그대로 있었다).
+    // 내 앱 · 참여한 앱 · 갚을 차례는 그대로. 숫자에서도 빼고, 카드 아래 한 줄로 다시 볼 수 있다
+    const krIds = new Set(abroad() ? rows.filter((b) => b.regions === 'kr' && !b.joined && !b.mine && !isMine(b.request_id)).map((b) => String(b.request_id)) : []);
+    let krShow = false;
+    const shown = (b) => krShow || !krIds.has(String(b.request_id));
+    const nOpenAll = rows.filter(shown).length;
     // 갚을 차례(2026-12-15 사용자 '네, 바꿔'): 맨 위 따로 된 판(12-14) 대신 ① 맨 앞 카드로. 같은 앱의 public_browse 줄이 있으면 그 줄에 owe를 달고,
     // 모집 멈춤 · 다 참 · 모집 끝이라 목록에서 빠진 앱(갚으러 가는 참여는 받음)은 app_browse의 owe 줄로 카드를 만든다. ②④ 묶음에서는 뺀다
     const oweIds = new Set(owe.map((o) => String(o.request_id)));
@@ -4502,7 +4519,7 @@
       const by = sort === 'new'
         ? (a, b) => new Date(b.started_at) - new Date(a.started_at)
         : (a, b) => a.testers - b.testers || new Date(a.started_at) - new Date(b.started_at);
-      const list = [...oweCards, ...[...(all ? rows : canRows)].sort((a, b) => rank(a) - rank(b) || by(a, b))]; // 갚을 차례는 늘 맨 앞(기한 넘김 → 마감 이른 순)
+      const list = [...oweCards, ...(all ? rows : canRows).filter(shown).sort((a, b) => rank(a) - rank(b) || by(a, b))]; // 갚을 차례는 늘 맨 앞(기한 넘김 → 마감 이른 순)
       const add = `<a ${signedIn() ? 'href="register"' : 'href="my-apps" data-action="signin" data-after="register"'} class="panel newapp">`
         + `<span class="tile" aria-hidden="true">+</span><b>${tr('내 앱 등록')}</b><span class="muted">${tr('등록하면 여기에 떠요')}</span><span class="pick">${tr('시작하기 →')}</span></a>`;
       $('#cards').innerHTML = (list.length ? list.map((b, k) => appCard(b, k)).join('')
@@ -4513,6 +4530,16 @@
       $('#cards-more').hidden = !clip;
       if (clip) $('#cards-more button').textContent = tr('나머지 {n}개 보기', { n: list.length - CLIP });
       $('#n-open').textContent = list.length;
+      const krN = (all ? rows : canRows).filter((b) => krIds.has(String(b.request_id))).length;
+      $('#kr-more').hidden = !krN;
+      if (krN) {
+        $('#kr-text').textContent = tr(krShow ? "한국에서만 받을 수 있는 앱 {n}개도 보여요" : "한국에서만 받을 수 있는 앱 {n}개는 뺐어요", { n: krN });
+        $('#kr-more button').textContent = tr(krShow ? '숨기기' : '보기');
+      }
+      nCan = owe.length + canRows.filter(shown).length + canUs.length;
+      nAll = owe.length + rows.filter(shown).length + groups.n + us.length;
+      $('#n-can').textContent = nCan;
+      $('#n-all').textContent = nAll;
       document.querySelectorAll('#sort button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sort === sort)));
       const uv = all ? us : canUs;
       $('#ut-cards').innerHTML = uv.map((u, k) => utCard(u, k)).join('');
@@ -4555,11 +4582,12 @@
       const b = e.target.closest('button[data-sort]');
       if (b) { sort = b.dataset.sort; draw(); }
     });
+    $('#kr-more').addEventListener('click', (e) => {
+      if (!e.target.closest('button')) return;
+      krShow = !krShow;
+      draw();
+    });
     groups = drawGroups(nOpenAll, prog, launched);
-    nCan = owe.length + canRows.length + canUs.length;
-    nAll = owe.length + rows.length + groups.n + us.length;
-    $('#n-can').textContent = nCan;
-    $('#n-all').textContent = nAll;
     $('#phone-qr').innerHTML = qrIn(tr('안드메이트 폰 앱'), groupLine('{group} 가입 뒤 받아요'), tr('폰 카메라로 비춰요'));
     // 그룹에 가입했다고 적은 사람: 01 그룹 가입은 끝(✓), 지금 할 것은 02(예시 모드는 ?demo=joined)
     const groupDone = live ? !!(me && me.group_joined_at) : demo === 'joined';
@@ -6495,6 +6523,13 @@
         // 화면 언어가 서버에 적힌 것과 다르면 바로 적는다(알림·오류 문구가 이 언어로 온다). 실패해도 화면은 그대로 쓴다.
         if (me && window.AM_LANG && me.lang !== window.AM_LANG) {
           sb.rpc('set_lang', { p_lang: window.AM_LANG }).then(({ error }) => { if (!error) me.lang = window.AM_LANG; }, () => {});
+        }
+        // 기기 시간대도(2026-12-15 해외 확장, 서버 set_tz는 12월 22일부터 적는다). 탭마다 한 번만 묻는다
+        const tz = deviceTz();
+        let tzTried = false;
+        try { tzTried = sessionStorage.getItem('am_tz') === tz; sessionStorage.setItem('am_tz', tz); } catch (err) { /* 못 적어도 그대로 */ }
+        if (me && tz && me.tz !== tz && !tzTried && Date.now() >= TZ_START) {
+          sb.rpc('set_tz', { p_tz: tz }).then(({ data, error }) => { if (!error && data) me.tz = tz; }, () => {});
         }
       }
     }

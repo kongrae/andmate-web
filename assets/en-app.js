@@ -87,6 +87,12 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   "{h}시간": "{h}h",
   "기한 넘김": "Overdue",
   "{t} 남음": "{t} left",
+  // 해외 회원(2026-12-15): 모집 중인 앱에서 뺀 '한국만' 앱, 앱 등록 나라 고르기 안내, 시간대 알림
+  "한국에서만 받을 수 있는 앱 {n}개는 뺐어요": "Hid {n} Korea-only {n|app|apps}",
+  "한국에서만 받을 수 있는 앱 {n}개도 보여요": "Showing {n} Korea-only {n|app|apps} too",
+  "숨기기": "Hide",
+  "12월 22일부터 알림 · 아침 메일이 내 시간대를 따라요": "From Dec 22, alerts and the morning email follow your time zone",
+  "해외 회원에게는 모집 중인 앱에 안 보여요 · 테스터가 줄어요": "Hidden from members outside Korea · Fewer testers",
   "다시 설치": "Reinstall",
   "플레이 스토어에서 다시 설치": "Reinstall from the Play Store",
   "폰에서 안 보여요 · 다시 깔면 갚는 중으로 돌아가요": "It's not on your phone · Reinstall it and you're testing back again",
