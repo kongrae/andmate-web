@@ -1911,7 +1911,7 @@ body:has(#td-pic .td-qr) #poomasi .pend .qr { flex-wrap: wrap; }
 .oq-h b { color: var(--text-2); font-weight: 600; }
 .oq-b { margin-top: 8px; font-size: 16px; line-height: 26px; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; max-width: 880px; }
 .oq-shot { margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--text-2); background: none; border: 0; padding: 0; border-bottom: 1px solid var(--faint); cursor: pointer; }
-.oq .area { margin-top: 14px; min-height: 96px; max-width: 880px; }
+.oq .area { margin-top: 14px; min-height: 240px; max-height: 70vh; } /* 답 칸(2026-12-15 사용자 '너무 좁아서 보기 힘들다'): 판 폭 그대로, 열 줄쯤 보이고 쓰는 만큼 늘어남(oqGrow) */
 .oq-act { margin-top: 12px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
 .oq-close { padding: 0; border: 0; background: none; font-size: 14px; color: var(--muted); border-bottom: 1px solid var(--faint); cursor: pointer; }
 .oq-close[data-armed="1"] { color: var(--text); }

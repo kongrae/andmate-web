@@ -6203,6 +6203,9 @@
         + (more > 0 ? `<p class="dim" style="padding-top:10px;font-size:14px">그 밖에 ${more}개</p>` : '');
     };
     let reload = async () => {};
+    // 답 칸은 쓰는 만큼 늘어난다(2026-12-15 사용자 '칸 좀 넓혀 줘 · 너무 좁아서 보기 힘들다', 끝은 CSS max-height 70vh에서 스크롤)
+    const oqGrow = (ta) => { ta.style.height = 'auto'; ta.style.height = `${ta.scrollHeight + 2}px`; };
+    $('#ops-asks').addEventListener('input', (e) => { if (e.target.matches('textarea')) oqGrow(e.target); });
     // 답 보내기 · 답 없이 닫기(두 번 눌러야 닫힘, 카톡·메일로 따로 답했을 때) · 화면 사진 열기
     $('#ops-asks').addEventListener('click', async (e) => {
       const row = e.target.closest('.oq');
