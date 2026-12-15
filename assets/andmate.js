@@ -782,7 +782,7 @@
   // 칸 막대: kind 12(테스터) 또는 14(14일), n칸 채움
   function cells(kind, n, color, delay) {
     const p = kind === 12 ? 10 : 11;
-    const fill = n > 0 ? `<i class="wipe" style="width:${n * p - 3}px;--c:${color || 'var(--text)'};animation-delay:${delay || '0s'}"></i>` : '';
+    const fill = n > 0 ? `<i class="wipe" style="width:${n * p - 3}px;--n:${n};--c:${color || 'var(--text)'};animation-delay:${delay || '0s'}"></i>` : '';
     return `<div class="cells c${kind}" aria-hidden="true">${fill}</div>`;
   }
   // 자리 막대: 앱이 정한 인원(seats)만큼 칸, 12칸 뒤 세로줄이 구글 기준 12명, 그 뒤 빈 칸은 여유 자리(2026-12-02)
@@ -1909,6 +1909,15 @@
     let today = D.today;
     let browseRows = D.recruiting.map((r) => ({ request_id: r.request_id, app: r.name, testers: r.testers, seats: r.seats }));
     let gated = false; // 새 모집을 멈추게 하는 갚을 품앗이가 있는지(my_gate)
+    // 읽는 동안 빈칸 대신 회색 자리(2026-12-15 사용자 '오늘·앱 상세도'): 오늘 판 · 내 앱 줄 둘 · 품앗이 칸 넷. 다 읽으면 지우고 그린다
+    const qd = new URLSearchParams(location.search).get('demo');
+    if (live || qd === 'loading') {
+      $('#td').insertAdjacentHTML('beforebegin', '<div id="td-sk" class="sk-today" aria-hidden="true"><div class="sk-lines"><i class="s"></i><i></i></div>'
+        + '<div class="sk-grid"><div class="panel sk-box"><i class="s"></i><i></i><i></i><i class="s"></i></div><div class="panel sk-box"></div></div></div>');
+      $('#app-rows').innerHTML = '<div class="sk-rows" aria-hidden="true"><i></i><i></i></div>';
+      $('#poomasi').innerHTML = '<div class="sk-lines" aria-hidden="true"><i class="s"></i></div><div class="sk-tiles" aria-hidden="true"><i></i><i></i><i></i><i></i></div>';
+      if (qd === 'loading') return;
+    }
     if (live) {
       const [appsRes, poomasiRes, okRes, homeRes, gateRes] = await Promise.allSettled([api.myApps(), api.record(), api.pageOks(), api.home(), api.gate()]);
       gated = gateRes.status === 'fulfilled' && Array.isArray(gateRes.value) && gateRes.value.length > 0;
@@ -1938,6 +1947,8 @@
       else if (demo === 'late') P = { ...D.poomasi, owe: D.poomasi.owe.map((o) => ({ ...o, due_at: new Date(Date.now() - 0.2 * 86400000).toISOString(), late: true })) };
     }
     if (new URLSearchParams(location.search).get('from') === 'apply') toast(tr('신청서는 테스터 모으기 요청을 올린 앱부터 볼 수 있어요'));
+    const sk = $('#td-sk'); // 읽는 동안 회색 자리는 여기서 지운다(아래 시작하기도 오늘도 그 뒤에 그림)
+    if (sk) sk.remove();
     // 내 앱은 없어도 테스트해 주는 앱(설치 전 · 세는 중 · 갚을 차례)이 있으면 시작하기 대신 오늘을 보여 준다
     // (2026-12-07 사용자 '남긴 두 가지도 고쳐줘': 앱이 없는 사람은 설치 할 일이 안 보였다). 내 앱 표는 비었다고 적고 등록으로
     const testerOnly = !apps.length && !failed && ((H.testing || []).length + (H.owe || []).length > 0);
@@ -1998,12 +2009,13 @@
         const nameHtml = `<a href="progress${q}" title="${esc(tr('출시 진행 보기'))}" translate="no">${esc(a.name)}</a>`;
         return `<div class="trow" role="row">`
           + `<div role="cell"><div class="tname">${nameHtml}</div><div class="mono tpkg" translate="no">${esc(a.pkg)}</div></div>`
-          + `<div role="cell"><div class="mono tnum" style="color:${s.color}">${a.testers}<span>/12</span></div>${cells(12, Math.min(a.testers, 12), s.meter, (0.5 + i * 0.12).toFixed(2) + 's')}</div>`
+          + `<div role="cell"><div class="mono tnum" style="color:${s.color}"><b class="cnt" data-n="${a.testers}" data-d="${500 + i * 120}">${a.testers}</b><span>/12</span></div>${cells(12, Math.min(a.testers, 12), s.meter, (0.5 + i * 0.12).toFixed(2) + 's')}</div>`
           + `<div role="cell" class="est">${est}</div>`
           + `<div role="cell">${next}</div></div>`;
       }).join('');
     }
     ctx.redraw();
+    $('#app-rows').querySelectorAll('.cnt').forEach((c) => countUp(c, 700, Number(c.dataset.d) || 0)); // 처음 한 번
     if (testerOnly) {
       // 테스트만 해 주고 내 앱은 아직: 빈 표 대신 '+ 새 앱 등록' 상자가 판을 채우고, 해 준 만큼 받는다는 것과
       // 운영자 첫 테스터 약속(시작하기 02와 같은 글)을 함께 적는다
@@ -2063,12 +2075,13 @@
     function drawPm() {
       $('#poomasi').innerHTML = `<div class="pm-top"><h2 class="ptitle">품앗이</h2><button type="button" class="tlink rs-again" data-rules>${tr('규칙 3가지 보기')}</button></div>`
         + `<div class="pm-tiles" role="tablist" aria-label="${esc(tr('품앗이'))}">${pmTiles.map(([k, label, n]) => `<button type="button" role="tab" class="pm-tile${k === 'owe' ? oweTone : ''}${k === pmOn ? ' on' : ''}" data-pm="${k}" aria-selected="${k === pmOn}">`
-          + `<b class="mono">${n}</b><span>${tr(label)}</span></button>`).join('')}</div>`
+          + `<b class="mono" data-n="${n}">${n}</b><span>${tr(label)}</span></button>`).join('')}</div>`
         + `<div class="pm-list" role="tabpanel">${pmLists[pmOn]()}</div>`
         // 폰 앱 받기는 판 바닥에(2026-12-03 빈 곳 없이: 왼쪽 표가 길면 품앗이 판 아래가 비었다)
         + `<div class="pend">${qrBox(tr('안드메이트 폰 앱'), groupLine('{group} 가입 뒤 받아요'))}</div>`;
     }
     drawPm();
+    $('#poomasi').querySelectorAll('.pm-tile b[data-n]').forEach((c) => countUp(c, 700, 300)); // 처음 한 번(판이 .3s 늦게 떠오름)
     $('#poomasi').addEventListener('click', (e) => {
       if (e.target.closest('[data-pm-all]')) {
         pmAll = !pmAll;
@@ -5089,7 +5102,7 @@
       const left = A.seats - A.testers;
       const toGoogle = Math.max(12 - A.testers, 0);
       return '<div class="label">모집 현황</div>'
-        + `<div class="dstat"><span class="mono">${A.testers}<span>/${A.seats}</span></span><b>${tr(!A.open || A.closed ? (A.started_at ? '모집 끝' : '시작 전') : A.paused ? '모집 멈춤' : left > 0 ? tr('{n}자리 남음', { n: left }) : '다 찼어요')}</b></div>`
+        + `<div class="dstat"><span class="mono"><b class="cnt" data-n="${A.testers}">${A.testers}</b><span>/${A.seats}</span></span><b>${tr(!A.open || A.closed ? (A.started_at ? '모집 끝' : '시작 전') : A.paused ? '모집 멈춤' : left > 0 ? tr('{n}자리 남음', { n: left }) : '다 찼어요')}</b></div>`
         + `<div style="margin-top:14px">${seatBar(A.seats, A.testers, { big: true, dims: true })}</div>`
         + '<div class="kvs">'
         // 참여한 사람 중 설치까지 확인된 사람(2026-12-05 스몰뎁 비교: 실제로 돌아가는지 숫자로). 옛 서버라 칸이 없으면 줄을 뺀다
@@ -5605,7 +5618,7 @@
       $('#ot-route').innerHTML = Array.from({ length: 6 }, (_, i) => {
         const n = i + 1;
         const d = n < cur || (n === 2 && cur < 2 && groupOk()) || (n === cur && free);
-        return `<div class="${d ? 'd' : n === cur ? 'cur' : ''}"><i class="${d ? 'on' : n === cur ? 'half' : ''}"></i><span>${d ? '✓ ' : ''}${trc(STEP_SHORT[n], 'bar')}</span></div>`;
+        return `<div class="${d ? 'd' : n === cur ? 'cur' : ''}"><i class="${d ? 'on' : n === cur ? 'half' : ''}" style="--i:${i}"></i><span>${d ? '✓ ' : ''}${trc(STEP_SHORT[n], 'bar')}</span></div>`;
       }).join('');
       // 끝난 단계 줄 오른쪽: 참여한 뒤엔 테스트 페이지 · 플레이 스토어 링크를 늘 단다(2026-12-04 '적어도 설치 앱 링크는 있어야')
       const pkg = (J && J.package_name) || '';
@@ -5834,8 +5847,15 @@
       document.querySelectorAll('#feel button').forEach((b) => b.setAttribute('aria-pressed', String(b === fb && on)));
       cmtButton();
     });
+    // 읽는 동안 빈칸 대신 회색 자리(2026-12-15 사용자 '오늘·앱 상세도'): 앱 머리 · 소개 판. 다 읽으면 drawAll이 그 자리에 그린다
+    if (live || q.get('demo') === 'loading') {
+      $('#head').innerHTML = '<span class="tile sk-tile" aria-hidden="true"></span><div class="sk-lines" aria-hidden="true"><i></i><i class="s"></i></div>';
+      $('#main').innerHTML = '<section class="panel sk-box" aria-hidden="true"><i class="s"></i><i></i><i></i><i class="s"></i></section>';
+      if (q.get('demo') === 'loading') return;
+    }
     try { await load(); } catch (err) { console.warn('앱을 불러오지 못했어요', err); toast(tr('앱을 불러오지 못했어요')); A = null; }
     drawAll();
+    fxReveal([$('#ot-head'), $('#status')].filter((el) => el && !el.hidden)); // 처음 한 번: 내 차례 칸 · 모집 현황 막대와 숫자
     // 오늘 할 일의 '설치가 안 돼요'로 왔으면 바로 창을 연다(설치 전일 때만)
     if (q.get('cant') === '1' && J && J.mine && J.mine.state === 'todo') openCant();
     // 오늘 '이 앱은 안 할래요' → '앱에 문제가 있어요'로 왔으면 신고 창을 바로 연다(2026-12-11)
@@ -5848,6 +5868,7 @@
       if (list.length) {
         $('#other-cards').innerHTML = list.map((b, k) => appCard(b, k)).join('');
         $('#others').hidden = false;
+        fxReveal($('#other-cards').querySelectorAll('.ac'));
       }
     } catch (err) { console.warn('다른 앱을 불러오지 못했어요', err); }
   }

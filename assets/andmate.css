@@ -1398,35 +1398,50 @@ a.oa-n:hover { text-decoration-color: var(--text-2); }
 .bw-stat > a .k { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
 .bw-stat > a:hover .k { color: var(--text); text-decoration-color: currentColor; }
 body[data-page="browse"] :is(#open-h, #prog-list, #launch-list) { scroll-margin-top: 96px; }
-/* 움직임 · 반응(2026-12-15 사용자 '웹 디자인을 좀 더 꾸며 보면 · 애니메이션 · 디테일' → '모집 중인 앱에 먼저'). 바탕은 그대로, 숫자와 칸 · 누르는 것만.
-   처음 보일 때 한 번: 자리 막대 · 14일 칸이 왼쪽부터 한 칸씩 찬다(JS fxReveal이 .fx → 화면에 들어오면 .fx-go, 칸 순서 --i, 카드가 떠오르는 동안은 --d만큼 기다림).
+/* 움직임 · 반응(2026-12-15 사용자 '웹 디자인을 좀 더 꾸며 보면 · 애니메이션 · 디테일' → '모집 중인 앱에 먼저' → '오늘·앱 상세도'). 바탕은 그대로, 숫자와 칸 · 누르는 것만.
+   처음 보일 때 한 번: 자리 막대 · 14일 칸 · 내 차례 여섯 칸이 왼쪽부터 한 칸씩 찬다(JS fxReveal이 .fx → 화면에 들어오면 .fx-go, 칸 순서 --i, 판이 떠오르는 동안은 --d만큼 기다림).
+   오늘 · 앱 상세의 칸 막대(.cells)는 한 번에 쓸리던 것을 칸 수(--n)만큼 끊어 찬다.
    누르기: 카드 꺾쇠가 벌어지고 '자세히 보기'가 살짝 밀리고, 누르는 순간 1px 눌린다(translate: .rise의 transform과 따로 놀게). 움직임 줄이기면 끈다 */
 @keyframes cell-in { from { transform: scaleX(0); } to { transform: none; } }
-.fx .sg i.f, .fx .bw-d14 i.f { transform: scaleX(0); transform-origin: left center; }
+.fx .sg i.f, .fx .bw-d14 i.f, .fx .as-route i:is(.on, .half) { transform: scaleX(0); transform-origin: left center; }
 .fx-go .sg i.f, .fx-go .bw-d14 i.f { animation: cell-in .22s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--d, 0ms) + 180ms + var(--i, 0) * 30ms); }
-body[data-page="browse"] .cards a.panel { transition: border-color .15s, translate .08s; }
-body[data-page="browse"] .cards a.panel::before, body[data-page="browse"] .cards a.panel::after { transition: width .2s cubic-bezier(.2, .8, .2, 1), height .2s cubic-bezier(.2, .8, .2, 1); }
-body[data-page="browse"] .cards a.panel:is(:hover, :focus-visible)::before, body[data-page="browse"] .cards a.panel:is(:hover, :focus-visible)::after { width: 26px; height: 26px; }
-body[data-page="browse"] .cards a.panel .pick { transition: color .15s, translate .2s cubic-bezier(.2, .8, .2, 1); }
-body[data-page="browse"] .cards a.panel:is(:hover, :focus-visible) .pick { translate: 3px 0; }
-body[data-page="browse"] :is(.cards a.panel, .bw-row, .bw-lt, .bw-stat > a):active { translate: 0 1px; }
+.fx-go .as-route i:is(.on, .half) { animation: cell-in .26s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--d, 0ms) + 160ms + var(--i, 0) * 70ms); }
+:is(body[data-page="app"], body[data-page="my-apps"]) .cells > i.wipe { animation-timing-function: steps(var(--n, 12), end); animation-duration: calc(var(--n, 12) * 55ms + 80ms); }
+.dstat .mono .cnt, .tnum .cnt { font-weight: inherit; }
+:is(body[data-page="browse"], body[data-page="app"], body[data-page="my-apps"]) .cards a.panel { transition: border-color .15s, translate .08s; }
+:is(body[data-page="browse"], body[data-page="app"], body[data-page="my-apps"]) .cards a.panel::before, :is(body[data-page="browse"], body[data-page="app"], body[data-page="my-apps"]) .cards a.panel::after { transition: width .2s cubic-bezier(.2, .8, .2, 1), height .2s cubic-bezier(.2, .8, .2, 1); }
+:is(body[data-page="browse"], body[data-page="app"], body[data-page="my-apps"]) .cards a.panel:is(:hover, :focus-visible)::before, :is(body[data-page="browse"], body[data-page="app"], body[data-page="my-apps"]) .cards a.panel:is(:hover, :focus-visible)::after { width: 26px; height: 26px; }
+:is(body[data-page="browse"], body[data-page="app"], body[data-page="my-apps"]) .cards a.panel .pick { transition: color .15s, translate .2s cubic-bezier(.2, .8, .2, 1); }
+:is(body[data-page="browse"], body[data-page="app"], body[data-page="my-apps"]) .cards a.panel:is(:hover, :focus-visible) .pick { translate: 3px 0; }
+:is(body[data-page="browse"], body[data-page="app"], body[data-page="my-apps"]) :is(.cards a.panel, .bw-row, .bw-lt, .bw-stat > a, .btn, .btn2, button.rg-row, a.td-w, .pm-tile, a.add, a.tnext):active { translate: 0 1px; }
 body[data-page="browse"] :is(.bw-row, .bw-lt) { transition: border-color .15s, translate .08s; }
 body[data-page="browse"] .bw-lt .ar { transition: color .15s, translate .2s cubic-bezier(.2, .8, .2, 1); }
 body[data-page="browse"] .bw-lt:is(:hover, :focus-visible) .ar { translate: 2px -2px; color: var(--text); }
-body[data-page="browse"] :is(.seg, .seg2) button { transition: background-color .15s, color .15s; }
-body[data-page="browse"] main :is(a, button):not(.btn):focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
-/* 읽는 동안 회색 자리(2026-12-15): 빈칸이었다가 카드가 툭 나타나던 것. 꺾쇠 없이 카드 모양만 */
+:is(body[data-page="browse"], body[data-page="app"], body[data-page="my-apps"]) :is(.seg, .seg2) button { transition: background-color .15s, color .15s; }
+:is(body[data-page="browse"], body[data-page="app"], body[data-page="my-apps"]) main :is(a, button):not(.btn):focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+/* 읽는 동안 회색 자리(2026-12-15): 빈칸이었다가 툭 나타나던 것. 꺾쇠 없이 모양만. 모집 중인 앱 카드 · 오늘 판과 내 앱 줄 · 품앗이 칸 · 앱 상세 머리와 소개 */
 .cards .panel.sk { cursor: default; min-height: 300px; }
-.cards .panel.sk::before, .cards .panel.sk::after { display: none; }
-.panel.sk .tile { background: #1A1D22; border-color: transparent; }
-.panel.sk i { display: block; height: 9px; margin-top: 12px; background: #1A1D22; }
+.panel.sk::before, .panel.sk::after, .panel.sk-box::before, .panel.sk-box::after { display: none; }
+.panel.sk .tile, .tile.sk-tile { background: #1A1D22; border-color: transparent; }
+.panel.sk i, .sk-lines i, .sk-box i, .sk-rows i, .sk-tiles i { display: block; height: 9px; margin-top: 12px; background: #1A1D22; }
 .panel.sk .ac-hg i { width: 72%; height: 13px; margin-top: 0; }
 .panel.sk .ac-hg i + i { width: 46%; height: 9px; margin-top: 9px; }
 .panel.sk i.sk-c { height: 44px; margin-top: 0; margin-bottom: 6px; }
-.panel.sk i.s { width: 58%; }
+:is(.panel.sk, .sk-lines, .sk-box) i.s { width: 58%; }
 .panel.sk i.sk-b { height: 7px; margin-top: auto; } /* 실제 카드처럼 막대부터는 아래에 붙인다 */
+.sk-lines { flex: 1; min-width: 0; max-width: 520px; }
+.sk-lines i:first-child { margin-top: 0; }
+.app-head .sk-lines i { height: 22px; } .app-head .sk-lines i.s { height: 11px; }
+.sk-today .sk-lines i { height: 12px; width: 140px; } .sk-today .sk-lines i + i { height: 30px; width: min(420px, 80%); margin-top: 16px; }
+.sk-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 28px; }
+.sk-box { min-height: 260px; padding: 26px 28px; }
+.sk-box i { margin-top: 16px; } .sk-box i:first-child { margin-top: 0; height: 14px; }
+.sk-rows i { height: 40px; margin-top: 10px; }
+.sk-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+.sk-tiles i { height: 62px; margin-top: 0; }
+@media (max-width: 1080px) { .sk-grid { grid-template-columns: minmax(0, 1fr); } .sk-grid .sk-box + .sk-box { display: none; } }
 @media (prefers-reduced-motion: reduce) {
-  body[data-page="browse"] :is(.cards a.panel, .bw-row, .bw-lt, .bw-stat > a):active, body[data-page="browse"] .cards a.panel .pick, body[data-page="browse"] .bw-lt .ar { translate: none; }
+  :is(body[data-page="browse"], body[data-page="app"], body[data-page="my-apps"]) :is(.cards a.panel, .bw-row, .bw-lt, .bw-stat > a, .btn, .btn2, button.rg-row, a.td-w, .pm-tile, a.add, a.tnext):active, :is(body[data-page="browse"], body[data-page="app"], body[data-page="my-apps"]) .cards a.panel .pick, body[data-page="browse"] .bw-lt .ar { translate: none; }
 }
 .bw-clip-more { display: none; }
 .bw-clip-more .btn2 { width: 100%; }
