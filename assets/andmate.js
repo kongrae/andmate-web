@@ -6108,8 +6108,19 @@
         + cell('12명까지', fill == null ? '—' : String(fill % 1 ? fill.toFixed(1) : fill), fill == null ? '' : '일', fill == null ? '최근 30일 12명 찬 앱 없음' : `가운데 값 · 최근 30일 앱 ${w.fill_n}개`, null, '모집 시작부터 설치 확인 12명까지')
         + cell('갚을 차례', w.owes, '건', w.owes_late ? `<span class="amber">기한 넘김 ${w.owes_late}</span>` : '기한 넘김 없음', null, '지금 갚을 차례가 있는 사람 대 사람')
         + cell('빈 자리', w.empty, '', `12명까지 ${w.to12}명 더`, null, '모집 중인 앱의 남은 자리')
-        + cell('폰 앱 쓰는 사람', w.phone, '명', `가입 ${T.users}명 중`, null, '');
+        + cell('폰 앱 쓰는 사람', w.phone, '명', `가입 ${T.users}명 중`, null, '')
+        + first48(w.first48);
       drawScale(d.scale);
+    };
+    // 가입 48시간 안 첫 참여(2026-12-15 사용자 '네, 만들어', 해외 확장 점검의 '재는 법'): 이번 주 맨 아래 한 줄 전체 칸, 전체와 해외를 나란히.
+    // 서버 week.first48(48시간이 다 지난 최근 7일 가입자 = 가입 2~9일 전). 옛 서버면 칸이 없다
+    const first48 = (f) => {
+      if (!f) return '';
+      const part = (label, k, n, sub) => `<div><div class="od-wl">${label}</div><div class="od-wn"><span class="mono">${n ? Math.round((k / n) * 100) : '—'}</span><small>${n ? '%' : ''}</small></div><div class="od-ws">${sub}</div></div>`;
+      return `<div class="od-wc od-w2" title="가입하고 48시간이 다 지난 최근 7일 가입자(가입 2~9일 전) 가운데 48시간 안에 남의 앱에 참여한 사람 · 뒤에 그만뒀거나 참여 취소한 것도 셈 · 해외는 기기 시간대가 한국이 아닌 사람(시간대를 모르면 영어 화면)">`
+        + part('가입 48시간 안 첫 참여', f.joined, f.n, `${f.n}명 중 ${f.joined}명 · 2~9일 전 가입`)
+        + part('그 가운데 해외', f.abroad_joined, f.abroad_n, `${f.abroad_n}명 중 ${f.abroad_joined}명`)
+        + '</div>';
     };
     // ---- 규모(2026-12-12 사용자 '회원수, 모집 중인 앱 수 등 시각화'): 서버 dash.scale, 최근 30일 날마다 그날 밤 자정 기준 수 ----
     // 칸마다 지금 수 · 7일 전보다 · 30일 선(0부터, 오늘 점은 라임). 선 위에 올리면 그날 날짜와 수

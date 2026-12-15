@@ -1256,6 +1256,9 @@ details.g-st .g-body li::before { content: counter(gi); width: 24px; height: 24p
 .od-sp i.f { background: var(--text); }
 .od-sp i.t { background: var(--lime); }
 .od-ws { margin-top: 4px; font-size: 12px; line-height: 18px; color: var(--dim); }
+/* 가입 48시간 안 첫 참여(2026-12-15): 이번 주 맨 아래 한 줄 전체 칸, 전체 · 해외 둘을 나란히 */
+/* 안쪽 칸 사이 32px(칸 좌우 여백 16 × 2)이면 위 칸들과 줄이 맞는다 */
+.od-wc.od-w2 { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; }
 /* 규모(2026-12-12 사용자 '회원수, 모집 중인 앱 수 등 시각화'): 네 칸, 칸마다 지금 수 · 7일 전보다 · 30일 선(0부터 · 2px · 오늘 점 라임).
    선 위에 올리면 세로 안내선과 그날 점, 아래 줄이 그날 날짜 · 수로 바뀐다. 이름표(.od-wl)와 큰 수(.od-wn)는 이번 주 칸 것 */
 .od-scale { margin-top: 16px; }
@@ -1322,6 +1325,7 @@ a.oa-n:hover { text-decoration-color: var(--text-2); }
   .od-pr > .od-pw, .od-pr > span:nth-child(3) { font-size: 13px; }
   .od-p { padding: 20px 16px 18px; }
   .od-wg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .od-wc.od-w2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .od-fr { grid-template-columns: 72px minmax(0, 1fr) 32px 38px; gap: 8px; }
   .oa-row { grid-template-columns: 42px auto minmax(0, 1fr); gap: 4px 10px; }
   .oa-row > .oa-to, .oa-d { grid-column: 2 / -1; }
