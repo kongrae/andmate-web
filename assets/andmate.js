@@ -5565,7 +5565,12 @@
           ? `<a href="my-apps" class="btn rg-next" data-action="signin" data-after="app?r=${esc(A.request_id)}">${tr('구글로 시작하고 참여하기')}<span aria-hidden="true">→</span></a>`
           : `<button type="button" class="btn rg-next" data-do="join">${tr(owe ? '갚으러 참여하기' : '참여하기')}<span aria-hidden="true">→</span></button>`;
         const room1 = nophone ? `<p class="hint">${tr('폰 앱 로그인 전 · 설치 전 참여 {n}/{cap}', { n: room.todo, cap: room.cap })}</p>` : '';
-        return [lead + '<i class="qspace" aria-hidden="true"></i>' + btn + room1, tr(owe ? '갚을 차례' : STEP_WHERE[1])];
+        // 로그인 전: 참여에 필요한 것 셋(2026-12-15 사용자 '네, 넣어 줘': 앱 링크로 와서 바로 참여한 11명 중 설치 확인 1명, 10명은 폰 앱이 없었다)
+        const need = out ? `<div class="ot-need"><div class="ot-need-h">${tr('필요한 것')}</div><ul>`
+          + `<li>${tr('구글 계정')}</li>`
+          + `<li>${tr('안드로이드 폰')}<span>${tr('실제 폰')}</span></li>`
+          + `<li>${tr('안드메이트 폰 앱')}<span>${tr('설치 확인용')}</span></li></ul></div>` : '';
+        return [lead + need + '<i class="qspace" aria-hidden="true"></i>' + btn + room1, tr(owe ? '갚을 차례' : STEP_WHERE[1])];
       }
       if (cur === 2) {
         const opened = sessionStorage.getItem(GROUP_OPENED) === '1';
