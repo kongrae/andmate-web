@@ -978,6 +978,12 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '정렬': 'Sort',
   '모자란 순': 'Most needed',
   '새로 올라온 순': 'Newest',
+  // 찾기(2026-12-15)
+  '앱 · 주인 이름으로 찾기': 'Search apps or owners',
+  '모집 중인 앱 찾기': 'Search recruiting apps',
+  '여기에는 없어요 · 아래 묶음에 있어요': 'None here · see the groups below',
+  '‘{q}’에 맞는 앱이 없어요': 'No apps match ‘{q}’',
+  '참여할 앱에는 없어요 · 전체에 있어요': 'None you can join · some in All',
   '모집 중인 앱': 'Recruiting apps',
   '참여하는 법': 'How to join',
   '폰 앱': 'Phone app',

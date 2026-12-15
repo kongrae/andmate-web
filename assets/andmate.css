@@ -1526,7 +1526,17 @@ body main :is(a, button):not(.btn):focus-visible { outline: 2px solid var(--lime
 .bw-view { display: inline-flex; align-self: flex-start; margin-top: 40px; scroll-margin-top: 96px; } /* '전체 보기 →'로 올라올 때 머리 띠에 안 가리게 */
 .bw-view button { height: 44px; padding: 0 20px; display: inline-flex; align-items: center; gap: 10px; font-size: 15px; }
 .bw-view button .mono { font-size: 14px; font-weight: 500; }
-.bw-view + .bw-h { margin-top: 24px; }
+.bw-view + .bw-h, .bw-tools + .bw-h { margin-top: 24px; }
+/* 찾기(2026-12-15, 경쟁 비교 10번): 보기 고르기 오른쪽 칸 하나. 폰 폭은 고르기 아래 한 줄 전체 */
+.bw-tools { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; margin-top: 40px; }
+.bw-tools .bw-view { margin-top: 0; }
+.bw-find { position: relative; flex: 0 1 320px; min-width: 0; }
+.bw-find svg { position: absolute; left: 14px; top: 50%; width: 16px; height: 16px; margin-top: -8px; fill: none; stroke: var(--muted); stroke-width: 1.6; pointer-events: none; }
+.bw-find .field { margin-top: 0; height: 44px; padding: 0 12px 0 40px; font-size: 15px; -webkit-appearance: none; appearance: none; }
+.bw-find .field::-webkit-search-cancel-button { -webkit-appearance: none; width: 14px; height: 14px; cursor: pointer;
+  background: linear-gradient(45deg, transparent 45%, var(--muted) 45% 55%, transparent 55%), linear-gradient(-45deg, transparent 45%, var(--muted) 45% 55%, transparent 55%); }
+.bw-find:focus-within svg { stroke: var(--lime); }
+@media (max-width: 760px) { .bw-find { flex: 1 1 100%; } }
 /* 갚을 차례 카드 딱지(2026-12-15, 전에는 맨 위 따로 된 판): 라임 '갚을 차례', 넘겼으면 주황 '기한 넘김'. 카드는 .panel.now(왼쪽 라임 줄) */
 .chip.owe { color: var(--lime); }
 .chip.owe.amb { color: var(--amber); }

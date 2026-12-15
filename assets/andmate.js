@@ -1162,10 +1162,22 @@
     return (list || []).map((x) => (m.has(String(x.request_id)) ? { ...x, hold: m.get(String(x.request_id)).hold, unpaid: m.get(String(x.request_id)).unpaid } : x));
   };
   // 묶음을 채우기만 하고 보일지는 돌려준 값으로 보기 고르기(initBrowse의 view)가 정한다(2026-12-14: '참여할 앱' 보기에서는 ②③④를 숨김)
+  // ②③④ 줄만 그린다. keep은 찾기(2026-12-15): 맞는 줄만 남기고 묶음마다 보일지를 돌려준다
+  function groupRows(prog, launched, keep = () => true) {
+    const L = (launched || []).filter(keep);
+    const P = (prog || []).filter((p) => !HOLD_PHASES.includes(p.phase) && keep(p));
+    const H = (prog || []).filter((p) => HOLD_PHASES.includes(p.phase) && keep(p));
+    $('#n-prog').textContent = P.length;
+    $('#prog-rows').innerHTML = P.map(progRow).join('');
+    $('#n-launch').textContent = L.length;
+    $('#launch-tiles').innerHTML = L.slice(0, 8).map(launchTile).join('');
+    $('#n-hold').textContent = H.length;
+    $('#hold-rows').innerHTML = H.map(progRow).join('');
+    return { '#prog-list': P.length > 0, '#launch-list': L.length > 0, '#hold-list': H.length > 0, n: P.length + L.length + H.length };
+  }
   function drawGroups(nOpen, prog, launched) {
     const L = launched || [];
     const P = (prog || []).filter((p) => !HOLD_PHASES.includes(p.phase));
-    const H = (prog || []).filter((p) => HOLD_PHASES.includes(p.phase));
     $('#n-open').textContent = nOpen;
     // 숫자를 누르면 그 묶음으로(2026-12-14 점검 2번). 0이거나 못 읽었으면 글만
     $('#bw-stat').innerHTML = [[nOpen, '모집 중', '#open-h'], [prog ? P.length : '—', '출시 준비 중', '#prog-list'], [L.length, '출시했어요', '#launch-list']]
@@ -1173,21 +1185,10 @@
         const in_ = `<b class="n${n > 0 ? ' cnt' : ''}" data-n="${n}">${n}</b><span class="k">${tr(k)}</span>`;
         return n > 0 ? `<a href="${to}">${in_}</a>` : `<div>${in_}</div>`;
       }).join('');
-    if (P.length) {
-      $('#n-prog').textContent = P.length;
-      $('#prog-rows').innerHTML = P.map(progRow).join('');
-    }
-    if (L.length) {
-      $('#n-launch').textContent = L.length;
-      $('#launch-tiles').innerHTML = L.slice(0, 8).map(launchTile).join('');
-    }
-    if (H.length) {
-      $('#n-hold').textContent = H.length;
-      $('#hold-rows').innerHTML = H.map(progRow).join('');
-    }
+    const g = groupRows(prog, launched);
     $('#bw-stat').querySelectorAll('.cnt').forEach((c) => countUp(c, 700));
     fxReveal(document.querySelectorAll('#prog-rows .bw-row'));
-    return { '#prog-list': P.length > 0, '#launch-list': L.length > 0, '#hold-list': H.length > 0, n: P.length + L.length + H.length };
+    return g;
   }
   // 업데이트 테스트 카드(모집 중인 앱 아래 묶음, 2026-12-09): 앱 · 버전 · 자리 · 3일
   function utCard(u, k) {
@@ -4707,6 +4708,16 @@
     let cardsOpen = false;
     let sort = 'new'; // 기본은 새로 올라온 순(2026-12-10 사용자 '새로 올라온 순이 기본값이 좋을 듯', 전에는 모자란 순)
     let firstDraw = true; // 칸 차기 · 숫자 올리기는 처음 그릴 때만
+    // 찾기(2026-12-15 사용자 '다음 할일 진행해', 경쟁 비교 10번 '앱이 30개쯤 넘으면': 그날 모집 중 33개): 앱 이름 · 주인 이름 · 패키지명 · 소개 가운데
+    // 하나에 들었으면 남긴다. 띄어쓰기 · 대소문자는 안 가린다('독서타이머'도 '독서 타이머'). 지금 보기의 묶음을 모두 거르고 위 숫자는 그대로. 주소 ?q=에 남아 앱 상세에서 돌아와도 그대로
+    const qIn = $('#bw-q');
+    const norm = (v) => String(v || '').normalize('NFKC').toLowerCase().replace(/\s+/g, '');
+    let q = (new URLSearchParams(location.search).get('q') || '').slice(0, 40);
+    if (!norm(q)) q = '';
+    qIn.value = q;
+    const found = (x) => { const n = norm(q); return !n || [x.app, x.owner, x.package_name, x.intro, x.note].some((v) => norm(v).includes(n)); };
+    let shownQ = ''; // ②③④ 줄을 마지막으로 거른 찾기 글(같으면 다시 안 그려서 처음 칸 차기가 남는다)
+    let vis = null; // groupRows가 돌려준 묶음마다 보일지(찾기 반영). 처음에는 drawGroups 값
     function draw() {
       const all = view === 'all';
       // '전체'에서는 참여할 수 있는 앱을 먼저, 그 뒤 참여 중 · 내 앱(2026-12-14 모집 중인 앱 점검 3번: 새로 올라온 순으로 섞여서
@@ -4715,19 +4726,28 @@
       const by = sort === 'new'
         ? (a, b) => new Date(b.started_at) - new Date(a.started_at)
         : (a, b) => a.testers - b.testers || new Date(a.started_at) - new Date(b.started_at);
-      const list = [...oweCards, ...(all ? rows : canRows).filter(shown).sort((a, b) => rank(a) - rank(b) || by(a, b))]; // 갚을 차례는 늘 맨 앞(기한 넘김 → 마감 이른 순)
+      const list = [...oweCards.filter(found), ...(all ? rows : canRows).filter(shown).filter(found).sort((a, b) => rank(a) - rank(b) || by(a, b))]; // 갚을 차례는 늘 맨 앞(기한 넘김 → 마감 이른 순)
       const add = `<a ${signedIn() ? 'href="register"' : 'href="my-apps" data-action="signin" data-after="register"'} class="panel newapp">`
         + `<span class="tile" aria-hidden="true">+</span><b>${tr('내 앱 등록')}</b><span class="muted">${tr('등록하면 여기에 떠요')}</span><span class="pick">${tr('시작하기 →')}</span></a>`;
+      if (shownQ !== q) { shownQ = q; vis = groupRows(prog, launched, found); }
+      const uv = (all ? us : canUs).filter(found);
+      // 찾는 중에 ①에 없으면: 아래 묶음(보이는 것만)에 있는지에 따라 한 줄
+      const below = all && ['#prog-list', '#launch-list', '#hold-list'].some((k) => groups[k] && vis[k]);
+      // '참여할 앱' 보기에서 못 찾았는데 전체에는 있으면 그 말과 '전체 보기'
+      const inAll = !all && (rows.filter(shown).some(found) || us.some(found) || vis.n > 0);
+      const none = q ? (inAll ? `${tr('참여할 앱에는 없어요 · 전체에 있어요')} <button type="button" class="tlink" data-view="all">${tr('전체 보기 →')}</button>`
+        : tr(below || uv.length ? '여기에는 없어요 · 아래 묶음에 있어요' : '‘{q}’에 맞는 앱이 없어요', { q: `<bdi translate="no">${esc(q)}</bdi>` }))
+        : !rows.length && !owe.length ? '지금 테스터를 모으는 앱이 없어요. 내 앱을 등록하면 여기에 보여요.' : tr('새로 참여할 다른 앱이 없어요');
       $('#cards').innerHTML = (list.length ? list.map((b, k) => appCard(b, k)).join('')
-        : `<p class="muted" style="grid-column:1/-1;font-size:15px;line-height:24px">${!rows.length && !owe.length ? '지금 테스터를 모으는 앱이 없어요. 내 앱을 등록하면 여기에 보여요.' : tr('새로 참여할 다른 앱이 없어요')}</p>`) + add;
-      // 폰 폭(760 아래)에서는 처음 6개만, 아래 '나머지 n개 보기'(넓은 화면은 CSS가 모두 보인다). 한두 개 남을 때는 접지 않는다. 한 번 펼치면 보기 · 정렬을 바꿔도 펼친 채
-      const clip = !cardsOpen && list.length > CLIP + 2;
+        : `<p class="muted" style="grid-column:1/-1;font-size:15px;line-height:24px">${none}</p>`) + (q ? '' : add); // 찾는 중에는 '내 앱 등록' 칸을 뺀다
+      // 폰 폭(760 아래)에서는 처음 6개만, 아래 '나머지 n개 보기'(넓은 화면은 CSS가 모두 보인다). 한두 개 남을 때는 접지 않는다. 한 번 펼치면 보기 · 정렬을 바꿔도 펼친 채. 찾는 중에는 접지 않는다
+      const clip = !q && !cardsOpen && list.length > CLIP + 2;
       $('#cards').classList.toggle('bw-clip', clip);
       if (firstDraw) { firstDraw = false; fxReveal($('#cards').querySelectorAll('.ac')); }
       $('#cards-more').hidden = !clip;
       if (clip) $('#cards-more button').textContent = tr('나머지 {n}개 보기', { n: list.length - CLIP });
       $('#n-open').textContent = list.length;
-      const krN = (all ? rows : canRows).filter((b) => krIds.has(String(b.request_id))).length;
+      const krN = (all ? rows : canRows).filter((b) => krIds.has(String(b.request_id)) && found(b)).length;
       $('#kr-more').hidden = !krN;
       if (krN) {
         $('#kr-text').textContent = tr(krShow ? "한국에서만 받을 수 있는 앱 {n}개도 보여요" : "한국에서만 받을 수 있는 앱 {n}개는 뺐어요", { n: krN });
@@ -4738,18 +4758,22 @@
       $('#n-can').textContent = nCan;
       $('#n-all').textContent = nAll;
       document.querySelectorAll('#sort button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sort === sort)));
-      const uv = all ? us : canUs;
       $('#ut-cards').innerHTML = uv.map((u, k) => utCard(u, k)).join('');
       $('#ut-list').hidden = !uv.length;
-      ['#prog-list', '#launch-list', '#hold-list'].forEach((s) => { $(s).hidden = !(all && groups[s]); });
-      $('#bw-more').hidden = all || nAll === nCan; // 전체에 더 볼 것이 없으면 숨김
+      ['#prog-list', '#launch-list', '#hold-list'].forEach((s) => { $(s).hidden = !(all && groups[s] && vis[s]); });
+      $('#bw-more').hidden = all || nAll === nCan || (q && !list.length && inAll); // 전체에 더 볼 것이 없으면 숨김. 찾기에서 카드 자리에 '전체 보기'가 있으면 겹치지 않게
       document.querySelectorAll('#bw-view button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+    }
+    // 주소에 고른 보기(?view=can)와 찾기 글(?q=)을 남긴다
+    function syncUrl() {
+      const u = new URLSearchParams(location.search);
+      if (view === 'can') u.set('view', 'can'); else u.delete('view');
+      if (q) u.set('q', q); else u.delete('q');
+      history.replaceState(history.state, '', `${location.pathname}${u.toString() ? `?${u}` : ''}${location.hash}`);
     }
     function setView(v, jump) {
       view = v;
-      const q = new URLSearchParams(location.search);
-      if (v === 'can') q.set('view', 'can'); else q.delete('view');
-      history.replaceState(history.state, '', `${location.pathname}${q.toString() ? `?${q}` : ''}${location.hash}`);
+      syncUrl();
       draw();
       if (jump) $('#bw-view').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }
@@ -4759,6 +4783,8 @@
     });
     // 맨 아래 '전체 보기 →': 전체로 바꾸고 고르기 칸으로 올라간다(아래에 머물면 전체 목록의 끝을 보게 돼서)
     $('#bw-more').addEventListener('click', (e) => { if (e.target.closest('button[data-view]')) setView('all', true); });
+    // 찾기에서 '참여할 앱'에 없을 때 카드 자리의 '전체 보기 →'
+    $('#cards').addEventListener('click', (e) => { if (e.target.closest('button[data-view]')) setView('all'); });
     $('#cards-more').addEventListener('click', (e) => {
       if (!e.target.closest('button')) return;
       cardsOpen = true;
@@ -4775,6 +4801,18 @@
       const to = $(a.getAttribute('href'));
       if (to && !to.hidden) to.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     });
+    let qTimer = 0;
+    qIn.addEventListener('input', () => {
+      q = qIn.value.slice(0, 40);
+      if (!norm(q)) q = '';
+      draw();
+      // 칠 때마다 카드가 다시 떠오르면 깜빡여 보여서 찾기로 그릴 때는 떠오르기를 뺀다
+      document.querySelectorAll('#cards .rise, #ut-cards .rise').forEach((el) => el.classList.remove('rise'));
+      clearTimeout(qTimer);
+      qTimer = setTimeout(syncUrl, 400);
+    });
+    // 엔터는 폰 자판을 닫기만(검색 단추). 찾기는 칠 때마다 이미 됐다
+    qIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') qIn.blur(); });
     $('#sort').addEventListener('click', (e) => {
       const b = e.target.closest('button[data-sort]');
       if (b) { sort = b.dataset.sort; draw(); }
@@ -4785,6 +4823,7 @@
       draw();
     });
     groups = drawGroups(nOpenAll, prog, launched);
+    vis = groups;
     $('#phone-qr').innerHTML = qrIn(tr('안드메이트 폰 앱'), groupLine('{group} 가입 뒤 받아요'), tr('폰 카메라로 비춰요'));
     // 그룹에 가입했다고 적은 사람: 01 그룹 가입은 끝(✓), 지금 할 것은 02(예시 모드는 ?demo=joined)
     const groupDone = live ? !!(me && me.group_joined_at) : demo === 'joined';
