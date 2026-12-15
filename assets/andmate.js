@@ -789,10 +789,11 @@
   const sgCols = (n) => `repeat(12,minmax(0,1fr))${n > 12 ? ` 2px repeat(${n - 12},minmax(0,1fr))` : ''}`;
   function seatBar(n, filled, opt = {}) {
     let h = '';
-    for (let i = 0; i < 12; i++) h += i < filled ? '<i class="f"></i>' : '<i></i>';
+    // 채운 칸에는 순서 --i: 모집 중인 앱 카드가 처음 보일 때 왼쪽부터 한 칸씩 찬다(2026-12-15, CSS .fx-go)
+    for (let i = 0; i < 12; i++) h += i < filled ? `<i class="f" style="--i:${i}"></i>` : '<i></i>';
     if (n > 12) {
       h += '<b></b>';
-      for (let i = 12; i < n; i++) h += i < filled ? '<i class="x f"></i>' : '<i class="x"></i>';
+      for (let i = 12; i < n; i++) h += i < filled ? `<i class="x f" style="--i:${i}"></i>` : '<i class="x"></i>';
     }
     const tight = n > 24 ? ' tight' : '';
     let out = `<div class="sg${opt.lime ? ' l' : ''}${opt.big ? ' big' : ''}${tight}" aria-hidden="true" style="grid-template-columns:${sgCols(n)}">${h}</div>`;
@@ -1012,10 +1013,46 @@
       + `<p class="card-intro" translate="no">${esc(String(b.intro || '').trim().replace(/\s*\n+\s*/g, ' '))}</p>`
       + `<div class="ac-seat">${seatBar(b.seats, b.testers, { lime })}</div>`
       + '<div style="margin-top:10px;display:flex;justify-content:space-between;align-items:baseline">'
-      + `<span class="mono" style="font-size:14px"><span style="color:${color}">${b.testers}</span><span class="dim">/${b.seats}</span></span>`
+      + `<span class="mono" style="font-size:14px"><span style="color:${color}" class="cnt" data-n="${b.testers}">${b.testers}</span><span class="dim">/${b.seats}</span></span>`
       // 참여한 앱은 모집이 멈춰도 목록에 남는다(2026-12-12 '셋 다 고쳐', public_browse): 자리 대신 '모집 멈춤'
       + `<b style="font-size:14px;color:${b.paused || b.closed ? 'var(--muted)' : color}">${b.closed ? tr('모집 끝') : b.paused ? tr('모집 멈춤') : left > 0 ? tr('{n}자리 남음', { n: left }) : tr('다 찼어요')}</b></div>`
       + `<div class="ac-foot">${(o && oweFoot(o)) || (!mine && b.joined && myLine(b.my)) || `<span class="pick">${tr(mine ? '출시 진행 보기 →' : '자세히 보기 →')}</span>`}${foot ? `<span class="ac-fr">${foot}</span>` : ''}</div></a>`;
+  }
+  // ---------- 움직임(2026-12-15 사용자 '웹 디자인을 좀 더 꾸며 보면 · 애니메이션 · 디테일' → '모집 중인 앱에 먼저') ----------
+  // 바탕은 그대로 두고 숫자와 칸만: 처음 보일 때 한 번 칸이 왼쪽부터 차고 숫자가 0부터 올라간다. 다시 그릴 때(정렬 · 보기 바꾸기)는 안 한다.
+  // 움직임 줄이기를 켠 사람은 모두 건너뛴다. 숫자는 화면 읽기 프로그램이 처음부터 진짜 값을 읽게 aria-label로 둔다
+  const FX_OFF = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function countUp(el, ms = 600, delay = 0) {
+    const n = Number(el.dataset.n);
+    if (FX_OFF || !(n > 0)) return;
+    el.setAttribute('aria-label', String(n));
+    el.textContent = '0';
+    const t0 = performance.now() + delay;
+    const step = (t) => {
+      const p = Math.min(1, Math.max(0, (t - t0) / ms));
+      el.textContent = String(Math.round(n * (1 - (1 - p) ** 3)));
+      if (p < 1) requestAnimationFrame(step);
+      else el.removeAttribute('aria-label');
+    };
+    requestAnimationFrame(step);
+  }
+  // items가 화면에 들어올 때 한 번 .fx-go(칸 차기)와 숫자 올리기. 카드가 아직 떠오르는 중이면(.rise 늦춤) 그만큼 기다린다
+  function fxReveal(items) {
+    if (FX_OFF || !('IntersectionObserver' in window) || !items.length) return;
+    const t0 = performance.now();
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const el = e.target;
+      io.unobserve(el);
+      const wait = Math.max(0, (parseFloat(el.style.animationDelay) || 0) * 1000 - (performance.now() - t0));
+      el.style.setProperty('--d', `${Math.round(wait)}ms`);
+      el.classList.add('fx-go');
+      el.querySelectorAll('.cnt').forEach((c) => countUp(c, 650, wait + 150));
+    }), { threshold: 0.2 });
+    items.forEach((el) => {
+      el.classList.add('fx');
+      io.observe(el);
+    });
   }
   // ---------- 모집 중인 앱 세 묶음(2026-12-13 사용자 '추천대로 진행', 캔버스 browsestate BS3) ----------
   // ② 출시 준비 중(2026-12-14 전 '12명 모였어요') · ④ 지금은 모집 안 해요: 참여는 끝난 앱을 한 줄 카드로(누르면 앱 상세, 내 앱은 출시 진행). 상태는 회색 글, 모집 멈춤도 주황 아님
@@ -1033,7 +1070,7 @@
     // 14일 테스트: 12명이 설치를 마친 날이 1일째(서버 day는 지난 날 수 0~13, 2026-12-13 사용자 '0/14는 무슨 뜻이냐'), 아래 신청 가능일
     const day = p.phase === 'counting' ? Math.max(1, Math.min(14, (p.day || 0) + 1)) : 0;
     const right = p.phase === 'counting'
-      ? `<b>${tr('14일 테스트 · {n}일째', { n: `<span class="mono">${day}</span>` })}</b><span class="bw-d14" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<i${i < day ? ' class="f"' : ''}></i>`).join('')}</span>`
+      ? `<b>${tr('14일 테스트 · {n}일째', { n: `<span class="mono">${day}</span>` })}</b><span class="bw-d14" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<i${i < day ? ` class="f" style="--i:${i}"` : ''}></i>`).join('')}</span>`
         + (p.ready_on ? `<span>${tr('{d} 신청 가능', { d: `<span class="mono">${mdDot(new Date(p.ready_on))}</span>` })}</span>` : '')
       : `<b>${st ? st[0] : ''}</b>${st && st[1] ? `<span>${st[1]}</span>` : ''}`;
     const mine = p.mine || isMine(p.request_id);
@@ -1058,7 +1095,7 @@
     // 숫자를 누르면 그 묶음으로(2026-12-14 점검 2번). 0이거나 못 읽었으면 글만
     $('#bw-stat').innerHTML = [[nOpen, '모집 중', '#open-h'], [prog ? P.length : '—', '출시 준비 중', '#prog-list'], [L.length, '출시했어요', '#launch-list']]
       .map(([n, k, to]) => {
-        const in_ = `<b class="n">${n}</b><span class="k">${tr(k)}</span>`;
+        const in_ = `<b class="n${n > 0 ? ' cnt' : ''}" data-n="${n}">${n}</b><span class="k">${tr(k)}</span>`;
         return n > 0 ? `<a href="${to}">${in_}</a>` : `<div>${in_}</div>`;
       }).join('');
     if (P.length) {
@@ -1073,6 +1110,8 @@
       $('#n-hold').textContent = H.length;
       $('#hold-rows').innerHTML = H.map(progRow).join('');
     }
+    $('#bw-stat').querySelectorAll('.cnt').forEach((c) => countUp(c, 700));
+    fxReveal(document.querySelectorAll('#prog-rows .bw-row'));
     return { '#prog-list': P.length > 0, '#launch-list': L.length > 0, '#hold-list': H.length > 0, n: P.length + L.length + H.length };
   }
   // 업데이트 테스트 카드(모집 중인 앱 아래 묶음, 2026-12-09): 앱 · 버전 · 자리 · 3일
@@ -4470,6 +4509,13 @@
         : (D.browseOwe || []));
     const launchLoad = live ? api.launched().catch((err) => { console.warn('출시한 앱을 불러오지 못했어요', err); return []; })
       : Promise.resolve(demo === 'few' ? (D.launched || []).slice(0, 1) : (D.launched || []));
+    // 읽는 동안 빈칸 대신 회색 자리(2026-12-15): 카드 네 장 · 숫자 셋. 다 읽으면 그 자리에 그린다
+    if (live || demo === 'loading') {
+      $('#cards').innerHTML = Array.from({ length: 4 }, () => '<div class="panel ac sk" aria-hidden="true"><div class="ac-h"><span class="tile"></span>'
+        + '<div class="ac-hg"><i></i><i></i></div></div><i class="sk-c"></i><i></i><i class="s"></i><i class="sk-b"></i><i class="s"></i></div>').join('');
+      $('#bw-stat').innerHTML = ['모집 중', '출시 준비 중', '출시했어요'].map((k) => `<div><b class="n dim">—</b><span class="k">${tr(k)}</span></div>`).join('');
+      if (demo === 'loading') return;
+    }
     if (live) {
       try { rows = await api.browse(); } catch (err) { console.warn('모집 중인 앱을 불러오지 못했어요', err); toast(tr('모집 중인 앱을 불러오지 못했어요')); rows = []; }
     }
@@ -4511,6 +4557,7 @@
     const CLIP = 6;
     let cardsOpen = false;
     let sort = 'new'; // 기본은 새로 올라온 순(2026-12-10 사용자 '새로 올라온 순이 기본값이 좋을 듯', 전에는 모자란 순)
+    let firstDraw = true; // 칸 차기 · 숫자 올리기는 처음 그릴 때만
     function draw() {
       const all = view === 'all';
       // '전체'에서는 참여할 수 있는 앱을 먼저, 그 뒤 참여 중 · 내 앱(2026-12-14 모집 중인 앱 점검 3번: 새로 올라온 순으로 섞여서
@@ -4527,6 +4574,7 @@
       // 폰 폭(760 아래)에서는 처음 6개만, 아래 '나머지 n개 보기'(넓은 화면은 CSS가 모두 보인다). 한두 개 남을 때는 접지 않는다. 한 번 펼치면 보기 · 정렬을 바꿔도 펼친 채
       const clip = !cardsOpen && list.length > CLIP + 2;
       $('#cards').classList.toggle('bw-clip', clip);
+      if (firstDraw) { firstDraw = false; fxReveal($('#cards').querySelectorAll('.ac')); }
       $('#cards-more').hidden = !clip;
       if (clip) $('#cards-more button').textContent = tr('나머지 {n}개 보기', { n: list.length - CLIP });
       $('#n-open').textContent = list.length;

@@ -1398,6 +1398,36 @@ a.oa-n:hover { text-decoration-color: var(--text-2); }
 .bw-stat > a .k { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
 .bw-stat > a:hover .k { color: var(--text); text-decoration-color: currentColor; }
 body[data-page="browse"] :is(#open-h, #prog-list, #launch-list) { scroll-margin-top: 96px; }
+/* 움직임 · 반응(2026-12-15 사용자 '웹 디자인을 좀 더 꾸며 보면 · 애니메이션 · 디테일' → '모집 중인 앱에 먼저'). 바탕은 그대로, 숫자와 칸 · 누르는 것만.
+   처음 보일 때 한 번: 자리 막대 · 14일 칸이 왼쪽부터 한 칸씩 찬다(JS fxReveal이 .fx → 화면에 들어오면 .fx-go, 칸 순서 --i, 카드가 떠오르는 동안은 --d만큼 기다림).
+   누르기: 카드 꺾쇠가 벌어지고 '자세히 보기'가 살짝 밀리고, 누르는 순간 1px 눌린다(translate: .rise의 transform과 따로 놀게). 움직임 줄이기면 끈다 */
+@keyframes cell-in { from { transform: scaleX(0); } to { transform: none; } }
+.fx .sg i.f, .fx .bw-d14 i.f { transform: scaleX(0); transform-origin: left center; }
+.fx-go .sg i.f, .fx-go .bw-d14 i.f { animation: cell-in .22s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--d, 0ms) + 180ms + var(--i, 0) * 30ms); }
+body[data-page="browse"] .cards a.panel { transition: border-color .15s, translate .08s; }
+body[data-page="browse"] .cards a.panel::before, body[data-page="browse"] .cards a.panel::after { transition: width .2s cubic-bezier(.2, .8, .2, 1), height .2s cubic-bezier(.2, .8, .2, 1); }
+body[data-page="browse"] .cards a.panel:is(:hover, :focus-visible)::before, body[data-page="browse"] .cards a.panel:is(:hover, :focus-visible)::after { width: 26px; height: 26px; }
+body[data-page="browse"] .cards a.panel .pick { transition: color .15s, translate .2s cubic-bezier(.2, .8, .2, 1); }
+body[data-page="browse"] .cards a.panel:is(:hover, :focus-visible) .pick { translate: 3px 0; }
+body[data-page="browse"] :is(.cards a.panel, .bw-row, .bw-lt, .bw-stat > a):active { translate: 0 1px; }
+body[data-page="browse"] :is(.bw-row, .bw-lt) { transition: border-color .15s, translate .08s; }
+body[data-page="browse"] .bw-lt .ar { transition: color .15s, translate .2s cubic-bezier(.2, .8, .2, 1); }
+body[data-page="browse"] .bw-lt:is(:hover, :focus-visible) .ar { translate: 2px -2px; color: var(--text); }
+body[data-page="browse"] :is(.seg, .seg2) button { transition: background-color .15s, color .15s; }
+body[data-page="browse"] main :is(a, button):not(.btn):focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+/* 읽는 동안 회색 자리(2026-12-15): 빈칸이었다가 카드가 툭 나타나던 것. 꺾쇠 없이 카드 모양만 */
+.cards .panel.sk { cursor: default; min-height: 300px; }
+.cards .panel.sk::before, .cards .panel.sk::after { display: none; }
+.panel.sk .tile { background: #1A1D22; border-color: transparent; }
+.panel.sk i { display: block; height: 9px; margin-top: 12px; background: #1A1D22; }
+.panel.sk .ac-hg i { width: 72%; height: 13px; margin-top: 0; }
+.panel.sk .ac-hg i + i { width: 46%; height: 9px; margin-top: 9px; }
+.panel.sk i.sk-c { height: 44px; margin-top: 0; margin-bottom: 6px; }
+.panel.sk i.s { width: 58%; }
+.panel.sk i.sk-b { height: 7px; margin-top: auto; } /* 실제 카드처럼 막대부터는 아래에 붙인다 */
+@media (prefers-reduced-motion: reduce) {
+  body[data-page="browse"] :is(.cards a.panel, .bw-row, .bw-lt, .bw-stat > a):active, body[data-page="browse"] .cards a.panel .pick, body[data-page="browse"] .bw-lt .ar { translate: none; }
+}
 .bw-clip-more { display: none; }
 .bw-clip-more .btn2 { width: 100%; }
 .bw-h { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 40px; }
