@@ -650,10 +650,54 @@ h1, h2, p { margin: 0; }
 .ot-feel { margin-top: 12px; }
 .ot-feel button { height: 38px; padding: 0 12px; font-size: 13px; }
 .ot-fixed { margin-top: 10px; font-size: 13px; line-height: 18px; color: var(--text-2); }
-.cm-feel { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 13px; line-height: 18px; color: var(--muted); }
-.cm-feel i, .cm-n i { width: 7px; height: 7px; flex: none; background: var(--muted); }
-.cm-feel.bad i, .cm-n.bad i { background: var(--amber); }
 .cm-acts { display: flex; gap: 14px; flex: none; }
+/* 써 보니 어땠나요 B(2026-12-15): 얼마나 써 봤나요 · 문제가 있었나요(여럿) · 무엇을 하다가 · 화면 사진. 오류 · 멈춤만 주황 네모 */
+.fb-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.fb-len { flex: none; font-size: 13px; line-height: 18px; color: var(--dim); }
+.fb-q { margin-top: 14px; }
+.fb-ql { display: flex; align-items: baseline; gap: 8px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text-2); }
+.fb-ql .n { width: 12px; flex: none; font-size: 12px; font-weight: 500; color: var(--dim); }
+.fb-note { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--dim); }
+.fb-seg { margin: 8px 0 0 20px; gap: 6px; }
+.fb-seg button { height: 38px; padding: 0 12px; font-size: 13px; }
+.fb-more { margin: 12px 0 0 20px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+.fb-more .field { margin-top: 6px; height: 44px; font-size: 15px; }
+.fb-lb { display: block; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--text-2); }
+.fb-att { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 8px; font-size: 12px; line-height: 17px; }
+.fb-pick { cursor: pointer; }
+.fb-file { font-size: 13px; color: var(--text-2); }
+.fb-file:empty { display: none; }
+.fb-q + .ot-ask, .fb-q + .cmt { margin-top: 14px; }
+.fb-cancel { margin-top: 8px; font-size: 13px; }
+.fb-done { margin-top: 10px; padding: 12px 14px; border: 1px solid var(--line-soft); }
+.fb-done .tlink { margin-top: 8px; font-size: 13px; }
+.fb-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 14px; line-height: 20px; color: var(--text-2); }
+.fb-tags span, .q .fb-tags span { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: inherit; line-height: inherit; color: inherit; }
+.fb-tags .fb-u { color: var(--text); font-weight: 600; }
+.fb-i i { width: 7px; height: 7px; flex: none; background: var(--muted); }
+.fb-i.bad i { background: var(--amber); }
+.fb-i.bad { color: var(--text) !important; }
+.fb-what, .q .fb-what { margin-top: 6px; font-size: 14px; line-height: 21px; color: var(--text); }
+.fb-what .dim, .q .fb-what span { display: inline; margin: 0; font-size: inherit; line-height: inherit; }
+.q .fb-what .dim { color: var(--dim); }
+.q .fb-what span[translate] { color: var(--text); }
+.fb-line { margin-top: 6px; font-size: 14px; line-height: 21px; color: var(--text); }
+.fb-meta, .q .fb-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-top: 4px; font-size: 12px; line-height: 17px; color: var(--dim); }
+.q .fb-meta span { display: inline; margin: 0; font-size: inherit; line-height: inherit; }
+.fb-meta .tlink { font-size: 13px; }
+.q .fb-tags + p, .q .fb-meta + p, .q .fb-what + p { margin-top: 6px; }
+.fb-sum { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 12px 0 8px; }
+.fb-sum .fb-lb { font-size: 12px; line-height: 17px; color: var(--dim); }
+.fb-bar { display: grid; grid-template-columns: 128px 1fr 24px; align-items: center; gap: 8px; margin-top: 7px; font-size: 13px; line-height: 18px; color: var(--text-2); }
+.fb-tr { height: 6px; background: var(--line); }
+.fb-tr i { display: block; height: 6px; background: var(--text-2); }
+.fb-bar b { font-weight: 600; text-align: right; color: var(--text); }
+.fb-bar.bad .fb-tr i { background: var(--amber); }
+.fb-bar.bad span:first-child { color: var(--text); }
+@media (max-width: 760px) {
+  .fb-sum { grid-template-columns: 1fr; gap: 14px; }
+  .fb-seg, .fb-more { margin-left: 0; }
+}
 .q .cm-fx { margin-top: 8px; }
 .q .cm-fx span { display: inline; margin-top: 0; font-size: inherit; color: var(--text-2); }
 .q .cm-fx b { color: var(--text-2); }
@@ -662,9 +706,6 @@ h1, h2, p { margin: 0; }
 .cm-ask .dim { flex: none; font-size: 13px; }
 .cm-ask .grow { flex: 1; min-width: 0; }
 .cm-ask .tlink { flex: none; font-size: 13px; }
-.cm-ns { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 6px 0 4px; font-size: 13px; line-height: 18px; color: var(--muted); }
-.cm-n { display: inline-flex; align-items: center; gap: 6px; }
-.cm-n b { font-weight: 600; color: var(--text); }
 /* 출시 신청 '테스트 뒤 고친 점' 아래 내 답장(참고) */
 .ap-refs { margin-top: 10px; }
 .ap-refs .label { font-size: 13px; line-height: 18px; color: var(--dim); }

@@ -62,13 +62,13 @@ window.ANDMATE = {
       },
       {
         key: 'took_part',
-        ko: { q: '테스터들은 어떻게 참여했나요?', a: '14명 가운데 13명은 14일 내내 앱을 설치해 두었고, 9명은 써 본 뒤 어땠는지 답했어요.', src: '기록에서 가져온 내용이에요 · 설치 기록, 한 줄 의견', tip: '콘솔은 테스터가 써 본 기능도 물어요 · 붙여 넣은 뒤 한 줄 덧붙여요' },
-        en: { q: 'How did testers take part?', a: '13 of the 14 testers kept the app installed for all 14 days, and 9 told us how it went after trying it.', src: 'From your records · installs, one-line comments', tip: 'The console also asks which features testers used · Add a line after pasting' },
+        ko: { q: '테스터들은 어떻게 참여했나요?', a: '14명 가운데 13명은 14일 내내 앱을 설치해 두었고, 9명은 써 본 뒤 어땠는지 답했어요. 얼마나 써 봤는지 답한 9명 가운데 7명은 주요 기능을 끝까지 쓰거나 여러 번 썼어요.', src: '기록에서 가져온 내용이에요 · 설치 기록, 한 줄 의견', tip: '콘솔은 테스터가 써 본 기능도 물어요 · 붙여 넣은 뒤 한 줄 덧붙여요' },
+        en: { q: 'How did testers take part?', a: '13 of the 14 testers kept the app installed for all 14 days, and 9 told us how it went after trying it. Of the 9 who said how much they used it, 7 used a main feature end to end or used it several times.', src: 'From your records · installs, one-line comments', tip: 'The console also asks which features testers used · Add a line after pasting' },
       },
       {
         key: 'feedback',
-        ko: { q: '테스터에게서 어떤 의견을 받았나요?', a: '테스트 중에 안드메이트 테스트 화면으로 써 보니 어땠는지 물었고(앱에 맞춘 질문 \'자주 타는 버스를 바로 찾았나요?\'도 함께), 9명이 답했어요. 그 가운데 5명은 문제없이 썼다고, 3명은 헷갈린 곳이 있었다고, 1명은 오류나 멈춤이 있었다고 답했어요. 남긴 의견으로는 \'도착 시간이 1분씩 늦게 보여요.\', \'자주 가는 정류장을 맨 위에 두고 싶어요.\' 같은 것이 있었어요. 의견 2개에는 직접 답장했어요.', src: '받은 의견 9개에서 가져왔어요' },
-        en: { q: 'What feedback did you receive?', a: 'During the test, AndMate\'s test page asked testers how the app went (along with our own question, "Did you find your usual bus right away?"), and 9 answered. 5 said it worked fine, 3 found something confusing and 1 hit an error or freeze. Comments included "Arrival times show about a minute late." and "I want my usual stops at the top." We replied to 2 of them.', src: 'From the 9 answers you received' },
+        ko: { q: '테스터에게서 어떤 의견을 받았나요?', a: '테스트 중에 안드메이트 테스트 화면으로 써 보니 어땠는지 물었고(앱에 맞춘 질문 \'자주 타는 버스를 바로 찾았나요?\'도 함께), 9명이 답했어요. 그 가운데 5명은 문제가 없었다고, 1명은 오류나 멈춤이 있었다고, 3명은 헷갈린 곳이 있었다고 답했어요. 문제가 생긴 곳으로는 \'출발 알림을 켜고 앱을 닫았을 때\' 같은 것을 알려 줬어요. 남긴 의견으로는 \'도착 시간이 1분씩 늦게 보여요.\', \'자주 가는 정류장을 맨 위에 두고 싶어요.\' 같은 것이 있었어요. 의견 2개에는 직접 답장했어요.', src: '받은 의견 9개에서 가져왔어요' },
+        en: { q: 'What feedback did you receive?', a: 'During the test, AndMate\'s test page asked testers how the app went (along with our own question, "Did you find your usual bus right away?"), and 9 answered. 5 had no problems, 1 hit an error or freeze and 3 found something confusing. Where things went wrong, they told us: "After turning on departure alerts and closing the app". Comments included "Arrival times show about a minute late." and "I want my usual stops at the top." We replied to 2 of them.', src: 'From the 9 answers you received' },
       },
       {
         // 출시 진행에서 '고쳤어요'로 적은 의견으로 만든 답(2026-12-14)
@@ -119,14 +119,15 @@ window.ANDMATE = {
       { who: '별', joined_at: '2026-11-28T15:00:00+09:00', state: 'quit', days: 0, commented: false, care: false, kept: 3, quits: 0, cant: 'country', cant_device: { country: 'VN', model: 'Samsung SM-A245F', os: '14', api: 34, abi: 'arm64-v8a' } },
       { who: '달', joined_at: '2026-11-29T10:00:00+09:00', state: 'quit', days: 0, commented: false, care: false, kept: 1, quits: 0, cant: 'other', cant_note: '설치 버튼이 회색으로 눌리지 않아요' },
     ],
-    comment_count: 4,
+    comment_count: 5,
     comments: [
       // 한 줄 의견 답장(2026-12-11): id는 참여 id, 답장한 의견엔 reply · replied_at
-      // 써 보니 어땠나요(2026-12-14): feel(ok · confused · bug, 고르기만 남길 수도), 고쳤어요는 fixed_at · fixed_version
-      { id: 'c1', who: '구름', feel: 'confused', comment: '목표 잔 수를 바꾸는 곳을 찾기 어려웠어요.', at: '2026-12-01T10:00:00+09:00' },
-      { id: 'c4', who: '윤슬', feel: 'ok', comment: null, at: '2026-11-30T21:00:00+09:00' },
-      { id: 'c2', who: '바다', feel: 'ok', comment: '위젯이 있으면 더 자주 쓸 것 같아요.', at: '2026-11-30T10:00:00+09:00' },
-      { id: 'c3', who: '나무', feel: 'bug', fixed_at: '2026-12-02T09:00:00+09:00', fixed_version: '1.2.1', comment: '알림이 두 번 울려요. 한 번이면 좋겠어요.', at: '2026-11-29T10:00:00+09:00', reply: '1.2.1에서 알림을 한 번만 울리게 고쳤어요. 고마워요!', replied_at: '2026-11-30T09:00:00+09:00' },
+      // 써 보니 어땠나요 B(2026-12-15): used(open · one · many) · issues(none · confused · slow · bug, 여럿) · what(문제일 때) · device(12월 22일부터), 고쳤어요는 fixed_at · fixed_version
+      { id: 'c1', who: '구름', used: 'one', issues: ['confused'], what: '목표 잔 수를 바꾸려고 설정을 찾다가', comment: '목표 잔 수를 바꾸는 곳을 찾기 어려웠어요.', at: '2026-12-01T10:00:00+09:00' },
+      { id: 'c4', who: '윤슬', used: 'many', issues: ['none'], comment: null, at: '2026-11-30T21:00:00+09:00' },
+      { id: 'c5', who: '하늘', used: 'open', issues: ['slow', 'bug'], what: '첫 화면에서 기록 탭으로 넘어갈 때', device: { country: 'KR', model: 'Samsung SM-A325N', os: '13', api: 33 }, shot: 'demo/c5.jpg', comment: null, at: '2026-11-30T18:00:00+09:00' },
+      { id: 'c2', who: '바다', used: 'many', issues: ['none'], comment: '위젯이 있으면 더 자주 쓸 것 같아요.', at: '2026-11-30T10:00:00+09:00' },
+      { id: 'c3', who: '나무', used: 'one', issues: ['bug'], what: '알림을 켜 둔 다음 날 아침', fixed_at: '2026-12-02T09:00:00+09:00', fixed_version: '1.2.1', comment: '알림이 두 번 울려요. 한 번이면 좋겠어요.', at: '2026-11-29T10:00:00+09:00', reply: '1.2.1에서 알림을 한 번만 울리게 고쳤어요. 고마워요!', replied_at: '2026-11-30T09:00:00+09:00' },
     ],
     receive: [
       { who: '별', app: '영수증 정리', state: 'done', days: 14 },

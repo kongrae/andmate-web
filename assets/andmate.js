@@ -40,9 +40,24 @@
   const PLAY_TEST = 'https://play.google.com/apps/testing/kr.hongrae.andmate';
   // 안드메이트 폰 앱 자체: 출시 뒤에도 설치 확인에 쓰여서 테스터에게 '지워도 돼요'를 띄우지 않는다(서버 _keep_pkg와 같음, 2026-12-14 글 점검 W3)
   const SELF_PKG = 'kr.hongrae.andmate';
-  // 써 보니 어땠나요(2026-12-14 피드백 조사 → '네, 만들어'): 테스터가 고르는 답 셋(서버 participations.feel)과
-  // 앱 주인이 테스터에게 묻는 것 예시(requests.ask, 앱 등록 04 · 테스터 모으기 · 출시 진행 05). 영어는 tr()로
-  const FEEL_TEXT = { ok: '문제없이 썼어요', confused: '헷갈린 곳이 있어요', bug: '오류나 멈춤이 있어요' };
+  // 써 보니 어땠나요 B(2026-12-15 '별점 빼고 고쳐' → 'B로 만들어'): 얼마나 써 봤나요(used) · 문제가 있었나요(issues, 여럿, 없었어요는 혼자).
+  // 둘 다 '좋았나'가 아니라 '무엇을 했고 무슨 일이 있었나'를 묻는다(품앗이 사이라 평가는 후해진다). 문제를 고르면 무엇을 하다가 · 화면 사진 · 폰 정보
+  const USED_TEXT = { open: '열어만 봤어요', one: '주요 기능 하나를 끝까지', many: '여러 번 썼어요' };
+  const ISSUE_TEXT = { none: '없었어요', confused: '헷갈린 곳', slow: '느림 · 버벅임', bug: '오류 · 멈춤' };
+  const ISSUE_ORDER = ['none', 'confused', 'slow', 'bug'];
+  // 12-14 ~ 15에 고르기 셋(feel)만 남긴 답도 문제로 읽는다(서버도 옮겨 둠)
+  const issuesOf = (c) => (c && c.issues && c.issues.length ? c.issues : (c && { ok: ['none'], confused: ['confused'], bug: ['bug'] }[c.feel]) || []);
+  const hasFb = (c) => !!(c && (c.used || issuesOf(c).length || c.comment));
+  // 고른 답 한 줄: 써 본 정도 · 문제(오류 · 멈춤만 주황 네모, 나머지 회색 네모)
+  const fbTags = (used, issues) => {
+    const parts = [];
+    if (USED_TEXT[used]) parts.push(`<span class="fb-u">${tr(USED_TEXT[used])}</span>`);
+    [...(issues || [])].sort((a, b) => ISSUE_ORDER.indexOf(b) - ISSUE_ORDER.indexOf(a)).forEach((i) => {
+      if (ISSUE_TEXT[i]) parts.push(`<span class="fb-i${i === 'bug' ? ' bad' : ''}"><i aria-hidden="true"></i>${tr(i === 'none' ? '문제 없었어요' : ISSUE_TEXT[i])}</span>`);
+    });
+    return parts.length ? `<div class="fb-tags">${parts.join('')}</div>` : '';
+  };
+  // 앱 주인이 테스터에게 묻는 것 예시(requests.ask, 앱 등록 04 · 테스터 모으기 · 출시 진행 05, 2026-12-14). 영어는 tr()로
   const ASK_EXAMPLES = [
     ['첫 화면', '첫 화면에서 무엇을 해야 할지 바로 알겠나요?'],
     ['가입 · 로그인', '가입이나 로그인에서 막힌 곳이 있었나요?'],
@@ -604,6 +619,14 @@
     becameTester: (pid) => run(sb.rpc('mark_became_tester', { p_participation: pid })),
     // feel: ok · confused · bug, ''이면 지움(2026-12-14 써 보니 어땠나요)
     comment: (pid, text, feel) => run(sb.rpc('leave_comment', { p_participation: pid, p_text: text, p_feel: feel ?? null })),
+    // 써 보니 어땠나요 B(2026-12-15): 답 전부를 한 번에(모두 비우면 지움). 화면 사진은 저장소 feedback-shots 내 폴더
+    feedback: (pid, o) => run(sb.rpc('leave_feedback', {
+      p_participation: pid, p_used: o.used || null, p_issues: o.issues && o.issues.length ? o.issues : null,
+      p_what: o.what || null, p_text: o.text || null, p_shot: o.shot || null,
+    })),
+    fbShotUrl: async (path) => (await run(sb.storage.from('feedback-shots').createSignedUrl(path, 600))).signedUrl,
+    fbUpload: (path, file) => run(sb.storage.from('feedback-shots').upload(path, file, { contentType: file.type, upsert: false })),
+    fbRemove: (path) => run(sb.storage.from('feedback-shots').remove([path])),
     // 한 줄 의견 답장(2026-12-11 사용자 '의견 답장부터'): 앱 주인이 보는 의견 전부와 답장, 답장 달기(빈 글이면 지움, 처음 단 답장만 테스터에게 알림)
     comments: (rid) => run(sb.rpc('my_comments', { p_request: rid })),
     reply: (pid, text) => run(sb.rpc('reply_comment', { p_participation: pid, p_text: text })),
@@ -2827,10 +2850,14 @@
     const g = rec.gather_days;
     const texts = cms.filter((c) => c.comment).map((c) => c.comment);
     const quotes = (texts.length ? texts : rec.comment_list || []).slice(0, 2);
-    const fc = { ok: 0, confused: 0, bug: 0 };
-    cms.forEach((c) => { if (fc[c.feel] != null) fc[c.feel] += 1; });
-    const feelKo = [fc.ok && `${fc.ok}명은 문제없이 썼다고`, fc.confused && `${fc.confused}명은 헷갈린 곳이 있었다고`, fc.bug && `${fc.bug}명은 오류나 멈춤이 있었다고`].filter(Boolean);
-    const feelEn = [fc.ok && `${fc.ok} said it worked fine`, fc.confused && `${fc.confused} found something confusing`, fc.bug && `${fc.bug} hit an error or freeze`].filter(Boolean);
+    // 써 보니 어땠나요 B(2026-12-15): 문제 고르기 수(사람마다 여럿) · 주요 기능을 끝까지 쓰거나 여러 번 쓴 사람 · 무엇을 하다가 예시
+    const fc = { none: 0, confused: 0, slow: 0, bug: 0 };
+    cms.forEach((c) => issuesOf(c).forEach((i) => { if (fc[i] != null) fc[i] += 1; }));
+    const deep = cms.filter((c) => c.used === 'one' || c.used === 'many').length;
+    const usedN = cms.filter((c) => c.used).length;
+    const feelKo = [fc.none && `${fc.none}명은 문제가 없었다고`, fc.bug && `${fc.bug}명은 오류나 멈춤이 있었다고`, fc.slow && `${fc.slow}명은 느리거나 버벅였다고`, fc.confused && `${fc.confused}명은 헷갈린 곳이 있었다고`].filter(Boolean);
+    const feelEn = [fc.none && `${fc.none} had no problems`, fc.bug && `${fc.bug} hit an error or freeze`, fc.slow && `${fc.slow} found it slow or laggy`, fc.confused && `${fc.confused} found something confusing`].filter(Boolean);
+    const whats = cms.filter((c) => c.what).map((c) => c.what).slice(0, 2);
     const andEn = (a) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a[0] || '');
     const fixed = cms.filter((c) => c.fixed_at);
     const vers = [...new Set(fixed.map((c) => c.fixed_version).filter(Boolean))];
@@ -2849,8 +2876,10 @@
       {
         key: 'took_part',
         // 콘솔은 '모든 기능을 써 봤는지, 실제 사용자와 어떻게 달랐는지'도 묻는다(구글 14151465). 안드메이트는 모르니 덧붙일 것만 한 줄로(tip, 2026-12-09)
-        ko: { q: '테스터들은 어떻게 참여했나요?', a: k ? `${n}명 가운데 ${m}명은 14일 내내 앱을 설치해 두었고, ${k}명은 써 본 뒤 어땠는지 답했어요.` : `${n}명 가운데 ${m}명은 14일 내내 앱을 설치해 두었어요.`, src: s2.ko, tip: TIP_FEATURES.ko },
-        en: { q: 'How did testers take part?', a: k ? `${m} of the ${n} testers kept the app installed for all 14 days, and ${k} told us how it went after trying it.` : `${m} of the ${n} testers kept the app installed for all 14 days.`, src: s2.en, tip: TIP_FEATURES.en },
+        ko: { q: '테스터들은 어떻게 참여했나요?', a: (k ? `${n}명 가운데 ${m}명은 14일 내내 앱을 설치해 두었고, ${k}명은 써 본 뒤 어땠는지 답했어요.` : `${n}명 가운데 ${m}명은 14일 내내 앱을 설치해 두었어요.`)
+          + (usedN ? ` 얼마나 써 봤는지 답한 ${usedN}명 가운데 ${deep}명은 주요 기능을 끝까지 쓰거나 여러 번 썼어요.` : ''), src: s2.ko, tip: TIP_FEATURES.ko },
+        en: { q: 'How did testers take part?', a: (k ? `${m} of the ${n} testers kept the app installed for all 14 days, and ${k} told us how it went after trying it.` : `${m} of the ${n} testers kept the app installed for all 14 days.`)
+          + (usedN ? ` Of the ${usedN} who said how much they used it, ${deep} used a main feature end to end or used it several times.` : ''), src: s2.en, tip: TIP_FEATURES.en },
       },
       k ? {
         key: 'feedback',
@@ -2859,6 +2888,7 @@
           q: '테스터에게서 어떤 의견을 받았나요?',
           a: `테스트 중에 안드메이트 테스트 화면으로 써 보니 어땠는지 물었고${ask ? `(앱에 맞춘 질문 '${ask}'도 함께)` : ''}, ${k}명이 답했어요.`
             + (feelKo.length ? ` 그 가운데 ${feelKo.join(', ')} 답했어요.` : '')
+            + (whats.length ? ` 문제가 생긴 곳으로는 ${whats.map((c) => `'${c}'`).join(', ')} 같은 것을 알려 줬어요.` : '')
             + (quotes.length ? ` 남긴 의견으로는 ${quotes.map((c) => `'${c}'`).join(', ')} 같은 것이 있었어요.` : '')
             + (rn ? ` 의견 ${rn}개에는 직접 답장했어요.` : ''),
           src: `받은 의견 ${k}개에서 가져왔어요`,
@@ -2867,6 +2897,7 @@
           q: 'What feedback did you receive?',
           a: `During the test, AndMate's test page asked testers how the app went${ask ? ` (along with our own question, "${ask}")` : ''}, and ${k} answered.`
             + (feelEn.length ? ` ${andEn(feelEn)}.` : '')
+            + (whats.length ? ` Where things went wrong, they told us: ${whats.map((c) => `"${c}"`).join(' and ')}.` : '')
             + (quotes.length ? ` Comments included ${quotes.map((c) => `"${c}"`).join(' and ')}.` : '')
             + (rn ? ` We replied to ${rn} of them.` : ''),
           src: `From the ${k} answers you received`,
@@ -4223,8 +4254,10 @@
     let cmEdit = null; // 답장을 쓰는 의견(참여 id)
     let fxEdit = null; // '고쳤어요'를 적는 의견(참여 id, 2026-12-14)
     const CM_SHOW = 3;
-    // 고르기(써 보니 어땠나요): 네모 + 글. 오류나 멈춤만 주황 네모(문제 표시)
-    const feelTag = (f) => (FEEL_TEXT[f] ? `<div class="cm-feel${f === 'bug' ? ' bad' : ''}"><i aria-hidden="true"></i>${tr(FEEL_TEXT[f])}</div>` : '');
+    // 써 보니 어땠나요 B(2026-12-15): 써 본 정도 · 문제, 문제면 무엇을 하다가 · 화면 사진 · 테스터 폰(12월 22일부터)
+    const fbExtra = (c) => (c.what ? `<p class="fb-what"><span class="dim">${tr('무엇을 하다가')}</span> <span translate="no">“${esc(c.what)}”</span></p>` : '')
+      + (c.shot || c.device ? `<div class="fb-meta">${c.shot ? `<button type="button" class="tlink" data-fb-shot="${esc(c.shot)}">${tr('화면 사진 보기')} <span aria-hidden="true">↗</span></button>` : ''}`
+        + `${c.device ? `<span>${tr('테스터 폰')} ${esc(devLine(c.device))}</span>` : ''}</div>` : '');
     const cmItem = (c) => {
       const acts = (c.reply || cmEdit === c.id ? '' : `<button type="button" class="tlink" data-rp-open="${esc(c.id)}">${tr('답장')}</button>`)
         + (c.fixed_at || fxEdit === c.id ? '' : `<button type="button" class="tlink" data-fx-open="${esc(c.id)}">${trc('고쳤어요', 'mark')}</button>`);
@@ -4250,18 +4283,24 @@
         fx = `<div class="rp-h cm-fx"><b>✓ ${trc('고쳤어요', 'fixed')}</b>${c.fixed_version ? ` · <span class="mono" translate="no">${esc(c.fixed_version)}</span>` : ''} · ${md(new Date(c.fixed_at))}`
           + `<button type="button" class="tlink" data-fx-open="${esc(c.id)}">${tr('고치기')}</button></div>`;
       }
-      return `<div class="q">${feelTag(c.feel)}${c.comment ? `<p translate="no">“${esc(c.comment)}”</p>` : ''}${head}${fx}${rp}</div>`;
+      return `<div class="q">${fbTags(c.used, issuesOf(c))}${fbExtra(c)}${c.comment ? `<p translate="no">“${esc(c.comment)}”</p>` : ''}${head}${fx}${rp}</div>`;
     };
-    // 의견 판 머리 아래: 내 질문 · 고르기 수(2026-12-14)
+    // 의견 판 머리 아래: 내 질문 · 얼마나 써 봤나요 막대 · 문제가 있었나요 막대(2026-12-15, 오류 · 멈춤만 주황)
     const drawCmSum = () => {
-      const n = { ok: 0, confused: 0, bug: 0 };
-      cms.forEach((c) => { if (n[c.feel] != null) n[c.feel] += 1; });
-      const feels = Object.keys(n).filter((f) => n[f]).map((f) => `<span class="cm-n${f === 'bug' ? ' bad' : ''}"><i aria-hidden="true"></i>${tr(FEEL_TEXT[f])} <b class="mono">${n[f]}</b></span>`).join('');
+      const u = { open: 0, one: 0, many: 0 };
+      const iss = { none: 0, confused: 0, slow: 0, bug: 0 };
+      cms.forEach((c) => { if (u[c.used] != null) u[c.used] += 1; issuesOf(c).forEach((i) => { if (iss[i] != null) iss[i] += 1; }); });
+      const uN = cms.filter((c) => c.used).length;
+      const iN = cms.filter((c) => issuesOf(c).length).length;
+      const bars = (title, map, labels, total) => `<div><div class="fb-lb">${tr(title)}</div>`
+        + Object.keys(map).map((k) => `<div class="fb-bar${k === 'bug' && map[k] ? ' bad' : ''}"><span>${tr(labels[k])}</span>`
+          + `<span class="fb-tr" aria-hidden="true"><i style="width:${total ? Math.round((map[k] / total) * 100) : 0}%"></i></span><b class="mono">${map[k]}</b></div>`).join('') + '</div>';
+      const feels = uN || iN ? `<div class="fb-sum">${bars('얼마나 써 봤나요', u, USED_TEXT, uN)}${bars('문제가 있었나요', iss, ISSUE_TEXT, iN)}</div>` : '';
       const ask = r && r.ask;
       $('#cm-sum').innerHTML = (r ? `<div class="cm-ask"><span class="dim">${tr('내 질문')}</span>`
           + (ask ? `<span class="grow" translate="no">“${esc(ask)}”</span>` : `<span class="grow muted">${tr('써 보니 어땠나요? · 기본')}</span>`)
           + `<a class="tlink" href="recruit${q}">${tr(ask ? '바꾸기' : '질문 적기')}</a></div>` : '')
-        + (feels ? `<div class="cm-ns">${feels}</div>` : '');
+        + feels;
     };
     const drawComments = () => {
       $('#c-count').textContent = live ? cms.length : (P.comment_count || cms.length);
@@ -4316,7 +4355,15 @@
       }
     };
     $('#c-more').addEventListener('click', () => { cmAll = !cmAll; drawComments(); });
-    $('#c-list').addEventListener('click', (e) => {
+    $('#c-list').addEventListener('click', async (e) => {
+      // 테스터가 붙인 화면 사진(2026-12-15): 서명 주소로 새 창에서(10분)
+      const sh = e.target.closest('[data-fb-shot]');
+      if (sh) {
+        if (!live) { toast(tr('예시 화면이라 사진이 없어요')); return; }
+        const w = window.open('', '_blank');
+        try { w.location = await api.fbShotUrl(sh.dataset.fbShot); } catch (err) { w?.close(); toast(tr('사진을 열지 못했어요')); }
+        return;
+      }
       const o = e.target.closest('[data-rp-open]');
       if (o) { cmEdit = o.dataset.rpOpen; fxEdit = null; drawComments(); return; }
       const fo = e.target.closest('[data-fx-open]');
@@ -5131,7 +5178,7 @@
     // 써 보니 어땠나요(2026-12-14): 앱 주인 질문이 있는 앱 3일째(ask), 고르고 한 줄 남긴 뒤 주인이 고쳤어요 · 답장(fixed)
     else if (demo === 'ask') { J.mine = mine({ state: 'keeping', days: 3, became_tester_at: ago(3), installed_at: ago(3), asked_at: ago(0) }); J.ask = '메뉴를 고를 때 룰렛이 너무 빨리 멈추지 않았나요?'; J.quit_effect = 'owe_again'; }
     else if (demo === 'fixed') {
-      J.mine = mine({ state: 'keeping', days: 6, became_tester_at: ago(6), installed_at: ago(6), feel: 'confused', comment: '룰렛이 너무 빨리 멈춰서 결과를 못 봤어요',
+      J.mine = mine({ state: 'keeping', days: 6, became_tester_at: ago(6), installed_at: ago(6), used: 'one', issues: ['bug'], feel: 'bug', what: '룰렛을 두 번 연속 돌리면 앱이 꺼져요', comment: '멈추는 속도는 딱 좋았어요',
         fixed_at: ago(1), fixed_version: '1.0.4', reply: '멈추는 속도를 늦췄어요. 고마워요!', replied_at: ago(1) });
       J.ask = '메뉴를 고를 때 룰렛이 너무 빨리 멈추지 않았나요?'; J.quit_effect = 'owe_again';
     }
@@ -5163,6 +5210,8 @@
     else if (demo === 'closed') A.open = false;
     else if (demo === 'shut') A.closed = true; // 앱 주인이 모집을 닫음(2026-12-13)
     else if (demo === 'owner') { A.mine = true; A.app_id = 'sample'; J = null; }
+    // 12월 22일이 지난 모습(화면 사진 · 폰 정보 칸): 주소에 &extra=1
+    if (J && new URLSearchParams(location.search).get('extra') === '1') J.feedback_extra = true;
     return { A, J, group, out };
   }
   async function initApp() {
@@ -5175,6 +5224,48 @@
     let out = live && !user; // 로그인 전
     let groupDone = false;
     let busy = false;
+    // 써 보니 어땠나요 B(2026-12-15): 남긴 뒤 '고치기'로 연 때 · 고른 화면 사진(올리기 전) · 붙였던 사진 빼기
+    let fbEdit = false;
+    let fbFile = null;
+    let fbShotDel = false;
+    // 질문 둘(얼마나 써 봤나요 · 문제가 있었나요, 웹 시안 A 모양) + 앱 주인 질문 한 줄. 문제를 고르면 무엇을 하다가 · 화면 사진(12월 22일부터) · 폰 정보(서버가 붙임).
+    // 남긴 뒤엔 고른 답 한 줄로 접고 '고치기'로 다시 연다. 폰은 3일째 알림을 누르면 같은 질문을 아래 창에서 하나씩 묻는다
+    function fbBlock(M) {
+      const owner = own(A.owner);
+      const iss = issuesOf(M);
+      const saved = hasFb(M);
+      const head = `<div class="fb-head"><span class="t">${tr('써 보니 어땠나요?')} <span class="ot-opt">${tr('(선택)')}</span></span><span class="fb-len">${tr('질문 2개 · 20초')}</span></div>`
+        + `<div class="s">${tr('{owner}님 출시 신청서에 쓰여요.', { owner })}</div>`;
+      if (saved && !fbEdit) {
+        return head + `<div class="fb-done">${fbTags(M.used, iss)}`
+          + (M.what ? `<p class="fb-what"><span class="dim">${tr('무엇을 하다가')}</span> <span translate="no">“${esc(M.what)}”</span></p>` : '')
+          + (M.shot ? `<div class="fb-meta">${tr('화면 사진 1장')}</div>` : '')
+          + (M.comment ? `<p class="fb-line">${J.ask ? `<span class="dim">${tr('{owner}님 질문에', { owner })}</span> ` : ''}<span translate="no">“${esc(M.comment)}”</span></p>` : '')
+          + `<button type="button" class="tlink" data-do="fb-edit">${tr('고치기')}</button></div>`;
+      }
+      const prob = iss.some((i) => i !== 'none');
+      const shotNow = fbFile ? esc(fbFile.name) : M.shot && !fbShotDel ? tr('붙인 사진 1장') : '';
+      return head
+        + `<div class="fb-q"><div class="fb-ql"><span class="n mono">1</span>${tr('얼마나 써 봤나요?')}</div>`
+        + `<div class="seg2 fb-seg" id="fb-used" role="group" aria-label="${esc(tr('얼마나 써 봤나요?'))}">`
+        + Object.keys(USED_TEXT).map((k) => `<button type="button" data-used="${k}" aria-pressed="${M.used === k}">${tr(USED_TEXT[k])}</button>`).join('') + '</div></div>'
+        + `<div class="fb-q"><div class="fb-ql"><span class="n mono">2</span>${tr('문제가 있었나요?')}<span class="fb-note">${tr('여럿 골라도 돼요')}</span></div>`
+        + `<div class="seg2 fb-seg" id="fb-iss" role="group" aria-label="${esc(tr('문제가 있었나요?'))}">`
+        + ISSUE_ORDER.map((k) => `<button type="button" data-iss="${k}" aria-pressed="${iss.includes(k)}">${tr(ISSUE_TEXT[k])}</button>`).join('') + '</div>'
+        + `<div class="fb-more" id="fb-more"${prob ? '' : ' hidden'}><label class="fb-lb" for="fb-what">${tr('무엇을 하다가 그랬나요?')}</label>`
+        + `<input class="field" id="fb-what" maxlength="100" value="${esc(M.what || '')}" placeholder="${esc(tr('예: 룰렛을 두 번 돌리면 앱이 꺼져요 · 선택'))}">`
+        + (J.feedback_extra
+          ? `<div class="fb-att"><label class="btn2 sm fb-pick">${tr('+ 화면 사진 · 선택')}<input type="file" id="fb-file" accept="image/png,image/jpeg,image/webp" hidden></label>`
+            + `<span class="fb-file" id="fb-fname">${shotNow ? `${shotNow} <button type="button" class="tlink" data-do="fb-shot-del">${tr('빼기')}</button>` : ''}</span>`
+            + `<span class="dim">${tr('폰 정보도 같이 가요')}</span></div>`
+          : `<div class="fb-att dim">${tr('12월 22일부터 화면 사진 · 폰 정보도 같이 보낼 수 있어요')}</div>`)
+        + '</div></div>'
+        + (J.ask ? `<div class="ot-ask"><div class="dim">${tr('{owner}님 질문 · 한 줄 (선택)', { owner })}</div><p translate="no">“${esc(J.ask)}”</p></div>` : '')
+        + `<div class="cmt"><input class="field" id="cmt" maxlength="100" aria-label="${esc(tr('한 줄 의견'))}" placeholder="${esc(tr(J.ask ? '질문에 한 줄로 답하기 · 선택' : '써 보고 느낀 점 한 줄 · 선택'))}" value="${esc(M.comment || '')}">`
+        // 바꾼 게 없으면 흐리게(빈 칸에서 누르면 '의견을 지웠어요'가 떴다, 2026-12-05 실제 계정 점검)
+        + `<button type="button" class="btn2" data-do="comment" disabled>${tr('남기기')}</button></div>`
+        + (saved ? `<button type="button" class="tlink fb-cancel" data-do="fb-cancel">${tr('취소')}</button>` : '');
+    }
     // 폰 앱 로그인 전 회원의 설치 전 참여 수와 한도(2026-12-13 전수 점검 A2: 폰 앱 없이 참여만 눌러 자리를 차지했다). 폰 앱이 있으면 null
     let room = null;
     async function load() {
@@ -5643,19 +5734,12 @@
           : li(1, tt(tr(done ? '14일 다 채웠어요' : '폰에 그대로 두기'), done ? tr('{d} 끝', { d: end })
             // 14일이 끝나는 날을 '지워도 되는 날'로 읽지 않게 맨 위에 라임 굵게(2026-12-14 사용자 '테스터들 눈에 잘 들어오도록')
             : `<span class="ot-keep">${tr('14일이 지나도 ‘지워도 돼요’ 알림까지 그대로')}</span>${tr('{n}일 남음 · {d} 끝', { n: 14 - days, d: end })} · ${extA(playStore(pkg), '지웠으면 다시 받기', 'tlink')}`), done))
-        // 써 보니 어땠나요(2026-12-14): 앱 주인 질문(있으면) · 고르기 셋 · 한 줄(선택). 설치 3일째에 폰 앱이 한 번 묻는다
-        + li(2, `<label class="t" for="cmt">${tr('써 보니 어땠나요?')} <span class="ot-opt">${tr('(선택)')}</span></label>`
-          + (J.ask ? `<div class="ot-ask"><div class="dim">${tr('{owner}님 질문', { owner: own(A.owner) })}</div><p translate="no">“${esc(J.ask)}”</p></div>`
-            : `<div class="s">${tr('{owner}님 출시 신청서에 쓰여요.', { owner: own(A.owner) })}</div>`)
-          + `<div class="seg2 ot-feel" id="feel" role="group" aria-label="${esc(tr('써 보니 어땠나요?'))}">`
-          + Object.keys(FEEL_TEXT).map((f) => `<button type="button" data-feel="${f}" aria-pressed="${M.feel === f}">${tr(FEEL_TEXT[f])}</button>`).join('') + '</div>'
-          + `<div class="cmt"><input class="field" id="cmt" maxlength="100" aria-label="${esc(tr('한 줄 의견'))}" placeholder="${esc(tr(J.ask ? '질문에 한 줄로 답하기 · 선택' : '써 보고 느낀 점 한 줄 · 선택'))}" value="${esc(M.comment || '')}">`
-          // 바꾼 게 없으면 흐리게(빈 칸에서 누르면 '의견을 지웠어요'가 떴다, 2026-12-05 실제 계정 점검). 폰 앱 FB3와 같은 모양
-          + `<button type="button" class="btn2" data-do="comment" disabled>${tr('남기기')}</button></div>`
+        // 써 보니 어땠나요 B(2026-12-15): 질문 둘 + 앱 주인 질문 한 줄(fbBlock). 설치 3일째에 폰 앱이 한 번 묻는다(아래 창)
+        + li(2, fbBlock(M)
           // 앱 주인이 '고쳤어요'로 적음(2026-12-14)
-          + (M.fixed_at ? `<div class="ot-fixed">✓ ${tr('{owner}님이 이 의견을 보고 고쳤어요', { owner: own(A.owner) })}${M.fixed_version ? ` · <span class="mono" translate="no">${esc(M.fixed_version)}</span>` : ''}</div>` : '')
+          + (M.fixed_at && hasFb(M) && !fbEdit ? `<div class="ot-fixed">✓ ${tr('{owner}님이 이 의견을 보고 고쳤어요', { owner: own(A.owner) })}${M.fixed_version ? ` · <span class="mono" translate="no">${esc(M.fixed_version)}</span>` : ''}</div>` : '')
           // 앱 주인 답장(2026-12-11 사용자 '의견 답장부터')
-          + ((M.comment || M.feel) && M.reply ? `<div class="rp"><div class="rp-h"><b>${tr('{owner}님 답장', { owner: own(A.owner) })}</b>${M.replied_at ? ` · ${md(new Date(M.replied_at))}` : ''}</div><p translate="no">${esc(M.reply)}</p></div>` : ''))
+          + (hasFb(M) && M.reply ? `<div class="rp"><div class="rp-h"><b>${tr('{owner}님 답장', { owner: own(A.owner) })}</b>${M.replied_at ? ` · ${md(new Date(M.replied_at))}` : ''}</div><p translate="no">${esc(M.reply)}</p></div>` : ''))
         + (keep ? '' : free ? li(3, tt(tr('이제 지워도 돼요'), tr(launched ? '스토어에 나왔어요' : '심사를 통과했어요')), true)
           : liWait(3, tr("'지워도 돼요' 알림"), tr('심사를 통과하면 폰 앱이 알려요')))
         + '</ol>' + (done ? '' : quitRow(null));
@@ -5884,11 +5968,21 @@
           await api.becameTester(J.mine.participation_id);
           toast(tr('적었어요 · 이제 폰에 설치해요'));
         } else if (kind === 'comment') {
-          const text = $('#cmt').value.trim();
-          const fb = $('#feel button[aria-pressed="true"]');
-          const feel = fb ? fb.dataset.feel : '';
-          await api.comment(J.mine.participation_id, text, feel);
-          toast(text || feel ? tr('의견을 남겼어요 · {owner}님 신청서에 쓰여요', { owner: A.owner }) : tr('의견을 지웠어요'));
+          // 써 보니 어땠나요 B(2026-12-15): 답 전부를 한 번에. 고른 사진은 이때 올리고, 바꾸거나 뺀 옛 사진은 지운다
+          const n = fbNow();
+          const M = J.mine;
+          const prob = n.issues.some((i) => i !== 'none');
+          let shot = prob && !fbShotDel ? M.shot || null : null;
+          if (prob && fbFile) {
+            shot = `${user.id}/${M.participation_id}-${Date.now()}.${{ 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }[fbFile.type]}`;
+            await api.fbUpload(shot, fbFile);
+          }
+          await api.feedback(M.participation_id, { used: n.used, issues: n.issues, what: prob ? n.what : '', text: n.text, shot });
+          if (M.shot && M.shot !== shot) api.fbRemove(M.shot).catch(() => {});
+          fbEdit = false;
+          fbFile = null;
+          fbShotDel = false;
+          toast(n.used || n.issues.length || n.text ? tr('의견을 남겼어요 · {owner}님 신청서에 쓰여요', { owner: A.owner }) : tr('의견을 지웠어요'));
         }
       } catch (err) {
         if (el && el.type === 'checkbox') el.checked = false;
@@ -5922,6 +6016,16 @@
       if (b && b.dataset.do === 'cant') { openCant(); return; }
       if (b && b.dataset.do === 'cancel') { openCancel(); return; }
       if (b && b.dataset.do === 'report') { openReport(); return; }
+      // 써 보니 어땠나요 B: 고치기 · 취소 · 고른 사진 빼기는 화면 안에서만
+      if (b && b.dataset.do === 'fb-edit') { fbEdit = true; drawAll(); return; }
+      if (b && b.dataset.do === 'fb-cancel') { fbEdit = false; fbFile = null; fbShotDel = false; drawAll(); return; }
+      if (b && b.dataset.do === 'fb-shot-del') {
+        if (fbFile) fbFile = null; else fbShotDel = true;
+        const fi = $('#fb-file');
+        if (fi) fi.value = '';
+        fbFileLine();
+        return;
+      }
       if (b) act(b.dataset.do, b);
     });
     $('main').addEventListener('change', (e) => {
@@ -5937,21 +6041,64 @@
     document.addEventListener('visibilitychange', () => (document.hidden ? leftPage() : backPage()));
     window.addEventListener('blur', leftPage);
     window.addEventListener('focus', backPage);
-    // 남기기는 고르기나 한 줄이 바뀌었을 때만 켠다
+    // 써 보니 어땠나요 B: 지금 화면에 고른 답
+    function fbNow() {
+      const u = $('#fb-used button[aria-pressed="true"]');
+      return {
+        used: u ? u.dataset.used : '',
+        issues: [...document.querySelectorAll('#fb-iss button[aria-pressed="true"]')].map((x) => x.dataset.iss),
+        what: $('#fb-what') ? $('#fb-what').value.trim() : '',
+        text: $('#cmt') ? $('#cmt').value.trim() : '',
+      };
+    }
+    // 남기기는 고른 답 · 글 · 사진이 바뀌었을 때만 켠다
     const cmtDirty = () => {
       const M = (J && J.mine) || {};
-      const fb = $('#feel button[aria-pressed="true"]');
-      return ($('#cmt') ? $('#cmt').value.trim() : '') !== (M.comment || '') || ((fb && fb.dataset.feel) || '') !== (M.feel || '');
+      const n = fbNow();
+      const prob = n.issues.some((i) => i !== 'none');
+      return n.used !== (M.used || '') || [...n.issues].sort().join() !== [...issuesOf(M)].sort().join()
+        || (prob ? n.what : '') !== (M.what || '') || n.text !== (M.comment || '') || (prob && (!!fbFile || fbShotDel));
     };
     const cmtButton = () => { const b = $('main button[data-do="comment"]'); if (b) b.disabled = !cmtDirty(); };
-    $('main').addEventListener('input', (e) => { if (e.target.id === 'cmt') cmtButton(); });
-    // 고르기 셋: 하나만, 다시 누르면 풀림
-    $('main').addEventListener('click', (e) => {
-      const fb = e.target.closest('#feel button[data-feel]');
-      if (!fb) return;
-      const on = fb.getAttribute('aria-pressed') !== 'true';
-      document.querySelectorAll('#feel button').forEach((b) => b.setAttribute('aria-pressed', String(b === fb && on)));
+    // 고른 사진 줄(이름 · 빼기)
+    function fbFileLine() {
+      const s = $('#fb-fname');
+      const M = (J && J.mine) || {};
+      const name = fbFile ? esc(fbFile.name) : M.shot && !fbShotDel ? tr('붙인 사진 1장') : '';
+      if (s) s.innerHTML = name ? `${name} <button type="button" class="tlink" data-do="fb-shot-del">${tr('빼기')}</button>` : '';
       cmtButton();
+    }
+    $('main').addEventListener('input', (e) => { if (e.target.id === 'cmt' || e.target.id === 'fb-what') cmtButton(); });
+    // 얼마나 써 봤나요: 하나만, 다시 누르면 풀림. 문제가 있었나요: 여럿, '없었어요'는 혼자. 문제를 고르면 무엇을 하다가 칸이 열린다
+    $('main').addEventListener('click', (e) => {
+      const ub = e.target.closest('#fb-used button[data-used]');
+      if (ub) {
+        const on = ub.getAttribute('aria-pressed') !== 'true';
+        document.querySelectorAll('#fb-used button').forEach((x) => x.setAttribute('aria-pressed', String(x === ub && on)));
+        cmtButton();
+        return;
+      }
+      const ib = e.target.closest('#fb-iss button[data-iss]');
+      if (!ib) return;
+      const on = ib.getAttribute('aria-pressed') !== 'true';
+      const k = ib.dataset.iss;
+      document.querySelectorAll('#fb-iss button').forEach((x) => {
+        if (x === ib) x.setAttribute('aria-pressed', String(on));
+        else if (on && (k === 'none' || x.dataset.iss === 'none')) x.setAttribute('aria-pressed', 'false');
+      });
+      const more = $('#fb-more');
+      if (more) more.hidden = !document.querySelector('#fb-iss button[aria-pressed="true"]:not([data-iss="none"])');
+      cmtButton();
+    });
+    $('main').addEventListener('change', (e) => {
+      if (e.target.id !== 'fb-file') return;
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      if (!/^image\/(png|jpeg|webp)$/.test(f.type)) { toast(tr('PNG, JPG, WEBP 그림만 붙일 수 있어요')); e.target.value = ''; return; }
+      if (f.size > 5 * 1024 * 1024) { toast(tr('5MB보다 작은 그림만 붙일 수 있어요')); e.target.value = ''; return; }
+      fbFile = f;
+      fbShotDel = false;
+      fbFileLine();
     });
     // 읽는 동안 빈칸 대신 회색 자리(2026-12-15 사용자 '오늘·앱 상세도'): 앱 머리 · 소개 판. 다 읽으면 drawAll이 그 자리에 그린다
     if (live || q.get('demo') === 'loading') {
