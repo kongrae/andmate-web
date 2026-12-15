@@ -157,6 +157,10 @@
     <loc>https://andmate.app/answers/closed-testing-google-group</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
+  <url>
+    <loc>https://andmate.app/answers/closed-testing-lessons-from-400-installs</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
   <!-- 앱마다 공개 쪽(scripts/prod/build-app-pages.js가 넣는다) -->
   <url>
     <loc>https://andmate.app/apps/ai.kindecho.app</loc>

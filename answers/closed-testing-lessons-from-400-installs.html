@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0B0C0E">
+<title>What 400 closed testing installs taught us about the 12 testers rule · AndMate</title>
+<meta name="description" content="Real numbers from two weeks of Android developers testing each other's apps for Google Play's 12 testers, 14 days rule: how fast testers install, why installs fail, and what makes the count slip.">
+<!-- 이 파일은 scripts/build-answers.js가 만든다. 고칠 때는 그 파일을 고치고 다시 돌린다 -->
+<link rel="canonical" href="https://andmate.app/answers/closed-testing-lessons-from-400-installs">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AndMate">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://andmate.app/answers/closed-testing-lessons-from-400-installs">
+<meta property="og:title" content="What 400 closed testing installs taught us about the 12 testers rule · AndMate">
+<meta property="og:description" content="Real numbers from two weeks of Android developers testing each other's apps for Google Play's 12 testers, 14 days rule: how fast testers install, why installs fail, and what makes the count slip.">
+<meta property="og:image" content="https://andmate.app/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "headline": "What 400 closed testing installs taught us about the 12 testers rule",
+   "description": "Real numbers from two weeks of Android developers testing each other's apps for Google Play's 12 testers, 14 days rule: how fast testers install, why installs fail, and what makes the count slip.",
+   "inLanguage": "en",
+   "datePublished": "2026-12-15",
+   "dateModified": "2026-12-15",
+   "mainEntityOfPage": "https://andmate.app/answers/closed-testing-lessons-from-400-installs",
+   "author": {
+    "@type": "Organization",
+    "name": "AndMate",
+    "url": "https://andmate.app/en"
+   },
+   "publisher": {
+    "@type": "Organization",
+    "name": "AndMate",
+    "url": "https://andmate.app/en"
+   },
+   "image": "https://andmate.app/assets/og.png"
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Why does the Play Store say \"Item not found\" for my closed test?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Usually the Play Store on that phone is signed in to a different Google account from the one that opted in. Switch accounts in the Play Store, or opt in with the account it uses. If they just opted in, wait a few minutes and try again."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Do emulator installs count for the 12 testers?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Google doesn't say. Its production application asks how testers used your app, so installs on real phones by people who opened the app are the safe choice. AndMate only counts installs on real phones."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How long does it take to get 12 testers?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "On AndMate, apps that reached 12 installed testers took 3.2 days in the middle case after they started recruiting (from about 7 hours to 11 days). The 14 days come after that."
+     }
+    }
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "AndMate",
+     "item": "https://andmate.app/en"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Answers",
+     "item": "https://andmate.app/answers/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Lessons from 400 installs",
+     "item": "https://andmate.app/answers/closed-testing-lessons-from-400-installs"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/andmate.css">
+<link rel="stylesheet" href="/assets/answers.css">
+<script src="/assets/ga.js"></script>
+</head>
+<body class="lang-en">
+<header class="top"><div class="wrap"><a href="/en" class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="8.5" width="17" height="17" fill="none" stroke="#F2F3F5" stroke-width="1.6"/><rect x="9" y="2" width="17" height="17" fill="#D4F55A"/></svg><span>AndMate</span></a>
+<nav class="menu" aria-label="Main menu"><a href="/guide.en" class="navi">Release guide</a><a href="/browse.en" class="navi">Recruiting apps</a><a href="/answers/" class="navi on" aria-current="page">Answers</a><a href="/help.en" class="navi">Help</a></nav>
+<div class="who"><a href="/en" class="btn sm">Get started</a></div></div></header>
+<main class="wrap">
+<article class="ans">
+<p class="ans-crumb"><a href="/en">AndMate</a> › <a href="/answers/">Answers</a></p>
+<div class="today"><span class="sq" aria-hidden="true"></span>Google Play closed testing</div>
+<h1>What 400 closed testing installs taught us about the 12 testers rule</h1>
+<p class="deck">Real numbers from two weeks of Android developers testing each other's apps for Google Play's 12 testers, 14 days rule: how fast testers install, why installs fail, and what makes the count slip.</p>
+<p class="stamp">Updated December 15, 2026</p>
+<section class="panel tldr" aria-label="Short answer"><span class="label">Short answer</span><p>Testers who agree to help mostly <b>install within a day</b> (91%) and <b>stay</b> (5 of 402 left early). What blocked installs was the release itself: <b>country limits</b> (17 of 39 "can't install" reports), <b>"Item not found"</b> (14, usually the wrong Google account in the Play Store) and devices. Self-reported installs and emulators were the other traps.</p></section>
+<h2>Where the numbers come from</h2>
+<p>AndMate is a free test swap: Android developers test each other's apps so each of them reaches 12 testers for 14 days. The AndMate phone app checks on the tester's phone that the app is really installed, so we can see what happens after someone says "I'll test it".</p>
+<div class="tbl"><table class="ans-kv">
+<tr><td>Developers testing others' apps</td><td class="mono">34</td></tr>
+<tr><td>Times someone joined a test</td><td class="mono">475</td></tr>
+<tr><td>Installs confirmed on the phone</td><td class="mono">402</td></tr>
+<tr><td>Apps that started recruiting</td><td class="mono">40</td></tr>
+<tr><td>Apps that reached 12 installed testers</td><td class="mono">17</td></tr>
+<tr><td>"Can't install" reports</td><td class="mono">39</td></tr>
+</table></div>
+
+<h2>1. Testers who say yes install quickly</h2>
+<p>364 of the 402 installs (91%) happened within 24 hours of joining, and the typical tester installed within the hour. The slow part isn't motivation. It's the steps: join the group, open the opt-in link, tap <i>Become a tester</i>, then install from the Play Store with the same account. Every extra step you ask for is a place to drop off, so send one message with both links in order.</p>
+<p>For the apps that reached 12 installed testers, it took 3.2 days from the start of recruiting in the middle case (fastest about 7 hours, slowest 11 days). Then the 14 days begin.</p>
+
+<h2>2. What actually blocks installs</h2>
+<p>When a tester couldn't install, we asked why. The 39 answers:</p>
+<div class="tbl"><table>
+<thead><tr><th>What the tester saw</th><th>Reports</th><th>Usual cause and fix</th></tr></thead>
+<tbody>
+<tr><td>Not available in my country</td><td data-label="Reports"><span class="mono">17</span></td><td>The closed testing track only lists some countries. 16 of the 40 apps were limited to one country. Open the track → <i>Countries / regions</i> and add the countries your testers are in.</td></tr>
+<tr><td>"Item not found"</td><td data-label="Reports"><span class="mono">14</span></td><td>The Play Store on the phone is signed in to a different Google account from the one that opted in. Less often, the opt-in happened a few minutes ago and the store hasn't caught up.</td></tr>
+<tr><td>"App not available"</td><td data-label="Reports"><span class="mono">6</span></td><td>The release isn't published on that track yet, or the phone doesn't meet the app's minimum Android version or device rules.</td></tr>
+<tr><td>Doesn't fit my phone, or other</td><td data-label="Reports"><span class="mono">2</span></td><td>Device limits in the app's settings.</td></tr>
+</tbody>
+</table></div>
+<p>Country limits were the biggest single reason. They're easy to miss because the developer's own phone is always in an allowed country.</p>
+
+<h2>3. Don't trust "I installed it"</h2>
+<p>For a while testers could tap "I installed it but it isn't detected". Of 28 such reports, 24 came within a minute of becoming a tester, most within one second: the button sat where the next button had been, and people tapped it by accident. Every app that was really on a phone was detected automatically. We removed the button and undid the reports. If you track testers in a spreadsheet, a tester's "done" means less than it seems. Ask for a screenshot of the installed app, or check the count in Play Console.</p>
+
+<h2>4. Emulators look like testers but aren't phones</h2>
+<p>Before we stopped accepting them, 44 installs came from emulators (virtual phones on a computer), all from three people. Google doesn't say whether these count, but its production application asks how testers used your app, and an emulator that installed the app and never opened it is weak evidence. AndMate now only counts installs it checks on a real phone.</p>
+
+<h2>5. Once installed, people stay. Uninstalling is the risk</h2>
+<p>Only 2 of 402 installs were followed by a tester quitting the test, plus 3 who left because the app's developer hadn't tested their app back, as promised. Swaps keep people because each side is waiting on the other. The real risk is quieter: a tester who has finished their own 14 days and uninstalls before you apply. Google looks at who is still opted in on the day you apply, so ask testers to keep the app until you tell them they can remove it.</p>
+
+<h2>6. Feedback needs a nudge</h2>
+<p>In two weeks, 402 installs brought 8 written comments. On December 14 we put a one-tap question on the test screen ("worked fine", "something was confusing", "crashed or errored", plus an optional line), and 17 testers answered within a day, twice the written comments of the whole two weeks. We've just started asking once more on the third day after install, and it's too early to say how that does. If you want feedback for your production application, make it a tap, not an essay.</p>
+
+<h2>A checklist from all of this</h2>
+<ul>
+<li>Add every country your testers are in to the closed testing track.</li>
+<li>Send the group link and the opt-in link together, in order, with a note to use the Play Store's account.</li>
+<li>Recruit more than 12. Some people can't install, whatever they intend.</li>
+<li>Count installs you can check, not "done" messages.</li>
+<li>Use real phones.</li>
+<li>Tell testers to keep the app until you've applied, not just for 14 days.</li>
+<li>Make feedback a one-tap question, not an essay.</li>
+</ul>
+<section class="panel cta" aria-label="AndMate">
+<h2>Want these checks done for you?</h2>
+<p>On AndMate, the phone app confirms each install on a real phone and counts every tester's 14 days, and you can see who still needs a nudge before you apply. It's free: you test other developers' apps and they test yours.</p>
+<div class="cta-row"><a href="/en" class="btn">Start free on AndMate<span aria-hidden="true">→</span></a><a href="/browse.en" class="btn2">See apps looking for testers</a></div>
+</section>
+<h2>FAQ</h2>
+<dl class="faq">
+<dt>Why does the Play Store say "Item not found" for my closed test?</dt><dd>Usually the Play Store on that phone is signed in to a different Google account from the one that opted in. Switch accounts in the Play Store, or opt in with the account it uses. If they just opted in, wait a few minutes and try again.</dd>
+<dt>Do emulator installs count for the 12 testers?</dt><dd>Google doesn't say. Its production application asks how testers used your app, so installs on real phones by people who opened the app are the safe choice. AndMate only counts installs on real phones.</dd>
+<dt>How long does it take to get 12 testers?</dt><dd>On AndMate, apps that reached 12 installed testers took 3.2 days in the middle case after they started recruiting (from about 7 hours to 11 days). The 14 days come after that.</dd>
+</dl>
+<nav class="ans-more" aria-label="More answers"><ul>
+<li><a href="google-play-12-testers-14-days">The 12 testers, 14 days rule<span aria-hidden="true">→</span></a></li>
+<li><a href="how-to-find-12-testers">How to find 12 testers<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-testers-not-counting">Why testers aren't counting<span aria-hidden="true">→</span></a></li>
+<li><a href="production-access-rejected">Production access not approved<span aria-hidden="true">→</span></a></li>
+<li><a href="production-access-questions">Answering the production access questions<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-google-group">Google Group as your tester list<span aria-hidden="true">→</span></a></li>
+</ul></nav>
+<p class="ans-src">Numbers are from AndMate's own records, December 2 to 15, 2026. Google Play's review accounts, which sign up when an app is reviewed, are left out. The rules themselves are in Google's Play Console Help: <a href="https://support.google.com/googleplay/android-developer/answer/14151465" rel="noopener">App testing requirements for new personal developer accounts</a>. AndMate is run by an individual developer and is not affiliated with Google.</p>
+</article>
+</main>
+<footer class="wrap foot"><span class="mono">© 2026 AndMate</span><span><a href="/guide.en">Release guide</a>&nbsp;&nbsp;·&nbsp;&nbsp;<wbr><a href="/help.en">Help</a>&nbsp;&nbsp;·&nbsp;&nbsp;<wbr><a href="/terms.en">Terms</a>&nbsp;&nbsp;·&nbsp;&nbsp;<wbr><a href="/privacy.en">Privacy</a><span class="langs" translate="no"><a href="/" lang="ko" hreflang="ko">한국어</a></span></span></footer>
+</body>
+</html>

@@ -42,6 +42,10 @@
 .ans td { font-size: 15px; line-height: 24px; }
 .ans tr:last-child td { border-bottom: 0; }
 .ans td:first-child { color: var(--text); font-weight: 600; }
+/* 이름 · 숫자 두 칸 표(2026-12-15 400건 글): 폰 폭에서도 옆으로 밀리지 않게, 숫자는 오른쪽 */
+.ans table.ans-kv { min-width: 0; }
+.ans .tbl + p { margin-top: 18px; }
+.ans .ans-kv td:last-child { text-align: right; color: var(--text); }
 
 /* 안드메이트로 하기 */
 .cta { margin-top: 52px; padding: 28px 28px 30px; }
@@ -89,6 +93,12 @@
   .ans td + td { margin-top: 6px; }
   .ans td[data-label]::before { content: attr(data-label) ' · '; color: var(--muted); font-size: 13px; }
   .ans td:first-child { font-size: 16px; margin-bottom: 4px; }
+  /* 이름 · 숫자 두 칸 표는 카드로 쌓지 않고 한 줄씩 */
+  .ans .ans-kv { border: 1px solid var(--line); }
+  .ans .ans-kv tr { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 10px 14px; }
+  .ans .ans-kv tr + tr { margin-top: 0; border-top: 1px solid var(--line-soft); }
+  .ans .ans-kv td:first-child { font-size: 15px; margin-bottom: 0; }
+  .ans .ans-kv td + td { margin-top: 0; }
 }
 
 /* 한국어 글(articles/, 2026-12-06): 짧은 답 바로 아래에 첫 문단이 올 때의 틈, 제목 줄은 고르게 나눈다 */
