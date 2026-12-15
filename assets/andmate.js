@@ -581,6 +581,7 @@
     markApplied: (requestId) => run(sb.rpc('mark_applied', { p_request: requestId })),
     markAppliedEarly: (requestId) => run(sb.rpc('mark_applied_early', { p_request: requestId })), // 안드메이트 밖 테스터와 합쳐 먼저 신청(06·07, 2026-12-09)
     undoApplied: (requestId) => run(sb.rpc('undo_applied', { p_request: requestId })), // 잘못 누른 출시 신청 되돌리기(하루 안, 2026-12-15)
+    reopenCant: (requestId) => run(sb.rpc('reopen_cant', { p_request: requestId })), // 설치 안 됨 멈춤 다시 열기(2026-12-16)
     closeRecruit: (requestId, close) => run(sb.rpc('close_recruit', { p_request: requestId, p_close: close })), // 모집 닫기 · 다시 열기(2026-12-13), 정리한 설치 전 참여 수
     markResult: (requestId, passed) => run(sb.rpc('mark_result', { p_request: requestId, p_passed: passed })),
     markLaunched: (requestId, launched) => run(sb.rpc('mark_launched', { p_request: requestId, p_launched: launched })), // 스토어에 떴어요(테스터에게 알림) / 되돌리기
@@ -1156,10 +1157,11 @@
   const HOLD_PHASES = ['paused', 'full'];
   // 모집 멈춤 까닭(2026-12-15 사용자 'A안으로 바꿔'): 주인이 직접 하는 건 모집 닫기뿐이고 모집 멈춤은 늘 규칙이다.
   // 서버 public_holds의 hold(late 갚기 2일 넘김 · cap 안 갚은 사람 3명)와 unpaid. 못 읽었으면 까닭 없이 '모집 멈춤 · 규칙'만
-  const holdWhy = (x) => (x && x.hold === 'late' ? tr('갚기 2일 넘김') : x && x.hold === 'cap' ? tr('안 갚은 사람 {n}명', { n: x.unpaid || 3 }) : '');
+  // cant(2026-12-16): 설치가 안 된다는 보고가 쌓여 그 앱 모집만 멈춤(public_holds reports)
+  const holdWhy = (x) => (x && x.hold === 'cant' ? tr('설치 안 됨 보고 {n}건', { n: x.reports || 3 }) : x && x.hold === 'late' ? tr('갚기 2일 넘김') : x && x.hold === 'cap' ? tr('안 갚은 사람 {n}명', { n: x.unpaid || 3 }) : '');
   const withHolds = (list, holds) => {
     const m = new Map((holds || []).map((h) => [String(h.request_id), h]));
-    return (list || []).map((x) => (m.has(String(x.request_id)) ? { ...x, hold: m.get(String(x.request_id)).hold, unpaid: m.get(String(x.request_id)).unpaid } : x));
+    return (list || []).map((x) => (m.has(String(x.request_id)) ? { ...x, hold: m.get(String(x.request_id)).hold, unpaid: m.get(String(x.request_id)).unpaid, reports: m.get(String(x.request_id)).reports } : x));
   };
   // 묶음을 채우기만 하고 보일지는 돌려준 값으로 보기 고르기(initBrowse의 view)가 정한다(2026-12-14: '참여할 앱' 보기에서는 ②③④를 숨김)
   // ②③④ 줄만 그린다. keep은 찾기(2026-12-15): 맞는 줄만 남기고 묶음마다 보일지를 돌려준다
@@ -1319,6 +1321,9 @@
   // okIds: 테스트 페이지를 확인한 앱 id(모르면 없음)
   // closedIds: 앱 주인이 모집을 닫은 앱 id(app_home mine의 closed, 2026-12-13). 12명 전이면 'closed'(12명이 넘으면 14일 세는 중 그대로)
   const closedOf = (H) => new Set(((H && H.mine) || []).filter((m) => m.closed).map((m) => m.app_id));
+  // 설치가 안 된다는 보고가 쌓여 모집이 멈춘 내 앱(2026-12-16, app_home mine cant)
+  // 예시 데이터는 앱 id가 없어서 요청 id(request_id)로도 맞춘다
+  const cantOf = (H) => new Set(((H && H.mine) || []).filter((m) => m.cant).map((m) => m.app_id || m.request_id).filter(Boolean));
   function toRow(a, okIds, closedIds) {
     const waiting = a.status === 'recruiting' && !a.started_at;
     const unchecked = waiting && okIds && !okIds.has(a.id);
@@ -1967,6 +1972,8 @@
         { request_id: 's6', app: '타자 연습', owner: '하람', package_name: 'kr.sample.typing', seats: 20, testers: 11, due_at: iso(1.9), late: false, others: [] },
       ] : [])],
       hold: demo === 'late' ? 'late' : demo === 'cap' ? 'cap' : null,
+      // 설치 안 됨 멈춤(2026-12-16): ?demo=cant 는 모집 중인 첫 내 앱이 멈춘 때
+      mine: demo === 'cant' ? D.myApps.filter((a) => a.status === 'recruiting' && a.started_at).slice(0, 1).map((a) => ({ app_id: a.id, request_id: a.request_id, cant: true })) : [],
       newest: [],
       // 업데이트 테스트(2026-12-09): 받기 전 하나 · 3일 쓰는 중 하나
       updates: demo === 'update' ? [
@@ -2077,8 +2084,11 @@
         // 출시 신청(ready)은 2일을 넘겼을 때만 잠긴다(안 갚은 사람 3명은 모집만 멈춤)
         const held = (late.length && ((['recruiting', 'retest'].includes(a.status) && a.started_at) || a.status === 'ready'))
           || (capL.length && ['recruiting', 'retest'].includes(a.status) && a.started_at);
+        const cantH = !held && ['recruiting', 'retest'].includes(a.status) && cantOf(H).has(a.id || a.request_id); // 설치 안 됨 멈춤(2026-12-16): 출시 진행에서 까닭을 보고 고친 뒤 다시 열기
         const next = held
           ? `<a href="${swapHref(stopL[0].request_id, stopL[0].joined ? 'install' : 'owe')}" class="tnext" style="color:var(--amber);font-weight:700">${tr(a.status === 'ready' ? '먼저 갚아요' : '모집 멈춤 · 먼저 갚아요')} →</a>`
+          : cantH
+          ? `<a href="progress${q}" class="tnext" style="color:var(--amber);font-weight:700">${tr('모집 멈춤 · 설치 안 됨')} →</a>`
           : href
           ? `<a href="${href}"${ext} class="tnext${nc === 'var(--lime)' ? ' act' : ''}" style="color:${nc};font-weight:${s.w}">${s.next}</a>`
           : `<span class="tnext" style="color:${nc};font-weight:${s.w}">${s.next}</span>`;
@@ -3372,6 +3382,8 @@
     }
     // 갚을 시계(2026-12-10): 나무님이 내 앱을 설치하고 2일이 지났는데 아직 갚지 않음 → 모집 멈춤 · 08 잠금
     // 안 갚은 사람 3명(2026-12-12): ?demo=cap 은 2일 전인데 갚을 차례가 셋이라 모집이 멈춘 때
+    // 설치 안 됨 멈춤(2026-12-16): ?demo=cant 는 설치가 안 된다는 보고 4건으로 모집이 멈춘 때
+    if (demo === 'cant' && r.status === 'recruiting') r.cant_hold = { at: iso(-0.3), reports: 4 };
     if (demo === 'cap') {
       P.hold = 'cap';
       P.owe = [
@@ -3442,8 +3454,10 @@
     const sk = k > 10 ? 'launched' : !r ? 'registered' : r.status === 'waiting' ? (!pageOk ? 'unchecked' : !phoneOk() ? 'nophone' : 'waiting') : r.status === 'recruiting' && k === 7 ? 'counting'
       : r.status === 'recruiting' && r.closed_at ? 'closed' : r.status;
     const s = STATUS[sk] || STATUS.recruiting;
-    $('#app-chip').textContent = tr(r && r.paused ? '모집 멈춤' : s.label);
-    $('#app-chip').style.color = r && r.paused ? 'var(--amber)' : s.color;
+    // cant_hold(2026-12-16): 설치가 안 된다는 보고가 쌓여 멈춤. 옛 폰 앱 때문에 paused와 따로 온다
+    const cantHold = r && r.status === 'recruiting' && r.cant_hold;
+    $('#app-chip').textContent = tr(r && (r.paused || cantHold) ? '모집 멈춤' : s.label);
+    $('#app-chip').style.color = r && (r.paused || cantHold) ? 'var(--amber)' : s.color;
     // 테스터에게 보이는 화면(앱 상세). 둘러보기에서 내 앱을 누르면 여기로 바로 오니, 남이 보는 모습은 이 링크로 본다(2026-12-04 B)
     const pub = $('#app-public');
     pub.hidden = !(r && r.id && r.started_at);
@@ -3593,6 +3607,12 @@
       return `<p class="hint">${tr('더 받지 않으려면')} · <button type="button" class="tlink" id="as-close">${tr('모집 닫기')}</button>`
         + (todo ? ` · ${tr('설치 전 참여는 풀려요(갚으러 온 사람 빼고)')}` : '') + '</p>';
     };
+    // 설치 안 됨 멈춤(2026-12-16 사용자 '모집 멈춤 + 다시 열기'): 보고가 3건 쌓이면 모집이 멈추고 설치 전 참여가 풀린다.
+    // 콘솔에서 고친 뒤 '고쳤어요 · 다시 열기'(두 번 눌러야). 누가 설치해도 저절로 열린다. 까닭은 아래 참여자 표의 '설치 안 됨' 줄
+    const cantBox = () => (cantHold
+      ? `<div class="as-late"><b class="amber">${tr('모집이 멈췄어요')}</b><span>${tr('설치가 안 된다는 보고 {n}건', { n: `<span class="mono">${cantHold.reports || 3}</span>` })} · <a href="#people" class="tlink">${tr('참여자 표')} ↓</a></span>`
+        + `<p class="hint">${tr('콘솔에서 확인: 비공개 테스트 게시 · 국가/지역 · 테스터에 안드메이트 그룹')}</p>`
+        + `<p class="hint"><button type="button" class="tlink" id="as-cantok">${tr('고쳤어요 · 다시 열기')}</button> · ${tr('누가 설치해도 다시 열려요')}</p></div>` : '');
     const closedBox = () => (closed
       ? `<div class="as-late as-closed"><b>${tr('모집을 닫았어요')}</b><span>${tr('설치한 테스터는 14일 그대로')} · <button type="button" class="tlink" id="as-reopen">${tr('다시 열기')}</button></span></div>` : '');
     function stop6() {
@@ -3600,11 +3620,11 @@
       // 07은 설치 12명부터(2026-12-14 사용자 '설치 수로 세기'): 막대는 참여 수가 아니라 설치를 확인한 사람(유지 중 · 14일 채움)
       const inst = people.filter((p) => p.state === 'keeping' || p.state === 'done').length;
       if (closed) { // 닫았으면 모으는 할 일 없이 지금 수와 설치 전(갚으러 온 사람)만
-        return [lateBox() + closedBox() + meter('설치한 테스터', inst)
+        return [lateBox() + cantBox() + closedBox() + meter('설치한 테스터', inst)
           + (todo ? '<ol class="rg-ol">' + li(1, t(tr('설치 전인 사람 챙기기'), tr('{n}명 · 알림은 저절로 가요', { n: todo }))) + '</ol>' : '')
           + earlyLine(), gatherPic(0, todo ? 1 : 0, todo, '설치 전')];
       }
-      const body = lateBox() + meter('설치한 테스터', inst)
+      const body = lateBox() + cantBox() + meter('설치한 테스터', inst)
         + '<ol class="rg-ol">'
         + li(1, t(tr('먼저 해 주기'), tr('내 앱을 아직 안 한 사람의 앱을 설치하면 그 사람이 해 줘요')) + `<a href="browse" class="btn2 sm">${tr('모집 중인 앱')}<span aria-hidden="true"> →</span></a>`)
         + li(2, t(tr('밖에 알리기'), tr('이 주소를 보내면 바로 참여 화면이 열려요')) + addr())
@@ -3624,7 +3644,7 @@
       const from = r.ready_on
         ? `<div class="as-from">= ${tr(retest ? '다시 센 날 {d} + 14일' : '12명 된 날 {d} + 14일', { d: `<span class="mono">${mdDot(addDays(new Date(r.ready_on), -14))}</span>` })}</div>`
         : '';
-      const body = lateBox() + closedBox() + `<div class="as-big"><div><div class="label">${tr(retest ? '다시 신청(예상)' : '신청 가능일')}</div>`
+      const body = lateBox() + cantBox() + closedBox() + `<div class="as-big"><div><div class="label">${tr(retest ? '다시 신청(예상)' : '신청 가능일')}</div>`
         + `<div class="v mono">${r.ready_on ? mdDot(new Date(r.ready_on)) : '—'}</div>${from}</div>${meter(retest ? '추가 14일 채운 사람' : '14일 채운 사람', n)}</div>`
         + '<ol class="rg-ol">'
         + li(1, t(tr('기다리기'), tr(retest ? '검토일부터 14일 다시 세요' : '폰 앱이 설치를 확인하고 날을 세요')))
@@ -3823,6 +3843,14 @@
           const n = await api.closeRecruit(r.id, true);
           reload(n ? tr('모집을 닫았어요 · 설치 전 {n}명은 참여가 풀렸어요', { n }) : tr('모집을 닫았어요'));
         } catch (err) { cr.disabled = false; disarm(cr); toast(saveError(err, '저장')); }
+      });
+      const co = $('#as-cantok');
+      if (co) co.addEventListener('click', async () => {
+        if (co.disabled || !armTwice(co, [co])) return;
+        if (!live) { disarm(co); demoSay(); return; }
+        co.disabled = true;
+        try { await api.reopenCant(r.id); reload(tr('모집을 다시 열었어요')); }
+        catch (err) { co.disabled = false; disarm(co); toast(saveError(err, '저장')); }
       });
       const ro = $('#as-reopen');
       if (ro) ro.addEventListener('click', async () => {
@@ -4647,7 +4675,7 @@
     // 세 묶음(2026-12-13 사용자 '추천대로 진행'): 진행 중(public_progress) · 출시(public_launched)도 같이 읽는다. 못 읽으면 그 묶음만 숨긴다
     const demo = new URLSearchParams(location.search).get('demo');
     const progLoad = live ? api.publicProgress().catch((err) => { console.warn('진행 중인 앱을 불러오지 못했어요', err); return null; }) : Promise.resolve(D.publicProgress || []);
-    const holdLoad = live ? api.holds().catch((err) => { console.warn('모집 멈춘 까닭을 불러오지 못했어요', err); return []; }) : Promise.resolve(D.holds || []);
+    const holdLoad = live ? api.holds().catch((err) => { console.warn('모집 멈춘 까닭을 불러오지 못했어요', err); return []; }) : Promise.resolve(demo === 'cant' ? [{ request_id: 'p5', hold: 'cant', reports: 4 }] : D.holds || []); // ?demo=cant 설치 안 됨 멈춤(2026-12-16)
     // 갚을 차례(2026-12-14): 로그인했을 때만. 못 읽으면 판만 숨긴다
     const oweLoad = live ? (user ? api.appBrowse().then((x) => (x && x.owe) || []).catch((err) => { console.warn('갚을 차례를 불러오지 못했어요', err); return []; }) : Promise.resolve([]))
       // 예시 ?demo=owe2: 기한 넘긴 사람이 하나 더(두 줄 모양 확인용)
@@ -5208,6 +5236,7 @@
     else if (demo === 'owelate') { J.owe = true; J.their = { app: '물 한 잔', days: 3 }; J.due_at = ago(0.1); J.due_late = true; }
     // 앱 주인이 갚을 차례를 2일 넘겨 모집이 잠깐 멈춘 앱(2026-12-10): 갚을 차례인 사람만 참여할 수 있다
     else if (demo === 'paused') { A.paused = true; A.late = 1; A.hold = 'late'; }
+    else if (demo === 'cant') { A.paused = true; A.hold = 'cant'; A.reports = 4; } // 설치 안 됨 멈춤(2026-12-16)
     else if (demo === 'pausedout') { out = true; A.paused = true; A.late = 1; A.hold = 'cap'; A.unpaid = 3; }
     else if (demo === 'group') { J.mine = mine({}); group = false; }
     else if (demo === 'tester') J.mine = mine({});
@@ -5682,7 +5711,8 @@
       if (out) return A.open && !A.paused && !A.closed && A.testers < A.seats ? 1 : 0;
       const M = J && J.mine;
       // 앱 주인이 갚을 차례를 2일 넘겨 모집이 잠깐 멈췄으면 갚을 차례인 사람만 참여한다(2026-12-10, 서버 join_request와 같음)
-      if (!M) return J && A.open && (J.owe || (!A.paused && !A.closed && A.testers < A.seats)) ? 1 : 0;
+      // 설치가 안 된다는 보고가 쌓여 멈춘 앱(A.hold 'cant', 2026-12-16)은 갚을 차례여도 참여하지 못한다
+      if (!M) return J && A.open && ((J.owe && A.hold !== 'cant') || (!A.paused && !A.closed && A.testers < A.seats)) ? 1 : 0;
       if (M.state === 'quit') return 0;
       if (M.state === 'done') return 6;
       // 14일 전에 앱이 심사를 통과하면 06 지워도 돼요(14일 끝나는 날 해 준 테스트로 센다, 2026-12-09 구글 절차 점검)
@@ -5895,7 +5925,7 @@
       const M = J && J.mine;
       // 설치가 안 돼 취소한 앱: 이유와 다시 참여(앱 주인이 고쳤으면, 서버가 옛 줄을 지우고 새로 넣는다)
       if (M && M.state === 'quit' && M.cant) {
-        const again = A.open && (J.owe || (!A.paused && !A.closed && A.testers < A.seats));
+        const again = A.open && ((J.owe && A.hold !== 'cant') || (!A.paused && !A.closed && A.testers < A.seats));
         return [`<div class="label">${tr('내 참여')}</div><h2 class="h3">${tr('설치가 안 돼 참여를 취소했어요')}</h2>`
           + `<p class="ptext">${tr(CANT_SHORT[M.cant] || '')} · ${tr('그만둔 걸로 세지 않아요')}</p>`
           + (again ? `<button type="button" class="btn" data-do="join">${tr('다시 참여하기')}<span aria-hidden="true">→</span></button>`
@@ -5908,10 +5938,12 @@
       }
       if ((out || J) && A.open && A.paused) {
         // 누가 멈췄는지(2026-12-15 A안): 규칙으로 저절로 + 까닭 한 줄
-        const why = A.hold === 'late' ? tr('앱 주인이 갚기를 2일 넘겼어요 · 갚으면 다시 열려요')
+        const cantH = A.hold === 'cant';
+        const why = cantH ? tr('설치가 안 된다는 보고가 {n}건 쌓였어요 · 앱 주인이 고치면 다시 열려요', { n: A.reports || 3 })
+          : A.hold === 'late' ? tr('앱 주인이 갚기를 2일 넘겼어요 · 갚으면 다시 열려요')
           : A.hold === 'cap' ? tr('앱 주인이 아직 갚지 않은 사람이 {n}명이에요 · 갚으면 다시 열려요', { n: A.unpaid || 3 }) : tr('앱 주인이 갚으면 다시 열려요');
-        return [askLabel + `<p class="ptext" style="margin-top:12px">${tr('규칙에 따라 모집이 저절로 멈췄어요')}</p><p class="hint">${why} · <a href="help#faq-4" class="tlink">${tr('갚기 규칙')}</a></p>` + browseBtn
-          + (out ? `<p class="hint">${tr('갚을 차례면 참여할 수 있어요')} · <a href="my-apps" class="tlink" data-action="signin" data-after="app?r=${esc(A.request_id)}">${tr('로그인해서 보기')}<span aria-hidden="true"> →</span></a></p>` : ''), false];
+        return [askLabel + `<p class="ptext" style="margin-top:12px">${tr('규칙에 따라 모집이 저절로 멈췄어요')}</p><p class="hint">${why}${cantH ? '' : ` · <a href="help#faq-4" class="tlink">${tr('갚기 규칙')}</a>`}</p>` + browseBtn
+          + (out && !cantH ? `<p class="hint">${tr('갚을 차례면 참여할 수 있어요')} · <a href="my-apps" class="tlink" data-action="signin" data-after="app?r=${esc(A.request_id)}">${tr('로그인해서 보기')}<span aria-hidden="true"> →</span></a></p>` : ''), false];
       }
       if ((out || J) && A.open && A.closed) {
         return [askLabel + `<p class="ptext" style="margin-top:12px">${tr('앱 주인이 모집을 닫았어요')}</p>` + browseBtn
@@ -6427,7 +6459,7 @@
         const href = pick === 'paused' && w.request_id ? appLink(w.request_id) : '';
         const nm = href ? `<a class="oa-n" href="${href}" translate="no">${esc(w.name)}</a>` : `<b class="oa-n" translate="no">${esc(w.name)}</b>`;
         // 모집 멈춤 까닭(2026-12-12 '셋 다 고쳐'): late 2일 넘김 · cap 안 갚은 사람 n명(옛 서버는 why 없음 = 2일 넘김)
-        const why = pick === 'paused' ? (w.why === 'cap' ? `안 갚은 사람 ${w.unpaid || 3}명` : '갚기 2일 넘김') : w.page ? '테스트 페이지 확인 전' : w.phone ? '폰 앱 로그인 전' : '갚은 뒤 시작';
+        const why = pick === 'paused' ? (w.why === 'cant' ? `설치 안 됨 보고 ${w.reports || 3}건` : w.why === 'cap' ? `안 갚은 사람 ${w.unpaid || 3}명` : '갚기 2일 넘김') : w.page ? '테스트 페이지 확인 전' : w.phone ? '폰 앱 로그인 전' : '갚은 뒤 시작';
         return `<div class="od-pr"><span class="oa-to"><span class="oa-tile" aria-hidden="true">${tileOf(w.name, w.icon)}</span>${nm}</span>`
           + `<span class="od-pw" translate="no">${esc(w.owner)}</span><span class="${pick === 'paused' ? 'amber' : 'muted'}">${why}</span>`
           + `<span class="dim">${w.since ? ago(w.since, now) : ''}</span></div>`;
@@ -6442,7 +6474,7 @@
       $('#ops-todo').innerHTML = `<div class="od-c${t.asks > 0 ? ' hot' : ''}"><div class="od-l">${t.asks > 0 ? '<span class="sq" aria-hidden="true"></span>' : ''}답할 문의</div>${num(t.asks, '개', ' lime')}`
         + `<div class="od-s">${t.reports ? `앱 신고 ${t.reports}` : '앱 신고 없음'}${t.asks > 0 ? `<a class="od-go" href="#ops-ask">보기<span aria-hidden="true"> →</span></a>` : ''}</div></div>`
         + `<div class="od-c"><div class="od-l">시작 전 앱</div>${num(t.waiting, '개', '')}<div class="od-s">하루 넘게 모집 시작 전${t.waiting > 0 ? go('data-pick="waiting" aria-controls="ops-pick"') : ''}</div></div>`
-        + `<div class="od-c"><div class="od-l">모집 멈춤</div>${num(t.paused, '개', ' amber')}<div class="od-s">2일 넘김 · 안 갚은 사람 3명${t.paused > 0 ? go('data-pick="paused" aria-controls="ops-pick"') : ''}</div></div>`
+        + `<div class="od-c"><div class="od-l">모집 멈춤</div>${num(t.paused, '개', ' amber')}<div class="od-s">2일 넘김 · 안 갚은 사람 3명 · 설치 안 됨 3건${t.paused > 0 ? go('data-pick="paused" aria-controls="ops-pick"') : ''}</div></div>`
         + `<div class="od-c"><div class="od-l">오늘 문제</div>${num(t.cant + t.quit + t.missing, '건', ' amber')}<div class="od-s">${probs.length ? probs.map((x) => `${x[0]} ${x[1]}`).join(' · ') : '없음'}${probs.length ? go('data-feed="problem"', '활동 보기') : ''}</div></div>`;
       drawPick();
       // 출시까지 흐름: 막대 길이는 앱 등록 수에 맞추고, 오른쪽 끝은 앞 단계에서 넘어온 비율

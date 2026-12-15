@@ -1578,4 +1578,12 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '설치 전 참여는 풀려요(갚으러 온 사람 빼고)': 'Joins not yet installed are released (except people testing you back)',
   '모집을 다시 열었어요': 'Recruiting is open again',
   '앱 주인이 모집을 닫았어요': 'The owner closed recruiting',
+  // 설치 안 됨 멈춤(2026-12-16)
+  '설치 안 됨 보고 {n}건': '{n} can’t-install reports',
+  '설치가 안 된다는 보고가 {n}건 쌓였어요 · 앱 주인이 고치면 다시 열려요': '{n} testers couldn’t install it · It reopens once the owner fixes it',
+  '모집 멈춤 · 설치 안 됨': 'Paused · Can’t install',
+  '설치가 안 된다는 보고 {n}건': '{n} testers couldn’t install',
+  '콘솔에서 확인: 비공개 테스트 게시 · 국가/지역 · 테스터에 안드메이트 그룹': 'Check in Play Console: closed test published · countries/regions · AndMate group in Testers',
+  '고쳤어요 · 다시 열기': 'Fixed · Reopen',
+  '누가 설치해도 다시 열려요': 'It also reopens when someone installs',
 });
