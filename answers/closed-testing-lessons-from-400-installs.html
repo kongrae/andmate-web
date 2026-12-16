@@ -28,8 +28,8 @@
    "headline": "What 400 closed testing installs taught us about the 12 testers rule",
    "description": "Real numbers from two weeks of Android developers testing each other's apps for Google Play's 12 testers, 14 days rule: how fast testers install, why installs fail, and what makes the count slip.",
    "inLanguage": "en",
-   "datePublished": "2026-12-15",
-   "dateModified": "2026-12-15",
+   "datePublished": "2026-12-16",
+   "dateModified": "2026-12-16",
    "mainEntityOfPage": "https://andmate.app/answers/closed-testing-lessons-from-400-installs",
    "author": {
     "@type": "Organization",
@@ -51,7 +51,7 @@
      "name": "Why does the Play Store say \"Item not found\" for my closed test?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Usually the Play Store on that phone is signed in to a different Google account from the one that opted in. Switch accounts in the Play Store, or opt in with the account it uses. If they just opted in, wait a few minutes and try again."
+      "text": "If several testers see it, the release usually isn't reachable yet: not published to the closed testing track, or the track's countries leave them out. 12 of the 16 reports we saw came from 3 apps nobody could install. If only one tester sees it, their Play Store is usually signed in to a different Google account, or they opted in a few minutes ago."
      }
     },
     {
@@ -114,8 +114,8 @@
 <div class="today"><span class="sq" aria-hidden="true"></span>Google Play closed testing</div>
 <h1>What 400 closed testing installs taught us about the 12 testers rule</h1>
 <p class="deck">Real numbers from two weeks of Android developers testing each other's apps for Google Play's 12 testers, 14 days rule: how fast testers install, why installs fail, and what makes the count slip.</p>
-<p class="stamp">Updated December 15, 2026</p>
-<section class="panel tldr" aria-label="Short answer"><span class="label">Short answer</span><p>Testers who agree to help mostly <b>install within a day</b> (91%) and <b>stay</b> (5 of 402 left early). What blocked installs was mostly setup: <b>"Item not found"</b> hit 7 testers on 7 apps (usually the wrong Google account in the Play Store), <b>"App not available"</b> hit 6 testers on just 2 apps (the release wasn't out to them), and <b>country limits</b> stopped 2 testers on 13 apps. Self-reported installs and emulators were the other traps.</p></section>
+<p class="stamp">Updated December 16, 2026</p>
+<section class="panel tldr" aria-label="Short answer"><span class="label">Short answer</span><p>Testers who agree to help mostly <b>install within a day</b> (91%) and <b>stay</b> (5 of 402 left early). What blocked installs was mostly the apps, not the testers: <b>12 of 16</b> "Item not found" reports came from 3 apps nobody could install, <b>5 of 9</b> "App not available" reports were on one app until its developer fixed it, and <b>country limits</b> stopped 2 testers on 19 apps. Self-reported installs and emulators were the other traps.</p></section>
 <h2>Where the numbers come from</h2>
 <p>AndMate is a free test swap: Android developers test each other's apps so each of them reaches 12 testers for 14 days. The AndMate phone app checks on the tester's phone that the app is really installed, so we can see what happens after someone says "I'll test it".</p>
 <div class="tbl"><table class="ans-kv">
@@ -124,7 +124,7 @@
 <tr><td>Installs confirmed on the phone</td><td class="mono">402</td></tr>
 <tr><td>Apps that started recruiting</td><td class="mono">40</td></tr>
 <tr><td>Apps that reached 12 installed testers</td><td class="mono">17</td></tr>
-<tr><td>"Can't install" reports</td><td class="mono">40</td></tr>
+<tr><td>"Can't install" reports</td><td class="mono">51</td></tr>
 </table></div>
 
 <h2>1. Testers who say yes install quickly</h2>
@@ -136,13 +136,13 @@
 <div class="tbl"><table>
 <thead><tr><th>What the tester saw</th><th>Reports</th><th>Testers</th><th>Apps</th><th>Usual cause and fix</th></tr></thead>
 <tbody>
-<tr><td><a href="play-store-item-not-found">"Item not found"</a></td><td data-label="Reports"><span class="mono">15</span></td><td data-label="Testers"><span class="mono">7</span></td><td data-label="Apps"><span class="mono">7</span></td><td>The most widespread one. The Play Store on the phone is signed in to a different Google account from the one that opted in. Less often, the opt-in happened a few minutes ago and the store hasn't caught up.</td></tr>
-<tr><td><a href="closed-testing-country-not-available">Not available in my country</a></td><td data-label="Reports"><span class="mono">17</span></td><td data-label="Testers"><span class="mono">2</span></td><td data-label="Apps"><span class="mono">13</span></td><td>Only two testers, whose Play Store country wasn't on those apps' list. Both installed many other apps without trouble. If you have testers abroad, open the closed testing track → <i>Countries / regions</i> and add their countries.</td></tr>
-<tr><td><a href="closed-testing-app-not-available">"App not available"</a></td><td data-label="Reports"><span class="mono">6</span></td><td data-label="Testers"><span class="mono">6</span></td><td data-label="Apps"><span class="mono">2</span></td><td>Six testers, but only two apps: the problem was the app, not the testers. The release wasn't published on that track yet, or its device or Android version settings left phones out.</td></tr>
+<tr><td><a href="play-store-item-not-found">"Item not found"</a></td><td data-label="Reports"><span class="mono">16</span></td><td data-label="Testers"><span class="mono">8</span></td><td data-label="Apps"><span class="mono">7</span></td><td>Mostly the app. 12 of the 16 came from 3 apps that nobody ever installed: the release wasn't reachable on the track. The other 4, on apps others installed fine, were the tester's side: the Play Store signed in to a different Google account, or an opt-in a few minutes earlier.</td></tr>
+<tr><td><a href="closed-testing-country-not-available">Not available in my country</a></td><td data-label="Reports"><span class="mono">24</span></td><td data-label="Testers"><span class="mono">2</span></td><td data-label="Apps"><span class="mono">19</span></td><td>Only two testers, whose Play Store country wasn't on those apps' list. Both installed many other apps without trouble. If you have testers abroad, open the closed testing track → <i>Countries / regions</i> and add their countries.</td></tr>
+<tr><td><a href="closed-testing-app-not-available">"App not available"</a></td><td data-label="Reports"><span class="mono">9</span></td><td data-label="Testers"><span class="mono">8</span></td><td data-label="Apps"><span class="mono">4</span></td><td>Also the app. 5 of the 9 were on one app, which reached 12 installs once its developer fixed it. The testing version wasn't published on that track yet, or the tester's account wasn't in the group.</td></tr>
 <tr><td>Doesn't fit my phone, or other</td><td data-label="Reports"><span class="mono">2</span></td><td data-label="Testers"><span class="mono">2</span></td><td data-label="Apps"><span class="mono">2</span></td><td>Device limits in the app's settings.</td></tr>
 </tbody>
 </table></div>
-<p>By reports alone, country limits look like the top problem. By people, the wrong Play Store account is. If several testers report the same error on your app, look at your release first. If one tester reports it on many apps, look at that tester's account or country.</p>
+<p>By reports alone, country limits look like the top problem, but it was two people. "Item not found" and "App not available" each reached 8 testers, and all of them installed other apps without trouble: most of those reports came from a few apps nobody could install. So if several testers report the same error on your app, look at your release first. If one tester reports it on many apps, look at that tester's account or country.</p>
 
 <h2>3. Don't trust "I installed it"</h2>
 <p>For a while testers could tap "I installed it but it isn't detected". Of 28 such reports, 24 came within a minute of becoming a tester, most within one second: the button sat where the next button had been, and people tapped it by accident. Every app that was really on a phone was detected automatically. We removed the button and undid the reports. If you track testers in a spreadsheet, a tester's "done" means less than it seems. Ask for a screenshot of the installed app, or check the count in Play Console.</p>
@@ -173,7 +173,7 @@
 </section>
 <h2>FAQ</h2>
 <dl class="faq">
-<dt>Why does the Play Store say "Item not found" for my closed test?</dt><dd>Usually the Play Store on that phone is signed in to a different Google account from the one that opted in. Switch accounts in the Play Store, or opt in with the account it uses. If they just opted in, wait a few minutes and try again.</dd>
+<dt>Why does the Play Store say "Item not found" for my closed test?</dt><dd>If several testers see it, the release usually isn't reachable yet: not published to the closed testing track, or the track's countries leave them out. 12 of the 16 reports we saw came from 3 apps nobody could install. If only one tester sees it, their Play Store is usually signed in to a different Google account, or they opted in a few minutes ago.</dd>
 <dt>Do emulator installs count for the 12 testers?</dt><dd>Google doesn't say. Its production application asks how testers used your app, so installs on real phones by people who opened the app are the safe choice. AndMate only counts installs on real phones.</dd>
 <dt>How long does it take to get 12 testers?</dt><dd>On AndMate, apps that reached 12 installed testers took 3.2 days in the middle case after they started recruiting (from about 7 hours to 11 days). The 14 days come after that.</dd>
 </dl>
@@ -189,7 +189,7 @@
 <li><a href="closed-testing-country-not-available">Not available in your country<span aria-hidden="true">→</span></a></li>
 <li><a href="google-group-content-unavailable">Google Groups “Content unavailable”<span aria-hidden="true">→</span></a></li>
 </ul></nav>
-<p class="ans-src">Numbers are from AndMate's own records, December 2 to 15, 2026. Google Play's review accounts, which sign up when an app is reviewed, are left out. The rules themselves are in Google's Play Console Help: <a href="https://support.google.com/googleplay/android-developer/answer/14151465" rel="noopener">App testing requirements for new personal developer accounts</a>. AndMate is run by an individual developer and is not affiliated with Google.</p>
+<p class="ans-src">Numbers are from AndMate's own records, December 2 to 15, 2026. Google Play's review accounts, which sign up when an app is reviewed, are left out. On December 16 the install problems in section 2 were recounted with every report up to the end of December 15 (UTC), and the explanation of “Item not found” was corrected. The rules themselves are in Google's Play Console Help: <a href="https://support.google.com/googleplay/android-developer/answer/14151465" rel="noopener">App testing requirements for new personal developer accounts</a>. AndMate is run by an individual developer and is not affiliated with Google.</p>
 </article>
 </main>
 <footer class="wrap foot"><span class="mono">© 2026 AndMate</span><span><a href="/guide.en">Release guide</a>&nbsp;&nbsp;·&nbsp;&nbsp;<wbr><a href="/help.en">Help</a>&nbsp;&nbsp;·&nbsp;&nbsp;<wbr><a href="/terms.en">Terms</a>&nbsp;&nbsp;·&nbsp;&nbsp;<wbr><a href="/privacy.en">Privacy</a><span class="langs" translate="no"><a href="/" lang="ko" hreflang="ko">한국어</a></span></span></footer>
