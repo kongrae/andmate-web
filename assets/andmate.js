@@ -1455,14 +1455,15 @@
       // '다시 설치해 주세요'를 보내고 폰 홈도 할 일로 보이는데 웹만 '기다리기만 하면 돼요'에 두었다). 다시 깔면 풀린다
       if (t.missing_at) { todo.push({ kind: 'install', x: t, again: true }); return; }
       wait.push({
-        name: t.app, who: tr('{owner}님 앱', { owner: own(t.owner) }), what: `${tr(t.is_repay ? '갚는 중' : '테스트')} · <span class="mono">${Math.min(t.days || 0, 14)}/14</span>`,
+        name: t.app, who: tr('{owner}님 앱', { owner: own(t.owner) }), kind: t.is_repay ? 'repay' : 'test', tag: tr(t.is_repay ? '갚는 중' : '테스트'),
+        n: Math.min(t.days || 0, 14), of: 14, end: t.ends_at ? new Date(t.ends_at).getTime() : Infinity,
         when: t.ends_at ? tr('{d} 14일 채움', { d: mdDot(new Date(t.ends_at)) }) : '', href: swapHref(t.request_id, 'days'),
       });
     });
     // 14일은 채웠지만 앱이 아직 심사 통과 전: 전에는 홈에서 사라져 다 끝난 줄 알았다(2026-12-09)
     (H.holding || []).forEach((h) => wait.push({
-      name: h.app, who: tr('{owner}님 앱', { owner: own(h.owner) }), what: `<span class="mono">14/14</span> · ${tr('아직 지우거나 나가지 마세요')}`,
-      when: holdWhen(h), href: swapHref(h.request_id, 'days'),
+      name: h.app, who: tr('{owner}님 앱', { owner: own(h.owner) }), kind: 'hold', tag: tr('아직 지우거나 나가지 마세요'),
+      n: 14, of: 14, end: -Infinity, when: holdWhen(h), href: swapHref(h.request_id, 'days'),
     }));
     // 업데이트 테스트(2026-12-09): 받기 전이면 '새 버전 받기', 3일 쓰고 의견 전이면 '한 줄 의견', 쓰는 중이면 기다리기
     (H.updates || []).forEach((u) => {
@@ -1470,8 +1471,9 @@
       if (u.days >= 3 && !u.commented) { todo.push({ kind: 'utnote', x: u }); return; }
       const end = u.got_at ? new Date(new Date(u.got_at).getTime() + 3 * 86400000) : null;
       wait.push({
-        name: u.app, who: tr('{owner}님 앱', { owner: own(u.owner) }),
-        what: `${tr('업데이트')} <span class="mono" translate="no">${esc(verTag(u.version_name))}</span> · <span class="mono">${Math.min(u.days || 0, 3)}/3</span>`,
+        name: u.app, who: tr('{owner}님 앱', { owner: own(u.owner) }), kind: 'ut',
+        tag: `${tr('업데이트')} <span class="mono" translate="no">${esc(verTag(u.version_name))}</span>`,
+        n: Math.min(u.days || 0, 3), of: 3, end: end ? end.getTime() : Infinity,
         when: end ? tr('{d} 끝', { d: mdDot(end) }) : '', href: `${utHref(u.test_id)}${live ? '' : '&demo=using'}`,
       });
     });
@@ -1886,18 +1888,51 @@
       html = `<section class="panel rg-step now rise"><div class="rg-row"><b class="rg-t">${tr('기다리는 동안')}</b></div><div class="rg-body">${e.body}</div></section>`;
       pic = e.pic;
     }
-    if (wait.length) {
-      html += `<section class="panel rg-step as-grp td-wait rise"><div class="td-wh"><span class="label">${tr('기다리기만 하면 돼요')}</span><span class="mono dim">${wait.length}</span></div>`
-        + wait.map((w) => `<a class="rg-row td-w" href="${w.href}"><b class="rg-t"><span translate="no">${esc(w.name)}</span><span class="td-who">${w.who}</span></b>`
-          + `<span class="td-what">${w.what}</span><span class="rg-sum">${w.when}</span></a>`).join('')
-        + '</section>';
-    }
     $('#td-rail').innerHTML = html;
     $('#td-pic').innerHTML = pic;
+    drawWait(wait, ctx);
+  }
+  // 기다리기만 하면 돼요(2026-12-16 사용자 '누를 곳 영역이 너무 휑하다'): 전에는 할 일 아래 왼쪽 칸에 한 줄씩 이어 붙여서
+  // 45개면 왼쪽만 2,800px이 되고 오른쪽 그림 판이 그만큼 늘어 비었다. 넷부터는 할 일 · 그림 아래 너비 전체 판에 여러 칸으로,
+  // 셋까지는 전처럼 왼쪽 칸에(넓은 판에 하나만 있으면 그 판이 비어 보여서). 줄마다 14일 칸 막대를 단다.
+  // 16개부터는 12개만 보이고 '나머지 n개 보기'. 순서는 14일 채움(아직 두기) → 끝나는 날 이른 순
+  const WAIT_SHOW = 12;
+  const WAIT_RAIL = 3;
+  function drawWait(wait, ctx) {
+    const box = $('#td-wait');
+    if (!box) return;
+    const list = wait.slice().sort((p, q) => p.end - q.end);
+    const inRail = list.length <= WAIT_RAIL;
+    box.hidden = inRail;
+    box.innerHTML = '';
+    if (!list.length) return;
+    const clip = list.length > WAIT_SHOW + 3 && !ctx.waitOpen;
+    const cnt = {};
+    list.forEach((w) => { cnt[w.kind] = (cnt[w.kind] || 0) + 1; });
+    const sum = inRail ? '' : [['hold', '14일 채움'], ['test', '테스트'], ['repay', '갚는 중'], ['ut', '업데이트']]
+      .filter(([k]) => cnt[k]).map(([k, t]) => `<span>${tr(t)} <b class="mono">${cnt[k]}</b></span>`).join('');
+    const bar = (w) => `<span class="d14${w.of === 3 ? ' ut-d' : ''}" aria-hidden="true">${Array.from({ length: w.of }, (_, i) => `<i${i < w.n ? ` class="f" style="--i:${i}"` : ''}></i>`).join('')}</span>`;
+    const inner = `<div class="tw-h"><h2 class="ptitle">${tr('기다리기만 하면 돼요')}<span class="mono dim">${list.length}</span></h2>${sum ? `<span class="tw-sum">${sum}</span>` : ''}</div>`
+      + `<div class="tw-g">${list.map((w, i) => `<a class="tw${clip && i >= WAIT_SHOW ? ' tw-x' : ''}${w.kind === 'hold' ? ' tw-hold' : ''}" href="${w.href}">`
+        + `<span class="tw-l"><b class="tw-t" translate="no">${esc(w.name)}</b><span class="tw-when">${w.when}</span></span>`
+        + `<span class="tw-l"><span class="tw-who"><span class="tw-k">${w.tag}</span> · ${w.who}</span><span class="tw-m">${bar(w)}<span class="mono">${w.n}/${w.of}</span></span></span></a>`).join('')}</div>`
+      + (clip ? `<div class="tw-more"><button type="button" class="tlink" data-wait-all>${tr('나머지 {n}개 보기', { n: list.length - WAIT_SHOW })} <span aria-hidden="true">↓</span></button></div>` : '');
+    let el = box;
+    if (inRail) {
+      $('#td-rail').insertAdjacentHTML('beforeend', `<section class="panel td-wait in-rail rise" aria-label="${tr('기다리기만 하면 돼요')}">${inner}</section>`);
+      el = $('#td-rail .td-wait');
+    } else box.innerHTML = inner;
+    if (!ctx.waitFx) { ctx.waitFx = true; fxReveal([el]); } // 처음 한 번: 칸이 왼쪽부터 찬다
   }
   // 오늘의 단추: 할 일 고르기 · 그룹/테스트 페이지 체크 · 주소 복사 · 신청했어요 · 스토어에 떴어요(두 번)
   function wireToday(apps, H, ctx) {
     const rail = $('#td-rail');
+    $('#td-wait').addEventListener('click', (e) => {
+      if (!e.target.closest('[data-wait-all]')) return;
+      ctx.waitOpen = true;
+      $('#td-wait').querySelectorAll('.tw-x').forEach((el) => el.classList.remove('tw-x'));
+      e.target.closest('.tw-more').remove();
+    });
     const curIt = () => (ctx.items || [])[ctx.cur];
     const done = (msg) => { toast(tr(msg)); setTimeout(() => location.reload(), 900); };
     rail.addEventListener('click', async (e) => {
@@ -2092,11 +2127,21 @@
         new_versions: [{ request_id: 's8', app: '영수증 정리', owner: '별', package_name: 'kr.sample.receipt', latest: '1.1.0', installed: '1.0.9', behind: true }],
       };
     }
+    // 기다리기만 하면 돼요가 긴 사람(2026-12-16): ?demo=wait 는 테스트 중인 남의 앱 24개 · 14일 채움 2개 · 업데이트 하나
+    const many = demo === 'wait' ? D.browse.concat(D.browse, D.browse).slice(0, 24).map((b, i) => ({
+      request_id: `w${i}`, app: b.app, owner: b.owner, package_name: b.package_name || `kr.sample.w${i}`, state: 'keeping',
+      days: 13 - Math.floor(i / 2), ends_at: iso(1 + Math.floor(i / 2)), is_repay: i % 3 === 1,
+    })) : [];
     return {
       testing: [
         { request_id: 's3', app: '오늘 뭐 먹지', owner: '가을', package_name: 'kr.sample.lunch', state: 'todo', days: 0, ends_at: null, is_repay: false },
         { request_id: 's8', app: '영수증 정리', owner: '별', package_name: 'kr.sample.receipt', state: 'keeping', days: 3, ends_at: iso(11), is_repay: true },
+        ...many,
       ],
+      holding: demo === 'wait' ? [
+        { request_id: 's9', app: '걷기 기록', owner: '바람', package_name: 'kr.sample.walk', stop: 7, ready_on: iso(5), applied_at: null },
+        { request_id: 's10', app: '하루 한 줄', owner: '솔', package_name: 'kr.sample.oneline', stop: 9, ready_on: iso(-3), applied_at: iso(-2) },
+      ] : [],
       // 갚을 시계(2026-12-10): 보통은 1일 5시간 남음, ?demo=late 는 2일을 넘겨 내 모집이 멈춘 때
       owe: [{ request_id: 's7', app: '독서 타이머', owner: '나무', package_name: 'kr.sample.reading', seats: 20, testers: 9,
         due_at: iso(demo === 'late' ? -0.2 : 1.21), late: demo === 'late',
@@ -2116,7 +2161,9 @@
       })),
       newest: [],
       // 업데이트 테스트(2026-12-09): 받기 전 하나 · 3일 쓰는 중 하나
-      updates: demo === 'update' ? [
+      updates: demo === 'wait' ? [
+        { join_id: 'j2', test_id: 'u2', app: '물 마시기', package_name: 'kr.sample.drink', owner: '구름', version_name: '2.1.0', state: 'using', days: 1, got_at: iso(-1), version: '2.1.0', commented: false, is_repay: false },
+      ] : demo === 'update' ? [
         { join_id: 'j1', test_id: 'u1', app: '출근 알람', package_name: 'kr.sample.alarm', owner: '바다', version_name: '1.4.0', state: 'todo', days: 0, version: '1.3.2', commented: false, is_repay: false },
         { join_id: 'j2', test_id: 'u2', app: '물 마시기', package_name: 'kr.sample.drink', owner: '구름', version_name: '2.1.0', state: 'using', days: 1, version: '2.1.0', commented: false, is_repay: false },
       ] : [],
