@@ -249,6 +249,8 @@ window.ANDMATE = {
           testers: [0, 0, 1, 2, 3, 3, 5, 6, 8, 9, 11, 12, 13, 15, 16, 17, 18, 19, 20, 21, 22, 22, 24, 25, 25, 26, 27, 28, 28, 29],
         },
         funnel: [17, 13, 7, 4, 3, 2, 1],
+        // 테스터 14일 채움(2026-12-16): 14일이 최근 30일 안에 끝난 설치 n · 채움 · 그만둠, 앞으로 7일 · 첫 끝나는 때
+        kept14: { n: 41, done: 38, quit: 2, next7: 23, next_at: new Date(Date.now() + 0.6 * 86400000).toISOString() },
         now: { recruiting: 6, counting: 3, ready: 1, review: 1 },
         week: {
           from: new Date(Date.now() - 6 * 86400000 + 9 * 3600000).toISOString().slice(0, 10),

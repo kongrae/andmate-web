@@ -6575,7 +6575,8 @@
         return `<div class="od-fr${i === f.length - 1 ? ' last' : ''}" title="${OD_FUN[i]} ${n}${pct ? ` · ${OD_FUN[i - 1]}의 ${pct}` : ''}"><span>${OD_FUN[i]}</span>`
           + `<span class="od-fb" aria-hidden="true"><i style="width:${((n / top) * 100).toFixed(1)}%;--i:${i}"></i></span>${cntNum(n).replace(/^<span/, '<b').replace(/span>$/, 'b>')}<em class="mono">${pct}</em></div>`;
       }).join('')
-        + `<div class="od-fn">지금 <b class="mono">${d.now.recruiting}</b> 모집 중 · <b class="mono">${d.now.counting}</b> 14일 세는 중 · <b class="mono">${d.now.ready}</b> 신청 가능 · <b class="mono">${d.now.review}</b> 심사 중</div>`;
+        + `<div class="od-fn">지금 <b class="mono">${d.now.recruiting}</b> 모집 중 · <b class="mono">${d.now.counting}</b> 14일 세는 중 · <b class="mono">${d.now.ready}</b> 신청 가능 · <b class="mono">${d.now.review}</b> 심사 중</div>`
+        + kept14(!live && new URLSearchParams(location.search).get('demo') === 'kept0' ? { n: 0, done: 0, quit: 0, next7: 9, next_at: new Date(now.getTime() + 27 * 3600000).toISOString() } : d.kept14);
       // 이번 주 여섯 칸: 오늘을 넣은 7일. 7일 막대는 오른쪽 끝이 오늘(라임)
       const w = d.week;
       const from = new Date(`${w.from}T00:00:00+09:00`);
@@ -6594,6 +6595,26 @@
         + cell('폰 앱 쓰는 사람', w.phone, '명', `가입 ${T.users}명 중`, null, '')
         + first48(w.first48);
       drawScale(d.scale);
+    };
+    // 테스터 14일 채움(2026-12-16 사용자 '네, 3번부터', docs/PLAN.md 성장 할 일 3): 서버 dash.kept14, 출시까지 흐름 판 맨 아래.
+    // 14일이 끝나는 날(테스터 된 때 + 14일)이 최근 30일 안인 설치 가운데 채움 ÷ (채움 + 그만둠). 막대는 채움 흰색 · 그만둠 주황.
+    // 아직 끝난 설치가 없으면 첫 끝나는 날. 옛 서버면 칸이 없다. 예시 ops?demo=kept0
+    const kept14 = (k) => {
+      if (!k) return '';
+      const base = k.done + k.quit;
+      const other = k.n - base;
+      const next = k.next7 ? `앞으로 7일 ${k.next7}건` : '';
+      const sub = base
+        ? [`14일이 끝난 설치 ${base}건 중 ${k.done}건`, k.quit ? `<span class="amber">그만둠 ${k.quit}</span>` : '그만둠 없음', next]
+        : ['아직 14일이 끝난 설치 없음', k.next_at ? `첫 14일 ${mdDot(new Date(k.next_at))}` : '', next];
+      const w = (x) => ((x / base) * 100).toFixed(1);
+      const bar = !base ? '' : `<span class="od-fb" aria-hidden="true"><i style="width:${w(k.done)}%;--i:7"></i>`
+        + `${k.quit ? `<i class="q" style="left:${w(k.done)}%;width:${w(k.quit)}%;--i:8"></i>` : ''}</span>`;
+      const tip = `테스터가 된 때부터 14일이 끝나는 날이 최근 30일 안인 설치 가운데 14일을 채운 비율 · 그만둠은 설치하고 14일 전에 스스로 그만둔 것(약속 기록과 같은 셈)`
+        + `${other > 0 ? ` · 앱이 지워졌거나 안 갚아서 빠진 ${other}건은 뺌` : ''} · 검토 계정 · 운영자는 뺌`;
+      return `<div class="od-k" title="${tip}"><div class="od-wl">테스터 14일 채움 <span class="dim">· 최근 30일</span></div>`
+        + `<div class="od-kr"><div class="od-wn">${base ? `${cntNum(Math.round((k.done / base) * 100))}<small>%</small>` : '<span class="mono">—</span>'}</div>${bar}</div>`
+        + `<div class="od-ws">${sub.filter(Boolean).join(' · ')}</div></div>`;
     };
     // 가입 48시간 안 첫 참여(2026-12-15 사용자 '네, 만들어', 해외 확장 점검의 '재는 법'): 이번 주 맨 아래 한 줄 전체 칸, 전체와 해외를 나란히.
     // 서버 week.first48(48시간이 다 지난 최근 7일 가입자 = 가입 2~9일 전). 옛 서버면 칸이 없다
