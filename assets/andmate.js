@@ -1899,12 +1899,10 @@
   const WAIT_SHOW = 12;
   const WAIT_RAIL = 3;
   function drawWait(wait, ctx) {
-    const box = $('#td-wait');
-    if (!box) return;
+    const box = $('#td-wait'); // 브라우저에 옛 my-apps.html이 남아 있으면 없다: 그때는 왼쪽 칸에
     const list = wait.slice().sort((p, q) => p.end - q.end);
-    const inRail = list.length <= WAIT_RAIL;
-    box.hidden = inRail;
-    box.innerHTML = '';
+    const inRail = !box || list.length <= WAIT_RAIL;
+    if (box) { box.hidden = inRail; box.innerHTML = ''; }
     if (!list.length) return;
     const clip = list.length > WAIT_SHOW + 3 && !ctx.waitOpen;
     const cnt = {};
@@ -1927,11 +1925,12 @@
   // 오늘의 단추: 할 일 고르기 · 그룹/테스트 페이지 체크 · 주소 복사 · 신청했어요 · 스토어에 떴어요(두 번)
   function wireToday(apps, H, ctx) {
     const rail = $('#td-rail');
-    $('#td-wait').addEventListener('click', (e) => {
-      if (!e.target.closest('[data-wait-all]')) return;
+    $('#td').addEventListener('click', (e) => {
+      const all = e.target.closest('[data-wait-all]');
+      if (!all) return;
       ctx.waitOpen = true;
-      $('#td-wait').querySelectorAll('.tw-x').forEach((el) => el.classList.remove('tw-x'));
-      e.target.closest('.tw-more').remove();
+      all.closest('.td-wait').querySelectorAll('.tw-x').forEach((el) => el.classList.remove('tw-x'));
+      all.closest('.tw-more').remove();
     });
     const curIt = () => (ctx.items || [])[ctx.cur];
     const done = (msg) => { toast(tr(msg)); setTimeout(() => location.reload(), 900); };
