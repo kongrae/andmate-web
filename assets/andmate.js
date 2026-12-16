@@ -1403,7 +1403,7 @@
       if (t.missing_at) { todo.push({ kind: 'install', x: t, again: true }); return; }
       wait.push({
         name: t.app, who: tr('{owner}님 앱', { owner: own(t.owner) }), what: `${tr(t.is_repay ? '갚는 중' : '테스트')} · <span class="mono">${Math.min(t.days || 0, 14)}/14</span>`,
-        when: t.ends_at ? tr('{d} 끝', { d: mdDot(new Date(t.ends_at)) }) : '', href: swapHref(t.request_id, 'days'),
+        when: t.ends_at ? tr('{d} 14일 채움', { d: mdDot(new Date(t.ends_at)) }) : '', href: swapHref(t.request_id, 'days'),
       });
     });
     // 14일은 채웠지만 앱이 아직 심사 통과 전: 전에는 홈에서 사라져 다 끝난 줄 알았다(2026-12-09)
@@ -1429,23 +1429,35 @@
     (H.new_versions || []).filter((n) => n.behind).forEach((n) => todo.push({ kind: 'newver', x: n }));
     // 앱 주인이 버전 없이 알린 것(2026-12-12): 받을 버전 이름이 없다(latest 없음). 폰이 알려 온 버전이 바뀌면 사라진다
     (H.update_asks || []).forEach((n) => todo.push({ kind: 'newver', x: n }));
-    apps.filter((a) => MINE_TODO.includes(a.status) && rowStop(a) !== 7)
+    // 모집이 멈춘 내 앱(2026-12-16 웹 전체 점검 C1): 전에는 07이면 '기다리기만 하면 돼요'에, 06이면 '밖에 알리기'를 권하는 할 일에 있었다.
+    // 설치 안 됨 멈춤은 앱마다 고칠 일이 있어 할 일로(cant), 갚기 멈춤(2일 넘김 · 안 갚은 사람 3명)은 사람 단위라 갚을 차례 할 일을 맨 앞으로 올린다
+    const cant = cantOf(H);
+    const isCant = (a) => ['recruiting', 'retest'].includes(a.status) && !!a.started_at && (cant.has(a.id) || cant.has(a.request_id));
+    const held = H.hold === 'late' || H.hold === 'cap';
+    const isPaused = (a) => held && ['recruiting', 'retest'].includes(a.status) && !!a.started_at;
+    apps.filter(isCant).forEach((a) => todo.push({ kind: 'cant', x: a }));
+    apps.filter((a) => MINE_TODO.includes(a.status) && rowStop(a) !== 7 && !isCant(a))
       .sort((p, q) => MINE_TODO.indexOf(p.status) - MINE_TODO.indexOf(q.status))
-      .forEach((a) => todo.push({ kind: 'mine', x: a }));
-    // 시작 전 내 앱(테스트 페이지 확인)은 맨 앞(2026-12-14 등록 절차 점검: 남의 앱 할 일 아래 한 줄로 밀려 등록이 끝난 줄 알았다.
-    // 몇 초면 끝나고, 안 하면 아무도 못 들어온다)
-    const isHeld = (it) => (it.kind === 'mine' && it.x.status === 'unchecked' ? 1 : 0);
-    todo.sort((p, q) => isHeld(q) - isHeld(p));
-    // 밀린 갚을 차례(2일 넘김)는 내 모집을 멈추게 해서 맨 위로(2026-12-10, 정렬은 순서를 지킨다)
-    todo.sort((p, q) => (q.x && q.x.late ? 1 : 0) - (p.x && p.x.late ? 1 : 0));
+      .forEach((a) => todo.push({ kind: 'mine', x: a, held: isPaused(a) ? H.hold : '' }));
+    // 맨 앞부터: 밀린 갚을 차례(2일 넘김, 내 모집을 멈추게 해서, 2026-12-10) · 안 갚은 사람 3명이라 멈췄을 때의 갚을 차례 ·
+    // 설치 안 됨으로 멈춘 내 앱 · 시작 전 내 앱(테스트 페이지 확인, 2026-12-14 등록 절차 점검: 몇 초면 끝나고 안 하면 아무도 못 들어온다).
+    // 정렬은 같은 자리끼리 순서를 지킨다
+    const rank = (it) => ((it.x && it.x.late) || (H.hold === 'cap' && it.kind === 'owe') ? 3
+      : it.kind === 'cant' ? 2 : it.kind === 'mine' && it.x.status === 'unchecked' ? 1 : 0);
+    todo.sort((p, q) => rank(q) - rank(p));
+    const pausedWhen = (w) => `<span class="amber">${tr('모집 멈춤')}</span>${w ? ` · ${w}` : ''}`;
     apps.forEach((a) => {
+      if (isCant(a)) return;
       const href = `progress${a.id ? `?app=${encodeURIComponent(a.id)}` : ''}`;
       const k = rowStop(a);
       const st = `<span class="mono">${two(k)}</span> ${tr(STOP_SHORT[k])}`;
       if (a.status === 'waiting') wait.push({ name: a.name, who: mineWho, what: st, when: tr('갚은 뒤 시작'), href });
       else if (a.status === 'closed') wait.push({ name: a.name, who: mineWho, what: st, when: tr('모집 끝'), href });
       // 신청 가능일이 지났는데 아직 07이면(누가 설치 확인 전) 지난 날짜 대신 '곧'(2026-12-07 전수 점검)
-      else if (k === 7) wait.push({ name: a.name, who: mineWho, what: st, when: !a.ready_on ? '' : new Date(a.ready_on) > new Date() ? tr('{d} 신청 가능', { d: mdDot(new Date(a.ready_on)) }) : tr('곧 신청 가능'), href });
+      else if (k === 7) {
+        const when = !a.ready_on ? '' : new Date(a.ready_on) > new Date() ? tr('{d} 신청 가능', { d: mdDot(new Date(a.ready_on)) }) : tr('곧 신청 가능');
+        wait.push({ name: a.name, who: mineWho, what: st, when: isPaused(a) ? pausedWhen(when) : when, href });
+      }
       else if (a.status === 'review') wait.push({ name: a.name, who: mineWho, what: st, when: tr('결과 {d}', { d: soon(addDays(new Date(a.applied_at || Date.now()), REVIEW_DAYS)) }), href });
     });
     return { todo, wait };
@@ -1601,7 +1613,9 @@
         };
       }
       const p0 = owe && !phoneApp ? 1 : 0; // 폰 앱 받기 할 일이 앞에 붙으면 번호를 하나씩 민다
-      const body = '<ol class="rg-ol">'
+      // 안 갚은 사람 3명이라 내 모집이 멈췄으면 맨 아래 작은 글이 아니라 맨 위에(2026-12-16 웹 전체 점검 C1)
+      const capTop = owe && ctx.rec && capOwe && x.due_at && !x.late && dueLeft(x.due_at);
+      const body = (capTop ? capLine(capOwe) : '') + '<ol class="rg-ol">'
         + (owe
           ? (p0 ? li(1, t(tr('안드메이트 폰 앱 받고 로그인'), tr('설치는 폰 앱이 확인해요 · 확인돼야 갚은 걸로 세요')) + getApp('btn2 sm')) : '')
             + li(1 + p0, t(tr('앱 페이지에서 ‘참여하기’'), tr('{owner}님이 내 앱을 테스트해 줬어요', { owner: own(x.owner) })) + go(page, '앱 페이지 열기'))
@@ -1615,7 +1629,7 @@
         // 하기 싫은 앱(2026-12-11 사용자 '테스트하고 싶지 않은 앱이라면' → '네, 셋 다'): 다른 앱으로 갚기 · 참여 취소 · 설치가 안 돼요 · 신고를 고르는 창.
         // 전에는 설치 할 일에만 '설치가 안 돼요'가 있었고 갚을 차례는 빠지는 길이 없었다
         + `<p class="hint"><button type="button" class="tlink" data-optout>${tr('이 앱은 안 할래요')}</button></p>`
-        + dueHint(x, ctx.rec, x.owner);
+        + (capTop ? `<p class="hint">${tr('{d}까지 설치해요', { d: dueAt(x.due_at) })}</p>` : dueHint(x, ctx.rec, x.owner));
       const pic = picHead(tr('누를 곳'))
         + (owe ? win(appLinkText(x.request_id), x.app, '참여하기', 1 + p0) : '')
         + win(`play.google.com/apps/testing/${pkg}`, x.app, '테스터 되기', owe ? 2 + p0 : 1, owe)
@@ -1628,6 +1642,19 @@
     const a = it.x;
     const k = rowStop(a);
     const q = a.id ? `?app=${encodeURIComponent(a.id)}` : '';
+    // 설치 안 됨으로 모집이 멈춘 내 앱(2026-12-16 웹 전체 점검 C1): 까닭 보기 → 콘솔 확인 → 다시 열기(두 번 눌러야, 출시 진행 06 · 07과 같다)
+    if (it.kind === 'cant') {
+      return {
+        title: a.name, who: trc('내 앱', 'one'), tag: `<span class="amber">${tr('모집 멈춤 · 설치 안 됨')}</span>`, where: tr('플레이 콘솔'),
+        body: '<ol class="rg-ol">'
+          + li(1, t(tr('설치 안 됨 보고 보기'), tr('테스터가 고른 까닭 · 나라 · 폰 정보')) + go(`progress${q}#people`, '참여자 표 보기'))
+          + li(2, t(tr('플레이 콘솔에서 확인'), tr('비공개 테스트 게시 · 국가/지역 · 테스터에 안드메이트 그룹')))
+          + li(3, t(tr('고쳤으면 다시 열기'), tr('보고한 사람에게도 알려요 · 누가 설치해도 다시 열려요')))
+          + '</ol>'
+          + `<button type="button" class="btn rg-next" data-act="reopen">${tr('고쳤어요 · 다시 열기')}<span aria-hidden="true">→</span></button>`,
+        pic: picHead(tr('플레이 콘솔에서는 여기예요')) + shotWin('fix', [2, 2], 'play.google.com/console', 'td-win', 0, 'plain'),
+      };
+    }
     const base = { title: a.name, who: `<span class="mono">${two(k)}</span> ${tr(STOP_SHORT[k])}`, tag: trc('내 앱', 'one') };
     const next = (label) => `<a href="progress${q}" class="btn rg-next">${tr(label)}<span aria-hidden="true">→</span></a>`;
     // 테스터에게 보이는 카드(모집 인원·참여한 사람)
@@ -1713,6 +1740,19 @@
           pic: picProd(a.name),
         };
       default: { // 06 모집 중(12명 전)
+        // 갚기 멈춤(2일 넘김 · 안 갚은 사람 3명, 2026-12-16 웹 전체 점검 C1): 새 참여를 못 받는데 '밖에 알리기'를 권했다. 갚을 차례 할 일은 맨 앞에 따로 있다
+        if (it.held) {
+          return {
+            ...base, tag: `<span class="amber">${tr('모집 멈춤')}</span> ${base.tag}`, where: tr('갚은 뒤'),
+            body: '<ol class="rg-ol">'
+              + li(1, t(tr('갚을 차례 먼저'), it.held === 'cap'
+                ? tr('안 갚은 사람이 {n}명이라 멈췄어요 · {k}명 갚으면 다시 열려요', { n: capOwe || OWE_CAP, k: Math.max((capOwe || OWE_CAP) - OWE_CAP + 1, 1) })
+                : tr('2일을 넘겨 멈췄어요 · 기한 넘긴 앱을 다 설치하면 다시 열려요')))
+              + li(2, t(tr('설치 전인 사람 챙기기'), tr('출시 진행의 참여자 표에서 봐요')))
+              + '</ol>' + next('출시 진행 열기'),
+            pic: picHead(tr('테스터에게 이렇게 보여요')) + card(0),
+          };
+        }
         const link = a.request_id ? new URL(appLink(a.request_id), document.baseURI).href : '';
         return {
           ...base, where: tr('모집 중'),
@@ -1827,6 +1867,15 @@
         b.dataset.armed = '1';
         b.classList.add('armed');
         b.textContent = tr('한 번 더 누르면 출시로 적어요');
+        return;
+      }
+      // 설치 안 됨 멈춤 다시 열기(2026-12-16): 두 번 눌러야
+      if (b.dataset.act === 'reopen') {
+        if (!armTwice(b, [b])) return;
+        if (!live) { disarm(b); toast(tr('예시 화면이에요')); return; }
+        b.disabled = true;
+        try { await api.reopenCant(a.request_id); done('모집을 다시 열었어요'); }
+        catch (err) { b.disabled = false; disarm(b); toast(saveError(err, '저장')); }
         return;
       }
       if (!live) { // 예시 모드는 화면에서만 다음 정거장으로
@@ -3246,6 +3295,8 @@
     // 플레이 콘솔(2026-12-13, 운영자 콘솔을 760 폭으로 찍어 왼쪽 메뉴 · 계정 그림 · 다른 그룹 · 의견 메일 칸을 뺐다). 고리가 여럿이면 번호도 그 순서
     dash: { ko: ['pc-dash-ko', 695, 256, [[0.7, 74.2, 16.5, 23.4], [12.2, 58.6, 20.9, 10.9]]], en: ['pc-dash-en', 695, 254, [[0.7, 74.8, 18, 22.8], [12.2, 59.1, 20.9, 11]]] },
     testers: { ko: ['pc-testers-ko', 695, 426, [[23, 16.7, 12.2, 8.9], [8.3, 69.5, 44.9, 10.6], [87.6, 87.3, 11.8, 10.8, 'c']]], en: ['pc-testers-en', 695, 471, [[34.2, 15.1, 12.2, 8.1], [8.3, 66.5, 44.9, 9.6], [86.6, 88.5, 12.8, 9.8, 'c']]] },
+    // 설치 안 됨 멈춤에서 고칠 곳(2026-12-16 웹 전체 점검 C1): 국가/지역 · 테스터 탭과 그룹 칸. 저장 단추에는 고리를 달지 않는다
+    fix: { ko: ['pc-testers-ko', 695, 426, [[12.7, 16.7, 22.6, 8.9], [8.3, 69.5, 44.9, 10.6]]], en: ['pc-testers-en', 695, 471, [[13.4, 15.1, 33.2, 8.1], [8.3, 66.5, 44.9, 9.6]]] },
     apply: { ko: ['pc-prodreq-ko', 695, 345, [1.3, 84.1, 20, 14.5, 'c']], en: ['pc-prodreq-en', 695, 365, [1.3, 84.9, 29.1, 13.7, 'c']] }, // 'c': 번호를 고리 오른쪽 위 모서리에(옆 링크를 덮지 않게)
     result: { ko: ['pc-retest-ko', 695, 460, [1.9, 27.2, 91.2, 38]], en: ['pc-retest-en', 695, 500, [1.9, 28, 91.2, 35.4]] },
     prod: { ko: ['pc-prod-ko', 695, 185, [73.4, 3.2, 20, 24.9]], en: ['pc-prod-en', 695, 252, [49.6, 22.6, 27.1, 17.9]] },
@@ -3584,7 +3635,8 @@
         + `<div class="pc pc-win as-win" aria-hidden="true"><div class="pc-url mono" translate="no">${esc(r && r.id ? appLinkText(r.id) : 'andmate.app/app?r=')}</div>`
         + `<div class="pc-page"><div class="pc-tname" translate="no">${esc(app.name)}</div><div class="as-sk"><i style="width:78%"></i><i style="width:56%"></i></div>`
         // 모집을 닫았으면 참여 단추 대신 '모집 끝'(2026-12-13)
-        + `<div class="pc-row" style="margin-top:26px">${closed ? `<b style="color:#8A9099">${tr('모집 끝')}</b>` : `<span class="pc-btn fill hl">${tr('참여하기')}</span>${pinOf(pinOpen)}`}</div>`
+        // 모집이 멈췄으면 회색 '모집 멈춤'(2026-12-16 웹 전체 점검 D1: 멈춘 동안에도 '참여하기'를 보였다)
+        + `<div class="pc-row" style="margin-top:26px">${closed ? `<b style="color:#8A9099">${tr('모집 끝')}</b>` : heldNow() ? `<b style="color:#8A9099">${tr('모집 멈춤')}</b>` : `<span class="pc-btn fill hl">${tr('참여하기')}</span>${pinOf(pinOpen)}`}</div>`
         + '<div class="as-sk" style="margin-top:30px;padding-top:20px;border-top:1px solid #DADDE2"><i style="width:48%"></i><i style="width:62%"></i></div></div></div>'
         + '<div class="as-care">'
         + (people.length
@@ -3628,6 +3680,28 @@
         + `<p class="hint"><button type="button" class="tlink" id="as-cantok">${tr('고쳤어요 · 다시 열기')}</button> · ${tr('보고한 사람에게도 알려요')} · ${tr('누가 설치해도 다시 열려요')}</p></div>` : '');
     const closedBox = () => (closed
       ? `<div class="as-late as-closed"><b>${tr('모집을 닫았어요')}</b><span>${tr('설치한 테스터는 14일 그대로')} · <button type="button" class="tlink" id="as-reopen">${tr('다시 열기')}</button></span></div>` : '');
+    // 모집이 멈춘 동안(2026-12-16 웹 전체 점검 D1): 전에는 위에 주황 판을 붙이고 할 일은 평소대로 '기다리기 · 모집 글 복사'였다.
+    // 멈춘 동안 할 일은 다시 여는 일 하나라 할 일 번호를 그것으로 바꾸고, 위에는 까닭 한 줄만 둔다. 주소 · 모집 닫기 · 이미 신청했어요는 숨긴다
+    const heldNow = () => !closed && !!(cantHold || (r && r.paused && (lateL.length || capL.length)));
+    const heldHead = () => `<div class="as-late"><b class="amber">${tr('모집이 멈췄어요')}</b><span>${cantHold
+      ? `${tr('설치가 안 된다는 보고 {n}건', { n: `<span class="mono">${cantHold.reports || 3}</span>` })} · <a href="#people" class="tlink">${tr('참여자 표')} ↓</a>`
+      : lateL.length ? tr('갚을 기한이 지났어요 · 아래 앱을 다 설치하면 다시 열려요')
+      : tr('안 갚은 사람 {n}명 · {k}명 갚으면 다시 열려요', { n: capL.length, k: capL.length - OWE_CAP + 1 })}</span></div>`;
+    const heldItems = (from) => {
+      let n = from;
+      const out = [];
+      if (cantHold) {
+        out.push(li(++n, t(tr('콘솔에서 고치기'), `<span class="as-fix">· ${tr('비공개 테스트가 게시됐는지')}<br>· ${tr('국가/지역에 테스터 나라가 있는지')}<br>· ${tr('테스터 목록에 안드메이트 그룹이 있는지')}</span>`)));
+        out.push(li(++n, t(tr('다시 열기'), tr('보고한 사람에게도 알려요 · 누가 설치해도 다시 열려요'))
+          + `<button type="button" class="btn sm" id="as-cantok">${tr('고쳤어요 · 다시 열기')}</button>`));
+      }
+      if (lateL.length) out.push(li(++n, t(tr('기한 넘긴 앱 설치하기'), tr('다 설치하면 모집이 다시 열려요')) + lateRows()));
+      else if (capL.length) {
+        const k = Math.max(capL.length - OWE_CAP + 1, 1);
+        out.push(li(++n, t(tr('{k}명 갚기', { k }), tr('{k}명만 설치하면 모집이 다시 열려요', { k })) + capRows()));
+      }
+      return out.join('');
+    };
     function stop6() {
       const todo = people.filter((p) => p.state === 'todo').length;
       // 07은 설치 12명부터(2026-12-14 사용자 '설치 수로 세기'): 막대는 참여 수가 아니라 설치를 확인한 사람(유지 중 · 14일 채움)
@@ -3636,6 +3710,13 @@
         return [lateBox() + cantBox() + closedBox() + meter('설치한 테스터', inst)
           + (todo ? '<ol class="rg-ol">' + li(1, t(tr('설치 전인 사람 챙기기'), tr('{n}명 · 알림은 저절로 가요', { n: todo }))) + '</ol>' : '')
           + earlyLine(), gatherPic(0, todo ? 1 : 0, todo, '설치 전')];
+      }
+      if (heldNow()) {
+        const w = (cantHold ? 2 : 0) + (lateL.length || capL.length ? 1 : 0) + 1; // 설치 전 챙기기 번호(위 할 일 수 + 1)
+        return [heldHead() + meter('설치한 테스터', inst) + '<ol class="rg-ol">' + heldItems(0)
+          + (todo ? `<li class="wait"><span class="mk mono">${w}</span><div class="grow"><div class="t">${tr('설치 전인 사람 챙기기')}</div><div class="s">${tr('{n}명 · 알림은 저절로 가요', { n: todo })}</div></div></li>` : '')
+          + '</ol>'
+          + `<p class="hint" style="margin-top:14px">${tr('12명이 설치하면 07 14일 테스트로 넘어가요')}</p>`, gatherPic(0, todo ? w : 0, todo, '설치 전')];
       }
       const body = lateBox() + cantBox() + meter('설치한 테스터', inst)
         + '<ol class="rg-ol">'
@@ -3657,8 +3738,16 @@
       const from = r.ready_on
         ? `<div class="as-from">= ${tr(retest ? '다시 센 날 {d} + 14일' : '12명 된 날 {d} + 14일', { d: `<span class="mono">${mdDot(addDays(new Date(r.ready_on), -14))}</span>` })}</div>`
         : '';
-      const body = lateBox() + cantBox() + closedBox() + `<div class="as-big"><div><div class="label">${tr(retest ? '다시 신청(예상)' : '신청 가능일')}</div>`
-        + `<div class="v mono">${r.ready_on ? mdDot(new Date(r.ready_on)) : '—'}</div>${from}</div>${meter(retest ? '추가 14일 채운 사람' : '14일 채운 사람', n)}</div>`
+      const big = `<div class="as-big"><div><div class="label">${tr(retest ? '다시 신청(예상)' : '신청 가능일')}</div>`
+        + `<div class="v mono">${r.ready_on ? mdDot(new Date(r.ready_on)) : '—'}</div>${from}</div>${meter(retest ? '추가 14일 채운 사람' : '14일 채운 사람', n)}</div>`;
+      if (heldNow()) {
+        const items = heldItems(0);
+        // 갚기 멈춤이면 14일은 그대로 세니 '기다리기'도 남긴다(속 빈 번호: 내가 누를 일이 아니다)
+        const wait = cantHold ? '' : `<li class="wait"><span class="mk mono">${(lateL.length || capL.length ? 1 : 0) + 1}</span><div class="grow"><div class="t">${tr('기다리기')}</div><div class="s">${tr(retest ? '검토일부터 14일 다시 세요' : '폰 앱이 설치를 확인하고 날을 세요')}</div></div></li>`;
+        return [heldHead() + big + '<ol class="rg-ol">' + items + wait + '</ol>'
+          + `<p class="hint" style="margin-top:14px">${tr('14일을 채우면 08 출시 신청이 열려요')}</p>`, gatherPic(0, 0, care, '챙길 사람', 'amber')];
+      }
+      const body = lateBox() + cantBox() + closedBox() + big
         + '<ol class="rg-ol">'
         + li(1, t(tr('기다리기'), tr(retest ? '검토일부터 14일 다시 세요' : '폰 앱이 설치를 확인하고 날을 세요')))
         // 여유 모집(2026-12-14): 12명이 모여도 모집 인원까지 받는다(목록에서도 다른 앱과 똑같이 보인다)
@@ -4182,7 +4271,12 @@
       const nm = (n) => `<span class="mono">${n}</span>`;
       $('#p-count').innerHTML = nm(ps.length - quitN - cantN) + (quitN ? ' ' + tr('· 그만둠 {n}', { n: nm(quitN) }) : '')
         + (cantN ? ' ' + tr('· 설치 안 됨 {n}', { n: nm(cantN) }) : '');
-      const list = all ? ps : ps.slice(0, SHOW);
+      // 문제 있는 사람부터(2026-12-16 웹 전체 점검 D2): 전에는 참여한 순이라 모집 멈춤의 까닭인 '설치 안 됨' 줄이 '나머지 n명 보기' 뒤에 숨었다.
+      // 설치 안 됨(아직 안 알림) → 챙길 사람 · 폰에서 안 보임 · 스토어에서 안 보임 → 설치 안 됨(알림 보냄) → 갚을 차례 → 설치 전 → 유지 중 → 14일 채움 → 그만둠. 같은 자리는 참여한 순
+      const rankP = (p) => (p.cant && !p.cant_told ? 0 : p.care || p.install === 'missing' || p.blocked_at ? 1 : p.cant ? 2
+        : p.state === 'quit' ? 7 : p.swap && p.swap !== 'done' ? 3 : ({ todo: 4, keeping: 5, done: 6 })[p.state] ?? 5);
+      const sorted = ps.slice().sort((x, y) => rankP(x) - rankP(y));
+      const list = all ? sorted : sorted.slice(0, SHOW);
       latestVer = availVer || ps.filter((p) => p.state !== 'quit' && p.version && verKey(p.version).length)
         .reduce((m, p) => (!m || verCmp(verKey(p.version), verKey(m)) > 0 ? p.version : m), '');
       $('#p-rows').innerHTML = list.length ? list.map((p) => {
@@ -4194,7 +4288,7 @@
           : extra // 추가 테스트 중에는 검토일부터 며칠째인지
           ? `<div style="display:flex;align-items:center;gap:10px">${d14(Math.min(p.round_days, 14))}<span class="mono muted" style="font-size:13px">+${p.round_days}/14</span></div>`
           : `<div style="display:flex;align-items:center;gap:10px">${d14(Math.min(p.days, 14))}<span class="mono muted" style="font-size:13px">${p.days}/14</span></div>`;
-        return `<div class="ptr row${p.state === 'quit' ? ' off' : ''}" role="row">`
+        return `<div class="ptr row${p.state === 'quit' && !p.cant ? ' off' : ''}" role="row">`
           + `<div role="cell" class="who">${own(p.who)}${p.care ? `<span class="chip care">${tr('챙길 사람')}</span>` : ''}${installMark(p)}${oldMark(p)}${nudgeMark(p)}</div>`
           + `<span role="cell" class="sub">${md(new Date(p.joined_at))}</span>`
           // 설치된 버전(2026-12-05): 폰 앱이 본 버전 이름. 새 버전을 올렸을 때 누가 받았는지 보인다
@@ -5447,7 +5541,8 @@
     // 모집 현황: 앱이 정한 인원 기준 막대, 구글 기준 12명까지 몇 명 더, 앱 주인의 약속 기록
     function statusHtml() {
       const left = A.seats - A.testers;
-      const toGoogle = Math.max(12 - A.testers, 0);
+      // 구글은 설치(옵트인)한 12명을 본다. 참여 수로 세어 설치 전 사람까지 들었다(2026-12-16 웹 전체 점검 B2, 서버 _stop()과 같은 셈)
+      const toGoogle = Math.max(12 - (A.installed ?? A.testers), 0);
       return '<div class="label">모집 현황</div>'
         + `<div class="dstat"><span class="mono"><b class="cnt" data-n="${A.testers}">${A.testers}</b><span>/${A.seats}</span></span><b>${tr(A.open && A.closed ? '모집 닫음 · 주인이 닫음' : !A.open ? (A.started_at ? '모집 끝' : '시작 전') : A.paused ? '모집 멈춤 · 규칙' : left > 0 ? tr('{n}자리 남음', { n: left }) : '다 찼어요')}</b></div>`
         + `<div style="margin-top:14px">${seatBar(A.seats, A.testers, { big: true, dims: true })}</div>`
@@ -5456,7 +5551,7 @@
         + (A.installed === undefined ? ''
           : `<div class="kv"><span class="label">설치한 사람</span><span>${tr('<span class="mono">{i}</span>명 · 설치 전 <span class="mono">{t}</span>명', { i: A.installed, t: Math.max(A.testers - A.installed, 0) })}</span></div>`)
         // 약속 기록은 숫자 셋이라 늘 한 줄 전체(2026-12-10). 설치한 사람 칸이 없으면(옛 서버) 구글 기준도 한 줄 전체로 둬 옆이 비지 않게 한다
-        + `<div class="kv${A.installed === undefined ? ' kv-span' : ''}"><span class="label">구글 기준 12명까지</span><span>${toGoogle ? tr('<span class="mono">{n}</span>명 더', { n: toGoogle }) : tr('다 모였어요')}</span></div>`
+        + `<div class="kv${A.installed === undefined ? ' kv-span' : ''}"><span class="label">구글 기준 12명까지</span><span>${toGoogle ? tr(A.installed === undefined ? '<span class="mono">{n}</span>명 더' : '설치 <span class="mono">{n}</span>명 더', { n: toGoogle }) : tr(A.installed === undefined ? '다 모였어요' : '설치 12명 다 됐어요')}</span></div>`
         // 주인 기록: 이름표 줄 오른쪽에 최근 접속, 아래에 카드와 같은 두 칸(설치해 준 앱 · 약속 기록, 2026-12-14 D).
         // 칸 이름이 '약속 기록'이라 머리는 '{owner}님 기록'(전 '{owner}님 약속 기록')
         + `<div class="kv kv-span ost-rec"><div class="ost-h"><span class="label">${tr('{owner}님 기록', { owner: A.mine ? ownMe() : own(A.owner) })}</span>`
@@ -5713,7 +5808,8 @@
       const M = J && J.mine;
       if (!M || $('.dim-bg')) return;
       const days = Math.min(M.days || 0, 14);
-      const more = M.installed_at ? tr('<b class="mono">{n}</b>일만 더 두면 끝나요.', { n: 14 - days }) : '';
+      // '끝나요'가 14일 뒤 지워도 된다로 읽혀서(2026-12-16 웹 전체 점검 B1) 14일 뒤에도 알림까지 두라고 같이 말한다
+      const more = M.installed_at ? tr('14일까지 <b class="mono">{n}</b>일 남았어요 · 그 뒤에도 ‘지워도 돼요’ 알림까지 두세요.', { n: 14 - days }) : '';
       // 그만두면 품앗이가 어떻게 되는지는 서버가 실제 셈으로 알려 준다(app_join_info quit_effect, 2026-12-14 글 점검 R4).
       // 전에는 참여할 때 적은 is_repay만 보고 '받을 차례도 없어져요'라고 했는데, 맞품앗이면 내가 다시 갚을 차례가 됐다
       const QE = {
@@ -5783,16 +5879,20 @@
     // 위에 '내 차례 0n/06'과 여섯 칸, 왼쪽은 끝난 단계 ✓ 묶음 · 지금 단계만 할 일 번호(1·2·3) · 남은 단계는 어디서 하는지,
     // 오른쪽은 같은 번호가 달린 밖의 화면 그림. 앱 소개 · 모집 현황은 그 아래에 나란히.
     // 참여 흐름이 아닌 때(내 앱 · 다 참 · 모집 끝 · 그만둠)는 예전처럼 모집 현황 옆 판에 한 줄.
-    // 01 참여하기(여기) · 02 그룹 가입(처음 한 번) · 03 테스터 되기 · 04 폰에 설치(설치 확인은 폰 앱만) · 05 14일 유지 · 06 지워도 돼요(심사 통과 뒤)
-    const STEP = ['', '참여하기', '그룹 가입', '테스터 되기', '폰에 설치', '14일 유지', '지워도 돼요'];
+    // 01 참여하기(여기) · 02 그룹 가입(처음 한 번) · 03 테스터 되기 · 04 폰에 설치(설치 확인은 폰 앱만) · 05 14일 유지 · 06 알림까지 두기
+    // 06은 전엔 '지워도 돼요'였는데 할 일은 '아직 지우지 마세요'라 이름과 할 일이 부딪쳤다(2026-12-16 웹 전체 점검 B1).
+    // 심사를 통과한 뒤에만 '지워도 돼요'(안드메이트 폰 앱 자체는 '그대로 쓰기'), stepName()
+    const STEP = ['', '참여하기', '그룹 가입', '테스터 되기', '폰에 설치', '14일 유지', '알림까지 두기'];
     const STEP_WHERE = ['', '여기 · 앱마다', '그룹 페이지 · 처음 한 번', '구글 플레이 · 앱마다', '플레이 스토어 · 앱마다', '폰 · 14일', '출시 심사 통과 뒤'];
     // 머리 제목은 단계 이름 대신 지금 할 일 한 문장, 막대 아래엔 여섯 단계 이름(2026-12-09 사용자 '절차가 눈에 안 들어오고 어디까지 됐는지 모르겠다')
     const STEP_DO = ['', '이 앱 테스트에 참여해요', '구글 그룹에 가입해요', '테스트 페이지에서 ‘테스터 되기’를 눌러요', '플레이 스토어에서 앱을 설치해요', '‘지워도 돼요’ 알림까지 지우지 말고 두세요', '‘지워도 돼요’ 알림까지 지우거나 나가지 말고 두세요'];
-    const STEP_SHORT = ['', '참여', '그룹 가입', '테스터 되기', '설치', '14일', '지워도 돼요'];
+    const STEP_SHORT = ['', '참여', '그룹 가입', '테스터 되기', '설치', '14일', '알림까지'];
     const groupOk = () => !out && group;
     const endOf = (M) => new Date(new Date(M.became_tester_at).getTime() + 14 * 86400000);
     const freeNow = () => !!(J && J.stop != null && J.stop >= 10); // 심사 통과: 이제 지워도 돼요(안드메이트 앱 자체는 그대로 씀, selfKeep)
     const selfKeep = () => freeNow() && !!J && J.package_name === SELF_PKG;
+    const stepName = (n, short) => (n !== 6 ? (short ? STEP_SHORT : STEP)[n]
+      : selfKeep() ? (short ? '그대로' : '그대로 쓰기') : freeNow() ? '지워도 돼요' : (short ? STEP_SHORT : STEP)[n]);
     // 지금 단계(1~6). 참여 흐름이 아니면 0
     function flowAt() {
       if (A.mine) return 0;
@@ -5875,7 +5975,7 @@
           + liWait(3, tr('설치 확인'), tr(phoneApp ? '안드메이트 폰 앱을 열면 바로 확인돼요 · 안 열어도 몇 시간 안에 저절로 돼요' : '폰 앱에 로그인해야 확인돼요 · 확인돼야 14일과 갚기가 세져요'), getApp('btn2 sm ot-get'))
           + '</ol>'
           + `<p class="hint ot-hint">${tr('스토어에서 안 보이면')} ${extA(playTest(pkg), '테스트 페이지', 'tlink')} · ${extA(GROUP_PAGE, '그룹 가입', 'tlink')}</p>`
-          + quitRow(null, true), `<span class="mono">${days}/14</span> · ${tr('{d} 끝', { d: mdDot(endOf(M)) })}`];
+          + quitRow(null, true), `<span class="mono">${days}/14</span> · ${tr('{d} 14일 채움', { d: mdDot(endOf(M)) })}`];
       }
       // 05 14일 유지 · 06 지워도 돼요: 그대로 두기 · 한 줄 의견(선택) · '지워도 돼요' 기다리기
       const done = cur === 6;
@@ -5892,7 +5992,7 @@
           : early ? li(1, tt(tr('테스트가 끝났어요'), tr('앱이 먼저 통과했어요 · {d}에 해 준 테스트로 세요', { d: end })), true)
           : li(1, tt(tr(done ? '14일 다 채웠어요' : '폰에 그대로 두기'), done ? tr('{d} 끝', { d: end })
             // 14일이 끝나는 날을 '지워도 되는 날'로 읽지 않게 맨 위에 라임 굵게(2026-12-14 사용자 '테스터들 눈에 잘 들어오도록')
-            : `<span class="ot-keep">${tr('14일이 지나도 ‘지워도 돼요’ 알림까지 그대로')}</span>${tr('{n}일 남음 · {d} 끝', { n: 14 - days, d: end })} · ${extA(playStore(pkg), '지웠으면 다시 받기', 'tlink')}`), done))
+            : `<span class="ot-keep">${tr('14일이 지나도 ‘지워도 돼요’ 알림까지 그대로')}</span>${tr('{n}일 남음 · {d} 14일 채움', { n: 14 - days, d: end })} · ${extA(playStore(pkg), '지웠으면 다시 받기', 'tlink')}`), done))
         // 써 보니 어땠나요 B(2026-12-15): 질문 둘 + 앱 주인 질문 한 줄(fbBlock). 설치 3일째에 폰 앱이 한 번 묻는다(아래 창)
         + li(2, fbBlock(M)
           // 앱 주인이 '고쳤어요'로 적음(2026-12-14)
@@ -5903,7 +6003,7 @@
           : liWait(3, tr("'지워도 돼요' 알림"), tr('심사를 통과하면 폰 앱이 알려요')))
         + '</ol>' + (done ? '' : quitRow(null));
       const sum = done ? tr(keep ? '그대로 쓰면 돼요' : free ? '이제 지워도 돼요' : STEP_WHERE[6])
-        : `<span class="mono">${days}/14</span> · ${tr('{d} 끝', { d: end })}`;
+        : `<span class="mono">${days}/14</span> · ${tr('{d} 14일 채움', { d: end })}`;
       return [body, sum];
     }
     // 오른쪽 그림: 지금 단계에서 볼 밖의 화면(왼쪽 할 일과 같은 번호)
@@ -5960,11 +6060,11 @@
       $('#ot-kick').textContent = tr(M ? '지금 할 일' : owe ? '갚을 차례' : '참여 순서');
       $('#ot-title').textContent = tr(cur === 6 && selfKeep() ? '출시 뒤에도 그대로 쓰면 돼요' : free ? '이제 지워도 돼요' : cur === 1 && owe ? '갚으러 참여해요' : STEP_DO[cur]);
       $('#ot-no').textContent = cur;
-      $('#ot-prog').setAttribute('aria-label', `${tr(STEP[cur])} ${cur}/6`);
+      $('#ot-prog').setAttribute('aria-label', `${tr(stepName(cur))} ${cur}/6`);
       $('#ot-route').innerHTML = Array.from({ length: 6 }, (_, i) => {
         const n = i + 1;
         const d = n < cur || (n === 2 && cur < 2 && groupOk()) || (n === cur && free);
-        return `<div class="${d ? 'd' : n === cur ? 'cur' : ''}"><i class="${d ? 'on' : n === cur ? 'half' : ''}" style="--i:${i}"></i><span>${d ? '✓ ' : ''}${trc(STEP_SHORT[n], 'bar')}</span></div>`;
+        return `<div class="${d ? 'd' : n === cur ? 'cur' : ''}"><i class="${d ? 'on' : n === cur ? 'half' : ''}" style="--i:${i}"></i><span>${d ? '✓ ' : ''}${trc(stepName(n, true), 'bar')}</span></div>`;
       }).join('');
       // 끝난 단계 줄 오른쪽: 참여한 뒤엔 테스트 페이지 · 플레이 스토어 링크를 늘 단다(2026-12-04 '적어도 설치 앱 링크는 있어야')
       const pkg = (J && J.package_name) || '';
@@ -5980,7 +6080,7 @@
         const rows = [];
         for (let n = from; n <= to; n += 1) {
           rows.push(`<div class="rg-row">${stepMk(ahead ? 'ahead' : 'done')}`
-            + `<b class="rg-t">${tr(STEP[n])}</b><span class="rg-sum">${sum(n, !ahead)}</span></div>`);
+            + `<b class="rg-t">${tr(stepName(n))}</b><span class="rg-sum">${sum(n, !ahead)}</span></div>`);
         }
         return rows.length ? `<section class="panel rg-step ${ahead ? 'ahead ' : ''}as-grp rise">${rows.join('')}</section>` : '';
       };
@@ -5990,8 +6090,8 @@
       const body = body0 + (due ? dueHint(due, false, A.owner) + (cur < 4 ? phoneLine() : '') : ''); // 04 설치 단계는 설치 확인 칸이 같은 말을 한다
       const nowSum = due && cur === 1 ? `${tr('갚을 차례')} · ${dueBit(due)}` : nowSum0;
       // 지금 단계를 맨 위에, 남은 단계 다음, 끝난 단계는 맨 아래로(위에 쌓이면 지금 할 일이 아래로 밀렸다, 2026-12-09)
-      $('#ot-rail').innerHTML = `<section class="panel rg-step now rise" style="animation-delay:.05s" aria-label="${esc(tr(STEP[cur]))}">`
-        + `<div class="rg-row">${stepMk('now')}<b class="rg-t">${tr(STEP[cur])}</b><span class="rg-sum">${nowSum}</span></div>`
+      $('#ot-rail').innerHTML = `<section class="panel rg-step now rise" style="animation-delay:.05s" aria-label="${esc(tr(stepName(cur)))}">`
+        + `<div class="rg-row">${stepMk('now')}<b class="rg-t">${tr(stepName(cur))}</b><span class="rg-sum">${nowSum}</span></div>`
         + `<div class="rg-body">${body}</div></section>`
         + nextOwe(cur)
         + grp(cur + 1, 6, true) + grp(1, cur - 1, false);
