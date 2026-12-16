@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0B0C0E">
+<title>Closed testing opt-in page says “App not available”: what to check · AndMate</title>
+<meta name="description" content="Instead of the Become a tester button, your opt-in page says “App not available.” What Google's message means, what the tester checks, and what you check in Play Console.">
+<!-- 이 파일은 scripts/build-answers.js가 만든다. 고칠 때는 그 파일을 고치고 다시 돌린다 -->
+<link rel="canonical" href="https://andmate.app/answers/closed-testing-app-not-available">
+<link rel="alternate" hreflang="en" href="https://andmate.app/answers/closed-testing-app-not-available">
+<link rel="alternate" hreflang="ko" href="https://andmate.app/articles/app-not-available">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AndMate">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://andmate.app/answers/closed-testing-app-not-available">
+<meta property="og:title" content="Closed testing opt-in page says “App not available”: what to check · AndMate">
+<meta property="og:description" content="Instead of the Become a tester button, your opt-in page says “App not available.” What Google's message means, what the tester checks, and what you check in Play Console.">
+<meta property="og:image" content="https://andmate.app/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "headline": "Closed testing opt-in page says “App not available”: what to check",
+   "description": "Instead of the Become a tester button, your opt-in page says “App not available.” What Google's message means, what the tester checks, and what you check in Play Console.",
+   "inLanguage": "en",
+   "datePublished": "2026-12-16",
+   "dateModified": "2026-12-16",
+   "mainEntityOfPage": "https://andmate.app/answers/closed-testing-app-not-available",
+   "author": {
+    "@type": "Organization",
+    "name": "AndMate",
+    "url": "https://andmate.app/en"
+   },
+   "publisher": {
+    "@type": "Organization",
+    "name": "AndMate",
+    "url": "https://andmate.app/en"
+   },
+   "image": "https://andmate.app/assets/og.png"
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "How long after publishing does the opt-in link work?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Google says the test link can take several hours to work after the first release on a test. Review itself can take from a few hours to seven days."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Do testers have to join the Google Group first?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes, if your track uses a Google Group. Google says testers must join the group before opting in."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "The page is in another language. Is it the same message?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. The page follows the language of the tester's Google account. The causes are the same."
+     }
+    }
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "AndMate",
+     "item": "https://andmate.app/en"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Answers",
+     "item": "https://andmate.app/answers/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "“App not available” on the opt-in page",
+     "item": "https://andmate.app/answers/closed-testing-app-not-available"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/andmate.css">
+<link rel="stylesheet" href="/assets/answers.css">
+<script src="/assets/ga.js"></script>
+</head>
+<body class="lang-en">
+<header class="top"><div class="wrap"><a href="/en" class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="8.5" width="17" height="17" fill="none" stroke="#F2F3F5" stroke-width="1.6"/><rect x="9" y="2" width="17" height="17" fill="#D4F55A"/></svg><span>AndMate</span></a>
+<nav class="menu" aria-label="Main menu"><a href="/guide.en" class="navi">Release guide</a><a href="/browse.en" class="navi">Recruiting apps</a><a href="/answers/" class="navi on" aria-current="page">Answers</a><a href="/help.en" class="navi">Help</a></nav>
+<div class="who"><a href="/?login=go&amp;lang=en" class="btn sm" id="who-go">Start with Google</a></div></div></header>
+<script>try{if(Object.keys(localStorage).some(function(k){return /^sb-.+-auth-token$/.test(k)})){var w=document.getElementById('who-go');w.href='/my-apps?lang=en';w.textContent='See today';}}catch(e){}</script>
+<main class="wrap">
+<article class="ans">
+<p class="ans-crumb"><a href="/en">AndMate</a> › <a href="/answers/">Answers</a></p>
+<div class="today"><span class="sq" aria-hidden="true"></span>Google Play closed testing</div>
+<h1>Closed testing opt-in page says “App not available”: what to check</h1>
+<p class="deck">Instead of the Become a tester button, your opt-in page says “App not available.” What Google's message means, what the tester checks, and what you check in Play Console.</p>
+<p class="stamp">Updated December 16, 2026</p>
+<section class="panel tldr" aria-label="Short answer"><span class="label">Short answer</span><p>It means one of three things: the tester is <b>signed in to an account that wasn't invited</b>, <b>hasn't joined your Google Group</b>, or your testing version <b>isn't published yet</b>. If every tester sees it, it's the last one.</p></section>
+<h2>What the page says</h2>
+<p>At play.google.com/apps/testing/ followed by your package name, testers should see <i>Become a tester</i>. Instead they get the heading <i>App not available</i>. Under it, Google explains that a testing version hasn't been published yet or isn't available for this account. It asks them to sign in with the invited account and, if the test uses a Google Group, to join the group. The page follows the language of the Google account.</p>
+
+<h2>Count who sees it</h2>
+<ul>
+<li><b>One tester:</b> it's almost always their account or the group. Start with the tester's checks.</li>
+<li><b>Every tester, including you:</b> it's the release. Skip to your checks in Play Console.</li>
+</ul>
+
+<h2>What the tester checks</h2>
+<ol class="steps">
+<li><b>The account in the browser</b>The opt-in page opens in a browser, which may be signed in to a different account from the Play Store app. On play.google.com, tap the profile picture → <i>Switch account</i>, and use the account that joined the group. It must also be the account the Play Store app uses.</li>
+<li><b>Join the group first</b>Google says testers must join the group before opting in. Open the group page, join, then reload the opt-in page.</li>
+<li><b>Not in your internal test</b>Someone opted into an internal test can't get the closed test until they leave it. This mostly applies to the developer's own team.</li>
+</ol>
+
+<h2>What you check in Play Console</h2>
+<ol class="steps">
+<li><b>The release is published</b>Google says the opt-in link only works once the release is published, not while it's a draft or pending publication. After the first release on a test, the link can take several hours. Review takes from a few hours to seven days.</li>
+<li><b>Your changes were sent for review</b>Open <i>Publishing overview</i>. Tester list changes go through review too, and with managed publishing on, changing which list or group a track uses waits until you publish it.</li>
+<li><b>The right group is on the track</b>Closed testing → Manage track → <i>Testers</i>. The group address must match your group exactly and be saved.</li>
+<li><b>Try it yourself</b>Join the group with your own account and open the opt-in link. If you see <i>Become a tester</i>, your testers will too.</li>
+</ol>
+
+<h2>What 9 real reports showed</h2>
+<p>On AndMate, testers reported <i>App not available</i> 9 times from December 10 to 15, 2026: 8 testers on 4 apps, with Google Play's review accounts left out.</p>
+<ul>
+<li><b>All 8 testers installed other apps without trouble.</b></li>
+<li><b>5 of the 9 came from one app.</b> That app later reached 12 installs, every one of them after those reports. Once the app side was fixed, it worked for everyone.</li>
+<li><b>2 of the apps never got a single install,</b> and testers saw <a href="play-store-item-not-found">“Item not found”</a> in the Play Store for the same apps.</li>
+</ul>
+<p>When several testers say <i>App not available</i>, the problem is almost never them.</p>
+<section class="panel cta" aria-label="AndMate">
+<h2>AndMate checks this before testers arrive</h2>
+<p>Before your recruiting starts, AndMate asks you to open your own opt-in page and confirm that you see Become a tester. If testers still can't install, they tell you why, and recruiting pauses after three reports until you fix it.</p>
+<div class="cta-row"><a href="/en" class="btn">Start free on AndMate<span aria-hidden="true">→</span></a><a href="/browse.en" class="btn2">See apps looking for testers</a></div>
+</section>
+<h2>FAQ</h2>
+<dl class="faq">
+<dt>How long after publishing does the opt-in link work?</dt><dd>Google says the test link can take several hours to work after the first release on a test. Review itself can take from a few hours to seven days.</dd>
+<dt>Do testers have to join the Google Group first?</dt><dd>Yes, if your track uses a Google Group. Google says testers must join the group before opting in.</dd>
+<dt>The page is in another language. Is it the same message?</dt><dd>Yes. The page follows the language of the tester's Google account. The causes are the same.</dd>
+</dl>
+<nav class="ans-more" aria-label="More answers"><ul>
+<li><a href="google-play-12-testers-14-days">The 12 testers, 14 days rule<span aria-hidden="true">→</span></a></li>
+<li><a href="how-to-find-12-testers">How to find 12 testers<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-testers-not-counting">Why testers aren't counting<span aria-hidden="true">→</span></a></li>
+<li><a href="production-access-rejected">Production access not approved<span aria-hidden="true">→</span></a></li>
+<li><a href="production-access-questions">Answering the production access questions<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-google-group">Google Group as your tester list<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-lessons-from-400-installs">Lessons from 400 installs<span aria-hidden="true">→</span></a></li>
+<li><a href="play-store-item-not-found">“Item not found” in Google Play<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-country-not-available">Not available in your country<span aria-hidden="true">→</span></a></li>
+<li><a href="google-group-content-unavailable">Google Groups “Content unavailable”<span aria-hidden="true">→</span></a></li>
+</ul></nav>
+<p class="ans-src">Based on Google's help pages, read December 16, 2026: <a href="https://support.google.com/googleplay/android-developer/answer/9845334" rel="noopener">Set up an open, closed, or internal test</a>, <a href="https://support.google.com/googleplay/android-developer/answer/7550024" rel="noopener">countries for testing tracks</a>, <a href="https://support.google.com/googleplay/android-developer/answer/9859654" rel="noopener">managed publishing</a>, <a href="https://support.google.com/googleplay/answer/2521798" rel="noopener">switching Play Store accounts</a> and <a href="https://support.google.com/googleplay/answer/7431675" rel="noopener">changing your Google Play country</a>. Numbers are from AndMate's own records, December 10 to 15, 2026, without Google Play's review accounts. AndMate is run by an individual developer and is not affiliated with Google.</p>
+</article>
+</main>
+<footer class="wrap foot"><span class="mono">© 2026 AndMate</span><span><a href="/guide.en">Release guide</a>&nbsp;&nbsp;·&nbsp;&nbsp;<wbr><a href="/help.en">Help</a>&nbsp;&nbsp;·&nbsp;&nbsp;<wbr><a href="/terms.en">Terms</a>&nbsp;&nbsp;·&nbsp;&nbsp;<wbr><a href="/privacy.en">Privacy</a><span class="langs" translate="no"><a href="/articles/app-not-available" lang="ko" hreflang="ko">한국어</a></span></span></footer>
+</body>
+</html>

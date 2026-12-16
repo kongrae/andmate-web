@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0B0C0E">
+<title>“This item isn't available in your country” in a closed test: how to fix it · AndMate</title>
+<meta name="description" content="A tester abroad can't install your closed test app. Closed testing tracks have their own country list, and Google goes by the country of the tester's Google Play account, not where they are.">
+<!-- 이 파일은 scripts/build-answers.js가 만든다. 고칠 때는 그 파일을 고치고 다시 돌린다 -->
+<link rel="canonical" href="https://andmate.app/answers/closed-testing-country-not-available">
+<link rel="alternate" hreflang="en" href="https://andmate.app/answers/closed-testing-country-not-available">
+<link rel="alternate" hreflang="ko" href="https://andmate.app/articles/country-not-available">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AndMate">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://andmate.app/answers/closed-testing-country-not-available">
+<meta property="og:title" content="“This item isn't available in your country” in a closed test: how to fix it · AndMate">
+<meta property="og:description" content="A tester abroad can't install your closed test app. Closed testing tracks have their own country list, and Google goes by the country of the tester's Google Play account, not where they are.">
+<meta property="og:image" content="https://andmate.app/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "headline": "“This item isn't available in your country” in a closed test: how to fix it",
+   "description": "A tester abroad can't install your closed test app. Closed testing tracks have their own country list, and Google goes by the country of the tester's Google Play account, not where they are.",
+   "inLanguage": "en",
+   "datePublished": "2026-12-16",
+   "dateModified": "2026-12-16",
+   "mainEntityOfPage": "https://andmate.app/answers/closed-testing-country-not-available",
+   "author": {
+    "@type": "Organization",
+    "name": "AndMate",
+    "url": "https://andmate.app/en"
+   },
+   "publisher": {
+    "@type": "Organization",
+    "name": "AndMate",
+    "url": "https://andmate.app/en"
+   },
+   "image": "https://andmate.app/assets/og.png"
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Does a VPN help?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. Google uses the country of the tester's Google Play account, not their location."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Do I have to launch in every country I test in?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. Unsync the closed testing track from production and give it its own country list. Your production countries are set separately."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Does internal testing have country limits?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. Google says internal testing ignores country targeting."
+     }
+    }
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "AndMate",
+     "item": "https://andmate.app/en"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Answers",
+     "item": "https://andmate.app/answers/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Not available in your country",
+     "item": "https://andmate.app/answers/closed-testing-country-not-available"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/andmate.css">
+<link rel="stylesheet" href="/assets/answers.css">
+<script src="/assets/ga.js"></script>
+</head>
+<body class="lang-en">
+<header class="top"><div class="wrap"><a href="/en" class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="8.5" width="17" height="17" fill="none" stroke="#F2F3F5" stroke-width="1.6"/><rect x="9" y="2" width="17" height="17" fill="#D4F55A"/></svg><span>AndMate</span></a>
+<nav class="menu" aria-label="Main menu"><a href="/guide.en" class="navi">Release guide</a><a href="/browse.en" class="navi">Recruiting apps</a><a href="/answers/" class="navi on" aria-current="page">Answers</a><a href="/help.en" class="navi">Help</a></nav>
+<div class="who"><a href="/?login=go&amp;lang=en" class="btn sm" id="who-go">Start with Google</a></div></div></header>
+<script>try{if(Object.keys(localStorage).some(function(k){return /^sb-.+-auth-token$/.test(k)})){var w=document.getElementById('who-go');w.href='/my-apps?lang=en';w.textContent='See today';}}catch(e){}</script>
+<main class="wrap">
+<article class="ans">
+<p class="ans-crumb"><a href="/en">AndMate</a> › <a href="/answers/">Answers</a></p>
+<div class="today"><span class="sq" aria-hidden="true"></span>Google Play closed testing</div>
+<h1>“This item isn't available in your country” in a closed test: how to fix it</h1>
+<p class="deck">A tester abroad can't install your closed test app. Closed testing tracks have their own country list, and Google goes by the country of the tester's Google Play account, not where they are.</p>
+<p class="stamp">Updated December 16, 2026</p>
+<section class="panel tldr" aria-label="Short answer"><span class="label">Short answer</span><p>Your closed testing track has its <b>own country list</b>, and Google checks the country of the tester's <b>Google Play account</b>, not where they are. Add their country under Closed testing → Manage track → <b>Countries / regions</b>, send the change for review, and they can install.</p></section>
+<h2>The message</h2>
+<p>The Play Store shows <i>This item isn't available in your country.</i> Some English versions say <i>is not</i>, or add <i>or on your carrier</i>. On a Korean phone it reads <i>거주 국가에서 사용할 수 없는 항목입니다.</i> Some testers report seeing <a href="play-store-item-not-found">“Item not found”</a> instead (community reports).</p>
+
+<h2>Fix it in Play Console</h2>
+<ol class="steps">
+<li><b>Open the track</b>Test and release → Testing → Closed testing → Manage track.</li>
+<li><b>Countries / regions tab</b>A closed track follows your production countries by default. Click <i>Unsync</i> to give it its own list.</li>
+<li><b>Add the country</b>Edit countries / regions, add the tester's country, and save. If testers may come from anywhere, select all countries. Your production countries stay as they are.</li>
+<li><b>Send it for review</b>Country changes appear in <i>Publishing overview</i> and go through review. With managed publishing on, publish them after review.</li>
+</ol>
+<p>Internal testing ignores countries, so it won't show this problem.</p>
+
+<h2>What the tester can do (not much)</h2>
+<ul>
+<li><b>Location doesn't matter.</b> Google uses the country the Google Play account is registered in, not where the person is. A VPN or a trip doesn't change it.</li>
+<li><b>Changing the Play country is slow.</b> Google allows it once every 90 days, the person must be in the new country with a payment method from there, and members of a family group can't change it. It's under Play Store → Settings → General → Account and device preferences → Country and profiles.</li>
+<li>For a test, it's far easier for the developer to add the country.</li>
+</ul>
+
+<h2>What 24 real reports showed</h2>
+<p>On AndMate, testers reported this 24 times from December 10 to 15, 2026, on 19 apps. Google Play's review accounts are left out.</p>
+<ul>
+<li><b>It was only 2 testers.</b> Both installed many other apps without trouble.</li>
+<li><b>Every one of those 19 apps was installed by other testers.</b> The apps were fine, just limited to one country.</li>
+<li>19 of 20 reports came within 10 minutes of tapping <i>Become a tester</i>. Testers see it right away.</li>
+</ul>
+<p>By report count it was our most common install problem. By people, it was two. If you want testers from abroad, it's one setting.</p>
+<section class="panel cta" aria-label="AndMate">
+<h2>Only show your app where it can be installed</h2>
+<p>When you register on AndMate, you say whether your test is open to every country or only to Korea. Members abroad don't see Korea-only apps, so they don't join one and get stuck.</p>
+<div class="cta-row"><a href="/en" class="btn">Start free on AndMate<span aria-hidden="true">→</span></a><a href="/browse.en" class="btn2">See apps looking for testers</a></div>
+</section>
+<h2>FAQ</h2>
+<dl class="faq">
+<dt>Does a VPN help?</dt><dd>No. Google uses the country of the tester's Google Play account, not their location.</dd>
+<dt>Do I have to launch in every country I test in?</dt><dd>No. Unsync the closed testing track from production and give it its own country list. Your production countries are set separately.</dd>
+<dt>Does internal testing have country limits?</dt><dd>No. Google says internal testing ignores country targeting.</dd>
+</dl>
+<nav class="ans-more" aria-label="More answers"><ul>
+<li><a href="google-play-12-testers-14-days">The 12 testers, 14 days rule<span aria-hidden="true">→</span></a></li>
+<li><a href="how-to-find-12-testers">How to find 12 testers<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-testers-not-counting">Why testers aren't counting<span aria-hidden="true">→</span></a></li>
+<li><a href="production-access-rejected">Production access not approved<span aria-hidden="true">→</span></a></li>
+<li><a href="production-access-questions">Answering the production access questions<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-google-group">Google Group as your tester list<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-lessons-from-400-installs">Lessons from 400 installs<span aria-hidden="true">→</span></a></li>
+<li><a href="play-store-item-not-found">“Item not found” in Google Play<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-app-not-available">“App not available” on the opt-in page<span aria-hidden="true">→</span></a></li>
+<li><a href="google-group-content-unavailable">Google Groups “Content unavailable”<span aria-hidden="true">→</span></a></li>
+</ul></nav>
+<p class="ans-src">Based on Google's help pages, read December 16, 2026: <a href="https://support.google.com/googleplay/android-developer/answer/9845334" rel="noopener">Set up an open, closed, or internal test</a>, <a href="https://support.google.com/googleplay/android-developer/answer/7550024" rel="noopener">countries for testing tracks</a>, <a href="https://support.google.com/googleplay/android-developer/answer/9859654" rel="noopener">managed publishing</a>, <a href="https://support.google.com/googleplay/answer/2521798" rel="noopener">switching Play Store accounts</a> and <a href="https://support.google.com/googleplay/answer/7431675" rel="noopener">changing your Google Play country</a>. Numbers are from AndMate's own records, December 10 to 15, 2026, without Google Play's review accounts. AndMate is run by an individual developer and is not affiliated with Google.</p>
+</article>
+</main>
+<footer class="wrap foot"><span class="mono">© 2026 AndMate</span><span><a href="/guide.en">Release guide</a>&nbsp;&nbsp;·&nbsp;&nbsp;<wbr><a href="/help.en">Help</a>&nbsp;&nbsp;·&nbsp;&nbsp;<wbr><a href="/terms.en">Terms</a>&nbsp;&nbsp;·&nbsp;&nbsp;<wbr><a href="/privacy.en">Privacy</a><span class="langs" translate="no"><a href="/articles/country-not-available" lang="ko" hreflang="ko">한국어</a></span></span></footer>
+</body>
+</html>
