@@ -672,6 +672,8 @@
     closeUpdate: (testId) => run(sb.rpc('close_update_test', { p_test: testId })),
     // 새 버전(2026-12-11): 테스트 중인 앱 주인이 플레이 콘솔에 올린 버전을 알린다(빈 값이면 지움) · 알린 버전과 받은 사람 수
     myVersion: (requestId) => run(sb.rpc('my_version', { p_request: requestId })),
+    // 해외 회원 수(2026-12-16 성장 할 일 18번): '한국만' 앱이 안 보이는 사람 수, 출시 진행 06 한 줄
+    abroadN: () => run(sb.rpc('abroad_members')),
     askUpdate: (requestId) => run(sb.rpc('ask_update', { p_request: requestId })), // 새 버전 알리기: 버전 없이 설치한 테스터 모두에게 알림(하루 한 번). 2026-12-16부터 30분 뒤에 간다
     cancelUpdateAsk: (requestId) => run(sb.rpc('cancel_update_ask', { p_request: requestId })), // 보내기 전(30분 안) 새 버전 알림 취소(2026-12-16)
     updates: () => run(sb.rpc('public_updates')), // 참여할 수 있는 업데이트 테스트(로그인 전에도)
@@ -3579,6 +3581,8 @@
       case 'owe': none(); s.gate = [{ who: '나무', app_name: '독서 타이머', request_id: 's7', days: 0, ends_at: null, joined: true }];
         P.owe = [{ who: '나무', app: '독서 타이머', request_id: 's7', due_at: iso(1.21), late: false, joined: true }]; break;
       case 'gather': r.testers = 9; r.ready_on = null; P.participants = P.participants.slice(0, 9); break;
+      // '한국만' 앱(2026-12-16): 06에 '해외 회원 n명에게 안 보여요'
+      case 'kr': r.testers = 9; r.ready_on = null; P.participants = P.participants.slice(0, 9); s.region = 'kr'; s.abroadN = 8; break;
       // 모집 닫기(2026-12-13): 9명에서 닫음
       case 'closed': r.testers = 9; r.ready_on = null; P.participants = P.participants.slice(0, 9); r.closed_at = iso(-0.3); break;
       case 'retest': r.status = 'retest'; r.retest_from = iso(-3); r.ready_on = iso(11); r.done = 0; break;
@@ -3620,6 +3624,8 @@
     let group = true; // 앱 주인이 그룹에 가입했는지
     let gate = []; // 새 요청을 멈추게 하는 갚을 품앗이
     let row = {}; // my_apps() 한 줄(등록한 날 · 심사 통과 · 출시한 날)
+    let region = null; // 받을 수 있는 나라('kr' 한국만 · 'world' 전 세계, 앱 줄에서)
+    let abroadN = 0; // 해외 회원 수(서버 abroad_members): '한국만' 앱이 안 보이는 사람
     // 읽는 동안 빈칸 대신 회색 자리(2026-12-15 사용자 '출시 진행도'): 앱 이름 · 열 칸 · 지금 단계 판 · 그림 · 참여자 줄. 다 읽으면 그 자리에 그린다
     if (live || new URLSearchParams(location.search).get('demo') === 'loading') {
       $('#app-tile').classList.add('sk-tile');
@@ -3637,17 +3643,19 @@
       group = !!(me && me.group_joined_at);
       // 갚을 품앗이를 먼저 본다(멈춰 있던 요청은 이때 시작될 수 있다). 그다음 진행판을 읽는다.
       try { gate = (await api.gate()) || []; } catch (err) { console.warn('갚을 품앗이를 불러오지 못했어요', err); }
-      const [pr, ar, mr] = await Promise.allSettled([api.progress(id), api.app(id), api.myApps()]);
+      const [pr, ar, mr, nr] = await Promise.allSettled([api.progress(id), api.app(id), api.myApps(), api.abroadN()]);
       if (pr.status === 'fulfilled') P = pr.value;
       else { console.warn('진행판을 불러오지 못했어요', pr.reason); toast(tr('출시 진행을 불러오지 못했어요')); }
       if (!P) { location.replace('my-apps'); return; }
-      if (ar.status === 'fulfilled' && ar.value) pageOk = !!ar.value.page_ok_at;
+      if (ar.status === 'fulfilled' && ar.value) { pageOk = !!ar.value.page_ok_at; region = ar.value.regions || null; }
+      if (nr.status === 'fulfilled') abroadN = Number(nr.value) || 0;
       if (mr.status === 'fulfilled') row = (mr.value || []).find((m) => m.id === id) || {};
       $('#app-tile').classList.remove('sk-tile');
       $('#app-chip').hidden = false;
     } else {
       const s = sampleProgress(demo);
       ({ P, pageOk, group, gate, row } = s);
+      if (s.region) ({ region, abroadN } = s);
     }
     const app = P.app;
     const r = P.request;
@@ -3868,6 +3876,12 @@
       }
       return out.join('');
     };
+    // '한국만' 앱(2026-12-16 성장 할 일 18번): 모집 중인 앱은 해외 회원에게 '한국만' 앱을 빼서(2026-12-15) 그만큼 테스터를 못 받는다.
+    // 주인은 그걸 알 길이 없어서 06에 한 줄. 넓히려면 콘솔 국가/지역부터 넓히고(안 그러면 해외 테스터가 '거주 국가에서…'에 막힘) 여기서 '전 세계'로
+    const krLine = () => (region === 'kr' && abroadN > 0
+      ? `<p class="hint as-kr">${tr('한국만 받는 앱이라 해외 회원 {n}명에게 안 보여요', { n: `<span class="mono">${abroadN}</span>` })}<br>`
+        + `<a href="${window.AM_LANG === 'ko' ? 'articles/country-not-available' : 'answers/closed-testing-country-not-available'}" class="tlink">${tr('1 콘솔에서 국가 넓히기')}</a> · `
+        + `<a href="register${q}" class="tlink">${tr('2 여기서 ‘전 세계’로 바꾸기')}</a></p>` : '');
     function stop6() {
       const todo = people.filter((p) => p.state === 'todo').length;
       // 07은 설치 12명부터(2026-12-14 사용자 '설치 수로 세기'): 막대는 참여 수가 아니라 설치를 확인한 사람(유지 중 · 14일 채움)
@@ -3892,6 +3906,7 @@
         + li(2, t(tr('밖에 알리기'), tr('이 주소를 보내면 바로 참여 화면이 열려요')) + addr())
         + li(3, t(tr('설치 전인 사람 챙기기'), todo ? tr('{n}명 · 알림은 저절로 가요', { n: todo }) : tr('설치 전인 사람이 없어요')))
         + '</ol>'
+        + krLine()
         + `<p class="hint" style="margin-top:14px">${tr('12명이 설치하면 07 14일 테스트로 넘어가요')} · <a href="recruit${q}" class="tlink">${tr('모집 인원·할 말 고치기')}</a></p>`
         + otherCases();
       return [body, gatherPic(2, 3, todo, '설치 전')];

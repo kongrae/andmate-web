@@ -1885,6 +1885,8 @@ button.rg-row:not(:disabled):hover .rg-t { color: var(--lime); } /* 누르는 �
 .as-other .hint { margin-top: 6px; } /* 모집 닫기 · 이미 신청했어요를 접은 '다른 경우'(D7) */
 .as-sub2 { margin: -8px 0 18px; font-size: 13px; line-height: 18px; color: var(--muted); } /* 06 막대 아래 '참여 9 · 그중 설치 7'(D3) */
 .as-sub2 .mono { color: var(--text-2); }
+.as-kr { margin-top: 14px; } /* 06 '한국만 받는 앱이라 해외 회원 n명에게 안 보여요'(2026-12-16) */
+.as-kr .mono { color: var(--text-2); }
 .as-donen { align-self: flex-end; margin-bottom: 4px; font-size: 14px; line-height: 20px; color: var(--muted); } /* 07 '14일 채운 사람 n/12' 작은 한 줄(D3) */
 .as-donen .mono { margin-left: 6px; color: var(--text); }
 .as-owe .row { display: flex; align-items: center; gap: 12px; min-height: 44px; border-top: 1px solid var(--line-soft); font-size: 14px; line-height: 20px; }
