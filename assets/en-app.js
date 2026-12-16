@@ -85,6 +85,9 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   "{n}시간 안": "under {n}h",
   "{d}일 {h}시간": "{d}d {h}h",
   "{h}시간": "{h}h",
+  "{h}시간 {m}분": "{h}h {m}m",
+  "{m}분": "{m} min",
+  "{t} 뒤 다시 알릴 수 있어요": "You can send again in {t}",
   "기한 넘김": "Overdue",
   "{t} 남음": "{t} left",
   // 해외 회원(2026-12-15): 모집 중인 앱에서 뺀 '한국만' 앱, 앱 등록 나라 고르기 안내, 시간대 알림

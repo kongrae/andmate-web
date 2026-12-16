@@ -224,6 +224,17 @@
     if (h < 1) return tr('{n}시간 안', { n: m(1) });
     return h >= 24 ? tr('{d}일 {h}시간', { d: m(Math.floor(h / 24)), h: m(h % 24) }) : tr('{h}시간', { h: m(h) });
   };
+  // 다시 할 수 있을 때까지 남은 때를 분까지: '13시간 20분' · '20분'(2026-12-16 사용자 'n분 뒤 새 알림 가능'). 이미 지났으면 ''
+  const waitLeft = (at) => {
+    const ms = new Date(at) - Date.now();
+    if (!(ms > 0)) return '';
+    const all = Math.max(1, Math.ceil(ms / 60000));
+    const h = Math.floor(all / 60);
+    const mi = all % 60;
+    const m = (n) => `<span class="mono">${n}</span>`;
+    if (!h) return tr('{m}분', { m: m(mi) });
+    return mi ? tr('{h}시간 {m}분', { h: m(h), m: m(mi) }) : tr('{h}시간', { h: m(h) });
+  };
   // 갚을 차례에 붙이는 한 줄: '1일 3시간 남음' 또는 주황 '기한 넘김'(전 '밀림'). 시계가 없으면(그 사람이 아직 설치 전) ''
   const dueBit = (x) => {
     if (!x || !x.due_at) return '';
@@ -4269,7 +4280,8 @@
         return { version: null, at: null, avail: latestVer || null, known: vs.length,
           got: vs.filter((p) => verCmp(verKey(p.version), verKey(latestVer)) >= 0).length, asked_at: null, asked: 0, asked_got: 0,
           can: ps.filter((p) => p.state === 'keeping' || p.state === 'done').length,
-          due_at: demo === 'askdue' ? new Date(Date.now() + 18 * 6e4).toISOString() : null }; // ?demo=askdue 보내기 전(2026-12-16)
+          due_at: demo === 'askdue' ? new Date(Date.now() + 18 * 6e4).toISOString() : null, // ?demo=askdue 보내기 전(2026-12-16)
+          ...(demo === 'asked' ? { asked_at: new Date(Date.now() - 400 * 6e4).toISOString(), asked: 7, asked_got: 2, next_at: new Date(Date.now() + 800 * 6e4).toISOString() } : {}) }; // ?demo=asked 보낸 뒤 20시간 안
       };
       let V = live ? await api.myVersion(r.id) : demoV();
       if (!V) return;
@@ -4313,9 +4325,19 @@
           : V.avail
             ? `<span class="mono" translate="no">${esc(vTag(V.avail))}</span> · ${tr('받은 사람')} <span class="mono">${V.got}/${V.known}</span>`
             : `<span class="dim">${tr('새 빌드를 올린 뒤 누르면 설치한 테스터 {n}명에게 가요 · 30분 안에는 취소할 수 있어요', { n: can() })}</span>`;
-        const today = since != null && since < 20 * 36e5; // 서버도 20시간에 한 번만 받는다
+        // 보낸 뒤 20시간은 다시 못 보낸다(서버 my_version next_at). 눌러도 안 되는 단추 대신 '13시간 20분 뒤 다시 알릴 수 있어요'를 1분마다 줄여 보이고,
+        // 때가 되면 단추로 돌아온다(2026-12-16 사용자 '언제 다시 보낼 수 있는지 시간으로 · n분 뒤 새 알림 가능'). 마우스를 올리면 그 시각
+        const next = V.next_at ? new Date(V.next_at) : since != null && since < 20 * 36e5 ? new Date(new Date(V.asked_at).getTime() + 20 * 36e5) : null;
+        const wait = next ? waitLeft(next) : '';
+        if (wait) {
+          box.innerHTML = `<div class="newv-row"><span class="label">${tr('새 버전')}</span><span class="newv-st">${st}</span>`
+            + `<span class="newv-wait" title="${esc(`${mdDot(next)} ${hm(next)}`)}">${tr('{t} 뒤 다시 알릴 수 있어요', { t: wait })}</span></div>`;
+          box.hidden = false;
+          box._t = setTimeout(() => { if (box.isConnected) paint(); }, Math.min(Math.max(next - Date.now(), 0) + 1000, 60e3));
+          return;
+        }
         box.innerHTML = `<div class="newv-row"><span class="label">${tr('새 버전')}</span><span class="newv-st">${st}</span>`
-          + `<button type="button" class="btn2 sm" id="newv-go"${today ? ' disabled' : ''}>${tr(today ? '오늘 알렸어요' : '새 버전 알리기')}</button></div>`;
+          + `<button type="button" class="btn2 sm" id="newv-go">${tr('새 버전 알리기')}</button></div>`;
         box.hidden = false;
         const go = $('#newv-go');
         go.addEventListener('click', async () => {

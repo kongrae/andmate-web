@@ -149,6 +149,7 @@ h1, h2, p { margin: 0; }
 .newv { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
 .newv-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .newv-st { flex: 1; min-width: 0; font-size: 14px; line-height: 20px; color: var(--text-2); }
+.newv-wait { font-size: 13px; line-height: 20px; color: var(--muted); } /* 보낸 뒤 20시간: 단추 대신 남은 때(2026-12-16) */
 .area { display: block; width: 100%; min-height: 108px; padding: 16px 18px; border: 1px solid var(--line-strong); background: var(--field); font-size: 16px; line-height: 26px; color: var(--text); outline: none; resize: vertical; border-radius: 0; }
 .area::placeholder, .field::placeholder { color: var(--dim); }
 .check { display: flex; align-items: center; gap: 12px; font-size: 16px; line-height: 22px; font-weight: 600; cursor: pointer; }
