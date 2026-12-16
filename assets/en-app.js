@@ -1565,6 +1565,8 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '아직 지우거나 나가지 마세요': "Don't uninstall or leave yet",
   '이 앱 {w}': 'This app: {w}',
   '내 14일 ✓': 'My 14 days ✓',
+  '{n}일째': 'Day {n}',
+  '14일 ✓': '14 days ✓',
   // 출시 비서 06·07 그림(2026-12-04 '응, 합쳐')
   '참여 {n}명 중': 'of {n} {n|tester|testers}',
   '{owner}님 출시 신청서': "{owner}'s launch application",

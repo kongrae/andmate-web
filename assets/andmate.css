@@ -1961,7 +1961,7 @@ a.tw:focus-visible { outline: 1px solid var(--lime); outline-offset: 2px; }
 .tw-m .d14 { grid-template-columns: repeat(14, 6px); gap: 2px; }
 .tw-m .d14.ut-d { grid-template-columns: repeat(3, 34px); }
 .tw-m .d14 i { height: 6px; }
-.tw-m .mono { width: 38px; text-align: right; font-size: 12px; color: var(--text-2); }
+.tw-m .mono { width: 46px; text-align: right; font-size: 12px; color: var(--text-2); } /* 'n일째' · '14일 ✓'(2026-12-17, 전 n/14) */
 .tw-more { padding: 12px 0 8px; border-top: 1px solid var(--line-soft); text-align: center; }
 @media (max-width: 1279px) { .tw-g { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) {

@@ -1456,16 +1456,19 @@
       // 깔았던 앱이 폰에서 안 보이면 '다시 설치'를 할 일로(2026-12-10 갚을 시계가 돌 때만 → 2026-12-14 글 점검 W6: 서버는 누구에게나
       // '다시 설치해 주세요'를 보내고 폰 홈도 할 일로 보이는데 웹만 '기다리기만 하면 돼요'에 두었다). 다시 깔면 풀린다
       if (t.missing_at) { todo.push({ kind: 'install', x: t, again: true }); return; }
+      // n/14 · '12.30 14일 채움'이 끝처럼 읽혀서(2026-12-17 문의 '0/14로 뜬다' 뒤 사용자 '14일을 채워도 상대 테스트가 끝난 게 아니다' → '네, 바꿔')
+      // 숫자는 'n일째', 오른쪽은 이 앱이 지금 어디쯤인지(app_home testing의 stop · ready_on · applied_at). 끝은 '지워도 돼요' 알림이다
       wait.push({
         name: t.app, who: tr('{owner}님 앱', { owner: own(t.owner) }), kind: t.is_repay ? 'repay' : 'test', tag: tr(t.is_repay ? '갚는 중' : '테스트'),
-        n: Math.min(t.days || 0, 14), of: 14, end: t.ends_at ? new Date(t.ends_at).getTime() : Infinity,
-        when: t.ends_at ? tr('{d} 14일 채움', { d: mdDot(new Date(t.ends_at)) }) : '', href: swapHref(t.request_id, 'days'),
+        n: Math.min(t.days || 0, 14), of: 14, cnt: tr('{n}일째', { n: Math.min((t.days || 0) + 1, 14) }),
+        end: t.ends_at ? new Date(t.ends_at).getTime() : Infinity,
+        when: t.stop != null ? tr('이 앱 {w}', { w: holdWhen(t) }) : '', href: swapHref(t.request_id, 'days'),
       });
     });
     // 14일은 채웠지만 앱이 아직 심사 통과 전: 전에는 홈에서 사라져 다 끝난 줄 알았다(2026-12-09)
     (H.holding || []).forEach((h) => wait.push({
       name: h.app, who: tr('{owner}님 앱', { owner: own(h.owner) }), kind: 'hold', tag: tr('아직 지우거나 나가지 마세요'),
-      n: 14, of: 14, end: -Infinity, when: holdWhen(h), href: swapHref(h.request_id, 'days'),
+      n: 14, of: 14, cnt: tr('14일 ✓'), end: -Infinity, when: tr('이 앱 {w}', { w: holdWhen(h) }), href: swapHref(h.request_id, 'days'),
     }));
     // 업데이트 테스트(2026-12-09): 받기 전이면 '새 버전 받기', 3일 쓰고 의견 전이면 '한 줄 의견', 쓰는 중이면 기다리기
     (H.updates || []).forEach((u) => {
@@ -1915,7 +1918,7 @@
     const inner = `<div class="tw-h"><h2 class="ptitle">${tr('기다리기만 하면 돼요')}<span class="mono dim">${list.length}</span></h2>${sum ? `<span class="tw-sum">${sum}</span>` : ''}</div>`
       + `<div class="tw-g">${list.map((w, i) => `<a class="tw${clip && i >= WAIT_SHOW ? ' tw-x' : ''}${w.kind === 'hold' ? ' tw-hold' : ''}" href="${w.href}">`
         + `<span class="tw-l"><b class="tw-t" translate="no">${esc(w.name)}</b><span class="tw-when">${w.when}</span></span>`
-        + `<span class="tw-l"><span class="tw-who"><span class="tw-k">${w.tag}</span> · ${w.who}</span><span class="tw-m">${bar(w)}<span class="mono">${w.n}/${w.of}</span></span></span></a>`).join('')}</div>`
+        + `<span class="tw-l"><span class="tw-who"><span class="tw-k">${w.tag}</span> · ${w.who}</span><span class="tw-m">${bar(w)}<span class="mono">${w.cnt || `${w.n}/${w.of}`}</span></span></span></a>`).join('')}</div>`
       + (clip ? `<div class="tw-more"><button type="button" class="tlink" data-wait-all>${tr('나머지 {n}개 보기', { n: list.length - WAIT_SHOW })} <span aria-hidden="true">↓</span></button></div>` : '');
     let el = box;
     if (inRail) {
@@ -2119,7 +2122,7 @@
       return {
         testing: [
           { request_id: 's3', app: '오늘 뭐 먹지', owner: '가을', package_name: 'kr.sample.lunch', state: 'todo', days: 0, ends_at: null, is_repay: false },
-          { request_id: 's8', app: '영수증 정리', owner: '별', package_name: 'kr.sample.receipt', state: 'keeping', days: 3, ends_at: iso(11), is_repay: false },
+          { request_id: 's8', app: '영수증 정리', owner: '별', package_name: 'kr.sample.receipt', state: 'keeping', days: 3, ends_at: iso(11), is_repay: false, stop: 6 },
         ],
         // 14일은 채웠고 앱은 아직 신청 전(2026-12-09)
         holding: [{ request_id: 's9', app: '걷기 기록', owner: '바람', package_name: 'kr.sample.walk', stop: 7, ready_on: iso(5), applied_at: null }],
@@ -2132,11 +2135,13 @@
     const many = demo === 'wait' ? D.browse.concat(D.browse, D.browse).slice(0, 24).map((b, i) => ({
       request_id: `w${i}`, app: b.app, owner: b.owner, package_name: b.package_name || `kr.sample.w${i}`, state: 'keeping',
       days: 13 - Math.floor(i / 2), ends_at: iso(1 + Math.floor(i / 2)), is_repay: i % 3 === 1,
+      // 앱 단계(2026-12-17): 모으는 중 · 신청 예정 · 곧 신청 · 심사 중을 섞어 보임
+      stop: [6, 7, 8, 9][i % 4], ready_on: i % 4 === 1 ? iso(4 + (i % 5)) : null, applied_at: i % 4 === 3 ? iso(-1) : null,
     })) : [];
     return {
       testing: [
         { request_id: 's3', app: '오늘 뭐 먹지', owner: '가을', package_name: 'kr.sample.lunch', state: 'todo', days: 0, ends_at: null, is_repay: false },
-        { request_id: 's8', app: '영수증 정리', owner: '별', package_name: 'kr.sample.receipt', state: 'keeping', days: 3, ends_at: iso(11), is_repay: true },
+        { request_id: 's8', app: '영수증 정리', owner: '별', package_name: 'kr.sample.receipt', state: 'keeping', days: 3, ends_at: iso(11), is_repay: true, stop: 7, ready_on: iso(6) },
         ...many,
       ],
       holding: demo === 'wait' ? [
