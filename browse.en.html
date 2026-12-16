@@ -55,7 +55,7 @@
      '전체'는 내 앱 · ✓ 참여 중 · 출시 준비 중 · 출시했어요 · 지금은 모집 안 해요까지. 웹 기본은 '전체'(같은 날 사용자 '웹에서는 전체를 기본값으로'), 고른 보기는 주소 ?view=can으로 남는다 -->
 <!-- 찾기(2026-12-15 사용자 '다음 할일 진행해', 경쟁 비교 10번 '앱이 30개쯤 넘으면': 그날 모집 중 33개): 앱 이름 · 주인 이름 · 패키지명 · 소개로 지금 보기의 묶음을 모두 거른다. 주소 ?q=에 남는다 -->
 <div class="bw-tools">
-<div class="seg bw-view" id="bw-view" role="group" aria-label="View"><button type="button" data-view="all" aria-pressed="true">All<span class="mono" id="n-all"></span></button><button type="button" data-view="can" aria-pressed="false">Can join<span class="mono" id="n-can"></span></button></div>
+<div class="seg bw-view" id="bw-view" role="group" aria-label="View"><button type="button" data-view="all" aria-pressed="true">All</button><button type="button" data-view="can" aria-pressed="false">Can join<span class="mono" id="n-can"></span></button></div>
 <label class="bw-find"><svg aria-hidden="true" viewBox="0 0 16 16"><circle cx="7" cy="7" r="5"></circle><path d="M10.6 10.6 14 14"></path></svg><input class="field" type="search" id="bw-q" placeholder="Search apps or owners" aria-label="Search recruiting apps" autocomplete="off" enterkeyhint="search" maxlength="40"></label>
 </div>
 <!-- 갚을 차례는 ① 맨 앞 카드에 딱지로(2026-12-15 사용자 '네, 바꿔', 전에는 여기 따로 된 판이었다) -->
@@ -66,6 +66,17 @@
 <div class="bw-clip-more" id="cards-more" hidden=""><button type="button" class="btn2"></button></div>
 <!-- 해외에서는 '한국만' 앱을 뺐다는 한 줄과 다시 보기(2026-12-15) -->
 <p class="bw-kr muted" id="kr-more" hidden=""><span id="kr-text"></span> · <button type="button" class="tlink"></button></p>
+<!-- 업데이트 테스트(2026-12-09): 정식 출시한 앱의 새 버전을 3일 써 보기. 있을 때만 보인다.
+     2026-12-16 웹 전체 점검 A7: 참여할 수 있는 카드라 ① 바로 아래로(전에는 출시 준비 중 · 출시했어요 아래에 묻혀 있었다), 제목도 다른 묶음과 같은 모양 -->
+<section id="ut-list" aria-label="Update test" hidden="">
+<div class="bw-h"><h2><i aria-hidden="true"></i>Update test<span class="mono" id="n-ut"></span><span class="bw-hint">New versions of launched apps · 3 days · one line of feedback</span></h2></div>
+<div class="cards four" id="ut-cards" style="margin-top:16px"></div>
+</section>
+<!-- 참여 중 · 내 앱(2026-12-16 웹 전체 점검 A3): '전체' 보기에서 ①에 섞여 있던 참여할 수 없는 카드를 따로. ① 숫자는 참여할 수 있는 카드만 -->
+<section id="mine-list" aria-label="Joined · My apps" hidden="">
+<div class="bw-h"><h2><i class="o" aria-hidden="true"></i>Joined · My apps<span class="mono" id="n-mine"></span></h2></div>
+<div class="cards four" id="mine-cards" style="margin-top:16px"></div>
+</section>
 <!-- 출시 준비 중(2026-12-14 전 '12명 모였어요': 12명 넘고 자리 남은 앱은 ①에 있어서 이름이 안 맞았다): 14일 테스트 · 14일 끝 · 출시 심사 중 · 심사 통과(서버 public_progress). 참여 단추 없이 한 줄 카드.
      2026-12-13 사용자 '테스트 진행 중에 출시된 앱 · 모집 멈춤이 같이 있는 게 맞나' → '네, 둘 다': 출시로 가는 앱만 여기, 멈춘 앱은 맨 아래 따로 -->
 <section id="prog-list" aria-label="Pre-launch" hidden="">
@@ -74,13 +85,8 @@
 </section>
 <!-- 출시했어요: 하나여도 따로(2026-12-13, 전에는 3개부터). 최근 8개, 누르면 플레이 스토어 -->
 <section id="launch-list" aria-label="Launched" hidden="">
-<div class="bw-h"><h2><i class="o" aria-hidden="true"></i>Launched<span class="mono" id="n-launch"></span><span class="bw-hint">Apps that launched with AndMate testers</span></h2><a href="launched" class="tlink">See all →</a></div>
+<div class="bw-h"><h2><i class="o" aria-hidden="true"></i>Launched<span class="mono" id="n-launch"></span><span class="bw-hint">Apps that launched with AndMate testers</span></h2><a href="launched" class="tlink" id="launch-all">See all →</a></div>
 <div class="bw-lgrid" id="launch-tiles"></div>
-</section>
-<!-- 업데이트 테스트(2026-12-09): 정식 출시한 앱의 새 버전을 3일 써 보기. 있을 때만 보인다 -->
-<section id="ut-list" aria-label="Update test" style="margin-top:48px" hidden="">
-<div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap"><h2 style="font-size:22px;line-height:30px;font-weight:800;letter-spacing:-0.02em">Update test</h2><span class="muted" style="font-size:15px">New versions of launched apps · 3 days · one line of feedback</span></div>
-<div class="cards four" id="ut-cards" style="margin-top:18px"></div>
 </section>
 <!-- 지금은 모집 안 해요(2026-12-13): 모집 멈춤 · 자리 다 참 · 모집 끝. 참여한 사람은 14일 그대로. 맨 아래 -->
 <section id="hold-list" aria-label="Not recruiting now" hidden="">

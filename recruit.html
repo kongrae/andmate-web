@@ -48,20 +48,14 @@
 <div style="margin-top:14px;display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap"><span class="label" id="ask-ex-label">예시</span><div class="exchips" id="ask-ex" role="group" aria-labelledby="ask-ex-label"></div></div>
 </section>
 </div>
-<aside class="panel rise sum-side" aria-label="올라갈 요청" style="animation-delay:.1s;padding:26px 28px 24px">
-<div class="label">이렇게 올라가요</div>
+<aside class="panel rise sum-side" aria-label="테스터에게 보이는 카드" style="animation-delay:.1s;padding:26px 28px 24px">
+<div class="label">테스터에게 이렇게 보여요</div>
+<div class="pv rc-card" id="rc-card" aria-hidden="true"></div>
 <div class="sum-when">
 <div class="dim" id="start-label" style="font-size:13px;line-height:18px">시작 예상</div>
 <div id="start-word" hidden style="margin-top:6px;font-size:28px;line-height:50px;font-weight:700;letter-spacing:-0.02em"></div>
 <div id="start-date" style="margin-top:6px;display:flex;align-items:baseline;gap:4px"><span class="mono" id="start-month" style="font-size:44px;line-height:50px;font-weight:600;letter-spacing:-0.03em"></span><span class="muted" style="margin-right:10px;font-size:18px" data-lang="ko">월</span><span class="mono" id="start-day" style="font-size:44px;line-height:50px;font-weight:600;letter-spacing:-0.03em"></span><span class="muted" style="font-size:18px" data-lang="ko">일</span></div>
 <div class="muted" id="start-note" style="margin-top:8px;font-size:14px;line-height:20px"></div>
-</div>
-<div style="margin-top:12px">
-<div class="kv"><span class="label">앱</span><span id="sum-app" translate="no" style="font-weight:600"></span></div>
-<div class="kv"><span class="label">모집 인원</span><span><span class="mono" id="sum-count"></span><span data-lang="ko">명</span></span></div>
-<div class="kv" id="sum-testers-row" hidden><span class="label">지금 참여</span><span><span class="mono" id="sum-testers"></span><span data-lang="ko">명</span></span></div>
-<div class="kv"><span class="label">테스터에게 할 말</span><span id="sum-note"></span></div>
-<div class="kv"><span class="label">테스터에게 물을 것</span><span id="sum-ask"></span></div>
 </div>
 </aside>
 </div>

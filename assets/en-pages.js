@@ -195,7 +195,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '먼저 남의 앱을 테스트하면 그 사람이 내 앱을 해 줘요': "Test someone's app first, and they test yours",
   '출시 진행 ‘밖에 알리기’의 주소 보내기': 'Send the link from “Share it outside” on Launch progress',
   '출시 진행에서 설치 전인 챙길 사람 보기': 'On Launch progress, see who still needs to install',
-  '<span>내 앱</span><i aria-hidden="true">›</i><span class="last">출시 진행</span>': '<span>My apps</span><i aria-hidden="true">›</i><span class="last">Launch progress</span>',
+  '<span>오늘</span><i aria-hidden="true">›</i><span class="last">출시 진행</span>': '<span>Today</span><i aria-hidden="true">›</i><span class="last">Launch progress</span>',
   '· 중간에 빠지는 사람이 있어서 12명보다 두세 명 더 모으는 게 안전해요.': "· Some people drop out midway, so it's safer to get two or three more than 12.",
   // 07
   '<span class="mono stepno">07</span><h2>14일 이어서 채우기</h2><span class="zone">함께 · 안드메이트</span><span class="chip">14일</span><i class="g-arr" aria-hidden="true"></i>':
@@ -217,7 +217,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '실제 화면이에요 · 예시 앱': 'A real screen · sample app',
   '플레이 콘솔 ‘프로덕션 액세스 신청’ 질문에 답하기': 'Answer the ‘Apply for production’ questions in Play Console',
   '안드메이트 출시 신청 화면의 답 초안 복사': "Copy the draft answers from AndMate's Apply for production screen",
-  "‘신청했어요’를 누르면 테스터에게 ‘결과 나올 때까지 지우지 마세요’ 알림이 가요": "Tap ‘I applied’ and your testers are told ‘Don’t uninstall until the result is in’",
+  "‘신청했어요’ 누르기 · 테스터에게 ‘결과 나올 때까지 지우지 마세요’ 알림이 가요": "Tap ‘I applied’ · your testers are told ‘Don’t uninstall until the result is in’",
   '‘통과했어요’를 누르면 테스터에게 ‘지워도 돼요’ 알림이 가요': "Tap ‘Approved’ and your testers are told ‘You can uninstall now’",
   '· 고친 점은 안드메이트가 알 수 없어요. 한 줄 의견을 보고 직접 적어요.': "· AndMate can't know what you changed. Read the one-line feedback and write it yourself.",
   '출시 신청 →': 'Apply for production\u00a0→',
@@ -243,7 +243,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '안드메이트 비공개 테스트 품앗이 도움말이에요. 구글 계정이 다를 때, 테스터 되기 페이지가 안 열릴 때, 설치 버튼이 안 보일 때, 14일을 세는 법, 갚을 차례, 테스트를 그만두면 어떻게 되는지 답해요.':
     "Help for AndMate, the closed testing swap. What to do when your Google accounts don't match, the Become a tester page won't open or there's no install button, plus how the 14 days are counted, swap backs, and what happens if you quit a test.",
   '도움말': 'Help',
-  '자주 막히는 것부터 모았어요. 답이 없으면 오른쪽에서 문의를 남겨 주세요.': "The most common snags come first. If your answer isn't here, send us a message on the right.",
+  '자주 막히는 것부터 모았어요. 답이 없으면 문의를 남겨 주세요.': "The most common snags come first. If your answer isn't here, send us a message.",
   '자주 막히는 것': 'Common snags',
   '구글 계정이 다를 때': "When your Google accounts don't match",
   '안드메이트, 안드메이트 그룹, 플레이 스토어가 모두 같은 구글 계정이어야 테스트가 이어져요.': 'AndMate, the AndMate group and the Play Store must all use the same Google account for your test to count.',
@@ -269,7 +269,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '안드메이트 그룹에 가입한 계정이어야 테스트 페이지가 열려요.': 'The test page only opens for an account that has joined the AndMate group.',
   '안드메이트 폰 앱 시작하기에서 그룹 가입을 마쳤는지 봐요': 'Check that you finished joining the group during setup in the AndMate phone app',
   '그룹 가입과 플레이 스토어가 같은 계정인지 봐요': 'Check that you joined the group with the same account as your Play Store',
-  "그래도 '앱을 찾을 수 없음'이 뜨면 요청자가 그룹 주소를 아직 넣지 않은 거예요. 아래 문의로 알려 주세요": "If it still says the app can't be found, the app owner hasn't added the group address yet. Let us know with the contact form",
+  "그래도 '앱을 찾을 수 없음'이 뜨면 앱 주인이 그룹 주소를 아직 넣지 않은 거예요. 아래 문의로 알려 주세요": "If it still says the app can't be found, the app owner hasn't added the group address yet. Let us know with the contact form",
   '설치 버튼이 안 보일 때': "When there's no install button",
   "테스트 페이지에서 '테스터 되기'를 먼저 눌러야 플레이 스토어에 설치 버튼이 생겨요.": "The Play Store shows the install button only after you tap 'Become a tester' on the test page.",
   "테스트 페이지에서 '테스터 되기'를 눌렀는지 봐요": "Check that you tapped 'Become a tester' on the test page",
@@ -305,7 +305,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   "모집 카드의 설치해 준 앱은 그 주인이 남의 앱을 설치해 둔 수예요(14일 채운 것도 세요). 옆의 약속 기록은 약속을 어긴 적이 있는지예요. 갚기 2일을 넘긴 일은 주황 약속 어김(늦게라도 갚았어도 남아요), 설치하고 14일 전에 그만둔 앱은 주황 그만둠으로 남고, 둘 다 없으면 어긴 적 없음이에요. 설치하기 전에 그만둔 참여는 세지 않아요.":
     "Installs on a recruiting card is how many other people's apps that owner has installed (14-day-done ones count too). Track record next to it shows whether they ever broke a promise: going past the 2-day payback shows an orange Missed count (it stays even if they paid back late), quitting an app within 14 days of installing shows an orange Quit count, and with neither it says None broken. Quitting before installing doesn't count.",
   '테스트를 그만두면 어떻게 되나요?': 'What happens if I quit a test?',
-  "14일을 채우기 전에 '그만두기'를 누르면 그만둔 것이 돼요. 채운 날은 해 준 테스트로 세지 않고, 약속 기록에 '그만둔 테스트' 하나가 남아요. 그 사람이 내 앱을 설치해 줬으면 다시 갚을 차례가 돼요(그만둔 때부터 2일). 앱만 지운 건 그만둔 게 아니에요. 안드메이트가 '다시 설치해 주세요'를 알려 줘요. 요청자가 앱을 지워서 끝난 것은 그만둔 것으로 치지 않고, 그 앱으로 갚은 것이었으면 갚은 것으로 그대로 세요.":
+  "14일을 채우기 전에 '그만두기'를 누르면 그만둔 것이 돼요. 채운 날은 해 준 테스트로 세지 않고, 약속 기록에 '그만둔 테스트' 하나가 남아요. 그 사람이 내 앱을 설치해 줬으면 다시 갚을 차례가 돼요(그만둔 때부터 2일). 앱만 지운 건 그만둔 게 아니에요. 안드메이트가 '다시 설치해 주세요'를 알려 줘요. 앱 주인이 앱을 지워서 끝난 것은 그만둔 것으로 치지 않고, 그 앱으로 갚은 것이었으면 갚은 것으로 그대로 세요.":
     "If you tap 'Quit' before 14 days, you've quit. The days you did don't count as a test given, and one 'quit test' stays on your track record. If that person installed your app, you'll owe them a test back again (2 days from when you quit). Just uninstalling the app isn't quitting. AndMate will ask you to reinstall it. If the test ended because the app owner deleted the app, it doesn't count as quitting, and if that was how you paid them back, it still counts as paid.",
   '안드메이트 그룹에서 나가면 참여 중인 테스트에서 한꺼번에 빠져요.': "Leaving the AndMate group drops you from every test you're in.",
   '심사에서 떨어지면 어떻게 되나요?': "What if my app isn't approved?",
@@ -344,9 +344,26 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '페이지를 찾을 수 없어요': 'Page not found',
   '주소가 바뀌었거나 지워진 페이지예요.': 'The address may have changed, or the page was removed.',
   '소개로': 'Go to About',
+  '첫 화면으로': 'Go to home',
   // 모집 중인 앱 참여하는 법 4 돌려받기(2026-12-13, 전 '맞품앗이 약속' 줄)
   '돌려받기': 'Get one back',
   '2일 안에 상대도 내 앱 설치': 'They install yours in 2 days',
   '안 지키면 모집 멈춤': 'If not, their recruiting pauses',
   '규칙': 'Rules',
+  '안드메이트 폰 앱에 로그인하면 시작': 'Starts once you sign in to the AndMate phone app',
+  '바로': 'Right away',
+  '내 앱을 설치한 사람의 앱을 설치해 14일 두기': 'Install the app of whoever installed yours and keep it 14 days',
+  '2일 안에': 'Within 2 days',
+  '출시 신청서 질문이 걱정되면 · 떨어져도 테스터에게 14일 더 부탁할 수 있어요': 'Worried about the production application? Even if rejected, you can ask testers for 14 more days',
+  '참여 중 · 내 앱': 'Joined · My apps',
+  '모집이 멈추면 어떻게 되나요?': 'What happens when recruiting pauses?',
+  '내 앱이 모집 중인 앱 아래 \'지금은 모집 안 해요\'로 옮겨 새 참여를 받지 않아요. 이미 참여한 사람의 14일은 그대로 세요. 자리가 다 찼을 때도 같아요.': 'Your app moves down to Not recruiting now on the recruiting page and takes no new testers. The 14 days of people who already joined keep counting. The same goes when every seat is taken.',
+  '갚으면 바로 다시 열려요. \'약속 어김\'은 지워지지 않아요. 갚을 차례가 남아 있으면 새로 올린 내 앱 모집도 갚은 뒤에 시작돼요.': 'It reopens as soon as you test back. \'Missed\' stays on your record. If you still owe a test back, recruiting for a new app of yours also starts after you test back.',
+  '갚지 않아도 되는 때': 'When you don\'t need to test back',
+  '서로 이미 설치해 준 사이면 맞셈해요': 'If you\'ve already installed each other\'s apps, they cancel out',
+  '그 사람에게 모집 중인 앱이 없으면 기한을 세지 않아요. 앱을 올리면 그때부터 2일이에요': 'If that person has no recruiting app, no clock runs. It starts (2 days) when they post one',
+  '그 사람이 14일 전에 내 앱을 그만두면 갚지 않아도 돼요': 'If they quit your app before 14 days, you owe nothing',
+  '갚은 걸로 세는 때': 'When a test back counts',
+  '안드메이트 폰 앱이 설치를 확인한 때예요. 폰 앱에 로그인하지 않으면 설치해도 세지 않아요.': 'Once the AndMate phone app confirms the install. If you aren\'t signed in to the phone app, an install doesn\'t count.',
+  '설치한 앱은 14일을 채워야 하고, 그 전에 그만두면 다시 갚을 차례가 돼요. 다만 그 앱 주인이 나에게 2일 넘게 안 갚으면 14일 전에 그만둬도 \'그만둠\' 기록이 남지 않아요.': 'Keep the app for the full 14 days; quitting earlier makes it your turn again. But if that app\'s owner hasn\'t tested you back within 2 days, you may quit before the 14 days with nothing on your record.',
 });
