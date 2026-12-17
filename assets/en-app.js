@@ -727,7 +727,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '로그인해 두면 테스트 페이지 확인도 폰에서 하고 알림도 받아요': 'Sign in and you can check your test page on your phone and get reminders',
   '로그인해 두면 알림도 폰으로 받아요': 'Sign in to get reminders on your phone',
   // 앱 등록 맨 위 모집 시작 조건(2026-12-17)
-  '모집은 셋 다 되면 시작돼요': 'Recruiting starts once all three are done',
+  '등록은 바로 돼요 · 모집은 셋 다 되면 시작돼요': 'You can register now · recruiting starts once all three are done',
   '갚을 차례 없음': 'No test back owed',
   '받기': 'Get it',
   '끝남': 'done',
