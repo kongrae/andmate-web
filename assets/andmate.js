@@ -2669,6 +2669,14 @@
       $('#held-t').hidden = startsNow;
       $('#held-left').textContent = left.length ? tr('{what} 뒤에 시작돼요', { what: left.join(' · ') }) : '';
       $('#held-go').hidden = okPage;
+      // 폰 앱 로그인 전이면 QR · 폰 앱 받기(폰 폭은 단추만). 폰 앱이 있으면 테스트 페이지 확인도 폰 홈에서 하고 시작 전 알림도 푸시로 받는다
+      const hp = $('#held-phone');
+      hp.hidden = phoneOk();
+      if (!phoneOk()) {
+        const why = !okPage ? '로그인해 두면 테스트 페이지 확인도 폰에서 하고 알림도 받아요' : gated ? '로그인해 두면 알림도 폰으로 받아요' : '로그인하면 모집이 바로 시작돼요'; // 갚을 차례 칸이 이미 '폰 앱이 설치를 확인해요'를 말한다
+        const html = qrBox(tr('안드메이트 폰 앱 받기'), tr(why), tr('폰 카메라로 비춰 받아요'));
+        if (hp.innerHTML !== html) hp.innerHTML = html;
+      }
       $('#first-t').hidden = !startsNow;
       finish.setAttribute('aria-disabled', String(!(ok1 && saved.checked)));
     }

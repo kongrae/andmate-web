@@ -724,6 +724,8 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '확인하고 폰 앱에 로그인하면 모집이 시작돼요': 'Recruiting starts once you check and sign in to the phone app',
   // 모집 시작 조건을 남은 것대로(2026-12-14 글 점검 W1)
   '로그인하고 갚을 앱을 설치하면 시작돼요': 'Starts once you sign in and install the app you owe',
+  '로그인해 두면 테스트 페이지 확인도 폰에서 하고 알림도 받아요': 'Sign in and you can check your test page on your phone and get reminders',
+  '로그인해 두면 알림도 폰으로 받아요': 'Sign in to get reminders on your phone',
   '확인했어요 · 폰 앱에 로그인하면 시작돼요': 'Checked · Starts once you sign in to the phone app',
   '갚은 것도 폰 앱이 확인해요': 'The phone app also confirms your test backs',
   '요청을 올려 뒀어요 · 폰 앱에 로그인하면 시작돼요': 'Request posted · It starts once you sign in to the phone app',

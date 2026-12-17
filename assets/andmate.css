@@ -1710,6 +1710,11 @@ button.rg-row:not(:disabled):hover .rg-t { color: var(--lime); } /* 누르는 �
 .rg-held span { display: block; margin: 2px 0 0 15px; font-size: 13px; line-height: 19px; color: var(--text-2); }
 .rg-held .tlink { margin: 6px 0 0 15px; font-size: 14px; color: var(--text); padding: 6px 0; }
 .rg-held + .rg-next { margin-top: 14px; }
+.rg-phone { margin-left: 15px; } /* 폰 앱 로그인 전 QR(2026-12-17), 시작 전 줄 글과 같은 들여쓰기 */
+.rg-phone .qr { margin-top: 12px; }
+.rg-phone + .rg-next { margin-top: 20px; }
+/* 아래에 QR · 폰 앱 받기가 있으면 갚을 차례 칸의 같은 링크는 숨긴다(글은 남김) */
+#s4:has(#held-phone:not([hidden])) #owe .pn .tlink { display: none; }
 .rg-ol { margin: 0; padding: 0; list-style: none; }
 .rg-ol li { display: flex; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line-soft); }
 .rg-ol li:first-child { border-top: 0; padding-top: 2px; }
