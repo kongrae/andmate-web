@@ -5129,6 +5129,32 @@
 
   // ---------- 둘러보기 (로그인 전에도) ----------
   // 카드를 누르면 앱 상세(app.html?r=요청 id)로 간다. 신청은 거기서 한다(2026-12-02 '이대로 만들어').
+  // 모집 중인 앱 읽기(2026-12-17 사용자 '모집 중인 앱 로딩이 오래 걸린다'): boot가 로그인 확인 바로 뒤에 불러,
+  // 내 정보(profiles · devices)와 apps/index.json을 다 받을 때까지 기다리지 않고 서버 읽기를 먼저 시작한다(한두 번 오가는 시간 0.3~0.6초)
+  let browseEarly = null;
+  function browseLoads() {
+    const demo = new URLSearchParams(location.search).get('demo');
+    return {
+      // public_browse: 실패도 값으로 받아 둔다(먼저 시작해 아직 기다리는 곳이 없어도 '처리 안 된 오류'가 되지 않게)
+      rows: live ? api.browse().then((r) => ({ r }), (err) => ({ err })) : null,
+      mine: loadMine(),
+      // 업데이트 테스트(2026-12-09): 출시한 앱의 새 버전을 3일 써 보기. 따로 읽어 아래 묶음에(없으면 숨김)
+      ut: live ? api.updates().catch((err) => { console.warn('업데이트 테스트를 불러오지 못했어요', err); return []; }) : Promise.resolve(D.updates || []),
+      // 세 묶음(2026-12-13 사용자 '추천대로 진행'): 진행 중(public_progress) · 출시(public_launched)도 같이 읽는다. 못 읽으면 그 묶음만 숨긴다
+      prog: live ? api.publicProgress().catch((err) => { console.warn('진행 중인 앱을 불러오지 못했어요', err); return null; }) : Promise.resolve(D.publicProgress || []),
+      // 위 '모집 중' 숫자(2026-12-17 사용자 '모집 중 카운트가 왜 0이야?' → '네, 전체 수로'): 못 읽으면(옛 서버) 아래에서 받은 목록으로 센다
+      open: live ? api.openCount().catch((err) => { console.warn('모집 중 숫자를 불러오지 못했어요', err); return null; }) : Promise.resolve(null),
+      hold: live ? api.holds().catch((err) => { console.warn('모집 멈춘 까닭을 불러오지 못했어요', err); return []; }) : Promise.resolve(demo === 'cant' ? [{ request_id: 'p5', hold: 'cant', reports: 4 }] : D.holds || []), // ?demo=cant 설치 안 됨 멈춤(2026-12-16)
+      // 갚을 차례(2026-12-14): 로그인했을 때만. 못 읽으면 판만 숨긴다
+      owe: live ? (user ? api.appBrowse().then((x) => (x && x.owe) || []).catch((err) => { console.warn('갚을 차례를 불러오지 못했어요', err); return []; }) : Promise.resolve([]))
+        // 예시 ?demo=owe2: 기한 넘긴 사람이 하나 더(두 줄 모양 확인용)
+        : Promise.resolve(demo === 'owe2'
+          ? [...(D.browseOwe || []), { request_id: 's5', app: '가계부 한 줄', owner: '달', icon_path: null, their: null, due_at: new Date(Date.now() - 3600000).toISOString(), late: true }]
+          : (D.browseOwe || [])),
+      launch: live ? api.launched().catch((err) => { console.warn('출시한 앱을 불러오지 못했어요', err); return []; })
+        : Promise.resolve(demo === 'few' ? (D.launched || []).slice(0, 1) : (D.launched || [])),
+    };
+  }
   async function initBrowse() {
     // 예전 '모집 알리기' 링크(browse.html?app=요청 id)는 앱 상세로 넘긴다
     const shared = new URLSearchParams(location.search).get('app');
@@ -5136,23 +5162,10 @@
     let rows = D.browse;
     // 예시 ?demo=paused: 참여한 앱(식물 물주기)의 주인 모집이 멈춤 → 카드에 '모집 멈춤'(2026-12-12)
     if (!live && new URLSearchParams(location.search).get('demo') === 'paused') rows = rows.map((b) => (b.joined ? { ...b, paused: true } : b));
-    const mineLoad = loadMine();
-    // 업데이트 테스트(2026-12-09): 출시한 앱의 새 버전을 3일 써 보기. 따로 읽어 아래 묶음에(없으면 숨김)
-    const utLoad = live ? api.updates().catch((err) => { console.warn('업데이트 테스트를 불러오지 못했어요', err); return []; }) : Promise.resolve(D.updates || []);
-    // 세 묶음(2026-12-13 사용자 '추천대로 진행'): 진행 중(public_progress) · 출시(public_launched)도 같이 읽는다. 못 읽으면 그 묶음만 숨긴다
+    const L = browseEarly || browseLoads();
+    browseEarly = null;
+    const { mine: mineLoad, ut: utLoad, prog: progLoad, open: openLoad, hold: holdLoad, owe: oweLoad, launch: launchLoad } = L;
     const demo = new URLSearchParams(location.search).get('demo');
-    const progLoad = live ? api.publicProgress().catch((err) => { console.warn('진행 중인 앱을 불러오지 못했어요', err); return null; }) : Promise.resolve(D.publicProgress || []);
-    // 위 '모집 중' 숫자(2026-12-17 사용자 '모집 중 카운트가 왜 0이야?' → '네, 전체 수로'): 못 읽으면(옛 서버) 아래에서 받은 목록으로 센다
-    const openLoad = live ? api.openCount().catch((err) => { console.warn('모집 중 숫자를 불러오지 못했어요', err); return null; }) : Promise.resolve(null);
-    const holdLoad = live ? api.holds().catch((err) => { console.warn('모집 멈춘 까닭을 불러오지 못했어요', err); return []; }) : Promise.resolve(demo === 'cant' ? [{ request_id: 'p5', hold: 'cant', reports: 4 }] : D.holds || []); // ?demo=cant 설치 안 됨 멈춤(2026-12-16)
-    // 갚을 차례(2026-12-14): 로그인했을 때만. 못 읽으면 판만 숨긴다
-    const oweLoad = live ? (user ? api.appBrowse().then((x) => (x && x.owe) || []).catch((err) => { console.warn('갚을 차례를 불러오지 못했어요', err); return []; }) : Promise.resolve([]))
-      // 예시 ?demo=owe2: 기한 넘긴 사람이 하나 더(두 줄 모양 확인용)
-      : Promise.resolve(new URLSearchParams(location.search).get('demo') === 'owe2'
-        ? [...(D.browseOwe || []), { request_id: 's5', app: '가계부 한 줄', owner: '달', icon_path: null, their: null, due_at: new Date(Date.now() - 3600000).toISOString(), late: true }]
-        : (D.browseOwe || []));
-    const launchLoad = live ? api.launched().catch((err) => { console.warn('출시한 앱을 불러오지 못했어요', err); return []; })
-      : Promise.resolve(demo === 'few' ? (D.launched || []).slice(0, 1) : (D.launched || []));
     // 읽는 동안 빈칸 대신 회색 자리(2026-12-15): 카드 네 장 · 숫자 셋. 다 읽으면 그 자리에 그린다
     if (live || demo === 'loading') {
       $('#cards').innerHTML = Array.from({ length: 4 }, () => '<div class="panel ac sk" aria-hidden="true"><div class="ac-h"><span class="tile"></span>'
@@ -5161,7 +5174,8 @@
       if (demo === 'loading') return;
     }
     if (live) {
-      try { rows = await api.browse(); } catch (err) { console.warn('모집 중인 앱을 불러오지 못했어요', err); toast(tr('모집 중인 앱을 불러오지 못했어요')); rows = []; }
+      const got = await L.rows;
+      if (got.err) { console.warn('모집 중인 앱을 불러오지 못했어요', got.err); toast(tr('모집 중인 앱을 불러오지 못했어요')); rows = []; } else rows = got.r;
     }
     const browseAll = rows; // 모집 멈춤 · 다 참으로 아래에서 빠지는 줄까지(갚을 차례 카드가 씀)
     let prog = await progLoad;
@@ -7496,6 +7510,7 @@
       sb.auth.onAuthStateChange((event) => {
         if (event === 'SIGNED_OUT' && PROTECTED.includes(page)) location.replace('./');
       });
+      if (page === 'browse') browseEarly = browseLoads(); // 내 정보를 기다리지 않고 먼저(2026-12-17)
       if (user) {
         const phoneP = hasPhone();
         try { me = await api.profile(); } catch (err) { console.warn('profiles 표를 읽지 못했어요', err); }
