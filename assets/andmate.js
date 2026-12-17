@@ -676,6 +676,7 @@
     abroadN: () => run(sb.rpc('abroad_members')),
     askUpdate: (requestId) => run(sb.rpc('ask_update', { p_request: requestId })), // 새 버전 알리기: 버전 없이 설치한 테스터 모두에게 알림(하루 한 번). 2026-12-16부터 30분 뒤에 간다
     cancelUpdateAsk: (requestId) => run(sb.rpc('cancel_update_ask', { p_request: requestId })), // 보내기 전(30분 안) 새 버전 알림 취소(2026-12-16)
+    updateNotShown: (pid) => run(sb.rpc('update_not_shown', { p_participation: pid })), // 테스터: 새 버전 알림을 받았는데 스토어에 '업데이트'가 없어요(2026-12-17)
     updates: () => run(sb.rpc('public_updates')), // 참여할 수 있는 업데이트 테스트(로그인 전에도)
     updateInfo: (testId) => run(sb.rpc('update_info', { p_test: testId })), // 업데이트 테스트 한 쪽(로그인 전에도, 없으면 null)
     joinUpdate: (testId) => run(sb.rpc('join_update', { p_test: testId })),
@@ -1625,7 +1626,10 @@
           + li(2, t(tr('플레이 스토어에서 ‘업데이트’'), x.latest ? tr('{v} 이상 · 안 보이면 몇 시간 뒤에 다시', { v: vv(x.latest) }) : tr('‘업데이트’가 안 보이면 몇 시간 뒤에 다시')) + extA(playStore(pkg), '플레이 스토어 열기', 'btn2 sm'))
           + `<li class="wait"><span class="mk mono">3</span><div class="grow"><div class="t">${tr('버전 확인')} <span class="ot-st">${tr('아직')}</span></div>`
           + `<div class="s">${tr('안드메이트 폰 앱을 열면 바로 확인돼요')}</div>${appGet()}</div></li>`
-          + '</ol>',
+          + '</ol>'
+          // 앱 주인이 버전 없이 알린 것(update_asks)만(2026-12-17 OMI: 내부 테스트에만 올리고 알려 스토어엔 '열기'만 있었다).
+          // 누르면 내 할 일에서 빠지고, 받은 사람 둘이 누르면 서버가 알림을 거두고 앱 주인에게 알린다. 테스터 둘이 받은 버전(latest)은 받을 수 있는 게 확인된 것이라 없음
+          + (x.latest || !x.participation_id ? '' : `<p class="hint"><button type="button" class="tlink" data-noshow>${tr('‘업데이트’가 안 보여요')}</button></p>`),
         pic: picHead(tr('누를 곳')) + win(`play.google.com/store/apps/details?id=${pkg}`, x.app, '업데이트', 2, true)
           + qrIf(`<div class="td-sp"></div><div class="td-qr">${qrBox(tr('안드메이트 폰 앱'), tr('새 버전을 받았는지 확인해요'), tr('폰 카메라로 비춰 받아요'))}</div>`),
       };
@@ -1976,6 +1980,14 @@
       const it = curIt();
       if (!it) return;
       if (e.target.closest('[data-optout]')) { openOptOut(it); return; }
+      const ns = e.target.closest('[data-noshow]');
+      if (ns) {
+        if (!live) { toast(tr('예시 화면이에요')); return; }
+        ns.disabled = true;
+        try { await api.updateNotShown(it.x.participation_id); done('앱 주인에게 알렸어요 · 이 할 일은 뺐어요'); }
+        catch (err) { ns.disabled = false; toast(saveError(err, '저장')); }
+        return;
+      }
       verifyOpen(e, rail, it.x.pkg || '');
       const a = it.x;
       if (e.target.closest('[data-share], [data-copylink]')) {
@@ -2200,7 +2212,7 @@
       // 새 버전(2026-12-11): ?demo=newver
       new_versions: demo === 'newver' ? [{ request_id: 's8', app: '영수증 정리', owner: '별', package_name: 'kr.sample.receipt', latest: '1.1.0', installed: '1.0.9', behind: true }] : [],
       // 앱 주인이 버전 없이 알린 새 버전(2026-12-12): ?demo=newask
-      update_asks: demo === 'newask' ? [{ request_id: 's8', app: '영수증 정리', owner: '별', package_name: 'kr.sample.receipt', installed: '1.0.9', asked_at: new Date(Date.now() - 3 * 36e5).toISOString() }] : [],
+      update_asks: demo === 'newask' ? [{ participation_id: 'p-s8', request_id: 's8', app: '영수증 정리', owner: '별', package_name: 'kr.sample.receipt', installed: '1.0.9', asked_at: new Date(Date.now() - 3 * 36e5).toISOString() }] : [],
     };
   }
   async function initMyApps() {
@@ -4630,7 +4642,9 @@
           got: vs.filter((p) => verCmp(verKey(p.version), verKey(latestVer)) >= 0).length, asked_at: null, asked: 0, asked_got: 0,
           can: ps.filter((p) => p.state === 'keeping' || p.state === 'done').length,
           due_at: demo === 'askdue' ? new Date(Date.now() + 18 * 6e4).toISOString() : null, // ?demo=askdue 보내기 전(2026-12-16)
-          ...(demo === 'asked' ? { asked_at: new Date(Date.now() - 400 * 6e4).toISOString(), asked: 7, asked_got: 2, next_at: new Date(Date.now() + 800 * 6e4).toISOString() } : {}) }; // ?demo=asked 보낸 뒤 20시간 안
+          ...(demo === 'asked' ? { asked_at: new Date(Date.now() - 400 * 6e4).toISOString(), asked: 7, asked_got: 2, none: 1, next_at: new Date(Date.now() + 800 * 6e4).toISOString() } : {}), // ?demo=asked 보낸 뒤 20시간 안
+          // ?demo=noshow 테스터 둘이 '‘업데이트’가 안 보여요'를 눌러 거둔 알림(2026-12-17)
+          ...(demo === 'noshow' ? { asked_at: new Date(Date.now() - 300 * 6e4).toISOString(), asked: 7, asked_got: 0, none: 2, void_at: new Date(Date.now() - 40 * 6e4).toISOString(), next_at: null } : {}) };
       };
       let V = live ? await api.myVersion(r.id) : demoV();
       if (!V) return;
@@ -4669,14 +4683,22 @@
           return;
         }
         const since = V.asked_at ? Date.now() - new Date(V.asked_at) : null;
-        const st = since != null && since < 3 * 864e5
-          ? `${tr('{d} 알림', { d: `<span class="mono">${md(new Date(V.asked_at))}</span>` })} · ${tr('받은 사람')} <span class="mono">${V.asked_got}/${V.asked}</span>`
-          : V.avail
-            ? `<span class="mono" translate="no">${esc(vTag(V.avail))}</span> · ${tr('받은 사람')} <span class="mono">${Math.min(V.got, can())}/${can()}</span>`
-            : `<span class="dim">${tr('새 빌드를 올린 뒤 누르면 설치한 테스터 {n}명에게 가요 · 30분 안에는 취소할 수 있어요', { n: can() })}</span>`;
+        // '‘업데이트’가 안 보여요'(2026-12-17): 누른 테스터 수는 주황으로 잇고, 둘이 눌러 거둔 알림(void_at)은 그 한 줄과 확인할 곳
+        const none = V.none || 0;
+        const voided = !!V.void_at && since != null && since < 3 * 864e5;
+        const noneTag = none ? ` · <span class="amber">${tr('안 보여요')} <span class="mono">${none}</span></span>` : '';
+        const st = voided
+          ? `<span class="amber">${tr('새 버전이 안 보인대요 · 테스터 {n}명', { n: `<span class="mono">${none}</span>` })}</span>`
+          : since != null && since < 3 * 864e5
+            ? `${tr('{d} 알림', { d: `<span class="mono">${md(new Date(V.asked_at))}</span>` })} · ${tr('받은 사람')} <span class="mono">${V.asked_got}/${V.asked}</span>${noneTag}`
+            : V.avail
+              ? `<span class="mono" translate="no">${esc(vTag(V.avail))}</span> · ${tr('받은 사람')} <span class="mono">${Math.min(V.got, can())}/${can()}</span>`
+              // 알리기 전에 볼 것(2026-12-17 OMI: 1.0.10을 내부 테스트에만 올리고 알려 테스터 스토어엔 '열기'만 있었다)
+              : `<span class="dim">${tr('비공개 테스트 트랙에 게시된 뒤 누르세요 · 내부 테스트에만 올리면 테스터에게 안 보여요')}</span>`;
+        const voidHint = voided ? `<p class="newv-hint">${tr('플레이 콘솔 비공개 테스트 트랙에 새 버전이 게시됐는지 확인한 뒤 다시 알려 주세요')}</p>` : '';
         // 보낸 뒤 20시간은 다시 못 보낸다(서버 my_version next_at). 눌러도 안 되는 단추 대신 '13시간 20분 뒤 다시 알릴 수 있어요'를 1분마다 줄여 보이고,
         // 때가 되면 단추로 돌아온다(2026-12-16 사용자 '언제 다시 보낼 수 있는지 시간으로 · n분 뒤 새 알림 가능'). 마우스를 올리면 그 시각
-        const next = V.next_at ? new Date(V.next_at) : since != null && since < 20 * 36e5 ? new Date(new Date(V.asked_at).getTime() + 20 * 36e5) : null;
+        const next = V.next_at ? new Date(V.next_at) : 'next_at' in V || voided ? null : since != null && since < 20 * 36e5 ? new Date(new Date(V.asked_at).getTime() + 20 * 36e5) : null; // 옛 서버(next_at 없음)만 asked_at으로 셈, 거둔 알림은 바로 다시
         const wait = next ? waitLeft(next) : '';
         if (wait) {
           box.innerHTML = `<div class="newv-row"><span class="label">${tr('최신 버전')}</span><span class="newv-st">${st}</span>`
@@ -4686,7 +4708,7 @@
           return;
         }
         box.innerHTML = `<div class="newv-row"><span class="label">${tr('최신 버전')}</span><span class="newv-st">${st}</span>`
-          + `<button type="button" class="btn2 sm" id="newv-go">${tr('새 버전 알리기')}</button></div>`;
+          + `<button type="button" class="btn2 sm" id="newv-go">${tr('새 버전 알리기')}</button></div>${voidHint}`;
         box.hidden = false;
         const go = $('#newv-go');
         go.addEventListener('click', async () => {
@@ -4694,7 +4716,11 @@
             go.dataset.armed = '1';
             go.classList.add('armed');
             go.textContent = tr('한 번 더 누르면 30분 뒤 테스터 {n}명에게 가요', { n: can() });
-            setTimeout(() => { if (go.isConnected && !go.disabled) paint(); }, 5000);
+            // 한 번 누르면 짚을 것 한 줄(2026-12-17): 내부 테스트에만 올린 빌드는 테스터 스토어에 안 보인다
+            const h = box.querySelector('.newv-hint');
+            const ask = `<p class="newv-hint newv-ask">${tr('비공개 테스트 트랙에 게시됐나요? 내부 테스트에만 올리면 테스터에게 안 보여요')}</p>`;
+            if (h) h.outerHTML = ask; else box.insertAdjacentHTML('beforeend', ask);
+            setTimeout(() => { if (go.isConnected && !go.disabled) paint(); }, 8000);
             return;
           }
           if (!live) { V.due_at = new Date(Date.now() + 30 * 6e4).toISOString(); demoSay(); paint(); return; }
