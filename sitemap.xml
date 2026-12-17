@@ -106,7 +106,7 @@
   <!-- 한국어 글(2026-12-06, scripts/build-articles.js가 만든다). 영어 짝은 아래 영어 질문 페이지라 주소를 따로 둔다 -->
   <url>
     <loc>https://andmate.app/articles/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-17</lastmod>
   </url>
   <url>
     <loc>https://andmate.app/articles/find-12-testers</loc>
@@ -134,19 +134,11 @@
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
-    <loc>https://andmate.app/answers/google-play-12-testers-14-days</loc>
-    <lastmod>2026-12-05</lastmod>
-  </url>
-  <url>
     <loc>https://andmate.app/answers/how-to-find-12-testers</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
     <loc>https://andmate.app/answers/closed-testing-testers-not-counting</loc>
-    <lastmod>2026-12-05</lastmod>
-  </url>
-  <url>
-    <loc>https://andmate.app/answers/production-access-rejected</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
@@ -156,10 +148,6 @@
   <url>
     <loc>https://andmate.app/answers/closed-testing-google-group</loc>
     <lastmod>2026-12-05</lastmod>
-  </url>
-  <url>
-    <loc>https://andmate.app/answers/closed-testing-lessons-from-400-installs</loc>
-    <lastmod>2026-12-15</lastmod>
   </url>
   <!-- 설치 막힘 문제 해결 쪽(2026-12-16, 성장 할 일 10번): 영어 answers/와 한국어 articles/가 같은 주제의 짝이라 서로 잇는다 -->
   <url>
@@ -209,6 +197,43 @@
     <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/google-group-content-unavailable"/>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/group-content-unavailable"/>
+  </url>
+  <!-- 영어 질문 쪽의 한국어 짝 셋(2026-12-17, 성장 할 일 11번): 12명 · 14일 규칙, 출시 신청에서 떨어졌을 때, 설치 400건 -->
+  <url>
+    <loc>https://andmate.app/answers/google-play-12-testers-14-days</loc>
+    <lastmod>2026-12-05</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/google-play-12-testers-14-days"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/12-testers-14-days"/>
+  </url>
+  <url>
+    <loc>https://andmate.app/articles/12-testers-14-days</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/google-play-12-testers-14-days"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/12-testers-14-days"/>
+  </url>
+  <url>
+    <loc>https://andmate.app/answers/production-access-rejected</loc>
+    <lastmod>2026-12-05</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/production-access-rejected"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/production-access-rejected"/>
+  </url>
+  <url>
+    <loc>https://andmate.app/articles/production-access-rejected</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/production-access-rejected"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/production-access-rejected"/>
+  </url>
+  <url>
+    <loc>https://andmate.app/answers/closed-testing-lessons-from-400-installs</loc>
+    <lastmod>2026-12-15</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/closed-testing-lessons-from-400-installs"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/lessons-from-400-installs"/>
+  </url>
+  <url>
+    <loc>https://andmate.app/articles/lessons-from-400-installs</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/closed-testing-lessons-from-400-installs"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/lessons-from-400-installs"/>
   </url>
   <!-- 앱마다 공개 쪽(scripts/prod/build-app-pages.js가 넣는다) -->
   <url>

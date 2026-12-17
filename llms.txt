@@ -67,6 +67,9 @@ Short answers about Google Play's closed testing rule for new personal developer
 
 Articles in Korean:
 
+- [구글 플레이 테스터 12명 · 14일 규칙 정리: 무엇이 세지고, 언제 신청할 수 있나](https://andmate.app/articles/12-testers-14-days): who the rule applies to, what counts, and why you can apply only when the 12th tester finishes 14 days (Korean)
+- [프로덕션 액세스 신청에서 떨어졌을 때: '추가 테스트' 답을 받고 다시 신청하는 법](https://andmate.app/articles/production-access-rejected): why Google asks for more testing and how to apply again without starting over (Korean)
+- [비공개 테스트 설치 400건으로 본 것: 테스터 12명 규칙에서 실제로 막히는 곳](https://andmate.app/articles/lessons-from-400-installs): the same real numbers as the English 400 installs page (Korean)
 - [플레이 스토어 '항목을 찾을 수 없습니다': 비공개 테스트 앱이 안 열릴 때](https://andmate.app/articles/item-not-found): "Item not found" causes and fixes (Korean)
 - [테스트 페이지 'App not available': '테스터 되기'가 안 보일 때](https://andmate.app/articles/app-not-available): the "App not available" opt-in page (Korean)
 - ['거주 국가에서 사용할 수 없는 항목입니다': 해외 테스터가 앱을 못 받을 때](https://andmate.app/articles/country-not-available): country limits on the closed testing track (Korean)

@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0B0C0E">
+<title>비공개 테스트 설치 400건으로 본 것: 테스터 12명 규칙에서 실제로 막히는 곳 · 안드메이트</title>
+<meta name="description" content="안드로이드 개발자끼리 서로 앱을 테스트해 준 2주 동안의 실제 숫자예요. 테스터가 얼마나 빨리 설치하는지, 설치가 왜 막히는지, 숫자가 어디서 새는지 정리했어요.">
+<!-- 이 파일은 scripts/build-articles.js가 만든다. 고칠 때는 그 파일을 고치고 다시 돌린다 -->
+<link rel="canonical" href="https://andmate.app/articles/lessons-from-400-installs">
+<link rel="alternate" hreflang="ko" href="https://andmate.app/articles/lessons-from-400-installs">
+<link rel="alternate" hreflang="en" href="https://andmate.app/answers/closed-testing-lessons-from-400-installs">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="안드메이트">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://andmate.app/articles/lessons-from-400-installs">
+<meta property="og:title" content="비공개 테스트 설치 400건으로 본 것: 테스터 12명 규칙에서 실제로 막히는 곳 · 안드메이트">
+<meta property="og:description" content="안드로이드 개발자끼리 서로 앱을 테스트해 준 2주 동안의 실제 숫자예요. 테스터가 얼마나 빨리 설치하는지, 설치가 왜 막히는지, 숫자가 어디서 새는지 정리했어요.">
+<meta property="og:image" content="https://andmate.app/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "headline": "비공개 테스트 설치 400건으로 본 것: 테스터 12명 규칙에서 실제로 막히는 곳",
+   "description": "안드로이드 개발자끼리 서로 앱을 테스트해 준 2주 동안의 실제 숫자예요. 테스터가 얼마나 빨리 설치하는지, 설치가 왜 막히는지, 숫자가 어디서 새는지 정리했어요.",
+   "inLanguage": "ko",
+   "datePublished": "2026-12-17",
+   "dateModified": "2026-12-17",
+   "mainEntityOfPage": "https://andmate.app/articles/lessons-from-400-installs",
+   "author": {
+    "@type": "Organization",
+    "name": "안드메이트",
+    "url": "https://andmate.app/"
+   },
+   "publisher": {
+    "@type": "Organization",
+    "name": "안드메이트",
+    "url": "https://andmate.app/"
+   },
+   "image": "https://andmate.app/assets/og.png"
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "비공개 테스트 앱에 '항목을 찾을 수 없습니다'가 떠요. 왜 그런가요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "여러 테스터에게 뜨면 대개 버전을 아직 받을 수 없는 상태예요. 비공개 트랙에 게시되지 않았거나, 트랙 국가에 그 사람 나라가 없어요. 저희가 본 16건 중 12건이 아무도 설치하지 못한 앱 3개에서 나왔어요. 한 명에게만 뜨면 대개 플레이 스토어가 다른 구글 계정이거나 '테스터 되기'를 누른 지 몇 분 안 됐어요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "에뮬레이터 설치도 테스터 12명에 들어가나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "구글은 말하지 않아요. 출시 신청서는 테스터가 앱을 어떻게 썼는지 묻기 때문에, 실제 폰에서 앱을 열어 본 사람이 안전해요. 안드메이트는 실제 폰 설치만 세요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "테스터 12명을 모으는 데 얼마나 걸리나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "안드메이트에서 설치한 테스터 12명을 채운 앱은 모집을 시작하고 가운데 값으로 3.2일 걸렸어요(7시간쯤에서 11일까지). 14일은 그다음부터예요."
+     }
+    }
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "안드메이트",
+     "item": "https://andmate.app/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "팁",
+     "item": "https://andmate.app/articles/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "설치 400건으로 본 것",
+     "item": "https://andmate.app/articles/lessons-from-400-installs"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/andmate.css">
+<link rel="stylesheet" href="/assets/answers.css">
+<script src="/assets/ga.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a href="/" class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="8.5" width="17" height="17" fill="none" stroke="#F2F3F5" stroke-width="1.6"/><rect x="9" y="2" width="17" height="17" fill="#D4F55A"/></svg><span translate="no">AndMate</span></a>
+<nav class="menu" aria-label="주 메뉴"><a href="/guide" class="navi">출시 가이드</a><a href="/browse" class="navi">모집 중인 앱</a><a href="/articles/" class="navi on" aria-current="page">팁</a><a href="/help" class="navi">도움말</a></nav>
+<div class="who"><a href="/?login=go" class="btn sm" id="who-go">구글로 시작하기</a></div></div></header>
+<script>try{if(Object.keys(localStorage).some(function(k){return /^sb-.+-auth-token$/.test(k)})){var w=document.getElementById('who-go');w.href='/my-apps';w.textContent='오늘 할 일 보기';}}catch(e){}</script>
+<main class="wrap">
+<article class="ans">
+<p class="ans-crumb"><a href="/">안드메이트</a> › <a href="/articles/">팁</a></p>
+<div class="today"><span class="sq" aria-hidden="true"></span>구글 플레이 비공개 테스트</div>
+<h1>비공개 테스트 설치 400건으로 본 것: 테스터 12명 규칙에서 실제로 막히는 곳</h1>
+<p class="stamp">2026년 12월 17일</p>
+<section class="panel tldr" aria-label="짧게 말하면"><span class="label">짧게 말하면</span><p>하겠다고 한 테스터는 대부분 <b>하루 안에 설치</b>하고(91%) <b>끝까지 남아요</b>(402건 중 중간에 나간 건 5건). 설치를 막은 건 대개 테스터가 아니라 <b>앱 쪽</b>이었어요. '항목을 찾을 수 없습니다' 16건 중 12건이 <b>아무도 설치하지 못한 앱 3개</b>에서 나왔고, 'App not available' 9건 중 5건은 <b>한 앱</b>이었어요. 나라 제한은 보고는 많았지만 <b>두 사람</b>이었어요. 그 밖의 함정은 '설치했어요'라는 말과 에뮬레이터였어요.</p></section>
+<h2>숫자는 어디서 왔나요</h2>
+<p>안드메이트는 안드로이드 개발자끼리 서로 앱을 테스트해 주는 무료 품앗이예요. 안드메이트 폰 앱이 테스터 폰에 앱이 정말 깔렸는지 확인해요. 그래서 누군가 "테스트해 줄게요"라고 한 뒤에 실제로 무슨 일이 생기는지 볼 수 있어요.</p>
+<div class="tbl"><table class="ans-kv">
+<tr><td>남의 앱을 테스트한 개발자</td><td class="mono">34</td></tr>
+<tr><td>참여한 횟수</td><td class="mono">475</td></tr>
+<tr><td>폰에서 확인한 설치</td><td class="mono">402</td></tr>
+<tr><td>모집을 시작한 앱</td><td class="mono">40</td></tr>
+<tr><td>설치한 테스터 12명을 채운 앱</td><td class="mono">17</td></tr>
+<tr><td>'설치가 안 돼요' 보고</td><td class="mono">51</td></tr>
+</table></div>
+
+<h2>1. 하겠다고 한 테스터는 빨리 설치해요</h2>
+<p>설치 402건 가운데 364건(91%)이 참여하고 24시간 안에 깔렸어요. 보통은 한 시간 안이었어요. 느린 건 마음이 아니라 단계예요. 그룹 가입, 테스트 페이지 열기, '테스터 되기', 같은 계정으로 플레이 스토어에서 설치까지 넷이에요. 단계마다 빠져나가는 사람이 생기니 두 링크를 순서대로 한 메시지에 담아 보내세요.</p>
+<p>설치한 테스터 12명을 채운 앱은 모집을 시작하고 가운데 값으로 3.2일 걸렸어요. 빠르면 7시간쯤, 느리면 11일이었어요. 14일은 그다음부터예요.</p>
+
+<h2>2. 설치를 실제로 막는 것</h2>
+<p>설치가 안 되는 테스터에게 이유를 골라 달라고 했어요. 보고 수만 세면 잘못 읽혀서 사람 수와 앱 수도 같이 적어요.</p>
+<div class="tbl"><table>
+<thead><tr><th>테스터가 본 화면</th><th>보고</th><th>테스터</th><th>앱</th><th>흔한 까닭과 고치는 법</th></tr></thead>
+<tbody>
+<tr><td><a href="item-not-found">'항목을 찾을 수 없습니다'</a></td><td data-label="보고"><span class="mono">16</span></td><td data-label="테스터"><span class="mono">8</span></td><td data-label="앱"><span class="mono">7</span></td><td>대개 앱 쪽이에요. 16건 중 12건이 아무도 설치하지 못한 앱 3개에서 나왔어요. 트랙의 버전을 받을 수 없는 상태였어요. 다른 사람은 잘 설치한 앱에서 나온 나머지 4건은 테스터 쪽이었어요. 플레이 스토어가 다른 구글 계정이었거나, '테스터 되기'를 누른 지 몇 분 안 됐어요.</td></tr>
+<tr><td><a href="country-not-available">'거주 국가에서 사용할 수 없는 항목입니다'</a></td><td data-label="보고"><span class="mono">24</span></td><td data-label="테스터"><span class="mono">2</span></td><td data-label="앱"><span class="mono">19</span></td><td>테스터 두 명뿐이었어요. 플레이 스토어 국가가 그 앱들의 목록에 없었어요. 둘 다 다른 앱은 많이 설치했어요. 해외 테스터가 있으면 비공개 테스트 트랙의 '국가/지역'에 그 나라를 넣어요.</td></tr>
+<tr><td><a href="app-not-available">'App not available'</a></td><td data-label="보고"><span class="mono">9</span></td><td data-label="테스터"><span class="mono">8</span></td><td data-label="앱"><span class="mono">4</span></td><td>이것도 앱 쪽이에요. 9건 중 5건이 한 앱이었고, 개발자가 고치자 그 앱은 12명을 채웠어요. 테스트 버전이 그 트랙에 아직 게시되지 않았거나, 테스터 계정이 그룹에 없었어요.</td></tr>
+<tr><td>폰과 안 맞음, 그 밖에</td><td data-label="보고"><span class="mono">2</span></td><td data-label="테스터"><span class="mono">2</span></td><td data-label="앱"><span class="mono">2</span></td><td>앱 설정의 기기 제한이에요.</td></tr>
+</tbody>
+</table></div>
+<p>보고 수만 보면 나라 제한이 1위지만 두 사람이었어요. '항목을 찾을 수 없습니다'와 'App not available'은 각각 8명이 봤고, 모두 다른 앱은 문제없이 설치했어요. 대부분 아무도 설치할 수 없던 몇몇 앱에서 나왔어요. 그러니 내 앱에서 여러 테스터가 같은 화면을 알리면 내 버전부터 보세요. 한 테스터가 여러 앱에서 알리면 그 사람의 계정이나 나라를 보세요.</p>
+
+<h2>3. '설치했어요'는 그대로 믿지 마세요</h2>
+<p>한동안 테스터가 '설치했는데 확인이 안 돼요'를 누를 수 있었어요. 28건 가운데 24건이 테스터가 되고 1분 안에, 대부분 1초 안에 눌렸어요. 그 단추가 바로 전 단추 자리에 있어서 잘못 눌린 거예요. 폰에 정말 깔린 앱은 모두 저절로 확인됐어요. 그래서 이 단추를 빼고 그 보고를 되돌렸어요.</p>
+<p>스프레드시트로 테스터를 챙긴다면 "했어요"라는 말은 생각보다 믿기 어려워요. 설치된 앱 화면을 찍어 달라고 하거나 플레이 콘솔 숫자를 보세요.</p>
+
+<h2>4. 에뮬레이터는 테스터처럼 보여도 폰이 아니에요</h2>
+<p>받지 않기로 하기 전까지 44건이 에뮬레이터(컴퓨터 안의 가상 폰)에서 설치됐어요. 모두 세 사람이었어요. 구글은 이게 세지는지 말하지 않아요. 하지만 출시 신청서는 테스터가 앱을 어떻게 썼는지 물어요. 설치만 하고 한 번도 안 연 에뮬레이터로는 쓸 말이 없어요. 안드메이트는 이제 실제 폰에서 확인한 설치만 세요.</p>
+
+<h2>5. 깔고 나면 남아요. 위험은 그다음이에요</h2>
+<p>설치 402건 가운데 테스트를 그만둔 건 2건이었어요. 앱 주인이 약속대로 갚지 않아서 나간 3건을 더해도 5건이에요. 품앗이는 서로 상대를 기다리고 있어서 사람이 남아요.</p>
+<p>진짜 위험은 조용히 와요. 자기 14일을 다 채운 테스터가 내가 신청하기 전에 앱을 지우거나 테스트에서 나가는 거예요. 구글은 신청하는 날 참여 중인 사람을 봐요. 테스터에게 '14일 동안'이 아니라 '지워도 된다고 할 때까지' 두어 달라고 하세요.</p>
+
+<h2>6. 의견은 한 번 더 물어야 와요</h2>
+<p>2주 동안 설치 402건에 글로 남긴 의견은 8개였어요. 12월 14일 테스트 화면에 누르기만 하면 되는 질문('문제없이 썼어요' · '헷갈린 곳이 있어요' · '오류나 멈춤이 있어요', 한 줄은 선택)을 넣자 하루 만에 17명이 답했어요. 2주 동안 글로 받은 의견의 두 배예요. 설치 3일째에 한 번 더 묻는 건 막 시작해서 아직 말하기 일러요. 출시 신청서에 쓸 의견이 필요하면 글쓰기 말고 누르기로 받으세요.</p>
+
+<h2>여기서 나온 체크리스트</h2>
+<ul>
+<li>그룹 링크와 테스트 페이지 링크를 순서대로 한 번에 보내요. 플레이 스토어에 로그인한 계정으로 하라고 같이 적어요.</li>
+<li>여러 테스터가 내 앱에서 같은 화면을 알리면, 테스터를 의심하기 전에 내 버전과 국가부터 봐요.</li>
+<li>12명보다 더 모아요. 하려고 해도 설치를 못 하는 사람이 있어요.</li>
+<li>"했어요"라는 말 말고 확인할 수 있는 설치를 세요.</li>
+<li>실제 폰으로 테스트해요.</li>
+<li>테스터에게 14일이 아니라 심사 결과가 나올 때까지 두어 달라고 해요.</li>
+<li>의견은 긴 글 말고 한 번 누르는 질문으로 받아요.</li>
+</ul>
+
+<section class="panel cta" aria-label="안드메이트">
+<h2>이 확인을 대신 해 주는 곳</h2>
+<p>안드메이트에서는 폰 앱이 실제 폰에서 설치를 확인하고 테스터마다 14일을 세요.</p>
+<ul>
+<li><b>신청하기 전에 누구를 챙겨야 하는지</b> 보여 줘요.</li>
+<li><b>무료예요.</b> 다른 개발자의 앱을 테스트해 주면 그 사람이 내 앱을 테스트해요.</li>
+</ul>
+<div class="cta-row"><a href="/register" class="btn">내 앱 등록<span aria-hidden="true">→</span></a><a href="/guide" class="btn2">출시 가이드 열 단계</a></div>
+</section>
+<h2>자주 묻는 것</h2>
+<dl class="faq">
+<dt>비공개 테스트 앱에 '항목을 찾을 수 없습니다'가 떠요. 왜 그런가요?</dt><dd>여러 테스터에게 뜨면 대개 버전을 아직 받을 수 없는 상태예요. 비공개 트랙에 게시되지 않았거나, 트랙 국가에 그 사람 나라가 없어요. 저희가 본 16건 중 12건이 아무도 설치하지 못한 앱 3개에서 나왔어요. 한 명에게만 뜨면 대개 플레이 스토어가 다른 구글 계정이거나 '테스터 되기'를 누른 지 몇 분 안 됐어요.</dd>
+<dt>에뮬레이터 설치도 테스터 12명에 들어가나요?</dt><dd>구글은 말하지 않아요. 출시 신청서는 테스터가 앱을 어떻게 썼는지 묻기 때문에, 실제 폰에서 앱을 열어 본 사람이 안전해요. 안드메이트는 실제 폰 설치만 세요.</dd>
+<dt>테스터 12명을 모으는 데 얼마나 걸리나요?</dt><dd>안드메이트에서 설치한 테스터 12명을 채운 앱은 모집을 시작하고 가운데 값으로 3.2일 걸렸어요(7시간쯤에서 11일까지). 14일은 그다음부터예요.</dd>
+</dl>
+<nav class="ans-more" aria-label="다른 팁"><ul>
+<li><a href="12-testers-14-days">테스터 12명 · 14일 규칙<span aria-hidden="true">→</span></a></li>
+<li><a href="production-access-rejected">출시 신청에서 떨어졌을 때<span aria-hidden="true">→</span></a></li>
+<li><a href="item-not-found">'항목을 찾을 수 없습니다'가 뜰 때<span aria-hidden="true">→</span></a></li>
+<li><a href="app-not-available">테스트 페이지 'App not available'<span aria-hidden="true">→</span></a></li>
+<li><a href="country-not-available">'거주 국가에서 사용할 수 없는 항목'<span aria-hidden="true">→</span></a></li>
+<li><a href="group-content-unavailable">구글 그룹 '콘텐츠 사용 불가'<span aria-hidden="true">→</span></a></li>
+<li><a href="paid-testers-vs-free">대행 맡기기 전에 볼 것<span aria-hidden="true">→</span></a></li>
+<li><a href="google-group-tester-list">구글 그룹으로 테스터 목록 만들기<span aria-hidden="true">→</span></a></li>
+<li><a href="testers-not-counting">테스터 수가 안 올라갈 때<span aria-hidden="true">→</span></a></li>
+<li><a href="production-access-answers">프로덕션 액세스 신청서 답 예시<span aria-hidden="true">→</span></a></li>
+<li><a href="find-12-testers">테스터 12명 구하는 네 가지 방법<span aria-hidden="true">→</span></a></li>
+</ul></nav>
+<p class="ans-src">숫자는 안드메이트 기록(2026년 12월 2~15일)이에요. 앱을 검토할 때 가입하는 구글 플레이 검토 계정은 뺐어요. '2. 설치를 실제로 막는 것'은 12월 16일 오전 9시(한국 시간)까지 들어온 보고로 셌어요. 규칙은 구글 <a href="https://support.google.com/googleplay/android-developer/answer/14151465" rel="noopener">Play Console 고객센터</a>의 새 개인 개발자 계정 앱 테스트 요건을 보고 썼어요. 안드메이트는 개인 개발자가 운영하고 구글과 관계가 없어요.</p>
+</article>
+</main>
+<footer class="wrap foot"><span class="mono">© 2026 AndMate</span><span><a href="/guide">출시 가이드</a>&nbsp;&nbsp;·&nbsp;&nbsp;<wbr><a href="/help">도움말</a>&nbsp;&nbsp;·&nbsp;&nbsp;<wbr><a href="/help#ask">문의</a>&nbsp;&nbsp;·&nbsp;&nbsp;<wbr><a href="/terms">이용 약관</a>&nbsp;&nbsp;·&nbsp;&nbsp;<wbr><a href="/privacy">개인정보처리방침</a><span class="langs" translate="no"><a href="/answers/closed-testing-lessons-from-400-installs" lang="en" hreflang="en">English</a></span></span></footer>
+</body>
+</html>
