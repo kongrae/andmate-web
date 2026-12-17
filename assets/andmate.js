@@ -1070,13 +1070,13 @@
     return `<div class="ost">${cell(tr('설치해 준 앱'), inst, instTip, fresh ? ' ost-none' : '')}${cell(tr('약속 기록'), rec, recTip, fresh ? ' ost-none' : '')}</div>`;
   }
   // 참여 중 카드 아래 줄: 내 상태(2026-12-14 사용자 '참여 중 카드에 내 상태도 보이게 해줘', public_browse의 my).
-  // 앱 상세 내 차례와 같은 셈: 그룹 가입 → 테스터 되기 → 폰에 설치 → 14일 유지(폰에서 안 보이면 주황 '다시 설치') → 14일 채움(그대로 두기)
+  // 앱 상세 내 차례와 같은 셈: 그룹 가입 → 테스터 되기 → 폰에 설치 → 그대로 두기(폰에서 안 보이면 주황 '다시 설치').
+  // 설치한 뒤엔 내 14일(n/14 · 14일 채움) 대신 이 앱이 어디쯤인지(2026-12-17 캔버스 keep14 A, 서버 my의 stop · ready_on · installed. 옛 서버면 그대로 두기만)
   function myLine(m) {
     if (!m) return '';
-    if (m.state === 'done') return `<span class="pick ac-my done">✓ ${tr('14일 채움 · 그대로 두기')}</span>`;
-    if (m.state === 'keeping') {
-      return m.missing ? `<span class="pick ac-my amb">${tr('다시 설치해 주세요')} →</span>`
-        : `<span class="pick ac-my">${tr('14일 유지 · {n}/14', { n: `<span class="mono">${Math.min(m.days || 0, 14)}</span>` })}</span>`;
+    if (m.state === 'keeping' || m.state === 'done') {
+      if (m.state === 'keeping' && m.missing) return `<span class="pick ac-my amb">${tr('다시 설치해 주세요')} →</span>`;
+      return `<span class="pick ac-my">${tr('그대로 두기')}${'stop' in m ? ` · ${appStage(m, true)}` : ''}</span>`;
     }
     const grp = me && 'group_joined_at' in me ? !!me.group_joined_at : true;
     return `<span class="pick ac-my todo">${tr('할 일 · {s}', { s: tr(m.became ? '폰에 설치' : grp ? '테스터 되기' : '그룹 가입') })} →</span>`;
@@ -1355,6 +1355,18 @@
     if (x.ready_on && new Date(x.ready_on) > new Date()) return tr('{d} 신청 예정', { d: mdDot(new Date(x.ready_on)) });
     return tr('테스터 모으는 중');
   };
+  // 이 앱의 14일(2026-12-17 사용자 '추천대로 진행', 캔버스 keep14 A): 구글은 12명이 된 날부터 세서 테스터에게는 내 14일 대신 이 앱 기준만 보인다.
+  // 12명 된 날 = 신청 가능일 − 14일(모집 중인 앱 '출시 준비 중' n일째와 같은 셈, 첫날이 1일째). 신청 가능일이 지났으면 14
+  const appDay = (readyOn) => (readyOn ? Math.min(14, Math.max(1, 15 - Math.ceil((new Date(readyOn).getTime() - Date.now()) / 86400000))) : 0);
+  // 이 앱이 어디쯤인지 한 줄(테스터용): 심사 중 · 곧 출시 신청 · 14일 테스트 n일째 · 테스터 모으는 중 · 설치 n/12
+  // x = app_join_info · app_home testing/holding · public_browse my(stop · ready_on · applied_at · installed). html이면 숫자를 고정폭으로
+  const appStage = (x, html) => {
+    const m = (v) => (html ? `<span class="mono">${v}</span>` : v);
+    if (x.stop === 9 || x.stop === 8) return holdWhen(x);
+    if (x.ready_on && new Date(x.ready_on) > new Date()) return tr('14일 테스트 {n}일째', { n: m(appDay(x.ready_on)) });
+    if (x.ready_on) return tr('곧 출시 신청');
+    return x.installed != null ? tr('테스터 모으는 중 · 설치 {n}/12', { n: m(x.installed) }) : tr('테스터 모으는 중');
+  };
   // my_apps() 한 줄을 화면 줄 모양으로.
   // 테스터: 모집 중에는 참여한 사람(그만둔 사람 빼고), 신청 가능부터는 14일 채운 사람
   // okIds: 테스트 페이지를 확인한 앱 id(모르면 없음)
@@ -1448,6 +1460,26 @@
   // 그 아래는 기다리기만 하면 되는 것과 끝나는 날. 서버는 폰 앱 홈과 같은 app_home()을 같이 쓴다.
   // H: { testing: 내가 테스트하는 앱(todo 설치 전 · keeping 세는 중), owe: 아직 참여 안 한 갚을 차례 }
   const MINE_TODO = ['unchecked', 'nophone', 'registered', 'ready', 'done', 'closed', 'recruiting'];
+  // 기다리기 줄 하나(테스트하는 남의 앱): 내 n/14 · '14일 채움'이 끝처럼 읽혀서(2026-12-17 문의 '0/14로 뜬다' 뒤 → 사용자 '추천대로 진행', 캔버스 keep14 A)
+  // 막대는 이 앱의 14일(12명 된 날부터, 12명 전이면 빈 칸), 숫자는 '이 앱 n일째' · '설치 n/12', 오른쪽은 신청 예정 · 심사 중. 끝은 '지워도 돼요' 알림이다.
+  // x = app_home testing · holding(stop · ready_on · applied_at · installed). 순서는 끝에 가까운 앱 먼저(심사 중 → 신청 차례 → 신청 가능일 → 모으는 중)
+  function appWait(x, kind) {
+    const k = x.stop == null ? 6 : x.stop;
+    const ready = x.ready_on ? new Date(x.ready_on).getTime() : null;
+    const n = appDay(x.ready_on);
+    const full = k >= 8 || (ready && ready <= Date.now());
+    const counting = !full && k === 7 && !!ready;
+    const m = (v) => `<span class="mono">${v}</span>`;
+    const cntHtml = full ? tr('이 앱 14일 ✓') : counting ? tr('이 앱 {n}일째', { n: m(n) })
+      : x.installed != null ? tr('설치 {n}/12', { n: m(x.installed) }) : tr('모으는 중');
+    const when = k >= 8 ? holdWhen(x) : full ? tr('곧 출시 신청') : counting ? tr('{d} 신청 예정', { d: mdDot(new Date(ready)) }) : tr('테스터 모으는 중');
+    return {
+      name: x.app, who: tr('{owner}님 앱', { owner: own(x.owner) }), kind, tag: tr(kind === 'repay' ? '갚는 중' : '테스트'),
+      n: full ? 14 : counting ? n - 1 : 0, of: 14, cntHtml,
+      end: k >= 9 ? -2e15 : k === 8 ? -1e15 : ready || Infinity,
+      when, href: swapHref(x.request_id, 'days'),
+    };
+  }
   function todayLists(apps, H) {
     const todo = [];
     const wait = [];
@@ -1456,20 +1488,10 @@
       // 깔았던 앱이 폰에서 안 보이면 '다시 설치'를 할 일로(2026-12-10 갚을 시계가 돌 때만 → 2026-12-14 글 점검 W6: 서버는 누구에게나
       // '다시 설치해 주세요'를 보내고 폰 홈도 할 일로 보이는데 웹만 '기다리기만 하면 돼요'에 두었다). 다시 깔면 풀린다
       if (t.missing_at) { todo.push({ kind: 'install', x: t, again: true }); return; }
-      // n/14 · '12.30 14일 채움'이 끝처럼 읽혀서(2026-12-17 문의 '0/14로 뜬다' 뒤 사용자 '14일을 채워도 상대 테스트가 끝난 게 아니다' → '네, 바꿔')
-      // 숫자는 'n일째', 오른쪽은 이 앱이 지금 어디쯤인지(app_home testing의 stop · ready_on · applied_at). 끝은 '지워도 돼요' 알림이다
-      wait.push({
-        name: t.app, who: tr('{owner}님 앱', { owner: own(t.owner) }), kind: t.is_repay ? 'repay' : 'test', tag: tr(t.is_repay ? '갚는 중' : '테스트'),
-        n: Math.min(t.days || 0, 14), of: 14, cnt: tr('{n}일째', { n: Math.min((t.days || 0) + 1, 14) }),
-        end: t.ends_at ? new Date(t.ends_at).getTime() : Infinity,
-        when: t.stop != null ? tr('이 앱 {w}', { w: holdWhen(t) }) : '', href: swapHref(t.request_id, 'days'),
-      });
+      wait.push(appWait(t, t.is_repay ? 'repay' : 'test'));
     });
-    // 14일은 채웠지만 앱이 아직 심사 통과 전: 전에는 홈에서 사라져 다 끝난 줄 알았다(2026-12-09)
-    (H.holding || []).forEach((h) => wait.push({
-      name: h.app, who: tr('{owner}님 앱', { owner: own(h.owner) }), kind: 'hold', tag: tr('아직 지우거나 나가지 마세요'),
-      n: 14, of: 14, cnt: tr('14일 ✓'), end: -Infinity, when: tr('이 앱 {w}', { w: holdWhen(h) }), href: swapHref(h.request_id, 'days'),
-    }));
+    // 내 14일은 채웠지만 앱이 아직 심사 통과 전(2026-12-09): 세는 중인 줄과 똑같이 이 앱 기준으로(2026-12-17 캔버스 keep14 A)
+    (H.holding || []).forEach((h) => wait.push(appWait(h, h.is_repay ? 'repay' : 'test')));
     // 업데이트 테스트(2026-12-09): 받기 전이면 '새 버전 받기', 3일 쓰고 의견 전이면 '한 줄 의견', 쓰는 중이면 기다리기
     (H.updates || []).forEach((u) => {
       if (u.state === 'todo') { todo.push({ kind: 'utget', x: u }); return; }
@@ -1900,7 +1922,7 @@
   // 기다리기만 하면 돼요(2026-12-16 사용자 '누를 곳 영역이 너무 휑하다'): 전에는 할 일 아래 왼쪽 칸에 한 줄씩 이어 붙여서
   // 45개면 왼쪽만 2,800px이 되고 오른쪽 그림 판이 그만큼 늘어 비었다. 넷부터는 할 일 · 그림 아래 너비 전체 판에 여러 칸으로,
   // 셋까지는 전처럼 왼쪽 칸에(넓은 판에 하나만 있으면 그 판이 비어 보여서). 줄마다 14일 칸 막대를 단다.
-  // 16개부터는 12개만 보이고 '나머지 n개 보기'. 순서는 14일 채움(아직 두기) → 끝나는 날 이른 순
+  // 16개부터는 12개만 보이고 '나머지 n개 보기'. 순서는 끝에 가까운 앱 먼저(appWait의 end)
   const WAIT_SHOW = 12;
   const WAIT_RAIL = 3;
   function drawWait(wait, ctx) {
@@ -1912,13 +1934,13 @@
     const clip = list.length > WAIT_SHOW + 3 && !ctx.waitOpen;
     const cnt = {};
     list.forEach((w) => { cnt[w.kind] = (cnt[w.kind] || 0) + 1; });
-    const sum = inRail ? '' : [['hold', '14일 채움'], ['test', '테스트'], ['repay', '갚는 중'], ['ut', '업데이트']]
+    const sum = inRail ? '' : [['test', '테스트'], ['repay', '갚는 중'], ['ut', '업데이트']]
       .filter(([k]) => cnt[k]).map(([k, t]) => `<span>${tr(t)} <b class="mono">${cnt[k]}</b></span>`).join('');
     const bar = (w) => `<span class="d14${w.of === 3 ? ' ut-d' : ''}" aria-hidden="true">${Array.from({ length: w.of }, (_, i) => `<i${i < w.n ? ` class="f" style="--i:${i}"` : ''}></i>`).join('')}</span>`;
     const inner = `<div class="tw-h"><h2 class="ptitle">${tr('기다리기만 하면 돼요')}<span class="mono dim">${list.length}</span></h2>${sum ? `<span class="tw-sum">${sum}</span>` : ''}</div>`
-      + `<div class="tw-g">${list.map((w, i) => `<a class="tw${clip && i >= WAIT_SHOW ? ' tw-x' : ''}${w.kind === 'hold' ? ' tw-hold' : ''}" href="${w.href}">`
+      + `<div class="tw-g">${list.map((w, i) => `<a class="tw${clip && i >= WAIT_SHOW ? ' tw-x' : ''}" href="${w.href}">`
         + `<span class="tw-l"><b class="tw-t" translate="no">${esc(w.name)}</b><span class="tw-when">${w.when}</span></span>`
-        + `<span class="tw-l"><span class="tw-who"><span class="tw-k">${w.tag}</span> · ${w.who}</span><span class="tw-m">${bar(w)}<span class="mono">${w.cnt || `${w.n}/${w.of}`}</span></span></span></a>`).join('')}</div>`
+        + `<span class="tw-l"><span class="tw-who"><span class="tw-k">${w.tag}</span> · ${w.who}</span><span class="tw-m">${bar(w)}${w.cntHtml ? `<span class="tw-c">${w.cntHtml}</span>` : `<span class="mono">${w.cnt || `${w.n}/${w.of}`}</span>`}</span></span></a>`).join('')}</div>`
       + (clip ? `<div class="tw-more"><button type="button" class="tlink" data-wait-all>${tr('나머지 {n}개 보기', { n: list.length - WAIT_SHOW })} <span aria-hidden="true">↓</span></button></div>` : '');
     let el = box;
     if (inRail) {
@@ -2122,7 +2144,7 @@
       return {
         testing: [
           { request_id: 's3', app: '오늘 뭐 먹지', owner: '가을', package_name: 'kr.sample.lunch', state: 'todo', days: 0, ends_at: null, is_repay: false },
-          { request_id: 's8', app: '영수증 정리', owner: '별', package_name: 'kr.sample.receipt', state: 'keeping', days: 3, ends_at: iso(11), is_repay: false, stop: 6 },
+          { request_id: 's8', app: '영수증 정리', owner: '별', package_name: 'kr.sample.receipt', state: 'keeping', days: 3, ends_at: iso(11), is_repay: false, stop: 6, installed: 8 },
         ],
         // 14일은 채웠고 앱은 아직 신청 전(2026-12-09)
         holding: [{ request_id: 's9', app: '걷기 기록', owner: '바람', package_name: 'kr.sample.walk', stop: 7, ready_on: iso(5), applied_at: null }],
@@ -2137,16 +2159,17 @@
       days: 13 - Math.floor(i / 2), ends_at: iso(1 + Math.floor(i / 2)), is_repay: i % 3 === 1,
       // 앱 단계(2026-12-17): 모으는 중 · 신청 예정 · 곧 신청 · 심사 중을 섞어 보임
       stop: [6, 7, 8, 9][i % 4], ready_on: i % 4 === 1 ? iso(4 + (i % 5)) : null, applied_at: i % 4 === 3 ? iso(-1) : null,
+      installed: i % 4 === 0 ? 4 + (i % 7) : 13, // 이 앱 설치 수(2026-12-17 keep14 A: 12명 전이면 '설치 n/12')
     })) : [];
     return {
       testing: [
         { request_id: 's3', app: '오늘 뭐 먹지', owner: '가을', package_name: 'kr.sample.lunch', state: 'todo', days: 0, ends_at: null, is_repay: false },
-        { request_id: 's8', app: '영수증 정리', owner: '별', package_name: 'kr.sample.receipt', state: 'keeping', days: 3, ends_at: iso(11), is_repay: true, stop: 7, ready_on: iso(6) },
+        { request_id: 's8', app: '영수증 정리', owner: '별', package_name: 'kr.sample.receipt', state: 'keeping', days: 3, ends_at: iso(11), is_repay: true, stop: 7, ready_on: iso(6), installed: 12 },
         ...many,
       ],
       holding: demo === 'wait' ? [
-        { request_id: 's9', app: '걷기 기록', owner: '바람', package_name: 'kr.sample.walk', stop: 7, ready_on: iso(5), applied_at: null },
-        { request_id: 's10', app: '하루 한 줄', owner: '솔', package_name: 'kr.sample.oneline', stop: 9, ready_on: iso(-3), applied_at: iso(-2) },
+        { request_id: 's9', app: '걷기 기록', owner: '바람', package_name: 'kr.sample.walk', stop: 7, ready_on: iso(5), applied_at: null, installed: 14 },
+        { request_id: 's10', app: '하루 한 줄', owner: '솔', package_name: 'kr.sample.oneline', stop: 9, ready_on: iso(-3), applied_at: iso(-2), installed: 15 },
       ] : [],
       // 갚을 시계(2026-12-10): 보통은 1일 5시간 남음, ?demo=late 는 2일을 넘겨 내 모집이 멈춘 때
       owe: [{ request_id: 's7', app: '독서 타이머', owner: '나무', package_name: 'kr.sample.reading', seats: 20, testers: 9,
@@ -5662,7 +5685,7 @@
     if (row.kept != null) { A.kept = row.kept; A.quit = row.quit; } // 14일 유지(2026-12-13): 카드와 같은 수
     const ago = (d) => new Date(Date.now() - d * 86400000 - 3600000).toISOString();
     const mine = (o) => ({ participation_id: 'sample', state: 'todo', days: 0, is_repay: false, became_tester_at: null, installed_at: null, comment: null, ...o });
-    let J = { request_id: A.request_id, package_name: 'kr.sample.lunch', owe: false, their: null, mine: null, stop: 6, applied_at: null, decided_at: null, launched_at: null };
+    let J = { request_id: A.request_id, package_name: 'kr.sample.lunch', owe: false, their: null, mine: null, stop: 6, applied_at: null, decided_at: null, launched_at: null, installed: 7 };
     let group = true;
     let out = false;
     if (demo === 'out') out = true;
@@ -5695,10 +5718,16 @@
     }
     else if (demo === 'done') { // 14일 다 채우고 심사도 통과(이제 지워도 돼요)
       J.mine = mine({ state: 'done', days: 14, became_tester_at: ago(15), installed_at: ago(15), comment: '룰렛이 빨라서 좋아요' });
-      Object.assign(J, { stop: 10, applied_at: ago(6), decided_at: ago(1) });
+      Object.assign(J, { stop: 10, applied_at: ago(6), decided_at: ago(1), ready_on: ago(7), installed: 15 });
       A.open = false;
     }
-    else if (demo === 'hold') { // 14일은 채웠고 앱은 다른 테스터의 14일을 기다리는 중(2026-12-09)
+    else if (demo === 'count') { // 이 앱 14일 테스트 중(12명 된 날부터 9일째, 2026-12-17 keep14 A)
+      J.mine = mine({ state: 'keeping', days: 11, became_tester_at: ago(11), installed_at: ago(11) });
+      Object.assign(J, { stop: 7, installed: 13, ready_on: new Date(Date.now() + 5.5 * 86400000).toISOString() });
+    } else if (demo === 'review') { // 출시 신청 뒤 심사 중
+      J.mine = mine({ state: 'done', days: 14, became_tester_at: ago(20), installed_at: ago(20) });
+      Object.assign(J, { stop: 9, installed: 14, ready_on: ago(2), applied_at: ago(2) });
+    } else if (demo === 'hold') { // 14일은 채웠고 앱은 다른 테스터의 14일을 기다리는 중(2026-12-09)
       J.mine = mine({ state: 'done', days: 14, became_tester_at: ago(16), installed_at: ago(16), comment: '룰렛이 빨라서 좋아요' });
       Object.assign(J, { stop: 7, ready_on: new Date(Date.now() + 5 * 86400000).toISOString() });
     }
@@ -5819,31 +5848,44 @@
         // 받는 만큼 갚는지는 늦게 갚음이 바로 보인다. 폰 참여 화면도 같다. 2026-12-12부터 '밀린 갚기' 대신 늦게라도 갚은 것까지 남는 '늦게 갚음')
         + '</div>';
     }
-    // 테스터가 보는 '이 앱은 지금'(2026-12-03 캔버스 quitroute 'A로 만들어', 폰 RoutePanel과 같은 셈):
-    // 설치를 확인한 뒤부터(그만두면 안 보임) 05 14일 유지 · 06 지워도 돼요 그림 맨 아래에 노선 열 칸 · 지금 정거장 · 지워도 되는지 한 줄
+    // 테스터가 보는 이 앱 출시까지(2026-12-17 사용자 '추천대로 진행', 캔버스 keep14 A): 단계 다섯(테스터 12명 · 14일 테스트 · 출시 신청 ·
+    // 심사 결과 · 지워도 돼요)과 이 앱의 14일 칸(12명 된 날부터, 오늘은 라임). 12명 전이면 칸은 비고 설치 n/12. 앱 상세 05 · 06 그림
+    function appRoadHtml() {
+      const k = J.stop == null ? 6 : Math.min(Math.max(J.stop, 1), 10);
+      const ready = J.ready_on ? new Date(J.ready_on) : null;
+      const n = appDay(J.ready_on);
+      const m = (v) => `<span class="mono">${v}</span>`;
+      const st = (cls, name, sub) => `<li${cls ? ` class="${cls}"` : ''}><b>${name}</b><span>${sub}</span></li>`;
+      const ok = (v) => (v ? '✓ ' : '');
+      const stg = '<ol class="ot-stg">'
+        + st(k >= 7 ? 'done' : 'now', ok(k >= 7) + tr('테스터 12명'), k >= 7 ? (ready ? m(mdDot(addDays(ready, -14))) : '') : tr('설치 {n}/12', { n: m(J.installed || 0) }))
+        + st(k >= 8 ? 'done' : k === 7 ? 'now' : '', ok(k >= 8) + tr('14일 테스트'), k === 7 ? tr('{n}일째', { n: m(n) }) : k >= 8 ? (ready ? m(mdDot(ready)) : '') : tr('12명 된 날부터'))
+        + st(k >= 9 ? 'done' : k === 8 ? 'now' : '', ok(k >= 9) + tr('출시 신청'), k >= 9 && J.applied_at ? m(mdDot(new Date(J.applied_at))) : ready ? m(mdDot(ready)) : '—')
+        + st(k >= 10 ? 'done' : k === 9 ? 'now' : '', ok(k >= 10) + tr('심사 결과'), k === 9 ? tr('결과 {d}', { d: soon(addDays(new Date(J.applied_at || Date.now()), REVIEW_DAYS)) })
+          : k >= 10 && J.decided_at ? m(mdDot(new Date(J.decided_at))) : tr('보통 7일'))
+        + st(k >= 10 ? 'done end' : 'end', ok(k >= 10) + tr(selfApp() ? '그대로 쓰기' : '지워도 돼요'), tr(selfApp() ? '출시 뒤에도' : '알림'))
+        + '</ol>';
+      const filled = k >= 8 ? 14 : k === 7 ? n - 1 : 0;
+      const cells = Array.from({ length: 14 }, (_, i) => `<i class="${i < filled ? 'f' : k === 7 && i === n - 1 ? 'n' : ''}"><span class="mono">${i + 1}</span></i>`).join('');
+      return stg + `<div class="ot-14h"><span class="label">${tr('이 앱 14일 테스트 · 12명 된 날부터')}</span>`
+        + `<span class="mono">${k >= 7 ? `${k >= 8 ? 14 : n}<span class="dim">/14</span>` : '—'}</span></div>`
+        + `<div class="ot-cal" aria-hidden="true">${cells}</div>`;
+    }
+    // 그림 맨 아래 끝 한 줄: '‘지워도 돼요’ 알림이 오면 끝 · 구글은 신청하는 날 12명이 모두 남아 있는지 봐요'(할 일 3과 같은 번호).
+    // 통과하면 '이제 지워도 돼요', 출시했으면 스토어 링크. 안드메이트 폰 앱 자체는 '출시 뒤에도 그대로 쓰면 돼요'(번호 없음)
     function appNowHtml(pin) {
       const M = J && J.mine;
       if (!M || !M.installed_at || M.state === 'quit' || J.stop == null) return '';
       const k = Math.min(Math.max(J.stop, 1), 10);
+      const self = selfApp();
       const launched = k >= 10 && !!J.launched_at;
-      let date = '';
-      // 14일이 지나도 지우지 않게 '지워도 돼요' 알림까지로 쓰고 굵게(2026-12-14 사용자 '테스터들 눈에 잘 들어오도록'). 지워도 되는 때만 보통 글
-      let line = '‘지워도 돼요’ 알림까지 그대로 두세요';
-      let em = true;
-      const self = J.package_name === SELF_PKG;
-      if (launched) { date = `${mdDot(new Date(J.launched_at))} ✓`; line = self ? '스토어에 나왔어요 · 그대로 쓰면 돼요' : '스토어에 나왔어요 · 이제 지워도 돼요'; em = false; }
-      else if (k >= 10 && self) { date = tr('출시 {d}', { d: soon(addDays(new Date(J.decided_at || Date.now()), PROD_DAYS)) }); line = '심사를 통과했어요 · 출시 뒤에도 그대로 쓰면 돼요'; em = false; }
-      else if (k >= 10) { date = tr('출시 {d}', { d: soon(addDays(new Date(J.decided_at || Date.now()), PROD_DAYS)) }); line = '심사를 통과했어요 · 이제 지워도 돼요'; em = false; }
-      else if (k === 9) { date = tr('결과 {d}', { d: soon(addDays(new Date(J.applied_at || Date.now()), REVIEW_DAYS)) }); line = '결과가 나올 때까지 지우지 말아 주세요'; }
-      else if (k === 8) line = '곧 출시 신청을 해요 · 지우지 말아 주세요';
-      else if (M.state === 'done') line = '다른 테스터를 기다리는 중 · 지우지 말아 주세요'; // 14일은 채웠고 앱은 아직 모으는 중(2026-12-09)
-      if (k < 8 && J.ready_on && new Date(J.ready_on) > new Date()) date = tr('{d} 신청 예정', { d: mdDot(new Date(J.ready_on)) });
-      // 앱의 열 단계 막대와 '06' 번호는 뺐다(2026-12-16 웹 전체 점검 B5: 내 차례 5/6과 번호가 둘이라 라임 06이 내 6단계로 읽혔다).
-      // 같은 '알림까지 두세요'가 제목 · 할 일 1에 이미 있어 굵게도 안 한다
-      const phase = launched ? '정식 출시 ✓' : k >= 10 ? '심사 통과' : k === 9 ? '출시 심사 중' : k === 8 ? '출시 신청 차례' : k === 7 ? '14일 테스트 중' : '테스터 모으는 중';
+      let head = '‘지워도 돼요’ 알림이 오면 끝';
+      let line = tr('구글은 신청하는 날 12명이 모두 남아 있는지 봐요');
+      if (self) { head = '출시 뒤에도 그대로 쓰면 돼요'; line = tr(launched ? '스토어에 나왔어요' : k >= 10 ? '심사를 통과했어요' : '안드메이트 폰 앱이 설치 확인에 계속 쓰여요'); }
+      else if (launched) { head = '스토어에 나왔어요'; line = `${tr('이제 지워도 돼요')} · ${mdDot(new Date(J.launched_at))}`; }
+      else if (k >= 10) { head = '심사를 통과했어요'; line = `${tr('이제 지워도 돼요')} · ${tr('출시 {d}', { d: soon(addDays(new Date(J.decided_at || Date.now()), PROD_DAYS)) })}`; }
       return '<div class="td-sp"></div><div class="ot-now">'
-        + `<div class="rg-pic-h"><span class="label">${tr('이 앱은 지금')}</span>${date ? `<span class="ot-date">${date}</span>` : ''}</div>`
-        + `<div class="ot-now-l"><b>${tr(phase)}</b><span>${tr(line)}</span>${pinOf(pin)}</div>`
+        + `<div class="ot-now-l"><b>${tr(head)}</b><span>${line}</span>${pinOf(self ? 0 : pin)}</div>`
         + (launched ? extA(playStore(J.package_name), '스토어에서 보기', 'tlink ot-golink') : '')
         + '</div>';
     }
@@ -6062,9 +6104,11 @@
     function openQuit() {
       const M = J && J.mine;
       if (!M || $('.dim-bg')) return;
-      const days = Math.min(M.days || 0, 14);
-      // '끝나요'가 14일 뒤 지워도 된다로 읽혀서(2026-12-16 웹 전체 점검 B1) 14일 뒤에도 알림까지 두라고 같이 말한다
-      const more = M.installed_at ? tr('14일까지 <b class="mono">{n}</b>일 남았어요 · 그 뒤에도 ‘지워도 돼요’ 알림까지 두세요.', { n: 14 - days }) : '';
+      // 내 14일 대신 이 앱 기준(2026-12-17 캔버스 keep14 A): 칸은 이 앱의 14일(12명 전이면 설치 n/12), 끝은 '지워도 돼요' 알림
+      const more = M.installed_at ? tr('‘지워도 돼요’ 알림까지 두는 테스트예요') : '';
+      const k = J.stop == null ? 6 : J.stop;
+      const qOf = k >= 7 ? 14 : 12;
+      const qN = k >= 8 ? 14 : k === 7 ? appDay(J.ready_on) : Math.min(J.installed || 0, 12);
       // 그만두면 품앗이가 어떻게 되는지는 서버가 실제 셈으로 알려 준다(app_join_info quit_effect, 2026-12-14 글 점검 R4).
       // 전에는 참여할 때 적은 is_repay만 보고 '받을 차례도 없어져요'라고 했는데, 맞품앗이면 내가 다시 갚을 차례가 됐다
       const QE = {
@@ -6094,8 +6138,8 @@
       bg.innerHTML = '<section class="panel dialog" role="dialog" aria-modal="true" aria-labelledby="quit-title">'
         + '<div class="today"><span class="dot" aria-hidden="true"></span>그만두기</div>'
         + `<h2 id="quit-title" style="margin-top:12px;font-size:28px;line-height:38px;font-weight:800;letter-spacing:-0.03em">${tr('{app} 테스트를 그만둘까요?', { app: own(A.app) })}</h2>`
-        + `<div class="qcells"><div class="sg" aria-hidden="true" style="grid-template-columns:repeat(14,minmax(0,1fr))">${'<i class="f"></i>'.repeat(days)}${'<i></i>'.repeat(14 - days)}</div>`
-        + `<span class="mono">${days}/14${unit(14, '일')}</span></div>`
+        + `<div class="qcells"><div class="sg" aria-hidden="true" style="grid-template-columns:repeat(${qOf},minmax(0,1fr))">${'<i class="f"></i>'.repeat(qN)}${'<i></i>'.repeat(qOf - qN)}</div>`
+        + `<span class="qst">${tr('이 앱 {w}', { w: appStage(J, true) })}</span></div>`
         + `<ul>${lines.map((l) => `<li>${l}</li>`).join('')}</ul>`
         + '<div style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:12px">'
         + '<button type="button" class="btn" data-quit="keep">계속 테스트하기</button><button type="button" class="btn2" data-quit="go">그만두기</button></div></section>';
@@ -6134,20 +6178,27 @@
     // 위에 '내 차례 0n/06'과 여섯 칸, 왼쪽은 끝난 단계 ✓ 묶음 · 지금 단계만 할 일 번호(1·2·3) · 남은 단계는 어디서 하는지,
     // 오른쪽은 같은 번호가 달린 밖의 화면 그림. 앱 소개 · 모집 현황은 그 아래에 나란히.
     // 참여 흐름이 아닌 때(내 앱 · 다 참 · 모집 끝 · 그만둠)는 예전처럼 모집 현황 옆 판에 한 줄.
-    // 01 참여하기(여기) · 02 그룹 가입(처음 한 번) · 03 테스터 되기 · 04 폰에 설치(설치 확인은 폰 앱만) · 05 14일 유지 · 06 알림까지 두기
-    // 06은 전엔 '지워도 돼요'였는데 할 일은 '아직 지우지 마세요'라 이름과 할 일이 부딪쳤다(2026-12-16 웹 전체 점검 B1).
-    // 심사를 통과한 뒤에만 '지워도 돼요'(안드메이트 폰 앱 자체는 '그대로 쓰기'), stepName()
-    const STEP = ['', '참여하기', '그룹 가입', '테스터 되기', '폰에 설치', '14일 유지', '알림까지 두기'];
-    const STEP_WHERE = ['', '여기 · 앱마다', '그룹 페이지 · 처음 한 번', '구글 플레이 · 앱마다', '플레이 스토어 · 앱마다', '폰 · 14일', '출시 심사 통과 뒤'];
+    // 01 참여하기(여기) · 02 그룹 가입(처음 한 번) · 03 테스터 되기 · 04 폰에 설치(설치 확인은 폰 앱만) · 05 그대로 두기 · 06 지워도 돼요
+    // 05는 전엔 '14일 유지'였는데 내 14일을 채우면 지워도 되는 것처럼 읽혔다(2026-12-17 사용자 '구글은 12명이 된 날부터 센다' → 캔버스 keep14 A).
+    // 이제 05는 앱이 심사를 통과할 때까지 그대로 두는 단계이고 06 '지워도 돼요'는 심사 통과 뒤(안드메이트 폰 앱 자체는 '그대로 쓰기'), stepName()
+    const STEP = ['', '참여하기', '그룹 가입', '테스터 되기', '폰에 설치', '그대로 두기', '지워도 돼요'];
+    const STEP_WHERE = ['', '여기 · 앱마다', '그룹 페이지 · 처음 한 번', '구글 플레이 · 앱마다', '플레이 스토어 · 앱마다', '폰 · 알림까지', '출시 심사 통과 뒤'];
     // 머리 제목은 단계 이름 대신 지금 할 일 한 문장, 막대 아래엔 여섯 단계 이름(2026-12-09 사용자 '절차가 눈에 안 들어오고 어디까지 됐는지 모르겠다')
-    const STEP_DO = ['', '이 앱 테스트에 참여해요', '구글 그룹에 가입해요', '테스트 페이지에서 ‘테스터 되기’를 눌러요', '플레이 스토어에서 앱을 설치해요', '‘지워도 돼요’ 알림까지 지우지 말고 두세요', '‘지워도 돼요’ 알림까지 지우거나 나가지 말고 두세요'];
-    const STEP_SHORT = ['', '참여', '그룹 가입', '테스터 되기', '설치', '14일', '알림까지'];
+    const STEP_DO = ['', '이 앱 테스트에 참여해요', '구글 그룹에 가입해요', '테스트 페이지에서 ‘테스터 되기’를 눌러요', '플레이 스토어에서 앱을 설치해요', '‘지워도 돼요’ 알림까지 지우거나 나가지 말고 두세요', '이제 지워도 돼요'];
+    const STEP_SHORT = ['', '참여', '그룹 가입', '테스터 되기', '설치', '그대로 두기', '지워도 돼요'];
     const groupOk = () => !out && group;
-    const endOf = (M) => new Date(new Date(M.became_tester_at).getTime() + 14 * 86400000);
     const freeNow = () => !!(J && J.stop != null && J.stop >= 10); // 심사 통과: 이제 지워도 돼요(안드메이트 앱 자체는 그대로 씀, selfKeep)
-    const selfKeep = () => freeNow() && !!J && J.package_name === SELF_PKG;
-    const stepName = (n, short) => (n !== 6 ? (short ? STEP_SHORT : STEP)[n]
-      : selfKeep() ? (short ? '그대로' : '그대로 쓰기') : freeNow() ? '지워도 돼요' : (short ? STEP_SHORT : STEP)[n]);
+    const selfApp = () => !!J && J.package_name === SELF_PKG;
+    const selfKeep = () => freeNow() && selfApp();
+    const stepName = (n, short) => (n === 6 && selfApp() ? (short ? '그대로' : '그대로 쓰기') : (short ? STEP_SHORT : STEP)[n]);
+    const whereOf = (n) => (n === 6 && selfApp() ? '출시 뒤에도' : STEP_WHERE[n]);
+    // 05 머리 오른쪽: 이 앱 n일째 · 설치 n/12 · 곧 출시 신청 · 심사 중(내 n/14 대신)
+    const keepSum = (x) => {
+      if (x.stop === 9) return tr('이 앱 심사 중');
+      if (x.stop === 8 || (x.ready_on && new Date(x.ready_on) <= new Date())) return tr('곧 출시 신청');
+      if (x.ready_on) return tr('이 앱 {n}일째', { n: `<span class="mono">${appDay(x.ready_on)}</span>` });
+      return tr('이 앱 설치 {n}/12', { n: `<span class="mono">${x.installed || 0}</span>` });
+    };
     // 지금 단계(1~6). 참여 흐름이 아니면 0
     function flowAt() {
       if (A.mine) return 0;
@@ -6159,9 +6210,8 @@
       // 설치가 안 된다는 보고가 쌓여 멈춘 앱(A.hold 'cant', 2026-12-16)은 갚을 차례여도 참여하지 못한다
       if (!M) return J && A.open && ((J.owe && A.hold !== 'cant') || (!A.paused && !A.closed && A.testers < A.seats)) ? 1 : 0;
       if (M.state === 'quit') return 0;
-      if (M.state === 'done') return 6;
-      // 14일 전에 앱이 심사를 통과하면 06 지워도 돼요(14일 끝나는 날 해 준 테스트로 센다, 2026-12-09 구글 절차 점검)
-      if (M.installed_at) return freeNow() ? 6 : 5;
+      // 설치한 뒤엔 앱이 심사를 통과할 때까지 05 그대로 두기(내 14일을 채워도, 2026-12-17 캔버스 keep14 A), 통과하면 06 지워도 돼요
+      if (M.state === 'done' || M.installed_at) return freeNow() ? 6 : 5;
       return M.became_tester_at ? 4 : group ? 3 : 2;
     }
     const li = (n, html, ok) => `<li${ok ? ' class="ok"' : ''}><span class="mk mono">${ok ? '✓' : n}</span><div class="grow">${html}</div></li>`;
@@ -6169,8 +6219,6 @@
     // 내가 누를 일이 아니라 저절로 되는 일(설치 확인 · '지워도 돼요' 알림): 속 빈 번호 + 제목 옆 '아직'
     const liWait = (n, title, sub, more) => `<li class="wait"><span class="mk mono">${n}</span><div class="grow">`
       + `<div class="t">${title} <span class="ot-st">${tr('아직')}</span></div>${sub ? `<div class="s">${sub}</div>` : ''}${more || ''}</div></li>`;
-    // 테스터가 된 뒤: 14일을 이미 세고 있다는 한 줄(p_days는 '테스터 되기'를 한 날부터 센다)
-    const clockLine = (M) => `<p class="ot-clock">${tr('테스터 된 {d}부터 14일을 세고 있어요', { d: mdDot(new Date(M.became_tester_at)) })}</p>`;
     // 지금 단계 판: [할 일, 머리 오른쪽 한 줄]
     function stepBody(cur) {
       const M = J && J.mine;
@@ -6225,8 +6273,7 @@
           + quitRow(null, true), tr(STEP_WHERE[3])];
       }
       if (cur === 4) {
-        const days = Math.min(M.days || 0, 14);
-        return [clockLine(M) + '<ol class="rg-ol">'
+        return ['<ol class="rg-ol">'
           + li(1, extA(playStore(pkg), '플레이 스토어에서 받기', 'btn sm') + `<div class="s">${tr('실제 폰에서 받아요 · 에뮬레이터(가상 폰)는 안 세요')}</div>`)
           // 테스터가 된 뒤 스토어에 바로 안 뜰 수 있다(2026-12-09 사용자 '시간이 좀 걸릴 수 있다는 걸 표기해 줘')
           + li(2, tt(tr('‘설치’ 누르기'), tr('스토어에 뜨기까지 몇 분~몇 시간 걸릴 수 있어요')))
@@ -6235,35 +6282,30 @@
             phoneApp ? `<div class="s ot-phok">✓ ${tr('폰 앱 로그인됨')}</div>` : getApp('btn2 sm ot-get'))
           + '</ol>'
           + `<p class="hint ot-hint">${tr('스토어에서 안 보이면')} ${extA(playTest(pkg), '테스트 페이지', 'tlink')} · ${extA(GROUP_PAGE, '그룹 가입', 'tlink')}</p>`
-          + quitRow(null, true), `<span class="mono">${days}/14</span> · ${tr('{d} 14일 채움', { d: mdDot(endOf(M)) })}`];
+          + quitRow(null, true), tr(STEP_WHERE[4])];
       }
-      // 05 14일 유지 · 06 지워도 돼요: 그대로 두기 · 한 줄 의견(선택) · '지워도 돼요' 기다리기
+      // 05 그대로 두기 · 06 지워도 돼요(2026-12-17 캔버스 keep14 A): 그대로 두기 · 한 줄 의견(선택) · '지워도 돼요' 기다리기.
+      // 내 14일(n/14 · 14일 채움 날)은 안 보이고 이 앱이 어디쯤인지만(구글은 신청하는 날 12명이 모두 남아 있는지 본다)
       const done = cur === 6;
-      const early = done && M.state !== 'done'; // 14일 전에 앱이 먼저 통과
-      const days = done && !early ? 14 : Math.min(M.days || 0, 14);
-      const end = mdDot(endOf(M));
-      const keep = done && selfKeep();
-      const free = done && freeNow() && !keep;
+      const self = selfApp();
+      const free = done && !self;
       const launched = free && !!J.launched_at;
       const body = '<ol class="rg-ol">'
-        // 14일을 채워도 앱이 심사를 통과하기 전엔 지우면 안 된다(다른 테스터의 14일을 기다리는 중, 2026-12-09)
-        + (keep ? li(1, tt(tr('출시 뒤에도 그대로 쓰면 돼요'), tr('안드메이트 폰 앱이 설치 확인에 계속 쓰여요')), true)
-          : done && !free ? li(1, tt(tr('아직 지우거나 나가지 마세요'), `${tr('이 앱 {w}', { w: holdWhen(J) })} · ${tr('내 14일 ✓')}`))
-          : early ? li(1, tt(tr('테스트가 끝났어요'), tr('앱이 먼저 통과했어요 · {d}에 해 준 테스트로 세요', { d: end })), true)
-          : li(1, tt(tr(done ? '14일 다 채웠어요' : '폰에 그대로 두기'), done ? tr('{d} 끝', { d: end })
-            // 14일이 끝나는 날을 '지워도 되는 날'로 읽지 않게 맨 위에 라임 굵게(2026-12-14 사용자 '테스터들 눈에 잘 들어오도록')
-            : `<span class="ot-keep">${tr('14일이 지나도 ‘지워도 돼요’ 알림까지 그대로')}</span>${tr('{n}일 남음 · {d} 14일 채움', { n: 14 - days, d: end })} · ${extA(playStore(pkg), '지웠으면 다시 받기', 'tlink')}`), done))
+        + (done ? li(1, tt(tr('폰에 그대로 두기'), tr(self ? '심사를 통과했어요 · 출시 뒤에도 그대로 쓰면 돼요' : '심사 통과까지 뒀어요 · 고마워요')), true)
+          // '지워도 돼요' 알림이 끝이라는 걸 맨 위에 라임 굵게(2026-12-14 사용자 '테스터들 눈에 잘 들어오도록')
+          : li(1, tt(tr('폰에 그대로 두기'), `<span class="ot-keep">${tr(self ? '출시 뒤에도 그대로 써요' : '‘지워도 돼요’ 알림이 올 때까지')}</span>`
+            + `${tr('이 앱 {w}', { w: appStage(J) })} · ${extA(playStore(pkg), '지웠으면 다시 받기', 'tlink')}`)))
         // 써 보니 어땠나요 B(2026-12-15): 질문 둘 + 앱 주인 질문 한 줄(fbBlock). 설치 3일째에 폰 앱이 한 번 묻는다(아래 창)
         + li(2, fbBlock(M)
           // 앱 주인이 '고쳤어요'로 적음(2026-12-14)
           + (M.fixed_at && hasFb(M) && !fbEdit ? `<div class="ot-fixed">✓ ${tr('{owner}님이 이 의견을 보고 고쳤어요', { owner: own(A.owner) })}${M.fixed_version ? ` · <span class="mono" translate="no">${esc(M.fixed_version)}</span>` : ''}</div>` : '')
           // 앱 주인 답장(2026-12-11 사용자 '의견 답장부터')
           + (hasFb(M) && M.reply ? `<div class="rp"><div class="rp-h"><b>${tr('{owner}님 답장', { owner: own(A.owner) })}</b>${M.replied_at ? ` · ${md(new Date(M.replied_at))}` : ''}</div><p translate="no">${esc(M.reply)}</p></div>` : ''), hasFb(M) && !fbEdit)
-        + (keep ? '' : free ? li(3, tt(tr('이제 지워도 돼요'), tr(launched ? '스토어에 나왔어요' : '심사를 통과했어요')), true)
+        + (self ? '' : free ? li(3, tt(tr('이제 지워도 돼요'), tr(launched ? '스토어에 나왔어요' : '심사를 통과했어요')), true)
           : liWait(3, tr("'지워도 돼요' 알림"), tr('심사를 통과하면 폰 앱이 알려요')))
-        + '</ol>' + (done ? '' : quitRow(null));
-      const sum = done ? tr(keep ? '그대로 쓰면 돼요' : free ? '이제 지워도 돼요' : STEP_WHERE[6])
-        : `<span class="mono">${days}/14</span> · ${tr('{d} 14일 채움', { d: end })}`;
+        // 그만두기는 내 14일 전까지만(14일을 채운 뒤엔 전처럼 숨김)
+        + '</ol>' + (done || M.state === 'done' ? '' : quitRow(null));
+      const sum = done ? tr(self ? '그대로 쓰면 돼요' : '이제 지워도 돼요') : keepSum(J);
       return [body, sum];
     }
     // 오른쪽 그림: 지금 단계에서 볼 밖의 화면(왼쪽 할 일과 같은 번호)
@@ -6293,13 +6335,8 @@
           + shotWin('install', 2, '', 'as-win', 1, 'app', { name: A.app, icon: A.icon_path })
           + (phoneApp ? '' : qrFoot(3, true));
       }
-      // 05 · 06: 14일 칸(1) · 앱 주인 출시 신청서의 받은 의견(2) · 이 앱은 지금(3)
-      const days = cur === 6 && M.state === 'done' ? 14 : Math.min(M.days || 0, 14);
-      const cells = Array.from({ length: 14 }, (_, i) => `<i class="${i < days ? 'f' : i === days ? 'n' : ''}"><span class="mono">${i + 1}</span></i>`).join('');
-      // 그린 출시 신청서 그림은 뺐다(2026-12-16 웹 전체 점검 B5: 실제 캡처도 아니고 의견이 없으면 빈 칸이었다)
-      return picHead(tr('14일'), `<span class="ot-calh"><span class="mono">${days}<span class="dim">/14</span></span>${pinOf(1)}</span>`)
-        + `<div class="ot-cal" aria-hidden="true">${cells}</div>`
-        + appNowHtml(3);
+      // 05 · 06: 이 앱 출시까지(1) · 끝은 '지워도 돼요' 알림(3). 전에는 내 14일 칸이었다(2026-12-17 캔버스 keep14 A)
+      return picHead(tr('이 앱 출시까지'), `<span class="ot-calh">${pinOf(1)}</span>`) + appRoadHtml() + appNowHtml(3);
     }
     // 이어서 갚기(2026-12-10 사용자 '이어서 갚기 만들기'): 설치를 확인한 뒤(05·06)엔 이 앱은 두기만 하면 되니,
     // 지금 판 바로 아래에 다음 갚을 차례 하나(app_join_info의 next_owe: 밀린 것 → 남은 때가 짧은 것)와 그 앱으로 가는 단추
@@ -6320,7 +6357,7 @@
       // 다음 갚을 차례가 있으면(설치 뒤) 기한이 걸린 그 일을 제목으로(2026-12-16 웹 전체 점검 B4: 이 앱은 두기만 하면 되는데 기한 걸린 일이 맨 아래였다)
       const N = !out && J && J.next_owe && cur >= 5 ? J.next_owe : null;
       $('#ot-title').textContent = N ? tr('다음: {app} 갚기', { app: N.app }) + (N.due_at ? ` · ${dueBit(N).replace(/<[^>]+>/g, '')}` : '')
-        : tr(cur === 6 && selfKeep() ? '출시 뒤에도 그대로 쓰면 돼요' : free ? '이제 지워도 돼요' : cur === 1 && owe ? '갚으러 참여해요' : STEP_DO[cur]);
+        : tr(cur >= 5 && selfApp() ? '출시 뒤에도 그대로 쓰면 돼요' : free ? '이제 지워도 돼요' : cur === 1 && owe ? '갚으러 참여해요' : STEP_DO[cur]);
       $('#ot-no').textContent = cur;
       $('#ot-prog').setAttribute('aria-label', `${tr(stepName(cur))} ${cur}/6`);
       $('#ot-route').innerHTML = Array.from({ length: 6 }, (_, i) => {
@@ -6334,10 +6371,9 @@
         // 링크는 끝난 단계에만(2026-12-16 웹 전체 점검 B12: 그룹 가입 전에 테스트 페이지를 열면 'App not available')
         if (M && pkg && done && n === 3) return extA(playTest(pkg), '테스트 페이지', 'tlink');
         if (M && pkg && done && n === 4) return extA(playStore(pkg), '플레이 스토어', 'tlink');
-        // 14일 전에 앱이 통과했으면 날 수 그대로(2026-12-09)
-        if (done) return n === 5 ? (M.state === 'done' ? `${tr('다 채움')} · ${mdDot(endOf(M))}` : `<span class="mono">${Math.min(M.days || 0, 14)}/14</span> · ${tr('앱 통과로 끝')}`) : tr(['', '참여함', '가입함'][n] || '');
+        if (done) return n === 5 ? tr('심사 통과까지') : tr(['', '참여함', '가입함'][n] || '');
         if (n === 2 && groupOk()) return tr('가입함');
-        return tr(STEP_WHERE[n]);
+        return tr(whereOf(n));
       };
       const grp = (from, to, ahead) => {
         const rows = [];

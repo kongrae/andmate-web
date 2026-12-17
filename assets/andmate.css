@@ -1034,6 +1034,8 @@ h1, h2, p { margin: 0; }
 .qcells { margin-top: 18px; display: flex; align-items: center; gap: 12px; }
 .qcells .sg { flex: 1; }
 .qcells .mono { font-size: 13px; color: var(--dim); white-space: nowrap; }
+.qcells .qst { font-size: 13px; line-height: 18px; color: var(--text-2); white-space: nowrap; } /* 이 앱 n일째 · 설치 n/12(2026-12-17 keep14 A) */
+.qcells .qst .mono { color: var(--text); }
 .astat .kvs { margin-top: 18px; border-top: 1px solid var(--line-soft); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; }
 .kvs .kv-span { grid-column: 1 / -1; } /* 앱 주인 품앗이 줄과 그 ? 설명은 한 줄 전체 */
 .dstat { margin-top: 12px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
@@ -1126,6 +1128,23 @@ h1, h2, p { margin: 0; }
 .ot-store { display: flex; align-items: center; gap: 14px; }
 .ot-store .pc-ic { width: 48px; height: 48px; border-radius: 12px; }
 .ot-calh { display: inline-flex; align-items: center; gap: 12px; }
+/* 이 앱 출시까지(2026-12-17 캔버스 keep14 A): 단계 다섯 줄 띠 · 이 앱 14일 칸 머리. 끝난 단계는 흰 선, 지금은 라임 */
+.ot-stg { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.ot-stg li { border-top: 4px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ot-stg li.done { border-color: var(--text-2); }
+.ot-stg li.now { border-color: var(--lime); }
+.ot-stg b { font-size: 15px; line-height: 20px; color: var(--text-2); font-weight: 700; word-break: keep-all; }
+.ot-stg li.done b, .ot-stg li.now b, .ot-stg li.end b { color: var(--text); }
+.ot-stg li span { font-size: 13px; line-height: 18px; color: var(--dim); word-break: keep-all; }
+.ot-stg li.done span { color: var(--text-2); }
+.ot-stg li.now span { color: var(--lime); font-weight: 700; }
+.ot-14h { margin-top: 22px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.ot-14h > .mono { font-size: 15px; }
+@media (max-width: 560px) {
+  .ot-stg { gap: 4px; }
+  .ot-stg b { font-size: 13px; line-height: 18px; }
+  .ot-stg li span { font-size: 12px; line-height: 16px; }
+}
 .ot-calh > .mono { font-size: 15px; }
 .ot-cal { margin-top: 14px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .ot-cal i { height: 40px; display: grid; place-content: center; background: var(--line-soft); font-style: normal; }
@@ -1966,8 +1985,6 @@ a.tw:focus-visible { outline: 1px solid var(--lime); outline-offset: 2px; }
 .tw-when { flex-shrink: 0; font-size: 13px; color: var(--text-2); }
 .tw-who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--muted); }
 .tw-k .mono { font-size: 12px; }
-.tw-hold .tw-k { color: var(--text); font-weight: 700; } /* 14일을 채워도 신청하는 날까지 두기(2026-12-14 '눈에 띄게') */
-.tw-hold .tw-who { white-space: normal; } /* 그 말이 잘리지 않게 두 줄까지 */
 .td-wait.in-rail { margin-top: 0; padding: 20px 24px 8px; }
 .td-wait.in-rail .ptitle { font-size: 15px; line-height: 22px; }
 .td-wait.in-rail .tw-g { grid-template-columns: minmax(0, 1fr); margin-top: 10px; }
@@ -1976,6 +1993,8 @@ a.tw:focus-visible { outline: 1px solid var(--lime); outline-offset: 2px; }
 .tw-m .d14.ut-d { grid-template-columns: repeat(3, 34px); }
 .tw-m .d14 i { height: 6px; }
 .tw-m .mono { width: 46px; text-align: right; font-size: 12px; color: var(--text-2); } /* 'n일째' · '14일 ✓'(2026-12-17, 전 n/14) */
+.tw-m .tw-c { min-width: 46px; text-align: right; font-size: 12px; line-height: 16px; color: var(--text-2); white-space: nowrap; } /* 이 앱 n일째 · 설치 n/12(2026-12-17 keep14 A) */
+.tw-m .tw-c .mono { width: auto; color: var(--text); }
 .tw-more { padding: 12px 0 8px; border-top: 1px solid var(--line-soft); text-align: center; }
 @media (max-width: 1279px) { .tw-g { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) {
