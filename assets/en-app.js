@@ -1238,7 +1238,6 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '갚으러 신청했어요 · 이어서 할 일을 알려 줘요': "Joined to test back · We'll show you what's next",
   '신청했어요 · 이어서 할 일을 알려 줘요': "Joined · We'll show you what's next",
   '적었어요 · 이제 테스트 페이지에서 테스터가 돼요': 'Saved · Now become a tester on the test page',
-  '적었어요 · 이제 폰에 설치해요': 'Saved · Now install it on your phone',
   '의견을 남겼어요 · {owner}님 신청서에 쓰여요': "Feedback posted · It goes into {owner}'s application",
   '의견을 지웠어요': 'Feedback removed',
   '앱을 불러오지 못했어요': "Couldn't load the app",

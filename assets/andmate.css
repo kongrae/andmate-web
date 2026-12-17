@@ -855,7 +855,6 @@ h1, h2, p { margin: 0; }
 .ba-shots figure { margin: 0; }
 .ba-shots img { display: block; width: 100%; height: auto; background: #FFFFFF; }
 .ba-shots figcaption { margin-top: 8px; font-size: 13px; line-height: 18px; color: var(--text-2); }
-.ba-shots figcaption .mono { margin-right: 6px; color: var(--muted); }
 .ba-note { margin-top: 10px; font-size: 12px; line-height: 17px; }
 @media (max-width: 560px) { .ba-shots { grid-template-columns: 1fr; } }
 /* 구글 테스트 페이지 실제 캡처(picTestPage): 흰 바탕 가운데 캡처, 단추 자리에 라임 점선과 번호 */

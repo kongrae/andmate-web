@@ -6031,11 +6031,12 @@
       bg.innerHTML = '<section class="panel dialog" role="dialog" aria-modal="true" aria-labelledby="ba-title">'
         + `<h2 id="ba-title" style="font-size:28px;line-height:38px;font-weight:800;letter-spacing:-0.03em">${tr('‘테스터 되기’를 눌렀나요?')}</h2>`
         + `<p class="hint" style="margin-top:8px">${tr('테스트 페이지에서 눌렀으면 다음은 설치예요')}</p>`
-        // 실제 테스트 페이지 캡처 둘: 누를 단추 → 누른 뒤 바뀐 모습(2026-12-12 사용자 '실제 캡처 같은 걸')
+        // 실제 테스트 페이지 캡처 둘: 누를 단추 → 누른 뒤 바뀐 모습(2026-12-12 사용자 '실제 캡처 같은 걸').
+        // 번호는 달지 않는다(2026-12-17 번호 점검: 같은 단추가 오른쪽 그림에서는 2인데 이 창에서는 1이었다)
         + '<div class="ba-shots" aria-hidden="true">'
         // 2026-12-14: 캡처 속 앱 자리에 이 앱(아이콘 · 이름)을 얹는다(전에는 운영자 앱 OMI · AndMate 이름이 보였다)
-        + `<figure><div class="pc-shot-in"><img src="assets/shots/tester-mini.png" width="380" height="205" alt="">${shotApp('tester-mini', { name: A && A.app, icon: A && A.icon_path })}</div><figcaption><span class="mono">1</span>${tr('이 파란 단추를 누르면')}</figcaption></figure>`
-        + `<figure><div class="pc-shot-in"><img src="assets/shots/tester-after-badge.png" width="380" height="174" alt="">${shotApp('tester-after-badge', { name: A && A.app })}</div><figcaption><span class="mono">2</span>${tr('이렇게 바뀌어요')}</figcaption></figure>`
+        + `<figure><div class="pc-shot-in"><img src="assets/shots/tester-mini.png" width="380" height="205" alt="">${shotApp('tester-mini', { name: A && A.app, icon: A && A.icon_path })}</div><figcaption>${tr('이 파란 단추를 누르면')}</figcaption></figure>`
+        + `<figure><div class="pc-shot-in"><img src="assets/shots/tester-after-badge.png" width="380" height="174" alt="">${shotApp('tester-after-badge', { name: A && A.app })}</div><figcaption>${tr('이렇게 바뀌어요')}</figcaption></figure>`
         + `</div><p class="hint ba-note">${tr('실제 화면이에요')} · ${tr('계정 언어에 따라 한국어로 보여요')}</p>`
         + '<div class="ba-act">'
         + `<button type="button" class="btn" data-ba="yes">${tr('네, 눌렀어요')}<span aria-hidden="true">✓</span></button>`
@@ -6322,7 +6323,8 @@
       }
       if (cur === 4) {
         return ['<ol class="rg-ol">'
-          + li(1, extA(playStore(pkg), '플레이 스토어에서 받기', 'btn sm') + `<div class="s">${tr('실제 폰에서 받아요 · 에뮬레이터(가상 폰)는 안 세요')}</div>`)
+          // 단추 이름은 오른쪽 그림 머리 · 폰 앱과 같은 '플레이 스토어 열기'(2026-12-17 번호 점검, 전 '플레이 스토어에서 받기')
+          + li(1, extA(playStore(pkg), '플레이 스토어 열기', 'btn sm') + `<div class="s">${tr('실제 폰에서 받아요 · 에뮬레이터(가상 폰)는 안 세요')}</div>`)
           // 테스터가 된 뒤 스토어에 바로 안 뜰 수 있다(2026-12-09 사용자 '시간이 좀 걸릴 수 있다는 걸 표기해 줘')
           + li(2, tt(tr('‘설치’ 누르기'), tr('스토어에 뜨기까지 몇 분~몇 시간 걸릴 수 있어요')))
           // 폰 앱이 있으면 받기 단추 대신 작은 표시만(2026-12-16 웹 전체 점검 B6: 이미 쓰는 사람에게 '받기'가 두세 번)
@@ -6565,6 +6567,15 @@
     async function act(kind, el) {
       // 처음 참여하는 회원은 품앗이 규칙을 한 번 보고 참여한다(2026-12-12)
       if (kind === 'join' && !rules.seen && !(await openRules({ go: tr('규칙을 확인했어요 · 참여하기') }))) return;
+      // 테스터 되기는 적기 전에 화면부터 설치 단계로 넘긴다(2026-12-17 사용자 '중간에 뜨는 의미가 있어?': 적고 다시 읽는 동안 테스터 되기 단계가 남고 알림 줄이 떴다).
+      // 못 적으면 되돌린다. 예시 화면도 넘어가는 모습을 볼 수 있게 같은 일을 한다(폰과 같게)
+      let became = null;
+      if (kind === 'became' && !busy && J && J.mine && !J.mine.became_tester_at) {
+        became = J.mine;
+        became.became_tester_at = new Date().toISOString();
+        drawAll();
+        if (!live) return;
+      }
       if (!live) { toast(tr('예시 화면이에요')); if (el && el.type === 'checkbox') el.checked = false; return; }
       if (busy) return;
       busy = true;
@@ -6578,8 +6589,8 @@
           if (me) me.group_joined_at = new Date().toISOString();
           toast(tr('적었어요 · 이제 테스트 페이지에서 테스터가 돼요'));
         } else if (kind === 'became') {
-          await api.becameTester(J.mine.participation_id);
-          toast(tr('적었어요 · 이제 폰에 설치해요'));
+          // 알림 줄은 띄우지 않는다: 화면이 이미 설치 단계로 바뀌었다(위)
+          try { await api.becameTester(J.mine.participation_id); } catch (err) { if (became) became.became_tester_at = null; throw err; }
         } else if (kind === 'comment') {
           // 써 보니 어땠나요 B(2026-12-15): 답 전부를 한 번에. 고른 사진은 이때 올리고, 바꾸거나 뺀 옛 사진은 지운다
           const n = fbNow();
