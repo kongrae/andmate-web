@@ -638,6 +638,7 @@
     publicProgress: () => run(sb.rpc('public_progress')), // (이름 progress는 위 my_progress가 쓴다: 같은 이름이면 뒤의 것이 덮는다) 테스트 진행 중인 앱(모집 멈춤 · 다 참 · 14일 · 심사, 로그인 전에도, 2026-12-13)
     pulse: () => run(sb.rpc('public_pulse')), // 메인 숫자(지금 테스트 중인 사람 수, 모집 앱 주인 수). 로그인 전에도
     publicApp: (requestId) => run(sb.rpc('public_app', { p_request: requestId })), // 앱 상세(로그인 전에도). 없으면 null
+    openCount: () => run(sb.rpc('public_open_count')), // 위 '모집 중' 숫자: 누구에게나 같은 모집 중 앱 수(로그인 전 목록 줄 수, 2026-12-17)
     holds: (requestId) => run(sb.rpc('public_holds', requestId ? { p_request: requestId } : {})), // 모집 멈춘 까닭(late · cap · unpaid, 로그인 전에도, 2026-12-15)
     // 웹에서 참여하기(앱 상세). 설치 확인(mark_installed)만 폰 앱에서 한다.
     joinInfo: (requestId) => run(sb.rpc('app_join_info', { p_request: requestId })), // 내 참여 상태·갚을 차례(남의 앱일 때)
@@ -1218,7 +1219,7 @@
   function drawGroups(nOpen, prog, launched) {
     const L = launched || [];
     const P = (prog || []).filter((p) => !HOLD_PHASES.includes(p.phase));
-    $('#n-open').textContent = nOpen;
+    // ①의 머리 숫자(#n-open)는 draw()가 ①에 보이는 카드 수로 적는다. 여기 nOpen은 위 '모집 중'(전체 수)
     // 숫자를 누르면 그 묶음으로(2026-12-14 점검 2번). 0이거나 못 읽었으면 글만
     $('#bw-stat').innerHTML = [[nOpen, '모집 중', '#open-h'], [prog ? P.length : '—', '출시 준비 중', '#prog-list'], [L.length, '출시했어요', '#launch-list']]
       .map(([n, k, to]) => {
@@ -5141,6 +5142,8 @@
     // 세 묶음(2026-12-13 사용자 '추천대로 진행'): 진행 중(public_progress) · 출시(public_launched)도 같이 읽는다. 못 읽으면 그 묶음만 숨긴다
     const demo = new URLSearchParams(location.search).get('demo');
     const progLoad = live ? api.publicProgress().catch((err) => { console.warn('진행 중인 앱을 불러오지 못했어요', err); return null; }) : Promise.resolve(D.publicProgress || []);
+    // 위 '모집 중' 숫자(2026-12-17 사용자 '모집 중 카운트가 왜 0이야?' → '네, 전체 수로'): 못 읽으면(옛 서버) 아래에서 받은 목록으로 센다
+    const openLoad = live ? api.openCount().catch((err) => { console.warn('모집 중 숫자를 불러오지 못했어요', err); return null; }) : Promise.resolve(null);
     const holdLoad = live ? api.holds().catch((err) => { console.warn('모집 멈춘 까닭을 불러오지 못했어요', err); return []; }) : Promise.resolve(demo === 'cant' ? [{ request_id: 'p5', hold: 'cant', reports: 4 }] : D.holds || []); // ?demo=cant 설치 안 됨 멈춤(2026-12-16)
     // 갚을 차례(2026-12-14): 로그인했을 때만. 못 읽으면 판만 숨긴다
     const oweLoad = live ? (user ? api.appBrowse().then((x) => (x && x.owe) || []).catch((err) => { console.warn('갚을 차례를 불러오지 못했어요', err); return []; }) : Promise.resolve([]))
@@ -5321,8 +5324,13 @@
       krShow = !krShow;
       draw();
     });
-    // 위 '모집 중'은 ①에 실제로 보이는 카드 수(2026-12-16 웹 전체 점검 A2: 갚을 차례 카드는 넣고 내 앱 · 참여 중은 뺀다. 전에는 7 · 8 · 8 · 6 · 20이 섞였다)
-    groups = drawGroups(owe.length + canRows.filter(shown).length, prog, launched);
+    // 위 '모집 중'은 옆 '출시 준비 중' · '출시했어요'처럼 누구에게나 같은 서비스 전체 수다(2026-12-17 사용자 '모집 중 카운트가 왜 0이야?' → '네, 전체 수로':
+    // 12-16 웹 전체 점검 A2부터 ①에 보이는 카드 수(내 앱 · 참여 중 · 취소한 앱 뺌)라서 거의 다 참여한 운영자에게는 53개 모집 중인데 0이었다).
+    // 서버 public_open_count = 로그인 전 목록 줄 수(자리 남음 · 멈추지 않음 · 닫지 않음). 내가 참여할 수 있는 수는 아래 보기 고르기 '참여할 앱 n'.
+    // 못 읽었으면(옛 서버 · 예시) 받은 목록에서 열린 앱을 내 앱 · 참여 중까지 센다
+    const openN = await openLoad;
+    groups = drawGroups(Number.isInteger(openN) ? openN
+      : browseAll.filter((b) => !b.paused && !b.closed && (b.keep_open || b.testers < b.seats)).length, prog, launched);
     vis = groups;
     $('#phone-qr').innerHTML = qrIn(tr('안드메이트 폰 앱'), groupLine('{group} 가입 뒤 받아요'), tr('폰 카메라로 비춰요'));
     // 그룹에 가입했다고 적은 사람: 01 그룹 가입은 끝(✓), 지금 할 것은 02(예시 모드는 ?demo=joined)
