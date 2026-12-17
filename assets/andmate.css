@@ -1671,6 +1671,15 @@ body main :is(a, button):not(.btn):focus-visible { outline: 2px solid var(--lime
 .rg-segs i { width: 64px; height: 4px; background: var(--line); }
 .rg-segs i.on { background: var(--lime); }
 .rg-segs i.half { background: linear-gradient(90deg, var(--lime) 50%, var(--line) 50%); }
+/* 맨 위 모집 시작 조건 한 줄(2026-12-17): 상태라 테두리 없이 표시 + 글자 */
+.rg-cond { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; font-size: 15px; line-height: 22px; color: var(--text); }
+.rg-cond b { font-weight: 700; margin-right: 2px; }
+.rg-cond .rgc { display: inline-flex; align-items: baseline; gap: 7px; }
+.rg-cond .rgc.ok { color: var(--dim); }
+.rg-cond .rgc .stepmk { align-self: center; }
+.rg-cond .rgc .stepmk.ahead::before { width: 7px; height: 7px; background: none; border: 1.5px solid var(--text); } /* 남은 것은 시작 전 줄(.rg-held)과 같은 빈 네모 */
+.rg-cond .tlink { font-size: 13px; padding: 0; margin-left: 2px; }
+.rg-cond + .rg-grid { margin-top: 22px; }
 .rg-grid { margin-top: 28px; display: grid; grid-template-columns: 460px minmax(0, 1fr); gap: 16px; align-items: stretch; }
 .rg-rail { display: flex; flex-direction: column; gap: 16px; }
 .rg-row { width: 100%; min-height: 64px; padding: 18px 24px; display: flex; align-items: center; gap: 14px; border: 0; background: none; text-align: left; font: inherit; color: inherit; }

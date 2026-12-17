@@ -2678,6 +2678,22 @@
         if (hp.innerHTML !== html) hp.innerHTML = html;
       }
       $('#first-t').hidden = !startsNow;
+      // 맨 위 모집 시작 조건 셋(2026-12-17): 끝난 것 ✓ · 남은 것 회색 네모. 고칠 때는 모집과 상관없어 숨긴다
+      $('#rg-cond').hidden = !!editId;
+      if (!editId) {
+        const mk = (ok, t, more) => {
+          const html = `<span class="stepmk ${ok ? 'done' : 'ahead'}" aria-hidden="true">${ok ? '✓' : ''}</span><span>${tr(t)}</span>${more || ''}`;
+          return { html, ok, label: `${tr(t)} · ${tr(ok ? '끝남' : '남음')}` };
+        };
+        [['#rgc-page', mk(okPage, '테스트 페이지 확인')],
+          ['#rgc-phone', mk(phoneOk(), '폰 앱 로그인', phoneOk() ? '' : `<a href="${PLAY_TEST}" target="_blank" rel="noopener" class="tlink">${tr('받기')}<span aria-hidden="true"> ↗</span></a>`)],
+          ['#rgc-gate', mk(!gated, gated ? '갚을 앱 설치' : '갚을 차례 없음')]].forEach(([q, v]) => {
+          const el = $(q);
+          if (el.innerHTML !== v.html) el.innerHTML = v.html;
+          el.classList.toggle('ok', v.ok);
+          el.setAttribute('aria-label', v.label);
+        });
+      }
       finish.setAttribute('aria-disabled', String(!(ok1 && saved.checked)));
     }
     function go(n) {
