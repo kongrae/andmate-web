@@ -26,7 +26,7 @@
 </div>
 <!-- 모집 시작 조건 미리 보기(2026-12-17 등록 절차 점검 뒤 사용자 '2번도 만들어': 조건 셋이 맨 끝 04에서야 보였다) -->
 <p class="rg-cond rise" id="rg-cond" hidden><b>등록은 바로 돼요 · 모집은 셋 다 되면 시작돼요</b><span class="rgc" id="rgc-page"></span><span class="rgc" id="rgc-phone"></span><span class="rgc" id="rgc-gate"></span></p>
-<div class="rg-grid">
+<div class="rg-grid rg-pair">
 <div class="rg-rail">
 <section class="panel rg-step rise" id="s1" aria-label="앱 정보">
 <button type="button" class="rg-row" data-go="1"><span class="stepmk ahead" id="no1" aria-hidden="true"></span><b class="rg-t">앱 정보</b><span class="rg-sum" id="sum1"></span></button>
@@ -102,10 +102,12 @@
 <div class="rg-phone" id="held-phone" hidden></div>
 <a href="#" class="btn rg-next" id="finish">등록하고 모집 시작<span aria-hidden="true">→</span></a>
 <p class="first-t" id="first-t">등록하면 운영자가 첫 테스터로 참여해요</p>
-<!-- 갚을 시계(2026-12-10 사용자 '네, 추천대로'): 시작하기 전에 2일 규칙을 한 줄로 -->
+<!-- 갚을 시계(2026-12-10)와 안 갚은 사람 3명(2026-12-12): 갚을 차례가 있어 왼쪽 판이 길 때는 오른쪽 그림 판 '갚기 규칙'(#pic-rules)으로 옮기고
+     여기 두 줄은 숨긴다(2026-12-18 사용자 '앱 등록할 때 오른쪽이 휑하다'). 갚을 차례가 없으면 전처럼 여기 -->
+<div id="swap-rules-l">
 <p class="hint" id="swap-rule">참여한 사람이 내 앱을 설치하면 2일 안에 그 사람 앱을 설치해 갚아요</p>
-<!-- 2026-12-12 안 갚은 사람 3명: 시작하기 전에 알게 -->
 <p class="hint" data-i18n>안 갚은 사람이 3명이면 2일 전이라도 모집이 멈춰요 · <a href="help#faq-4" class="tlink">갚기 규칙 →</a></p>
+</div>
 </div>
 </section>
 <a href="my-apps" class="rg-cancel">취소</a>
@@ -119,12 +121,25 @@
 <div class="pv-foot"><div style="display:flex;align-items:baseline;justify-content:space-between"><span class="label">테스터</span><span class="mono" style="font-size:15px">0<span class="dim">/<span id="pv-seats">20</span></span></span></div>
 <div id="pv-bar" style="margin-top:8px"></div><div class="pv-pick" aria-hidden="true">자세히 보기 →</div></div>
 </div>
+<!-- 01: 패키지명 찾는 곳(2026-12-18 사용자 '앱 등록할 때 오른쪽이 휑하다'): 콘솔 대시보드 실제 캡처에 적은 앱 이름 · 패키지명을 얹는다 -->
+<div class="rg-pkgpic" id="pic1b" hidden>
+<div class="rg-pic-h"><span class="label">패키지명은 콘솔 대시보드에 있어요</span><a href="https://play.google.com/console" target="_blank" rel="noopener" class="lime">플레이 콘솔 열기<span aria-hidden="true"> ↗</span></a></div>
+<div class="pc pc-win pc-real" aria-hidden="true"><div class="pc-url mono" translate="no">play.google.com/console</div><div id="pc-dshot"></div><p class="pc-cap">실제 화면이에요</p></div>
+</div>
 <!-- 04: 언제 시작되는지(갚을 품앗이 → 내 테스트 페이지 확인 → 오늘 바로) -->
 <div class="sum-when rg-when" id="pic-when" hidden>
 <div class="dim" id="start-label" style="font-size:13px;line-height:18px">시작 예상</div>
 <div id="start-word" hidden style="margin-top:6px;font-size:28px;line-height:50px;font-weight:700;letter-spacing:-0.02em"></div>
 <div id="start-date" style="margin-top:6px;display:flex;align-items:baseline;gap:4px"><span class="mono" id="start-month" style="font-size:44px;line-height:50px;font-weight:600;letter-spacing:-0.03em"></span><span class="muted" style="margin-right:10px;font-size:18px" data-lang="ko">월</span><span class="mono" id="start-day" style="font-size:44px;line-height:50px;font-weight:600;letter-spacing:-0.03em"></span><span class="muted" style="font-size:18px" data-lang="ko">일</span></div>
 <div class="muted" id="start-note" style="margin-top:8px;font-size:14px;line-height:20px"></div>
+</div>
+<!-- 04: 시작하기 전에 알 갚기 규칙 두 가지(2026-12-18, 전에는 단추 아래 작은 글 두 줄). 좁은 화면에서도 그림은 지금 단계 판 바로 아래다 -->
+<div class="rg-rules" id="pic-rules" hidden>
+<div class="rg-pic-h"><span class="label">갚기 규칙</span><a href="help#faq-4" class="tlink">자세히 →</a></div>
+<div class="rgr-list">
+<div class="rgr"><b><span class="mono">2</span><span data-lang="ko">일</span><span data-lang="en">days</span></b><span>참여한 사람이 내 앱을 설치하면 2일 안에 그 사람 앱을 설치해 갚아요</span></div>
+<div class="rgr"><b><span class="mono">3</span><span data-lang="ko">명</span><span data-lang="en">people</span></b><span>안 갚은 사람이 3명이면 2일 전이라도 모집이 멈춰요</span></div>
+</div>
 </div>
 <!-- 02: 플레이 콘솔 그림(실제 화면을 줄인 그림, 누르는 곳에 왼쪽과 같은 번호) -->
 <!-- 02: 플레이 콘솔 비공개 테스트 '테스터' 탭(실제 캡처, 2026-12-13. 다른 그룹과 의견 메일 칸은 뺐다) -->

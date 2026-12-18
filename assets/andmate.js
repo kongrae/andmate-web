@@ -2588,6 +2588,12 @@
       $('#pv-ico').innerHTML = img ? `<span class="tile" style="width:52px;height:52px;border-radius:12px">${img}</span>` : pvDef;
       const shotIco = $('#pc-turl') && $('#pc-turl').parentElement.querySelector('.sa-ico'); // 03 테스트 페이지 그림 속 아이콘(2026-12-14)
       if (shotIco) shotIco.innerHTML = img || esc(Array.from(name.value.trim() || tr('내 앱'))[0]);
+      drawDash();
+    };
+    // 01 패키지명 그림: 적은 이름 · 패키지명 · 고른 아이콘을 따라간다(2026-12-18)
+    const drawDash = () => {
+      const p = pkg.value.trim();
+      $('#pc-dshot').innerHTML = dashShot(name.value.trim() || tr('내 앱'), PKG.test(p) ? p : '', icon.url || iconUrl(icon.path));
     };
     $('#ico-pick').addEventListener('click', () => $('#ico-file').click());
     $('#ico-file').addEventListener('change', async (e) => {
@@ -2668,6 +2674,7 @@
       if (shotNm) shotNm.textContent = n || tr('내 앱');
       const shotIc = shotNm && shotNm.closest('.pc-shot-in').querySelector('.sa-ico');
       if (shotIc && !shotIc.querySelector('img')) shotIc.textContent = Array.from(n || tr('내 앱'))[0];
+      drawDash();
       const say = intro.value.trim();
       $('#intro-count').textContent = `${intro.value.length}/300`;
       $('#pv-intro').textContent = say;
@@ -2714,7 +2721,11 @@
       ['#pic1', '#pic2', '#pic3'].forEach((q) => { $(q).hidden = q !== pic; });
       $('#pic-title').textContent = tr(title);
       $('#pic-link').hidden = cur !== 2;
+      $('#pic1b').hidden = cur !== 1 || !!editId; // 앱 정보 고치기에서는 패키지명이 이미 맞다
       $('#pic-when').hidden = cur !== 4;
+      const rulesRight = gated || !phoneOk(); // 왼쪽에 갚을 차례 · 폰 앱 받기가 더해져 길 때만 오른쪽으로
+      $('#pic-rules').hidden = cur !== 4 || !!editId || !rulesRight;
+      $('#swap-rules-l').hidden = rulesRight;
       $('#pv-bar').innerHTML = seatBar(seats.count(), 0, { dims: cur === 4 }); // 04에서만 '기준 12명' 눈금
       // 04: 갚을 품앗이가 있거나 03을 미뤘으면 요청만 올려 두고, 아니면 바로 모집
       startWhen(gated, okPage);
@@ -3547,6 +3558,19 @@
     'ps-update-en': UP_APP,
   };
   const pct = ([l, t, w, h]) => `left:${l}%;top:${t}%;width:${w}%;height:${h}%`;
+  // 앱 등록 01 '패키지명은 콘솔 대시보드에 있어요'(2026-12-18 사용자 '앱 등록할 때 오른쪽이 휑하다'): 운영자 앱 대시보드 캡처(pc-dash)의
+  // 아이콘 · 이름 · 패키지명을 흰 칸으로 덮고 적은 앱을 얹는다(2026-12-14 캡처 속 앱 자리와 같은 까닭). 패키지명에 고리
+  const DASH_AT = { ko: [256, 42.97, 59.38], en: [254, 43.31, 59.84] };
+  const dashShot = (name, pkg, src) => {
+    const lang = window.AM_LANG === 'en' ? 'en' : 'ko';
+    const [h, nt, pt] = DASH_AT[lang];
+    const ico = src ? `<img src="${esc(src)}" alt="">` : esc(Array.from(name)[0] || '');
+    return `<div class="pc-shot"><div class="pc-shot-in pc-wide"><img src="assets/shots/pc-dash-${lang}.png" width="695" height="${h}" alt="" loading="lazy">`
+      + `<span class="sa-cov" style="${pct([1.87, nt, 8.92, +(62 / h * 100).toFixed(2)])}"><span class="sa-ico" translate="no" style="font-size:4cqw">${ico}</span></span>`
+      + `<span class="sa-name sa-wh" style="${pct([12.66, nt, 56.4, +(36 / h * 100).toFixed(2)])};font-size:3.74cqw;line-height:1.38"><span class="sa-nm" translate="no" style="-webkit-line-clamp:1">${esc(name)}</span></span>`
+      + `<span class="sa-name sa-wh sa-pkg" style="${pct([12.66, pt, 56.4, +(26 / h * 100).toFixed(2)])};font-size:2.02cqw;line-height:1.5"><span class="sa-ring" translate="no">${pkg ? esc(pkg) : '<i class="sa-sk" style="margin:.3em 0"></i>'}</span></span>`
+      + '</div></div>';
+  };
   const shotApp = (f, app) => {
     const s = SHOT_APP[f];
     if (!s) return '';

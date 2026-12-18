@@ -177,6 +177,9 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   "받을 차례가 없어요": "Nothing to receive",
   "참여한 사람이 내 앱을 설치하면 2일 안에 그 사람 앱을 설치해 갚아요": "When someone installs your app, install theirs within 2 days to test back",
   // 안 갚은 사람 3명(2026-12-12)
+  '안 갚은 사람이 3명이면 2일 전이라도 모집이 멈춰요': 'If 3 people are waiting for your test back, recruiting pauses even before 2 days',
+  '갚기 규칙': 'Test-back rules',
+  '자세히 →': 'More →',
   '안 갚은 사람이 3명이면 2일 전이라도 모집이 멈춰요 · <a href="help#faq-4" class="tlink">갚기 규칙 →</a>':
     'If 3 people are waiting for your test back, recruiting pauses even before 2 days · <a href="help#faq-4" class="tlink">Test-back rules →</a>',
   // 약속 지킴(2026-12-12, 전 이름 '갚은 비율') · 모집 카드와 앱 상세 숫자 칸
@@ -599,6 +602,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '비공개 테스트 버전 가져오기': 'Add from library',
   '검토 보내기': 'Send for review',
   '플레이 콘솔 열기': 'Open Play Console',
+  '패키지명은 콘솔 대시보드에 있어요': 'The package name is on the Console dashboard',
   '스토어에 떴어요': "It's live on Play",
   '한 번 더 누르면 출시로 적어요': 'Tap again to mark as launched',
   '{d} 신청': 'Applied {d}',
