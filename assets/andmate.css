@@ -1637,14 +1637,21 @@ body main :is(a, button):not(.btn):focus-visible { outline: 2px solid var(--lime
 .bw-clip-more { display: none; }
 .bw-clip-more .btn2 { width: 100%; }
 .bw-h { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 40px; }
-/* 보기 고르기(2026-12-14): 두 칸 · 고른 칸은 흰 바탕(.seg), 이름 옆 숫자. 바로 아래 ① 머리는 붙여서 */
-.bw-view { display: inline-flex; align-self: flex-start; margin-top: 40px; scroll-margin-top: 96px; } /* '전체 보기 →'로 올라올 때 머리 띠에 안 가리게 */
-.bw-view button { height: 44px; padding: 0 20px; display: inline-flex; align-items: center; gap: 10px; font-size: 15px; }
-.bw-view button .mono { font-size: 14px; font-weight: 500; }
-.bw-view + .bw-h, .bw-tools + .bw-h { margin-top: 24px; }
+/* 묶음 탭(2026-12-18, 전에는 '전체 · 참여할 앱' 두 칸 .seg): 탭 하나 = 아래 묶음 하나, 이름 옆 숫자. 고른 탭은 흰 글과 흰 밑줄,
+   탭 줄 아래 가는 선. 폰 폭은 옆으로 밀어 본다. 바로 아래 ① 머리는 붙여서 */
+.bw-tabs { position: relative; display: flex; flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); scroll-margin-top: 96px; } /* 숫자를 누르거나 '전체 보기 →'로 올라올 때 머리 띠에 안 가리게 */
+.bw-tabs::-webkit-scrollbar { display: none; }
+.bw-tabs button { flex: none; height: 44px; margin-bottom: -1px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px; border: 0; border-bottom: 2px solid transparent; background: transparent; font-size: 15px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.bw-tabs button:first-child { padding-left: 2px; }
+.bw-tabs button:hover { color: var(--text); }
+.bw-tabs button[aria-pressed="true"] { color: var(--text); font-weight: 700; border-bottom-color: var(--text); }
+.bw-tabs button .mono { font-size: 14px; font-weight: 500; color: var(--dim); }
+.bw-tabs button[aria-pressed="true"] .mono { color: var(--text-2); }
+.bw-tabs button.zero:not([aria-pressed="true"]) { color: var(--faint); } /* 찾기로 0이 된 탭은 흐리게(고른 탭은 그대로) */
+.bw-tools + .bw-h, .bw-none + .bw-h { margin-top: 24px; }
+.bw-none { margin-top: 24px; font-size: 15px; line-height: 24px; }
 /* 찾기(2026-12-15, 경쟁 비교 10번): 보기 고르기 오른쪽 칸 하나. 폰 폭은 고르기 아래 한 줄 전체 */
-.bw-tools { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; margin-top: 40px; }
-.bw-tools .bw-view { margin-top: 0; }
+.bw-tools { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 32px; flex-wrap: wrap; margin-top: 40px; }
 .bw-find { position: relative; flex: 0 1 320px; min-width: 0; }
 .bw-find svg { position: absolute; left: 14px; top: 50%; width: 16px; height: 16px; margin-top: -8px; fill: none; stroke: var(--muted); stroke-width: 1.6; pointer-events: none; }
 .bw-find .field { margin-top: 0; height: 44px; padding: 0 12px 0 40px; font-size: 15px; -webkit-appearance: none; appearance: none; }
@@ -2153,7 +2160,8 @@ body:has(#td-pic .td-qr) #poomasi .pend .qr { flex-wrap: wrap; }
   /* 2026-12-16 웹 전체 점검 A3 · A7: 업데이트 테스트(참여할 수 있음)는 ① 바로 아래, 참여 중 · 내 앱은 참여하는 법 아래 */
   body[data-page="browse"] #ut-list { order: 1; } body[data-page="browse"] #mine-list { order: 2; }
   body[data-page="browse"] #prog-list { order: 3; } body[data-page="browse"] #launch-list { order: 4; } body[data-page="browse"] #hold-list { order: 6; }
-  body[data-page="browse"] #bw-more { order: 7; } /* 보기 고르기(#bw-view)는 순서가 없어 ① 머리 바로 위에 남는다 */
+  body[data-page="browse"].bw-one #phone { order: 8; } /* 묶음 탭 하나(참여 중 · 내 앱 · 출시 준비 중 · 출시했어요 · 모집 안 해요)만 볼 때는 맨 아래 */
+  body[data-page="browse"] #bw-more { order: 7; } /* 묶음 탭 줄(.bw-tools) · 빈 묶음 줄(#bw-none)은 순서가 없어 ① 머리 바로 위에 남는다 */
 }
 /* 대비(2026-12-04 점검 6절): 4.5 아래이던 글만 올린다. 구분 기호 '›'·빈 칸 '—'(2.83~3.09), 끝난 단계 그림의 흐린 주소(11px, 2.19)·그룹 이름(3.11) */
 .crumb i, .path i { color: var(--dim); }

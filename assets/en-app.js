@@ -1030,6 +1030,10 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '여기에는 없어요 · 아래 묶음에 있어요': 'None here · see the groups below',
   '‘{q}’에 맞는 앱이 없어요': 'No apps match ‘{q}’',
   '참여할 앱에는 없어요 · 전체에 있어요': 'None you can join · some in All',
+  '이 묶음에는 없어요 · 전체에 있어요': 'None in this group · some in All', // 모집 중인 앱 묶음 탭(2026-12-18)
+  '참여할 수 있어요': 'Open to join',
+  '모집 안 해요': 'Not recruiting',
+  '묶음': 'Groups',
   '모집 중인 앱': 'Recruiting apps',
   '참여하는 법': 'How to join',
   '폰 앱': 'Phone app',

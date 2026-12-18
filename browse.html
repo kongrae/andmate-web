@@ -54,13 +54,14 @@
 <div class="qr" id="phone-qr"></div>
 <a href="my-apps" class="btn" id="phone-go" data-action="signin">구글로 시작하기<span aria-hidden="true">→</span></a>
 </aside>
-<!-- 보기 고르기(2026-12-14 사용자 '웹 모집 중인 앱도 같은 보기 고르기', 폰 BrowseView와 같다): '참여할 앱'은 내가 참여 안 한 다른 사람 앱과 참여할 수 있는 업데이트 테스트만,
-     '전체'는 내 앱 · ✓ 참여 중 · 출시 준비 중 · 출시했어요 · 지금은 모집 안 해요까지. 웹 기본은 '전체'(같은 날 사용자 '웹에서는 전체를 기본값으로'), 고른 보기는 주소 ?view=can으로 남는다 -->
+<!-- 묶음 탭(2026-12-18 사용자 '전체|참여할 앱의 위치와 기능에 의문 · 사용자 관점에서 다듬어'. 전에는 '전체 · 참여할 앱' 두 칸, 2026-12-14):
+     탭 하나가 아래 묶음 하나다. 전체(기본) · 참여할 수 있어요 · 참여 중 · 내 앱 · 출시 준비 중 · 출시했어요 · 모집 안 해요, 앱이 없는 묶음은 탭도 없다. 주소 ?view= 로 남는다 -->
 <!-- 찾기(2026-12-15 사용자 '다음 할일 진행해', 경쟁 비교 10번 '앱이 30개쯤 넘으면': 그날 모집 중 33개): 앱 이름 · 주인 이름 · 패키지명 · 소개로 지금 보기의 묶음을 모두 거른다. 주소 ?q=에 남는다 -->
 <div class="bw-tools">
-<div class="seg bw-view" id="bw-view" role="group" aria-label="보기"><button type="button" data-view="all" aria-pressed="true">전체</button><button type="button" data-view="can" aria-pressed="false">참여할 앱<span class="mono" id="n-can"></span></button></div>
+<div class="bw-tabs" id="bw-view" role="group" aria-label="묶음"><button type="button" data-view="all" aria-pressed="true">전체</button><button type="button" data-view="can" aria-pressed="false">참여할 수 있어요</button></div>
 <label class="bw-find"><svg aria-hidden="true" viewBox="0 0 16 16"><circle cx="7" cy="7" r="5"/><path d="M10.6 10.6 14 14"/></svg><input class="field" type="search" id="bw-q" placeholder="앱 · 주인 이름으로 찾기" aria-label="모집 중인 앱 찾기" autocomplete="off" enterkeyhint="search" maxlength="40"></label>
 </div>
+<p class="bw-none muted" id="bw-none" hidden></p>
 <!-- 갚을 차례는 ① 맨 앞 카드에 딱지로(2026-12-15 사용자 '네, 바꿔', 전에는 여기 따로 된 판이었다) -->
 <div class="bw-h" id="open-h"><h2><i aria-hidden="true"></i>지금 참여할 수 있어요<span class="mono" id="n-open"></span></h2>
 <div class="seg2" id="sort" role="group" aria-label="정렬"><button type="button" data-sort="new" aria-pressed="true">새로 올라온 순</button><button type="button" data-sort="lack" aria-pressed="false">모자란 순</button></div></div>

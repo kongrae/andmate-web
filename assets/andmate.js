@@ -1233,7 +1233,7 @@
     $('#launch-tiles').innerHTML = L.slice(0, 8).map(launchTile).join('');
     $('#n-hold').textContent = H.length;
     $('#hold-rows').innerHTML = H.map(progRow).join('');
-    return { '#prog-list': P.length > 0, '#launch-list': L.length > 0, '#hold-list': H.length > 0, n: P.length + L.length + H.length };
+    return { '#prog-list': P.length > 0, '#launch-list': L.length > 0, '#hold-list': H.length > 0, n: P.length + L.length + H.length, c: { prog: P.length, launch: L.length, hold: H.length } };
   }
   function drawGroups(nOpen, prog, launched) {
     const L = launched || [];
@@ -1324,7 +1324,7 @@
     box.innerHTML = html.length ? html.join('') : `<div class="nw-r nw-none">${tr('지금 테스터를 모으는 앱이 없어요')}</div>`;
     box.querySelectorAll('.nw-r').forEach((r, i) => r.style.setProperty('--r', i));
     const nPrep = prog.filter((p) => !['paused', 'full'].includes(p.phase)).length;
-    const nums = [[nOpen, '모집 중', 'browse'], [nPrep, '출시 준비 중', 'browse#prog-list'], [launched.length, '출시했어요', 'launched']]
+    const nums = [[nOpen, '모집 중', 'browse'], [nPrep, '출시 준비 중', 'browse?view=prog'], [launched.length, '출시했어요', 'launched']]
       .filter(([n]) => n > 0)
       .map(([n, k, to]) => `<a href="${to}" class="nw-k">${cntNum(n)}<span>${tr(k)}</span></a>`).join('');
     $('#nw-f').innerHTML = nums + `<a href="browse" class="nw-go">${tr('모집 중인 앱 →')}</a>`;
@@ -5341,7 +5341,12 @@
     // 웹 기본은 '전체'(같은 날 사용자 '웹에서는 전체를 기본값으로', 폰은 '참여할 앱'이 기본 그대로). 고른 보기는 주소 ?view=can에 남겨 앱 상세에서 돌아와도 그대로(옛 ?view=all도 전체)
     const canRows = rows.filter((b) => !b.joined && !b.mine && !isMine(b.request_id));
     const canUs = us.filter((u) => !u.me_joined && (u.owe || u.joined < u.seats));
-    let view = new URLSearchParams(location.search).get('view') === 'can' ? 'can' : 'all';
+    // 묶음 탭(2026-12-18 사용자 '전체|참여할 앱의 위치와 기능에 의문 · 사용자 관점에서 다듬어'): 전에는 '전체 · 참여할 앱' 두 칸이었는데, 12-16 A3로
+    // 참여 중 · 내 앱이 ①에서 빠진 뒤로는 두 보기의 위쪽이 똑같고 '참여할 앱'은 맨 아래 묶음 넷만 숨겨서, 눌러도 바로 아래가 안 바뀌었다.
+    // 이제 탭 하나가 아래 묶음 하나(이름 · 숫자가 묶음 머리와 같다): 전체(기본) · 참여할 수 있어요(① + 참여할 수 있는 업데이트 테스트) · 참여 중 · 내 앱 ·
+    // 출시 준비 중 · 출시했어요 · 모집 안 해요. 앱이 없는 묶음은 탭도 없다. 숫자는 찾기 글을 반영한다. 주소 ?view=can · mine · prog · launch · hold
+    const VIEWS = ['all', 'can', 'mine', 'prog', 'launch', 'hold'];
+    let view = VIEWS.includes(new URLSearchParams(location.search).get('view')) ? new URLSearchParams(location.search).get('view') : 'all';
     let groups = {};
     let nCan = 0;
     let nAll = 0;
@@ -5361,6 +5366,7 @@
     let vis = null; // groupRows가 돌려준 묶음마다 보일지(찾기 반영). 처음에는 drawGroups 값
     function draw() {
       const all = view === 'all';
+      const openOn = all || view === 'can'; // ① 지금 참여할 수 있어요가 보이는 탭
       // '전체'에서는 참여할 수 있는 앱을 먼저, 그 뒤 참여 중 · 내 앱(2026-12-14 모집 중인 앱 점검 3번: 새로 올라온 순으로 섞여서
       // '지금 참여할 수 있어요' 안에서 참여할 앱을 골라 보기 어려웠다). 묶음 안에서는 고른 정렬 그대로
       const rank = (b) => (b.mine || isMine(b.request_id) ? 2 : b.joined ? 1 : 0);
@@ -5369,17 +5375,24 @@
         : (a, b) => a.testers - b.testers || new Date(a.started_at) - new Date(b.started_at);
       const list = [...oweCards.filter(found), ...canRows.filter(shown).filter(found).sort(by)]; // 갚을 차례는 늘 맨 앞(기한 넘김 → 마감 이른 순)
       // 참여 중 · 내 앱은 '전체'에서만, ① 아래 따로 된 묶음으로(2026-12-16 웹 전체 점검 A3: 같은 모양 카드로 ①에 섞여 고를 수 있는 앱이 많아 보였다)
-      const mineList = all ? rows.filter((b) => rank(b) > 0).filter(shown).filter(found).sort((a, b) => rank(a) - rank(b) || by(a, b)) : [];
+      const mineAll = rows.filter((b) => rank(b) > 0).filter(shown);
+      const mineList = mineAll.filter(found).sort((a, b) => rank(a) - rank(b) || by(a, b));
       const add = `<a ${signedIn() ? 'href="register"' : 'href="my-apps" data-action="signin" data-after="register"'} class="panel newapp">`
         + `<span class="tile" aria-hidden="true">+</span><b>${tr('내 앱 등록')}</b><span class="muted">${tr('등록하면 여기에 떠요')}</span><span class="pick">${tr('시작하기 →')}</span></a>`;
       if (shownQ !== q) { shownQ = q; vis = groupRows(prog, launched, found); }
-      const uv = (all ? us : canUs).filter(found);
+      const uv = (all ? us : view === 'can' ? canUs : []).filter(found);
       // 찾는 중에 ①에 없으면: 아래 묶음(보이는 것만)에 있는지에 따라 한 줄
       const below = all && ['#prog-list', '#launch-list', '#hold-list'].some((k) => groups[k] && vis[k]);
-      // '참여할 앱' 보기에서 못 찾았는데 전체에는 있으면 그 말과 '전체 보기'
-      const inAll = !all && (rows.filter(shown).some(found) || us.some(found) || vis.n > 0);
+      // 탭 하나만 볼 때 못 찾았는데 전체에는 있으면 그 말과 '전체 보기'
+      // 탭마다 찾기에 걸린 수. 지금 탭에 없는데 다른 탭에 있으면 '전체에 있어요'(갚을 차례 카드는 rows에서 빠져 있어서 list로 센다)
+      const vc = vis.c || {};
+      const canN = list.length + canUs.filter(found).length;
+      const allN = list.length + mineList.length + us.filter(found).length + vis.n;
+      const curN = all ? allN : view === 'can' ? canN : { mine: mineList.length, prog: vc.prog || 0, launch: vc.launch || 0, hold: vc.hold || 0 }[view];
+      const inAll = !all && allN > curN;
       const mineHas = mineList.length > 0;
-      const none = q ? (inAll ? `${tr('참여할 앱에는 없어요 · 전체에 있어요')} <button type="button" class="tlink" data-view="all">${tr('전체 보기 →')}</button>`
+      const toAll = `${tr('이 묶음에는 없어요 · 전체에 있어요')} <button type="button" class="tlink" data-view="all">${tr('전체 보기 →')}</button>`;
+      const none = q ? (inAll ? toAll
         : tr(below || uv.length || mineHas ? '여기에는 없어요 · 아래 묶음에 있어요' : '‘{q}’에 맞는 앱이 없어요', { q: `<bdi translate="no">${esc(q)}</bdi>` }))
         : !rows.length && !owe.length ? '지금 테스터를 모으는 앱이 없어요. 내 앱을 등록하면 여기에 보여요.' : tr('새로 참여할 다른 앱이 없어요');
       $('#cards').innerHTML = (list.length ? list.map((b, k) => appCard(b, k)).join('')
@@ -5388,13 +5401,15 @@
       const clip = !q && !cardsOpen && list.length > CLIP + 2;
       $('#cards').classList.toggle('bw-clip', clip);
       if (firstDraw) { firstDraw = false; fxReveal($('#cards').querySelectorAll('.ac')); }
-      $('#cards-more').hidden = !clip;
+      $('#cards-more').hidden = !clip || !openOn;
+      $('#open-h').hidden = !openOn;
+      $('#cards').hidden = !openOn;
       if (clip) $('#cards-more button').textContent = tr('나머지 {n}개 보기', { n: list.length - CLIP });
       $('#n-open').textContent = list.length;
       $('#mine-cards').innerHTML = mineList.map((b, k) => appCard(b, k)).join('');
       $('#n-mine').textContent = mineList.length;
-      $('#mine-list').hidden = !mineHas;
-      const krN = (all ? rows : canRows).filter((b) => krIds.has(String(b.request_id)) && found(b)).length;
+      $('#mine-list').hidden = !(mineHas && (all || view === 'mine'));
+      const krN = openOn ? (all ? rows : canRows).filter((b) => krIds.has(String(b.request_id)) && found(b)).length : 0;
       $('#kr-more').hidden = !krN;
       if (krN) {
         $('#kr-text').textContent = tr(krShow ? '해외에서 못 받는 앱 {n}개도 보여요' : '해외에서 못 받는 앱 {n}개는 뺐어요', { n: krN });
@@ -5402,19 +5417,39 @@
       }
       nCan = owe.length + canRows.filter(shown).length + canUs.length;
       nAll = owe.length + rows.filter(shown).length + groups.n + us.length;
-      $('#n-can').textContent = nCan; // '전체'는 서로 다른 종류의 합이라 숫자를 안 보인다(A2)
       document.querySelectorAll('#sort button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sort === sort)));
       $('#ut-cards').innerHTML = uv.map((u, k) => utCard(u, k)).join('');
       $('#n-ut').textContent = uv.length;
       $('#ut-list').hidden = !uv.length;
-      ['#prog-list', '#launch-list', '#hold-list'].forEach((s) => { $(s).hidden = !(all && groups[s] && vis[s]); });
-      $('#bw-more').hidden = all || nAll === nCan || (q && !list.length && inAll); // 전체에 더 볼 것이 없으면 숨김. 찾기에서 카드 자리에 '전체 보기'가 있으면 겹치지 않게
-      document.querySelectorAll('#bw-view button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+      [['#prog-list', 'prog'], ['#launch-list', 'launch'], ['#hold-list', 'hold']].forEach(([s, k]) => { $(s).hidden = !((all || view === k) && groups[s] && vis[s]); });
+      // 탭: 이름과 숫자는 아래 묶음 머리와 같다. 앱이 없는 묶음은 탭도 없다('전체'는 서로 다른 종류의 합이라 숫자 없음, A2)
+      const c = vc;
+      const tabs = [
+        ['all', '전체', null, true],
+        ['can', '참여할 수 있어요', canN, true],
+        ['mine', '참여 중 · 내 앱', mineList.length, mineAll.length > 0],
+        ['prog', '출시 준비 중', c.prog || 0, !!groups['#prog-list']],
+        ['launch', '출시했어요', c.launch || 0, !!groups['#launch-list']],
+        ['hold', '모집 안 해요', c.hold || 0, !!groups['#hold-list']],
+      ].filter((t) => t[3]);
+      if (!tabs.some((t) => t[0] === view)) { view = 'all'; draw(); return; } // 주소로 왔는데 그 묶음이 없으면 전체
+      $('#bw-view').innerHTML = tabs.map(([v, k, n]) => `<button type="button" data-view="${v}" aria-pressed="${v === view}"${n === 0 ? ' class="zero"' : ''}>${tr(k)}${n == null ? '' : `<span class="mono">${n}</span>`}</button>`).join('');
+      // 폰 폭은 탭 줄이 옆으로 밀린다: 고른 탭이 가려져 있으면 탭 줄만 옆으로 옮겨 보이게(페이지는 안 움직임)
+      { const bar = $('#bw-view'); const on = bar.querySelector('[aria-pressed="true"]');
+        if (on && (on.offsetLeft < bar.scrollLeft || on.offsetLeft + on.offsetWidth > bar.scrollLeft + bar.clientWidth)) bar.scrollLeft = on.offsetLeft - 16; }
+      // 한 묶음만 볼 때 찾기로 그 묶음이 비면 한 줄(① 탭은 카드 자리에 이미 말이 있다)
+      const empty = !all && view !== 'can' && q && !curN;
+      $('#bw-none').hidden = !empty;
+      if (empty) $('#bw-none').innerHTML = inAll ? toAll : tr('‘{q}’에 맞는 앱이 없어요', { q: `<bdi translate="no">${esc(q)}</bdi>` });
+      // 맨 아래 '전체 보기 →': 한 묶음만 볼 때. 참여할 수 있어요 탭은 전체에 더 볼 것이 있을 때만. 비었다는 줄에 이미 있으면 겹치지 않게
+      $('#bw-more').hidden = all || (view === 'can' && nAll === nCan) || (q && !curN); // 찾기로 비었으면 비었다는 줄에 '전체 보기'가 있다
+      // 폰 폭은 '참여하는 법' 판이 ① 아래에 온다: 묶음 하나만 볼 때는 판을 맨 아래로(탭과 그 묶음 사이에 끼지 않게)
+      document.body.classList.toggle('bw-one', !openOn);
     }
-    // 주소에 고른 보기(?view=can)와 찾기 글(?q=)을 남긴다
+    // 주소에 고른 탭(?view=can · mine · prog · launch · hold)과 찾기 글(?q=)을 남긴다
     function syncUrl() {
       const u = new URLSearchParams(location.search);
-      if (view === 'can') u.set('view', 'can'); else u.delete('view');
+      if (view !== 'all') u.set('view', view); else u.delete('view');
       if (q) u.set('q', q); else u.delete('q');
       history.replaceState(history.state, '', `${location.pathname}${u.toString() ? `?${u}` : ''}${location.hash}`);
     }
@@ -5428,6 +5463,8 @@
       const b = e.target.closest('button[data-view]');
       if (b && b.dataset.view !== view) setView(b.dataset.view);
     });
+    // 묶음이 비었다는 줄의 '전체 보기 →'
+    $('#bw-none').addEventListener('click', (e) => { if (e.target.closest('button[data-view]')) setView('all'); });
     // 맨 아래 '전체 보기 →': 전체로 바꾸고 고르기 칸으로 올라간다(아래에 머물면 전체 목록의 끝을 보게 돼서)
     $('#bw-more').addEventListener('click', (e) => { if (e.target.closest('button[data-view]')) setView('all', true); });
     // 찾기에서 '참여할 앱'에 없을 때 카드 자리의 '전체 보기 →'
@@ -5439,14 +5476,13 @@
       const next = $('#cards').children[CLIP];
       if (next) next.focus({ preventScroll: true });
     });
-    // 위 숫자 셋: 그 묶음으로 내려간다. '참여할 앱' 보기면 숫자가 센 전체로 바꾼 뒤(②③은 전체에만 있어서)
+    // 위 숫자 셋: 그 묶음 탭을 고르고 탭 줄로 내려간다(2026-12-18 묶음 탭)
     $('#bw-stat').addEventListener('click', (e) => {
       const a = e.target.closest('a[href^="#"]');
       if (!a) return;
       e.preventDefault();
-      if (view !== 'all') setView('all');
-      const to = $(a.getAttribute('href'));
-      if (to && !to.hidden) to.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      const v = { '#open-h': 'can', '#prog-list': 'prog', '#launch-list': 'launch' }[a.getAttribute('href')] || 'all';
+      setView(v, true);
     });
     let qTimer = 0;
     qIn.addEventListener('input', () => {
