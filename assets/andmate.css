@@ -356,6 +356,17 @@ a.nw-r:hover .nw-n b { text-decoration: underline; text-underline-offset: 3px; }
 /* 예시 값은 입력칸처럼 보이지 않게 칸 없이 글로만(2026-12-07 메인 분석 4번) */
 .reg-ex { display: block; margin-top: 6px; font-size: 14px; line-height: 20px; color: var(--muted); overflow-wrap: anywhere; }
 .reg-ex.go { color: var(--text-2); font-weight: 600; } /* 라임 글자는 링크처럼 보여서 흰 글자 */
+/* 넓은 화면(2026-12-18 사용자 '5분이면 끝나요 판에 여백이 있다'): 제목 줄 가운데와 세 칸 오른쪽이 비어서, 왼쪽에 제목 · 설명 · 단추를 세로로,
+   오른쪽에 세 단계를 선으로 이어 한 줄로 두고 신청서 걱정 줄은 오른쪽 아래(왼쪽 끝 줄과 같은 높이)로 */
+@media (min-width: 1200px) { /* 더 좁으면 셋째 칸 이름이 두 줄로 꺾여서 전처럼 위아래 */
+  .regp { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); grid-template-rows: auto 1fr auto; column-gap: 48px; }
+  .reg-head { grid-column: 1; grid-row: 1 / span 3; flex-direction: column; justify-content: flex-start; gap: 22px; }
+  .reg-go { justify-items: start; }
+  .reg3 { grid-column: 2; grid-row: 1; margin: 0; padding: 4px 0 0; border-top: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr); }
+  .reg3 li, .reg3 li + li { position: relative; padding: 0 24px 0 0; border-left: 0; }
+  .reg3 li:not(:last-child)::after { content: ''; position: absolute; left: 48px; right: 12px; top: 18px; height: 1px; background: var(--line-strong); }
+  .reg-worry { grid-column: 2; grid-row: 3; justify-content: space-between; }
+}
 /* 메인 소개 판(2026-12-14 캔버스 intro B): 출시 단계 다섯 칸 + 단계마다 안드메이트가 하는 일. 760px 아래는 세로 노선 */
 .ivp { padding: 28px 30px 30px; }
 .ivp + .regp { margin-top: 16px; }
