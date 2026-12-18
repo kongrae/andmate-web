@@ -1330,6 +1330,16 @@
     $('#nw-f').innerHTML = nums + `<a href="browse" class="nw-go">${tr('모집 중인 앱 →')}</a>`;
     $('#nw-f').querySelectorAll('.cnt').forEach((c) => countUp(c, 800, 500));
   }
+  // 첫 화면 전광판 읽기(2026-12-18 사용자 '웹 로딩이 느리다'): 모집 중인 앱 · 오늘처럼 boot가 로그인 확인 바로 뒤에 불러
+  // 내 정보(profiles · devices)를 기다리지 않고 먼저 시작한다(로그인했을 때 그만큼 늦게 떴다)
+  let startEarly = null;
+  const startLoads = () => Promise.all([
+    api.browse().catch((err) => { console.warn('모집 중인 앱을 불러오지 못했어요', err); return []; }),
+    api.pulse().catch((err) => { console.warn('지금 숫자를 불러오지 못했어요', err); return null; }),
+    api.launched().catch((err) => { console.warn('출시한 앱을 불러오지 못했어요', err); return []; }),
+    api.publicProgress().catch((err) => { console.warn('진행 중인 앱을 불러오지 못했어요', err); return []; }),
+    api.openCount().catch((err) => { console.warn('모집 중 숫자를 불러오지 못했어요', err); return null; }),
+  ]);
   async function initStart() {
     let recruiting = D.recruiting;
     // 2026-12-07 메인 분석 1번: 모집 중인 앱 주인이 한 명뿐이면(운영자 앱만) 'OOO님 앱' 목록이 '혼자 하는 빈 서비스'로 읽혀서,
@@ -1345,13 +1355,8 @@
     const mineLoad = loadMine();
     if (live) {
       // 둘러보기와 같은 목록(모자란 순)에서 넷
-      const [rows, p, ls, pg, no] = await Promise.all([
-        api.browse().catch((err) => { console.warn('모집 중인 앱을 불러오지 못했어요', err); return []; }),
-        api.pulse().catch((err) => { console.warn('지금 숫자를 불러오지 못했어요', err); return null; }),
-        api.launched().catch((err) => { console.warn('출시한 앱을 불러오지 못했어요', err); return []; }),
-        api.publicProgress().catch((err) => { console.warn('진행 중인 앱을 불러오지 못했어요', err); return []; }),
-        api.openCount().catch((err) => { console.warn('모집 중 숫자를 불러오지 못했어요', err); return null; }),
-      ]);
+      const [rows, p, ls, pg, no] = await (startEarly || startLoads());
+      startEarly = null;
       // 내가 참여해서 남은 앱(멈춤 · 다 참)은 메인 넷에서 뺀다(2026-12-12 public_browse가 참여한 앱을 남겨서)
       recruiting = (rows || []).filter((b) => !(b.joined && (b.paused || b.closed || (!b.keep_open && b.testers >= b.seats)))).slice(0, 4).map((b) => ({ request_id: b.request_id, name: b.app, owner: b.owner, testers: b.testers, seats: b.seats }));
       pulse = p;
@@ -7740,6 +7745,7 @@
       });
       if (page === 'browse') browseEarly = browseLoads(); // 내 정보를 기다리지 않고 먼저(2026-12-17)
       if (page === 'my-apps' && user) myAppsEarly = myAppsLoads(); // 오늘도(2026-12-18)
+      if (page === 'start') startEarly = startLoads(); // 첫 화면도(2026-12-18)
       if (user) {
         const phoneP = hasPhone();
         try { me = await api.profile(); } catch (err) { console.warn('profiles 표를 읽지 못했어요', err); }
