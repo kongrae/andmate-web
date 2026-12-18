@@ -60,20 +60,37 @@ h1, h2, p { margin: 0; }
 .who-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .who-btn i { font-style: normal; font-size: 10px; color: var(--muted); }
 .who-btn:hover, .who-btn[aria-expanded="true"] { border-color: var(--text-2); }
-.panel.who-pop { position: absolute; right: 0; top: 66px; z-index: 20; width: min(360px, 100%); padding: 22px 22px 16px; background: #121418; text-align: left; white-space: normal; }
-.who-row { display: flex; gap: 8px; margin-top: 10px; }
-.who-row .field { margin: 0; min-width: 0; }
-.who-row .btn { height: 52px; flex-shrink: 0; }
-.who-pop .kv { margin-top: 14px; border-top: 1px solid var(--line-soft); }
-.who-pop .kv .mono { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.who-pop .who-chk { margin-top: 0; cursor: pointer; }
-.who-pop .hint.amber { color: var(--amber); margin-top: 6px; } /* 폰 알림 · 할 일을 끄면(2026-12-13) */
-.who-chk input { appearance: none; -webkit-appearance: none; margin: 0; width: 22px; height: 22px; border: 1.5px solid var(--text-2); background: transparent; display: grid; place-content: center; cursor: pointer; flex-shrink: 0; }
-/* 체크는 흰색(2026-12-16 C12: 라임은 할 일 · 주요 단추에만) */
-.who-chk input:checked { border-color: var(--text); }
-.who-chk input:checked::after { content: '✓'; color: var(--text); font-size: 15px; font-weight: 800; line-height: 1; }
-.who-out { display: inline-block; margin-top: 8px; font-size: 14px; line-height: 20px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
-.who-out:hover { color: var(--text); }
+.panel.who-pop { position: absolute; right: 0; top: 66px; z-index: 20; width: min(360px, 100%); padding: 0; background: #121418; text-align: left; white-space: normal; }
+/* 계정 창(2026-12-18 사용자 '구성이랑 UI 깔끔하게'): 계정 → 알림 → 로그아웃 세 칸 */
+.who-id { display: flex; align-items: center; gap: 12px; padding: 20px 20px 18px; }
+.who-av { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--line-strong); font-size: 17px; font-weight: 700; color: var(--text); }
+.who-me { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.who-me b { font-size: 16px; line-height: 22px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who-me .mono { font-size: 12px; line-height: 18px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who-edit { flex: none; height: 32px; padding: 0 10px; border: 1px solid var(--line-strong); background: none; color: var(--text-2); font-size: 13px; line-height: 18px; }
+.who-edit:hover, .who-edit[aria-expanded="true"] { border-color: var(--text-2); color: var(--text); }
+.who-box { padding: 0 20px 18px; }
+.who-row { display: flex; gap: 8px; margin-top: 8px; }
+.who-row .field { margin: 0; min-width: 0; height: 44px; }
+.who-row .btn { height: 44px; flex-shrink: 0; }
+.who-sec { padding: 14px 20px 10px; border-top: 1px solid var(--line-soft); }
+.who-sec > .label { margin-bottom: 2px; }
+.who-sw { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.who-sw[hidden] { display: none; }
+.who-k { font-size: 15px; line-height: 22px; color: var(--text); }
+.who-s { flex: 1; min-width: 0; font-size: 13px; line-height: 18px; color: var(--dim); }
+/* 네모 스위치: 켜면 흰색(2026-12-16 C12: 라임은 할 일 · 주요 단추에만) */
+.who-sw input { appearance: none; -webkit-appearance: none; margin: 0; flex: none; position: relative; width: 38px; height: 22px; border: 1.5px solid var(--line-strong); background: transparent; cursor: pointer; transition: background-color .15s, border-color .15s; }
+.who-sw input::after { content: ''; position: absolute; left: 3px; top: 3px; width: 13px; height: 13px; background: var(--muted); transition: transform .15s, background-color .15s; }
+.who-sw input:checked { background: var(--text); border-color: var(--text); }
+.who-sw input:checked::after { transform: translateX(16px); background: var(--bg); }
+.who-sw input:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+.who-sw input:disabled { opacity: .5; cursor: default; }
+.who-pop .hint.amber { color: var(--amber); margin: 0 0 6px; } /* 폰 알림 · 할 일을 끄면(2026-12-13) */
+.who-sec .hint { margin: 4px 0 6px; }
+.who-out { display: flex; align-items: center; height: 48px; padding: 0 20px; border-top: 1px solid var(--line-soft); font-size: 14px; line-height: 20px; color: var(--muted); }
+.who-out:hover { color: var(--text); background: rgba(255, 255, 255, .03); }
+@media (prefers-reduced-motion: reduce) { .who-sw input, .who-sw input::after { transition: none; } }
 .foot { margin-top: 56px; padding: 20px 0 32px; border-top: 1px solid var(--line-soft); display: flex; justify-content: space-between; font-size: 13px; line-height: 20px; color: var(--dim); }
 /* 꼬리의 언어 바꾸기(2026-12-03 다국어): 지금 언어는 밝게, 링크 묶음과 조금 띄운다 */
 .foot .langs { margin-left: 28px; white-space: nowrap; }

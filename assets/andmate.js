@@ -67,8 +67,6 @@
   const GROUP_PAGE = 'https://groups.google.com/g/andmate-testers';
   // 이메일 알림을 보내기 시작하는 때(서버 run_email과 같음, 2026-12-11 처리방침에 알림)
   const EMAIL_START = Date.parse('2026-12-18T00:00:00+09:00');
-  // 앱 주인 최근 접속을 적고 보이기 시작하는 때(서버 _seen_from과 같음, 2026-12-11 처리방침에 알림)
-  const SEEN_START = EMAIL_START;
   // '설치가 안 돼요'에 테스터 폰 정보(나라 · 기종 · 안드로이드 버전 · CPU)를 담는 때(2026-12-14, 처리방침 7일 전 알림, 서버 _device_from과 같음)
   const DEVICE_START = Date.parse('2026-12-21T00:00:00+09:00');
   // 기기 시간대를 적고 알림 · 아침 메일을 그 시간대로 보내는 때(2026-12-15, 처리방침 7일 전 알림, 서버 _tz_from과 같음)
@@ -306,28 +304,34 @@
     const right = signedIn()
       ? `<button type="button" class="who-btn" id="who-btn" aria-expanded="false" aria-controls="who-pop" aria-label="${tr('보이는 이름')}"><span translate="no">${esc(myName())}</span><i aria-hidden="true">▼</i></button>`
       : '<a href="my-apps" class="btn sm" data-action="signin">구글로 시작하기</a>';
-    // 보이는 이름 창(2026-12-03 캔버스 '웹 · 점검 남은 세 가지' 이름 A): 둘러보기·진행판에 보이는 이름을 바꾸고, 로그인 계정과 로그아웃도 여기
+    // 계정 창(2026-12-18 사용자 '구성이랑 UI 깔끔하게'): 계정(이름 · 로그인 메일) → 알림 스위치 → 로그아웃, 세 칸으로 나눈다.
+    // 전에는 이름 칸 · 설명 두 줄 · 로그인 · 체크 셋 · 날짜 줄 · 로그아웃이 한 줄로 이어져 무엇이 무엇인지 안 읽혔다.
+    // 이름 바꾸기는 눌러야 펼친다(자주 안 바꿔서). 처음은 보이는 이름 창(2026-12-03 캔버스 '웹 · 점검 남은 세 가지' 이름 A).
+    // 알림 줄: 앞은 무엇(흰 글자), 뒤는 어떻게(회색), 오른쪽 스위치. 켜면 흰색(2026-12-16 C12: 라임은 할 일 · 주요 단추에만)
+    const sw = (id, what, how, attr = '', row = '') => `<label class="who-sw"${row}><span class="who-k">${what}</span><span class="who-s">${how}</span>`
+      + `<input type="checkbox" role="switch" id="${id}"${attr}></label>`;
     const pop = signedIn()
-      ? '<form class="panel who-pop" id="who-pop" hidden><label class="label" for="who-name">보이는 이름</label>'
+      ? '<form class="panel who-pop" id="who-pop" hidden>'
+        + `<div class="who-id"><span class="who-av" id="who-av" aria-hidden="true" translate="no">${esc(initial(myName()))}</span>`
+        + `<div class="who-me"><b id="who-show" translate="no">${esc(myName())}</b><span class="mono" translate="no">${esc(email)}</span></div>`
+        + '<button type="button" class="who-edit" id="who-edit" aria-expanded="false" aria-controls="who-box">이름 바꾸기</button></div>'
+        + '<div class="who-box" id="who-box" hidden><label class="label" for="who-name">보이는 이름</label>'
         + '<div class="who-row"><input class="field" id="who-name" maxlength="30" autocomplete="nickname" translate="no"><button type="submit" class="btn sm">저장</button></div>'
-        + '<p class="hint">모집 중인 앱·출시 진행에 이 이름이 보여요</p>'
-        // 앱 주인 최근 접속(2026-12-11 개선점 9번): 내 앱 카드·앱 상세에 '오늘 접속 · n일 전 접속'이 보인다는 것도 여기서 알린다
-        // 누구에게 보이는지까지(2026-12-16 웹 전체 점검 C12)
-        + `<p class="hint">${Date.now() < SEEN_START ? '12월 18일부터 다른 사람이 보는 내 앱 카드에 ‘어제 접속’처럼 최근 접속일이 보여요' : '다른 사람이 보는 내 앱 카드에 ‘어제 접속’처럼 최근 접속일이 보여요'}</p>`
-        + `<div class="kv"><span class="label">로그인</span><span class="mono" translate="no">${esc(email)}</span></div>`
+        // 앱 주인 최근 접속(2026-12-11 개선점 9번)도 누구에게 보이는지 여기서 한 줄로(2026-12-16 C12)
+        + '<p class="hint">이 이름과 최근 접속일이 다른 사람에게 보여요</p></div>'
+        + '<div class="who-sec"><p class="label">알림 받기</p>'
         // 폰 알림 설정 셋(2026-12-13 사용자 '푸시가 많다 · 옵션으로' → '묶기 + 설정 셋', 서버 set_push_notice · push_queue):
         // 할 일 · 진행 소식은 끄면 폰으로만 안 울리고 알림 목록에는 쌓인다. 폰 앱 '내 기록 → 알림 설정'과 같은 값
-        + '<label class="kv who-chk"><span class="label">폰 알림 · 할 일</span><input type="checkbox" id="who-push-todo" data-push="todo"></label>'
+        + sw('who-push-todo', '할 일', '폰 알림', ' data-push="todo"')
         + '<p class="hint amber" id="who-todo-warn" hidden>갚을 기한을 놓치면 내 모집이 멈출 수 있어요</p>'
-        + '<label class="kv who-chk"><span class="label">폰 알림 · 진행 소식</span><input type="checkbox" id="who-push-news" data-push="news"></label>'
+        + sw('who-push-news', '진행 소식', '폰 알림', ' data-push="news"')
         // 새 앱 알림 켜고 끄기(2026-12-05): 폰 앱 '내 기록'에도 같은 스위치가 있다. 폰 앱이 없으면 이메일 알림으로 간다
-        + '<label class="kv who-chk"><span class="label">새 앱 알림 · 아침에 한 번</span><input type="checkbox" id="who-newapps"></label>'
+        + sw('who-newapps', '새 앱', '아침에 한 번')
         // 이메일 알림(2026-12-11 사용자 '이메일 알림부터'): 폰 앱이 없는 회원에게만 아침에 한 번 메일로 모아 보낸다(폰 앱이 있으면 푸시만).
-        // 처리방침의 '7일 전에 알림'에 맞춰 12월 18일부터 보내서 그 전에는 시작 날을 한 줄 보인다
-        // 폰 앱이 있으면 메일은 안 가서 이 칸을 숨긴다(2026-12-16 C12, whoPhone())
-        + `<label class="kv who-chk" id="who-email-row"${phoneApp ? ' hidden' : ''}><span class="label">이메일 알림 · 폰 앱이 없을 때</span><input type="checkbox" id="who-email"></label>`
-        // 시작 날 안내는 한 줄로(2026-12-16 C12: 전에는 세 줄이 몰려 무엇이 언제 바뀌는지 안 읽혔다). 시간대(2026-12-15 해외 확장): 아침 메일은 내 아침에, 해외 밤에는 폰 알림을 미룬다
-        + `<p class="hint" id="who-when"${whoWhen() ? '' : ' hidden'}>${whoWhen()}</p>`
+        // 폰 앱이 있으면 메일은 안 가서 이 줄을 숨긴다(2026-12-16 C12, whoPhone())
+        + sw('who-email', '이메일', '폰 앱이 없을 때', '', ` id="who-email-row"${phoneApp ? ' hidden' : ''}`)
+        // 시작 날 안내는 한 줄로(2026-12-16 C12). 시간대(2026-12-15 해외 확장): 아침 메일은 내 아침에, 해외 밤에는 폰 알림을 미룬다
+        + `<p class="hint" id="who-when"${whoWhen() ? '' : ' hidden'}>${whoWhen()}</p></div>`
         + '<a href="./" class="who-out" data-action="signout">로그아웃</a></form>'
       : '';
     top.innerHTML = `<div class="wrap"><a href="./" class="logo">${LOGO}<span>AndMate</span></a>`
@@ -335,6 +339,8 @@
     wireWho();
   }
   const myName = () => (live ? ownerName() : D.me.name);
+  // 계정 창 머리 네모의 첫 글자(영문이면 대문자)
+  const initial = (n) => ([...String(n || '').trim()][0] || '?').toUpperCase();
   // 이름 창의 시작 날 한 줄(처리방침 7일 전 알림 기간에만): 폰 앱이 있으면 메일 줄은 빼고
   function whoWhen() {
     const mail = !phoneApp && Date.now() < EMAIL_START;
@@ -453,13 +459,24 @@
     const p = $('#who-pop');
     if (!b || !p) return;
     const input = $('#who-name');
-    const close = () => { p.hidden = true; b.setAttribute('aria-expanded', 'false'); };
+    const edit = $('#who-edit');
+    const box = $('#who-box');
+    // 이름 바꾸기 칸 펼치고 접기(계정 창, 2026-12-18)
+    const editOpen = (on) => {
+      box.hidden = !on;
+      edit.setAttribute('aria-expanded', String(on));
+      edit.textContent = tr(on ? '닫기' : '이름 바꾸기');
+      if (on) { input.value = myName(); input.focus(); input.select(); }
+    };
+    edit.addEventListener('click', () => editOpen(box.hidden));
+    const close = () => { p.hidden = true; b.setAttribute('aria-expanded', 'false'); editOpen(false); };
     b.addEventListener('click', () => {
       const open = p.hidden;
       p.hidden = !open;
       b.setAttribute('aria-expanded', String(open));
+      if (!open) editOpen(false);
       if (open) {
-        input.value = myName(); input.focus(); input.select();
+        edit.focus();
         if (news) news.checked = live ? !me || me.notify_new_apps !== false : D.me.notify_new_apps !== false;
         if (mail) mail.checked = live ? !me || me.notify_email !== false : D.me.notify_email !== false;
         p.querySelectorAll('[data-push]').forEach((c) => {
@@ -522,7 +539,7 @@
       e.preventDefault();
       const v = input.value.replace(/\s+/g, ' ').trim();
       if (!v) { toast(tr('이름을 적어 주세요')); input.focus(); return; }
-      if (v === myName()) { close(); return; }
+      if (v === myName()) { editOpen(false); edit.focus(); return; }
       const save = p.querySelector('button[type="submit"]');
       save.disabled = true;
       try {
@@ -532,7 +549,10 @@
         } else D.me.name = v; // 예시 모드는 이 화면에서만 바뀐다
         b.firstElementChild.textContent = myName();
         document.querySelectorAll('bdi[data-me]').forEach((e) => { e.textContent = myName(); });
-        close();
+        $('#who-show').textContent = myName();
+        $('#who-av').textContent = initial(myName());
+        editOpen(false);
+        edit.focus();
         toast(tr('이름을 바꿨어요'));
         if (live && user) drawLoginNotice();
       } catch (err) {
