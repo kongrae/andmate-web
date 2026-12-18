@@ -12,6 +12,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '구글 플레이 개인 개발자 계정은 프로덕션 출시 전에 테스터 12명이 14일 동안 비공개 테스트에 참여해야 해요. 안드메이트는 개발자끼리 서로의 앱을 테스트해 주는 무료 품앗이 서비스예요. 크레딧도 점수도 없이, 내 앱을 해 준 사람의 앱을 내가 해 줘요.':
     "New Google Play personal developer accounts need 12 testers in closed testing for 14 days before going to production. AndMate is a free test swap where developers test each other's apps. No credits, no points: you test the app of whoever tested yours.",
   '구글 플레이 비공개 테스트 품앗이': 'Google Play closed testing swap',
+  '무료 · 구글 플레이 비공개 테스트 품앗이': 'Free · Google Play closed testing swap',
   '테스터 <span class="lime">12명</span>, <span class="lime">14일</span>.<br>개발자끼리<br>주고받아요.':
     '<span class="lime">12 testers</span>, <span class="lime">14&nbsp;days</span>.<br>Developers<br>swap tests.',
   '구글 플레이 새 개인 계정은 테스터 12명이 14일 동안 써 봐야 출시할 수 있어요. 이 비공개 테스트를 크레딧도 점수도 없이 개발자끼리 서로 해 줘요. 대신 받으면 2일 안에 갚아요.':
