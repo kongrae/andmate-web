@@ -62,8 +62,7 @@ h1, h2, p { margin: 0; }
 .who-btn:hover, .who-btn[aria-expanded="true"] { border-color: var(--text-2); }
 .panel.who-pop { position: absolute; right: 0; top: 66px; z-index: 20; width: min(360px, 100%); padding: 0; background: #121418; text-align: left; white-space: normal; }
 /* 계정 창(2026-12-18 사용자 '구성이랑 UI 깔끔하게'): 계정 → 알림 → 로그아웃 세 칸 */
-.who-id { display: flex; align-items: center; gap: 12px; padding: 20px 20px 18px; }
-.who-av { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--line-strong); font-size: 17px; font-weight: 700; color: var(--text); }
+.who-id { display: flex; align-items: center; gap: 12px; padding: 18px 20px 16px; }
 .who-me { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .who-me b { font-size: 16px; line-height: 22px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .who-me .mono { font-size: 12px; line-height: 18px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

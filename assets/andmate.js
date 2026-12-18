@@ -305,6 +305,7 @@
       ? `<button type="button" class="who-btn" id="who-btn" aria-expanded="false" aria-controls="who-pop" aria-label="${tr('보이는 이름')}"><span translate="no">${esc(myName())}</span><i aria-hidden="true">▼</i></button>`
       : '<a href="my-apps" class="btn sm" data-action="signin">구글로 시작하기</a>';
     // 계정 창(2026-12-18 사용자 '구성이랑 UI 깔끔하게'): 계정(이름 · 로그인 메일) → 알림 스위치 → 로그아웃, 세 칸으로 나눈다.
+    // 이름 첫 글자 네모는 뺐다(같은 날 사용자 '프로필 사진 기능도 없는데 네모는 무슨 의미야' → '네, 빼 줘': 사진 자리처럼 보였다).
     // 전에는 이름 칸 · 설명 두 줄 · 로그인 · 체크 셋 · 날짜 줄 · 로그아웃이 한 줄로 이어져 무엇이 무엇인지 안 읽혔다.
     // 이름 바꾸기는 눌러야 펼친다(자주 안 바꿔서). 처음은 보이는 이름 창(2026-12-03 캔버스 '웹 · 점검 남은 세 가지' 이름 A).
     // 알림 줄: 앞은 무엇(흰 글자), 뒤는 어떻게(회색), 오른쪽 스위치. 켜면 흰색(2026-12-16 C12: 라임은 할 일 · 주요 단추에만)
@@ -312,7 +313,7 @@
       + `<input type="checkbox" role="switch" id="${id}"${attr}></label>`;
     const pop = signedIn()
       ? '<form class="panel who-pop" id="who-pop" hidden>'
-        + `<div class="who-id"><span class="who-av" id="who-av" aria-hidden="true" translate="no">${esc(initial(myName()))}</span>`
+        + '<div class="who-id">'
         + `<div class="who-me"><b id="who-show" translate="no">${esc(myName())}</b><span class="mono" translate="no">${esc(email)}</span></div>`
         + '<button type="button" class="who-edit" id="who-edit" aria-expanded="false" aria-controls="who-box">이름 바꾸기</button></div>'
         + '<div class="who-box" id="who-box" hidden><label class="label" for="who-name">보이는 이름</label>'
@@ -339,8 +340,6 @@
     wireWho();
   }
   const myName = () => (live ? ownerName() : D.me.name);
-  // 계정 창 머리 네모의 첫 글자(영문이면 대문자)
-  const initial = (n) => ([...String(n || '').trim()][0] || '?').toUpperCase();
   // 이름 창의 시작 날 한 줄(처리방침 7일 전 알림 기간에만): 폰 앱이 있으면 메일 줄은 빼고
   function whoWhen() {
     const mail = !phoneApp && Date.now() < EMAIL_START;
@@ -550,7 +549,6 @@
         b.firstElementChild.textContent = myName();
         document.querySelectorAll('bdi[data-me]').forEach((e) => { e.textContent = myName(); });
         $('#who-show').textContent = myName();
-        $('#who-av').textContent = initial(myName());
         editOpen(false);
         edit.focus();
         toast(tr('이름을 바꿨어요'));
