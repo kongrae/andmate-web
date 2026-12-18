@@ -91,14 +91,16 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   "기한 넘김": "Overdue",
   "{t} 남음": "{t} left",
   // 해외 회원(2026-12-15): 모집 중인 앱에서 뺀 '한국만' 앱, 앱 등록 나라 고르기 안내, 시간대 알림
-  "한국에서만 받을 수 있는 앱 {n}개는 뺐어요": "Hid {n} Korea-only {n|app|apps}",
-  "한국에서만 받을 수 있는 앱 {n}개도 보여요": "Showing {n} Korea-only {n|app|apps} too",
+  "해외에서 못 받는 앱 {n}개는 뺐어요": "Hid {n} {n|app|apps} not available outside Korea",
+  "해외에서 못 받는 앱 {n}개도 보여요": "Showing {n} {n|app|apps} not available outside Korea too",
   "숨기기": "Hide",
   "12월 22일부터 알림 · 아침 메일이 내 시간대를 따라요": "From Dec 22, alerts and the morning email follow your time zone",
   "해외 회원에게는 모집 중인 앱에 안 보여요 · 테스터가 줄어요": "Hidden from members outside Korea · Fewer testers",
   // 출시 진행 06 '한국만' 한 줄(2026-12-16)
   "한국만 받는 앱이라 해외 회원 {n}명에게 안 보여요": "Korea only, so {n} {n|member|members} outside Korea can't see it",
   "1 콘솔에서 국가 넓히기": "1 Add countries in Play Console",
+  "나라 때문에 못 받은 사람이 있어 해외 회원 {n}명에게 안 보여요": "A tester couldn't get it in their country, so {n} {n|member|members} outside Korea can't see it",
+  "2 ‘이제 설치돼요’ 알리기": "2 Tap ‘Tell them it installs now’",
   "2 여기서 ‘전 세계’로 바꾸기": "2 Switch to ‘Worldwide’ here",
   "다시 설치": "Reinstall",
   "플레이 스토어에서 다시 설치": "Reinstall from the Play Store",

@@ -363,6 +363,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '서로 이미 설치해 준 사이면 맞셈해요': 'If you\'ve already installed each other\'s apps, they cancel out',
   '그 사람에게 모집 중인 앱이 없으면 기한을 세지 않아요. 앱을 올리면 그때부터 2일이에요': 'If that person has no recruiting app, no clock runs. It starts (2 days) when they post one',
   '그 사람이 14일 전에 내 앱을 그만두면 갚지 않아도 돼요': 'If they quit your app before 14 days, you owe nothing',
+  '해외에 있으면 나라 때문에 못 받는 앱은 갚을 앱에서 빠져요': "If you're outside Korea, apps you can't get in your country aren't the ones to pay back on",
   '갚은 걸로 세는 때': 'When a test back counts',
   '안드메이트 폰 앱이 설치를 확인한 때예요. 폰 앱에 로그인하지 않으면 설치해도 세지 않아요.': 'Once the AndMate phone app confirms the install. If you aren\'t signed in to the phone app, an install doesn\'t count.',
   '설치한 앱은 14일을 채워야 하고, 그 전에 그만두면 다시 갚을 차례가 돼요. 다만 그 앱 주인이 나에게 2일 넘게 안 갚으면 14일 전에 그만둬도 \'그만둠\' 기록이 남지 않아요.': 'Keep the app for the full 14 days; quitting earlier makes it your turn again. But if that app\'s owner hasn\'t tested you back within 2 days, you may quit before the 14 days with nothing on your record.',

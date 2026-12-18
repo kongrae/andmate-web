@@ -3651,6 +3651,8 @@
       case 'gather': r.testers = 9; r.ready_on = null; P.participants = P.participants.slice(0, 9); break;
       // '한국만' 앱(2026-12-16): 06에 '해외 회원 n명에게 안 보여요'
       case 'kr': r.testers = 9; r.ready_on = null; P.participants = P.participants.slice(0, 9); s.region = 'kr'; s.abroadN = 8; break;
+      // 나라 막힘(2026-12-18): '전 세계'인데 나라 때문에 못 받은 사람이 있으면 06에 같은 줄
+      case 'ctry': r.testers = 9; r.ready_on = null; P.participants = P.participants.filter((p, i) => i < 9 || p.cant); s.region = 'world'; s.abroadN = 8; break;
       // 모집 닫기(2026-12-13): 9명에서 닫음
       case 'closed': r.testers = 9; r.ready_on = null; P.participants = P.participants.slice(0, 9); r.closed_at = iso(-0.3); break;
       case 'retest': r.status = 'retest'; r.retest_from = iso(-3); r.ready_on = iso(11); r.done = 0; break;
@@ -3946,10 +3948,17 @@
     };
     // '한국만' 앱(2026-12-16 성장 할 일 18번): 모집 중인 앱은 해외 회원에게 '한국만' 앱을 빼서(2026-12-15) 그만큼 테스터를 못 받는다.
     // 주인은 그걸 알 길이 없어서 06에 한 줄. 넓히려면 콘솔 국가/지역부터 넓히고(안 그러면 해외 테스터가 '거주 국가에서…'에 막힘) 여기서 '전 세계'로
-    const krLine = () => (region === 'kr' && abroadN > 0
+    // 2026-12-18 나라 막힘: '한국만'이 아니어도 해외 회원이 '나라 때문에 설치가 안 돼요'를 알렸고 아직 '이제 설치돼요'를 안 알렸으면
+    // 해외 회원에게 안 보인다(서버 kr_only). 콘솔에서 넓힌 뒤 참여자 판의 '이제 설치돼요 알리기'를 누르면 다시 보인다
+    const ctryN = (P.participants || []).filter((p) => p.cant === 'country' && !p.cant_told).length;
+    const countryA = () => `<a href="${window.AM_LANG === 'ko' ? 'articles/country-not-available' : 'answers/closed-testing-country-not-available'}" class="tlink">${tr('1 콘솔에서 국가 넓히기')}</a> · `;
+    const krLine = () => (abroadN > 0 && region === 'kr'
       ? `<p class="hint as-kr">${tr('한국만 받는 앱이라 해외 회원 {n}명에게 안 보여요', { n: `<span class="mono">${abroadN}</span>` })}<br>`
-        + `<a href="${window.AM_LANG === 'ko' ? 'articles/country-not-available' : 'answers/closed-testing-country-not-available'}" class="tlink">${tr('1 콘솔에서 국가 넓히기')}</a> · `
-        + `<a href="register${q}" class="tlink">${tr('2 여기서 ‘전 세계’로 바꾸기')}</a></p>` : '');
+        + countryA() + `<a href="register${q}" class="tlink">${tr('2 여기서 ‘전 세계’로 바꾸기')}</a></p>`
+      : abroadN > 0 && ctryN
+        ? `<p class="hint as-kr">${tr('나라 때문에 못 받은 사람이 있어 해외 회원 {n}명에게 안 보여요', { n: `<span class="mono">${abroadN}</span>` })}<br>`
+          + countryA() + `<a href="#cfix" class="tlink">${tr('2 ‘이제 설치돼요’ 알리기')}</a></p>`
+        : '');
     function stop6() {
       const todo = people.filter((p) => p.state === 'todo').length;
       // 07은 설치 12명부터(2026-12-14 사용자 '설치 수로 세기'): 막대는 참여 수가 아니라 설치를 확인한 사람(유지 중 · 14일 채움)
@@ -5196,8 +5205,11 @@
     const us = (await utLoad) || [];
     const owe = (await oweLoad) || [];
     // 해외에서는 '한국만' 앱을 뺀다(2026-12-15 사용자 '다음 할일 진행해', 해외 확장 점검: 해외 테스터는 깔 수 없는데 작은 '한국만' 글씨만 달고 목록에 그대로 있었다).
-    // 내 앱 · 참여한 앱 · 갚을 차례는 그대로. 숫자에서도 빼고, 카드 아래 한 줄로 다시 볼 수 있다
-    const krIds = new Set(abroad() ? rows.filter((b) => b.regions === 'kr' && !b.joined && !b.mine && !isMine(b.request_id)).map((b) => String(b.request_id)) : []);
+    // 내 앱 · 참여한 앱 · 갚을 차례는 그대로. 숫자에서도 빼고, 카드 아래 한 줄로 다시 볼 수 있다.
+    // 2026-12-18 나라 막힘(사용자 '네, 나라 막힘부터'): '한국만'에 더해 해외 회원이 '나라 때문에 설치가 안 돼요'를 알린 앱(서버 kr_only)도 빼고,
+    // 한국어 화면이어도 나라 보고가 앱 둘 넘는 회원(서버 me_abroad)은 해외로 본다
+    const away = abroad() || rows.some((b) => b.me_abroad);
+    const krIds = new Set(away ? rows.filter((b) => (b.regions === 'kr' || b.kr_only) && !b.joined && !b.mine && !isMine(b.request_id)).map((b) => String(b.request_id)) : []);
     let krShow = false;
     const shown = (b) => krShow || !krIds.has(String(b.request_id));
     // 갚을 차례(2026-12-15 사용자 '네, 바꿔'): 맨 위 따로 된 판(12-14) 대신 ① 맨 앞 카드로. 같은 앱의 public_browse 줄이 있으면 그 줄에 owe를 달고,
@@ -5269,7 +5281,7 @@
       const krN = (all ? rows : canRows).filter((b) => krIds.has(String(b.request_id)) && found(b)).length;
       $('#kr-more').hidden = !krN;
       if (krN) {
-        $('#kr-text').textContent = tr(krShow ? "한국에서만 받을 수 있는 앱 {n}개도 보여요" : "한국에서만 받을 수 있는 앱 {n}개는 뺐어요", { n: krN });
+        $('#kr-text').textContent = tr(krShow ? '해외에서 못 받는 앱 {n}개도 보여요' : '해외에서 못 받는 앱 {n}개는 뺐어요', { n: krN });
         $('#kr-more button').textContent = tr(krShow ? '숨기기' : '보기');
       }
       nCan = owe.length + canRows.filter(shown).length + canUs.length;
