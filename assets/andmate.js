@@ -3310,6 +3310,8 @@
       else if (stv === 'recruiting') line = tr('{d}부터 신청 가능 · 숫자는 그날 다시 맞춰져요', { d: dayLabel(addDays(new Date(), 9)) });
       // 아직 신청할 수 없을 때는 복사 단추를 흐리게(2026-12-16 D12: 지금 숫자로 복사해 두면 그날 숫자와 달라진다)
       document.body.classList.toggle('ap-pre', ['recruiting', 'retest'].includes(stv));
+      // 흐린 복사도 눌린다. 밖의 테스터와 합쳐 먼저 신청하는 주인에게만 한 줄(2026-12-18, 추가 테스트는 먼저 적는 길이 없어 뺌)
+      $('#ap-early').hidden = stv !== 'recruiting' || locked();
       $('#apply-state').textContent = locked() ? tr('2일을 넘긴 갚을 차례가 있어요') : line;
       $('#apply-title').textContent = locked() ? tr('갚으면 답 초안이 열려요') : tr(st.title);
     }
@@ -3379,8 +3381,11 @@
       }[stv];
       $('#say4').textContent = say ? tr(say) : '';
       $('#applied').hidden = sent();
-      $('#applied').setAttribute('aria-disabled', String(stv !== 'ready'));
-      $('#applied-desc').hidden = stv !== 'ready';
+      // 신청 가능 전(모집 중)에도 먼저 신청했으면 적는다(출시 진행 '이미 신청했어요'와 같은 mark_applied_early, 두 번 눌러야). 추가 테스트 중은 그대로 잠김
+      const early = stv === 'recruiting';
+      $('#applied').setAttribute('aria-disabled', String(stv !== 'ready' && !early));
+      $('#applied-desc').hidden = stv !== 'ready' && !early;
+      $('#applied-desc').textContent = tr(early ? '밖의 테스터와 합쳐 먼저 신청했으면 지금 눌러도 돼요 · 모집이 닫히고 테스터에게 알림이 가요' : '누르면 테스터에게 알림이 가요');
       $('#result').hidden = stv !== 'review';
       const nx = $('#next10'); // 통과하면 다음은 10 정식 출시(출시 진행)
       nx.hidden = stv !== 'done' || !!(rec && rec.launched_at);
@@ -3474,9 +3479,17 @@
       b.disabled = false;
     };
     $('#applied').addEventListener('click', () => {
+      const b = $('#applied');
+      if (status() === 'recruiting') { // 밖의 테스터와 합쳐 먼저 신청함(2026-12-18)
+        if (b.disabled || !armTwice(b, [b])) return;
+        if (!live) { disarm(b); toast(tr('예시 화면이라 아직 알림을 보내지 않아요')); return; }
+        disarm(b);
+        markThen(b, () => api.markAppliedEarly(rec.request_id), tr('신청했다고 적었어요 · 모집을 닫았어요'));
+        return;
+      }
       if (status() !== 'ready') return;
       if (!live) { toast(tr('예시 화면이라 아직 알림을 보내지 않아요')); return; }
-      markThen($('#applied'), () => api.markApplied(rec.request_id), tr('신청했다고 적었어요 · 결과가 나오면 골라 주세요'));
+      markThen(b, () => api.markApplied(rec.request_id), tr('신청했다고 적었어요 · 결과가 나오면 골라 주세요'));
     });
     // 통과·떨어짐은 테스터에게 알림이 가고 되돌릴 수 없어 두 번 눌러야 적는다(출시 진행과 같게)
     $('#result').addEventListener('click', (e) => {
@@ -3940,7 +3953,12 @@
       ? `<div class="as-late"><b class="amber">${tr('모집이 멈췄어요')}</b><span>${tr('안 갚은 사람 {n}명 · {k}명 갚으면 다시 열려요', { n: capL.length, k: capL.length - OWE_CAP + 1 })}</span>${capRows()}</div>` : '');
     // 안드메이트 밖 테스터와 합쳐 12명을 채워 먼저 출시 신청한 앱 주인용(2026-12-09). 두 번 눌러야 적히고, 모집이 닫혀 09 심사 결과로 간다.
     // 이게 없으면 그런 앱의 안드메이트 테스터는 '아직 지우지 마세요'에 묶였다.
-    const earlyLine = () => `<p class="hint">${tr('안드메이트 밖 테스터와 합쳐 신청했으면')} · <button type="button" class="tlink" id="as-early">${tr('이미 신청했어요')}</button></p>`;
+    // 먼저 신청하려는 주인이 답 초안을 찾지 못했다(2026-12-18 사용자: 다른 품앗이 테스터와 합쳐 안드메이트 날짜보다 먼저 신청했는데 '답 초안 보기'가 08에만 있었다).
+    // 06은 여기(다른 경우)에, 07은 판 아래 '14일을 채우면 …' 줄에 '답 초안 미리 보기'를 단다. 신청서는 신청 가능일 전에도 지금 숫자로 열린다
+    const preApply = live ? `apply${q}` : 'apply?demo=recruiting';
+    const earlyLine = (draft) => (draft
+      ? `<p class="hint">${tr('안드메이트 밖 테스터와 합쳐 먼저 신청할 때')} · <a href="${preApply}" class="tlink">${tr('답 초안 보기')}</a><br>${tr('신청했으면')} · <button type="button" class="tlink" id="as-early">${tr('이미 신청했어요')}</button></p>`
+      : `<p class="hint">${tr('안드메이트 밖 테스터와 합쳐 신청했으면')} · <button type="button" class="tlink" id="as-early">${tr('이미 신청했어요')}</button></p>`);
     // 설치를 확인한 사람(유지 중 · 14일 채움): 07로 넘어가는 셈
     const instN = people.filter((p) => p.state === 'keeping' || p.state === 'done').length;
     // 모집 닫기(2026-12-13 사용자 '앱을 올린 사람이 직접 모집을 종료하는 기능' → '네, 만들어'): 새 참여만 막는다.
@@ -3955,7 +3973,7 @@
         + (todo ? ` · ${tr('설치 전 참여는 풀려요')}` : '') + '</p>';
     };
     // 드문 일(모집 닫기 · 이미 신청했어요)은 접어 둔다(2026-12-16 웹 전체 점검 D7: 판 맨 아래 작은 줄 셋이 늘 보였다)
-    const otherCases = () => `<details class="rg-more as-other"><summary><span aria-hidden="true">+</span>${tr('다른 경우')}</summary>${closeLine()}${earlyLine()}</details>`;
+    const otherCases = (draft) => `<details class="rg-more as-other"><summary><span aria-hidden="true">+</span>${tr('다른 경우')}</summary>${closeLine()}${earlyLine(draft)}</details>`;
     // 설치 안 됨 멈춤(2026-12-16 사용자 '모집 멈춤 + 다시 열기'): 보고가 3건 쌓이면 모집이 멈추고 설치 전 참여가 풀린다.
     // 콘솔에서 고친 뒤 '고쳤어요 · 다시 열기'(두 번 눌러야). 누가 설치해도 저절로 열린다. 까닭은 아래 참여자 표의 '설치 안 됨' 줄
     const cantBox = () => (cantHold
@@ -4009,7 +4027,7 @@
         // 설치 전인 사람은 할 것이 없어 번호 없이 한 줄(D7)
         return [lateBox() + cantBox() + closedBox() + meter('설치한 테스터', inst)
           + (todo ? `<p class="hint">${tr('설치 전 {n}명 · 알림은 저절로 가요', { n: `<span class="mono">${todo}</span>` })}</p>` : '')
-          + otherCases(), gatherPic(0, 0, todo, '설치 전')];
+          + otherCases(true), gatherPic(0, 0, todo, '설치 전')];
       }
       if (heldNow()) {
         const w = (cantHold ? 2 : 0) + (lateL.length || capL.length ? 1 : 0) + 1; // 설치 전 챙기기 번호(위 할 일 수 + 1)
@@ -4027,7 +4045,7 @@
         + '</ol>'
         + krLine()
         + `<p class="hint" style="margin-top:14px">${tr('12명이 설치하면 07 14일 테스트로 넘어가요')} · <a href="recruit${q}" class="tlink">${tr('모집 인원·할 말 고치기')}</a></p>`
-        + otherCases();
+        + otherCases(true);
       return [body, gatherPic(2, 3, todo, '설치 전')];
     }
     function stop7() {
@@ -4064,7 +4082,7 @@
           : r.testers < r.seats ? tr('더 받는 중 {n}/{m}', { n: `<span class="mono">${r.testers}</span>`, m: `<span class="mono">${r.seats}</span>` })
           : tr('빠지는 사람이 있으면 더 모아요')) + (r.testers < r.seats && !closed ? addr() : ''))
         + '</ol>'
-        + `<p class="hint" style="margin-top:14px">${tr('14일을 채우면 08 출시 신청이 열려요')}</p>`
+        + `<p class="hint" style="margin-top:14px">${tr('14일을 채우면 08 출시 신청이 열려요')} · <a href="${preApply}" class="tlink">${tr('답 초안 미리 보기')}</a></p>`
         + otherCases();
       return [body, gatherPic(2, 0, care, '문제 있는 사람', 'amber', careSub)]; // 챙길 사람은 주인이 할 일이 없어 할 일에서 빼고 그림의 숫자로만(2026-12-04 점검 9번)
     }

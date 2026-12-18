@@ -1407,6 +1407,12 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '잊어도 하루 안에 저절로 적혀요': 'If you forget, it\'s marked automatically within a day',
   '안드메이트 밖 테스터와 합쳐 신청했으면': 'Applied with testers from outside AndMate?',
   '이미 신청했어요': 'I already applied',
+  // 먼저 신청하는 주인의 답 초안 길(2026-12-18)
+  '안드메이트 밖 테스터와 합쳐 먼저 신청할 때': 'Applying early with testers from outside AndMate',
+  '신청했으면': 'If you applied',
+  '답 초안 미리 보기': 'Preview answer drafts',
+  '안드메이트 밖 테스터와 합쳐 먼저 신청한다면 지금 숫자로 복사해도 돼요': 'Applying early with testers from outside AndMate? You can copy these numbers now',
+  '밖의 테스터와 합쳐 먼저 신청했으면 지금 눌러도 돼요 · 모집이 닫히고 테스터에게 알림이 가요': 'Applied early with outside testers? Tap now · Recruiting closes and your testers get a notice',
   '신청했다고 적었어요 · 모집을 닫았어요': 'Marked as applied · Recruiting is closed',
   '잘못 눌렀으면': 'Tapped by mistake?',
   '신청 취소': 'Undo application',
