@@ -781,7 +781,8 @@ h1, h2, p { margin: 0; }
 .cards .ac > .ost { margin-top: auto; }
 .cards .ac > .ac-h { margin-bottom: 16px; }
 .cards .ac > .ac-seat { margin-top: 0; }
-.ac-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 14px; }
+/* 오른쪽(나라 · 최근 접속)이 안 들어가면 잘리지 않고 다음 줄로(2026-12-18 '오늘 접속'이 '오'로 잘렸다) */
+.ac-foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin-top: 14px; }
 .cards .ac-foot .pick { margin-top: 0; }
 .ac-fr { font-size: 13px; line-height: 20px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 /* 참여 중 카드의 내 상태(2026-12-14): 할 일은 라임, 다시 설치는 주황(폰에서 안 보임과 같은 문제 표시), 14일 채움은 흐리게 */

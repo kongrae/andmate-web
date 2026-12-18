@@ -1078,7 +1078,7 @@
     if (!m) return '';
     if (m.state === 'keeping' || m.state === 'done') {
       if (m.state === 'keeping' && m.missing) return `<span class="pick ac-my amb">${tr('다시 설치해 주세요')} →</span>`;
-      return `<span class="pick ac-my">${tr('그대로 두기')}${'stop' in m ? ` · ${appStage(m, true)}` : ''}</span>`;
+      return `<span class="pick ac-my">${tr('그대로 두기')}${'stop' in m ? ` · ${appStage(m, true, true)}` : ''}</span>`;
     }
     const grp = me && 'group_joined_at' in me ? !!me.group_joined_at : true;
     return `<span class="pick ac-my todo">${tr('할 일 · {s}', { s: tr(m.became ? '폰에 설치' : grp ? '테스터 되기' : '그룹 가입') })} →</span>`;
@@ -1362,12 +1362,14 @@
   const appDay = (readyOn) => (readyOn ? Math.min(14, Math.max(1, 15 - Math.ceil((new Date(readyOn).getTime() - Date.now()) / 86400000))) : 0);
   // 이 앱이 어디쯤인지 한 줄(테스터용): 심사 중 · 곧 출시 신청 · 14일 테스트 n일째 · 테스터 모으는 중 · 설치 n/12
   // x = app_join_info · app_home testing/holding · public_browse my(stop · ready_on · applied_at · installed). html이면 숫자를 고정폭으로
-  const appStage = (x, html) => {
+  // short: 모집 카드 아래 한 줄처럼 좁은 곳(2026-12-18 사용자 '글귀가 너무 길어서 잘린다'): '심사 중' · '설치 n/12'만
+  const appStage = (x, html, short) => {
     const m = (v) => (html ? `<span class="mono">${v}</span>` : v);
+    if (short && x.stop === 9) return tr('심사 중');
     if (x.stop === 9 || x.stop === 8) return holdWhen(x);
     if (x.ready_on && new Date(x.ready_on) > new Date()) return tr('14일 테스트 {n}일째', { n: m(appDay(x.ready_on)) });
     if (x.ready_on) return tr('곧 출시 신청');
-    return x.installed != null ? tr('테스터 모으는 중 · 설치 {n}/12', { n: m(x.installed) }) : tr('테스터 모으는 중');
+    return x.installed != null ? tr(short ? '설치 {n}/12' : '테스터 모으는 중 · 설치 {n}/12', { n: m(x.installed) }) : tr('테스터 모으는 중');
   };
   // my_apps() 한 줄을 화면 줄 모양으로.
   // 테스터: 모집 중에는 참여한 사람(그만둔 사람 빼고), 신청 가능부터는 14일 채운 사람
