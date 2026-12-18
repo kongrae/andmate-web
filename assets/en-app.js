@@ -93,6 +93,12 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   // 해외 회원(2026-12-15): 모집 중인 앱에서 뺀 '한국만' 앱, 앱 등록 나라 고르기 안내, 시간대 알림
   "해외에서 못 받는 앱 {n}개는 뺐어요": "Hid {n} {n|app|apps} not available outside Korea",
   "해외에서 못 받는 앱 {n}개도 보여요": "Showing {n} {n|app|apps} not available outside Korea too",
+  // 참여 전에 막기(2026-12-18): 해외 회원이 해외에서 못 받는 앱을 열면 참여 단추 대신
+  "해외에서는 받을 수 없는 앱이에요": "This app can't be installed outside Korea",
+  "{owner}님이 한국에서만 받게 했어요": "{owner} made it Korea only",
+  "다른 해외 회원이 나라 때문에 설치하지 못했어요": "Another member outside Korea couldn't install it in their country",
+  "참여할 수 있는 앱 보기": "See apps you can join",
+  "한국 플레이 스토어 계정이면 그래도 참여": "My Play Store account is Korean · Join anyway",
   "숨기기": "Hide",
   "12월 22일부터 알림 · 아침 메일이 내 시간대를 따라요": "From Dec 22, alerts and the morning email follow your time zone",
   "해외 회원에게는 모집 중인 앱에 안 보여요 · 테스터가 줄어요": "Hidden from members outside Korea · Fewer testers",

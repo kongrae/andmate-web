@@ -5746,6 +5746,7 @@
     if (A.back_of === undefined) { A.back_n = row.back_n; A.back_of = row.back_of; } // 약속 지킴(2026-12-12)도
     if (row.late_n != null) A.late = row.late_n; // 약속 어김: 예시는 둘러보기 줄 값(2026-12-14 서로 설치부터 back_of − back_n과 다름, D부터는 약속 기록 칸)
     if (row.kept != null) { A.kept = row.kept; A.quit = row.quit; } // 14일 유지(2026-12-13): 카드와 같은 수
+    if (A.kr_only === undefined) A.kr_only = !!(row.kr_only || row.regions === 'kr'); // 해외에서 못 받는 앱(2026-12-18): 예시는 ?abroad=1로 본다
     const ago = (d) => new Date(Date.now() - d * 86400000 - 3600000).toISOString();
     const mine = (o) => ({ participation_id: 'sample', state: 'todo', days: 0, is_repay: false, became_tester_at: null, installed_at: null, comment: null, ...o });
     let J = { request_id: A.request_id, package_name: 'kr.sample.lunch', owe: false, their: null, mine: null, stop: 6, applied_at: null, decided_at: null, launched_at: null, installed: 7 };
@@ -6283,12 +6284,26 @@
     // 내가 누를 일이 아니라 저절로 되는 일(설치 확인 · '지워도 돼요' 알림): 속 빈 번호 + 제목 옆 '아직'
     const liWait = (n, title, sub, more) => `<li class="wait"><span class="mk mono">${n}</span><div class="grow">`
       + `<div class="t">${title} <span class="ot-st">${tr('아직')}</span></div>${sub ? `<div class="s">${sub}</div>` : ''}${more || ''}</div></li>`;
+    // 해외에서 못 받는 앱을 해외 회원이 보는지(2026-12-18): 기기로 알거나(화면 · 시간대) 서버가 앎(me_abroad, '나라' 보고 둘 넘음).
+    // 이미 참여 중이면 막지 않는다. '그래도 참여'를 누르면 이 화면에서만 푼다
+    let krAnyway = false;
+    const krBlock = () => !!(A && A.kr_only && !A.mine && (abroad() || A.me_abroad) && !krAnyway && !(J && J.mine && J.mine.state !== 'quit'));
     // 지금 단계 판: [할 일, 머리 오른쪽 한 줄]
     function stepBody(cur) {
       const M = J && J.mine;
       const pkg = (J && J.package_name) || '';
       if (cur === 1) {
         const owe = !out && J && J.owe;
+        // 해외에서 못 받는 앱(2026-12-18 사용자 '네, 만들어'): 해외 회원이 참여 → 테스터 되기 → 플레이 스토어 → '설치가 안 돼요 · 나라'까지 가지 않게
+        // 참여 단추 대신 까닭 한 줄과 '참여할 수 있는 앱 보기'. 잘못 알아본 사람은 '한국 플레이 스토어 계정이면 그래도 참여'로 원래 단추(서버는 막지 않음)
+        if (krBlock()) {
+          return [`<p class="ot-lead">${tr('해외에서는 받을 수 없는 앱이에요')}</p>`
+            + `<p class="hint">${A.regions === 'kr' ? tr('{owner}님이 한국에서만 받게 했어요', { owner: own(A.owner) }) : tr('다른 해외 회원이 나라 때문에 설치하지 못했어요')}</p>`
+            + '<i class="qspace" aria-hidden="true"></i>'
+            + `<a href="browse" class="btn rg-next">${tr('참여할 수 있는 앱 보기')}<span aria-hidden="true">→</span></a>`
+            + `<p class="hint ot-hint"><button type="button" class="tlink" data-do="kr-anyway">${tr('한국 플레이 스토어 계정이면 그래도 참여')}</button></p>`,
+          tr(owe ? '갚을 차례' : STEP_WHERE[1])];
+        }
         let lead;
         if (owe) {
           const t = J.their;
@@ -6651,6 +6666,7 @@
         drawAll();
         return;
       }
+      if (b && b.dataset.do === 'kr-anyway') { krAnyway = true; drawAll(); return; } // 해외 안내 → 원래 참여 단추(2026-12-18)
       if (b && b.dataset.do === 'quit') { openQuit(); return; }
       if (b && b.dataset.do === 'cant') { openCant(); return; }
       if (b && b.dataset.do === 'cancel') { openCancel(); return; }
