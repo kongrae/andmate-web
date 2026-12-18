@@ -2293,6 +2293,10 @@
       update_asks: demo === 'newask' ? [{ participation_id: 'p-s8', request_id: 's8', app: '영수증 정리', owner: '별', package_name: 'kr.sample.receipt', installed: '1.0.9', asked_at: new Date(Date.now() - 3 * 36e5).toISOString() }] : [],
     };
   }
+  // 오늘 읽기(2026-12-18 사용자 '웹 로딩이 느리다'): 모집 중인 앱처럼 boot가 로그인 확인 바로 뒤에 불러
+  // 내 정보(profiles · devices)와 apps/index.json을 기다리지 않고 먼저 시작한다
+  let myAppsEarly = null;
+  const myAppsLoads = () => Promise.allSettled([api.myApps(), api.record(), api.pageOks(), api.home(), api.gate()]);
   async function initMyApps() {
     let apps;
     let failed = false;
@@ -2311,7 +2315,8 @@
       if (qd === 'loading') return;
     }
     if (live) {
-      const [appsRes, poomasiRes, okRes, homeRes, gateRes] = await Promise.allSettled([api.myApps(), api.record(), api.pageOks(), api.home(), api.gate()]);
+      const [appsRes, poomasiRes, okRes, homeRes, gateRes] = await (myAppsEarly || myAppsLoads());
+      myAppsEarly = null;
       gated = gateRes.status === 'fulfilled' && Array.isArray(gateRes.value) && gateRes.value.length > 0;
       if (homeRes.status === 'fulfilled' && homeRes.value) H = homeRes.value;
       else console.warn('오늘 할 일을 불러오지 못했어요', homeRes.reason);
@@ -6027,13 +6032,20 @@
         room = q.get('phone') === '0' && !out ? { phone: false, todo: Number(q.get('todo') ?? 3), cap: 3 } : null; // 예시 ?phone=0&todo=3
         return;
       }
-      A = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rid || '') ? await api.publicApp(rid.toLowerCase()) : null;
+      const okId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rid || '');
+      // 앱과 내 참여를 같이 읽는다(2026-12-18 사용자 '웹 로딩이 느리다': 앱 → 내 참여를 차례로 읽어 한 번 더 오갔다). 내 앱이면 내 참여는 버린다
+      const joinLoad = okId && user ? api.joinInfo(rid.toLowerCase()).then((j) => ({ j }), (err) => ({ err })) : null;
+      A = okId ? await api.publicApp(rid.toLowerCase()) : null;
       // 모집 멈춤이면 까닭(2026-12-15). 못 읽어도 그대로
       if (A && A.paused) { try { [A] = withHolds([A], await api.holds(A.request_id || rid.toLowerCase())); } catch (err) { console.warn('모집 멈춘 까닭을 불러오지 못했어요', err); } }
       // 내 참여만 못 읽었으면 앱은 그대로 보이고 한 줄 알린다(2026-12-07 전수 점검: '앱을 찾지 못했어요'가 떴다)
       J = null;
       if (A && user && !A.mine) {
-        try { J = await api.joinInfo(A.request_id || rid.toLowerCase()); } catch (err) { console.warn('내 참여를 불러오지 못했어요', err); toast(tr('내 참여를 불러오지 못했어요 · 잠시 뒤 다시 열어 주세요')); }
+        try {
+          const got = joinLoad && (!A.request_id || String(A.request_id).toLowerCase() === rid.toLowerCase()) ? await joinLoad : { j: await api.joinInfo(A.request_id || rid.toLowerCase()) };
+          if (got.err) throw got.err;
+          J = got.j;
+        } catch (err) { console.warn('내 참여를 불러오지 못했어요', err); toast(tr('내 참여를 불러오지 못했어요 · 잠시 뒤 다시 열어 주세요')); }
         room = null;
         if (J && !J.mine && !phoneOk()) { try { room = await api.joinRoom(); } catch (err) { console.warn('참여 한도를 불러오지 못했어요', err); } }
       }
@@ -7727,6 +7739,7 @@
         if (event === 'SIGNED_OUT' && PROTECTED.includes(page)) location.replace('./');
       });
       if (page === 'browse') browseEarly = browseLoads(); // 내 정보를 기다리지 않고 먼저(2026-12-17)
+      if (page === 'my-apps' && user) myAppsEarly = myAppsLoads(); // 오늘도(2026-12-18)
       if (user) {
         const phoneP = hasPhone();
         try { me = await api.profile(); } catch (err) { console.warn('profiles 표를 읽지 못했어요', err); }
@@ -7750,9 +7763,9 @@
     drawTop();
     drawFoot();
     if (live && user) drawLoginNotice();
-    // 모집 중인 앱은 목록 읽기를 먼저(2026-12-17): 메뉴 '오늘' 옆 할 일 수(app_home · my_apps, 서버에서 가장 무거운 읽기)는 목록을 다 그린 뒤에 센다
+    // 화면 읽기를 먼저(2026-12-17 모집 중인 앱, 2026-12-18 모든 화면): 메뉴 '오늘' 옆 할 일 수(app_home · my_apps, 서버에서 가장 무거운 읽기)는
+    // 화면을 다 그린 뒤에 센다. 같이 읽으면 서버에서 화면 읽기와 다퉈 화면이 늦게 떴다
     const todoBadge = () => loadTodoBadge().catch((err) => console.warn('할 일 수를 불러오지 못했어요', err));
-    if (page !== 'browse') todoBadge();
     const badgesReady = loadBadges().catch((err) => console.warn('메뉴 숫자를 불러오지 못했어요', err));
     await Promise.race([appPagesLoad, new Promise((ok) => setTimeout(ok, 1500))]);
     await ({
@@ -7761,7 +7774,7 @@
       launched: initLaunched,
       'email-off': initEmailOff,
     })[page]?.();
-    if (page === 'browse') todoBadge();
+    todoBadge();
     const nextToast = sessionStorage.getItem(NEXT_TOAST);
     if (nextToast) { sessionStorage.removeItem(NEXT_TOAST); toast(nextToast, 6000); }
     // 이미 품앗이 중인데 규칙을 아직 안 본 회원에게 한 번(읽는 쪽 · 운영 현황 · 기록 인쇄에서는 안 띄운다)
