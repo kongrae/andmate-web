@@ -913,7 +913,7 @@
       for (let i = 12; i < n; i++) h += i < filled ? `<i class="x f" style="--i:${i}"></i>` : '<i class="x"></i>';
     }
     const tight = n > 24 ? ' tight' : '';
-    let out = `<div class="sg${opt.lime ? ' l' : ''}${opt.big ? ' big' : ''}${tight}" aria-hidden="true" style="grid-template-columns:${sgCols(n)}">${h}</div>`;
+    let out = `<div class="sg${opt.big ? ' big' : ''}${tight}" aria-hidden="true" style="grid-template-columns:${sgCols(n)}">${h}</div>`;
     if (opt.dims) {
       const extra = n - 12;
       out += `<div class="sgd${tight}" aria-hidden="true" style="grid-template-columns:${sgCols(n)}"><span style="grid-column:1/13">${tr('기준 12명')}</span>`
@@ -1110,8 +1110,8 @@
   }
   function appCard(b, k) {
     const left = b.seats - b.testers;
-    const lime = b.testers <= 3;
-    const color = lime ? 'var(--lime)' : 'var(--text)';
+    // 자리 막대 · 숫자는 늘 흰색(2026-12-18 사용자 '흰색 하나로': 전에는 참여 3명 이하면 라임이라 할 일처럼 읽혔다. 라임은 할 일 · 주요 단추 · 지금 메뉴만)
+    const color = 'var(--text)';
     const mine = isMine(b.request_id);
     const o = b.oweDue; // 갚을 차례면 서버 app_browse()의 owe 한 줄
     const oweLate = o && (o.late || (o.due_at && !dueLeft(o.due_at)));
@@ -1132,7 +1132,7 @@
       // 앱 소개 첫 줄(2026-12-05 스몰뎁 비교: 카드만 보고 무슨 앱인지 알게). 없는 앱도 한 줄 높이는 비워 둔다
       // 2026-12-14 점검 7번: 두 줄까지(.ac .card-intro), 첫 문단이 짧아도 두 줄을 채우게 문단을 이어 붙인다
       + `<p class="card-intro" translate="no">${esc(String(b.intro || '').trim().replace(/\s*\n+\s*/g, ' '))}</p>`
-      + `<div class="ac-seat">${seatBar(b.seats, b.testers, { lime })}</div>`
+      + `<div class="ac-seat">${seatBar(b.seats, b.testers)}</div>`
       + '<div style="margin-top:10px;display:flex;justify-content:space-between;align-items:baseline">'
       + `<span class="mono" style="font-size:14px"><span style="color:${color}" class="cnt" data-n="${b.testers}">${b.testers}</span><span class="dim">/${b.seats}</span></span>`
       // 참여한 앱은 모집이 멈춰도 목록에 남는다(2026-12-12 '셋 다 고쳐', public_browse): 자리 대신 '모집 멈춤'
@@ -1385,7 +1385,7 @@
     $('#recruiting').innerHTML = recruiting.length ? recruiting.map((a, i) => {
       // 막대는 앱이 정한 인원 기준, 세로줄이 구글 기준 12명
       const left = a.seats - a.testers;
-      const color = a.testers <= 3 ? 'var(--lime)' : 'var(--text)';
+      const color = 'var(--text)'; // 모집 카드와 같이 늘 흰색(2026-12-18)
       return `<a href="${appHref(a.request_id)}" class="rrow"><span title="${esc(a.name)}"><b translate="no">${esc(a.name)}</b><span class="muted">${isMine(a.request_id) ? trc('내 앱', 'one') : tr('{owner}님 앱', { owner: own(a.owner) })}</span></span>`
         + `<span class="bar" aria-hidden="true"><i class="wipe" style="width:${(Math.min(a.testers, a.seats) / a.seats * 100).toFixed(1)}%;background:${color};animation-delay:${(0.6 + i * 0.1).toFixed(2)}s"></i>`
         + `<b class="tick" style="left:${(12 / a.seats * 100).toFixed(1)}%"></b></span>`
