@@ -1398,6 +1398,11 @@ details.g-st .g-body li::before { content: counter(gi); width: 24px; height: 24p
 .oa-seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; } /* 좁으면 옆으로 밀어 본다(판을 넘지 않게) */
 .oa-seg::-webkit-scrollbar { display: none; }
 .oa-seg button { flex: none; height: 34px; padding: 0 14px; font-size: 13px; }
+/* 최근 활동 찾기(2026-12-18): 묶음 고르기 왼쪽, 높이는 묶음 단추와 같게. 좁으면 제목 아래 한 줄 전체 */
+.oa-find { flex: 0 1 260px; margin-left: auto; }
+.oa-head .oa-find .field { height: 34px; font-size: 14px; padding-left: 36px; } /* .bw-find .field(44px)가 뒤에 있어 앞에 머리를 붙임 */
+.oa-head .oa-find svg { left: 12px; }
+@media (max-width: 760px) { .oa-find { flex: 1 1 100%; margin-left: 0; order: 3; } }
 .oa-day { display: flex; align-items: baseline; gap: 8px; padding: 22px 0 9px; border-bottom: 1px solid var(--line); font-size: 13px; line-height: 18px; color: var(--muted); }
 .oa-day b { color: var(--text); font-weight: 700; }
 .oa-row { display: grid; grid-template-columns: 52px 150px 110px minmax(0, 250px) minmax(0, 1fr); gap: 4px 16px; align-items: center; min-height: 48px; padding: 8px 0; border-bottom: 1px solid var(--line-soft); font-size: 14px; line-height: 20px; }

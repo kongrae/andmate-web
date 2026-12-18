@@ -696,9 +696,10 @@
     shotUrl: async (path) => (await run(sb.storage.from('inquiry-shots').createSignedUrl(path, 600))).signedUrl,
     uploadShot: (path, file) => run(sb.storage.from('inquiry-shots').upload(path, file, { contentType: file.type, upsert: false })),
     ops: () => run(sb.rpc('ops_overview')), // 운영 현황(운영자만, 아니면 42501)
-    // 운영 현황 최근 활동(운영자만): 묶음 · 앞 쪽 마지막 줄(at · key)부터 n개 → { items, more }
-    opsActivity: (group, before, limit) => run(sb.rpc('ops_activity', {
+    // 운영 현황 최근 활동(운영자만): 묶음 · 앞 쪽 마지막 줄(at · key)부터 n개 → { items, more }. q는 찾을 글(2026-12-18, 비면 안 보냄)
+    opsActivity: (group, before, limit, q) => run(sb.rpc('ops_activity', {
       p_group: group || null, p_before_at: before ? before.at : null, p_before_key: before ? before.key : null, p_limit: limit,
+      ...(q ? { p_q: q } : {}),
     })),
   };
   // 저장이 안 됐을 때 보여 줄 말. 같은 값이 이미 있으면(23505) dup을 쓴다.
@@ -7275,23 +7276,28 @@
     const OA_PAGE = live ? 100 : 20; // 예시는 '더 보기'가 보이게 20개씩
     const oaLogo = LOGO.replace('width="28" height="28"', 'width="18" height="18"');
     let oaGroup = '';
+    // 찾기(2026-12-18 사용자 '운영 탭에 최근활동에 검색기능좀 줘'): 누가 · 앱 · 앱 주인 · 받은 사람 · 자세히 · 딱지, 띄어쓰기 · 대소문자는 서버가 안 가림
+    let oaQ = '';
     let acts = [];
     let oaMore = false;
     // 날마다 유입(2026-12-12 사용자 '일마다 일수 우측에 괄호 열고 유입 인원 수'): 서버 ops_activity()의 days(한국 날짜 → 그날 가입, 검토 계정 뺌)
     const oaDays = {};
     const kstDay = (at) => new Date(new Date(at).getTime() + 9 * 3600000).toISOString().slice(0, 10);
     // 예시 모드: data.js의 opsActivity를 서버처럼 묶음 · 이어 보기로 자른다
-    const demoActs = (g, before) => {
+    const oaNorm = (t) => String(t || '').toLowerCase().replace(/\s+/g, '');
+    const demoActs = (g, before, q) => {
       const kinds = OA_GROUP[g];
+      const f = oaNorm(q);
       const list = (D.opsActivity || [])
-        .filter((e) => (!kinds || kinds.includes(e.kind)) && (!before || e.at < before.at || (e.at === before.at && e.key < before.key)))
+        .filter((e) => (!kinds || kinds.includes(e.kind)) && (!before || e.at < before.at || (e.at === before.at && e.key < before.key))
+          && (!f || [e.who, e.app, e.owner, e.to_who, e.detail, e.tag].some((x) => oaNorm(x).includes(f))))
         .sort((a, b) => (a.at === b.at ? (a.key < b.key ? 1 : -1) : a.at < b.at ? 1 : -1));
       const items = list.slice(0, OA_PAGE);
       const days = {};
       items.forEach((e) => { days[kstDay(e.at)] = (D.opsActivity || []).filter((x) => x.kind === 'signup' && kstDay(x.at) === kstDay(e.at)).length; });
       return { items, more: list.length > OA_PAGE, days };
     };
-    const getActs = (before) => (live ? api.opsActivity(oaGroup, before, OA_PAGE) : Promise.resolve(demoActs(oaGroup, before)));
+    const getActs = (before) => (live ? api.opsActivity(oaGroup, before, OA_PAGE, oaQ) : Promise.resolve(demoActs(oaGroup, before, oaQ)));
     const oaRow = (e) => {
       const warn = OA_WARN.has(e.kind);
       // 앱은 아이콘 + 이름, 누르면 그 앱 쪽(업데이트 테스트는 그 쪽). 지운 앱은 흐리게, 링크 없이
@@ -7329,12 +7335,13 @@
         }
         html += oaRow(e);
       });
-      $('#ops-recent').innerHTML = html || `<p class="dim" style="padding:18px 0 6px;font-size:14px">${oaGroup ? '이 묶음에는 아직 기록이 없어요' : '아직 기록이 없어요'}</p>`;
+      $('#ops-recent').innerHTML = html || `<p class="dim" style="padding:18px 0 6px;font-size:14px">${oaQ ? `‘${esc(oaQ)}’에 맞는 활동이 없어요` : oaGroup ? '이 묶음에는 아직 기록이 없어요' : '아직 기록이 없어요'}</p>`;
       $('#ops-more').hidden = !oaMore;
     };
     // fresh: 처음부터 다시(묶음을 바꿨을 때). 아니면 맨 앞 쪽만 새로 읽고 '더 보기'로 본 뒤쪽은 그대로 잇는다
     const loadActs = async (fresh) => {
       const g = oaGroup;
+      const q = oaQ;
       let page;
       try { page = await getActs(null); } catch (err) {
         console.warn('최근 활동을 불러오지 못했어요', err);
@@ -7342,7 +7349,7 @@
         return;
       }
       Object.assign(oaDays, page.days || {});
-      if (g !== oaGroup) return; // 그사이 다른 묶음을 골랐다
+      if (g !== oaGroup || q !== oaQ) return; // 그사이 다른 묶음 · 찾는 글로 바꿨다
       if (fresh || !page.items.length || acts.length <= page.items.length) {
         acts = page.items;
         oaMore = page.more;
@@ -7366,14 +7373,30 @@
       $('#ops-recent').innerHTML = '<p class="dim" style="padding:18px 0 6px;font-size:14px">불러오는 중…</p>';
       loadActs(true);
     });
+    // 찾기: 0.3초 멈추면 처음부터 다시 읽는다(1분마다 다시 읽을 때도 같은 글로)
+    let oaTimer = 0;
+    $('#ops-q').addEventListener('input', () => {
+      clearTimeout(oaTimer);
+      oaTimer = setTimeout(() => {
+        const q = $('#ops-q').value.trim();
+        if (q === oaQ) return;
+        oaQ = q;
+        acts = [];
+        oaMore = false;
+        $('#ops-more').hidden = true;
+        $('#ops-recent').innerHTML = '<p class="dim" style="padding:18px 0 6px;font-size:14px">불러오는 중…</p>';
+        loadActs(true);
+      }, oaQ && !$('#ops-q').value.trim() ? 0 : 300);
+    });
     $('#ops-more').addEventListener('click', async () => {
       const btn = $('#ops-more');
       const g = oaGroup;
+      const q = oaQ;
       btn.disabled = true;
       try {
         const page = await getActs(acts[acts.length - 1]);
         Object.assign(oaDays, page.days || {});
-        if (g === oaGroup) {
+        if (g === oaGroup && q === oaQ) {
           const keys = new Set(acts.map((e) => e.key));
           acts = acts.concat(page.items.filter((e) => !keys.has(e.key)));
           oaMore = page.more;
