@@ -7774,13 +7774,13 @@
     const todoBadge = () => loadTodoBadge().catch((err) => console.warn('할 일 수를 불러오지 못했어요', err));
     const badgesReady = loadBadges().catch((err) => console.warn('메뉴 숫자를 불러오지 못했어요', err));
     await Promise.race([appPagesLoad, new Promise((ok) => setTimeout(ok, 1500))]);
-    await ({
+    // 화면 그리기가 실패해도 할 일 수는 센다(전에는 그리기 전에 셌다)
+    await Promise.resolve(({
       start: initStart, guide: initGuide, 'my-apps': initMyApps, register: initRegister, recruit: initRecruit, apply: initApply,
       progress: initProgress, record: initRecord, browse: initBrowse, app: initApp, update: initUpdate, help: initHelp, ops: initOps,
       launched: initLaunched,
       'email-off': initEmailOff,
-    })[page]?.();
-    todoBadge();
+    })[page]?.()).finally(todoBadge);
     const nextToast = sessionStorage.getItem(NEXT_TOAST);
     if (nextToast) { sessionStorage.removeItem(NEXT_TOAST); toast(nextToast, 6000); }
     // 이미 품앗이 중인데 규칙을 아직 안 본 회원에게 한 번(읽는 쪽 · 운영 현황 · 기록 인쇄에서는 안 띄운다)
