@@ -25,8 +25,8 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '딱 한 번 · 모든 앱 열림': 'Just once · every app opens',
   '설치 확인·14일은 폰에서': 'Install check and 14 days on your phone', // 03 폰 앱 받기(2026-12-04)
   '해 준 만큼 받아요': 'Get back what you give',
-  // 2026-12-07 메인 분석: 첫 화면 '먼저 받고, 받은 만큼 갚아요' 흐름 · 등록 판 맨 아래 심사 한 줄
-  '먼저 <span class="lime">받고</span>,<br>받은 만큼 갚아요': 'Get testers <span class="lime">first</span>,<br>then return the favor',
+  // 2026-12-18 첫 화면 오른쪽 '지금 안드메이트' 전광판(전 '먼저 받고, 받은 만큼 갚아요' 흐름)
+  '지금 안드메이트': 'AndMate now',
   '테스터 받기': 'Get testers',
   '폰 앱 로그인 뒤': 'After phone app sign-in',
   '받은 만큼 갚기': 'Return the favor',

@@ -283,30 +283,46 @@ h1, h2, p { margin: 0; }
 .hero { padding: 64px 0 56px; display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 48px; align-items: center; }
 .hero h1 { margin-top: 22px; font-size: 76px; line-height: 86px; font-weight: 800; letter-spacing: -0.045em; }
 .deck { margin-top: 24px; max-width: 540px; font-size: 19px; line-height: 32px; color: var(--muted); }
-/* 2026-12-07 메인 분석(사용자 '1~3번 고쳐'): 첫 화면 오른쪽 '먼저 받고, 받은 만큼 갚아요' 흐름(원형 다이얼 자리).
-   칸(.jnode)은 모두 같은 모양, 강조는 글로만(라임 채움·테두리는 다른 화면에서 '끝남·지금'이라) */
-.deal-x { display: grid; }
-.deal { padding: 28px 30px 30px; }
-.deal-t { font-size: 28px; line-height: 38px; font-weight: 800; letter-spacing: -0.03em; }
-.deal-rail { list-style: none; margin: 26px 0 0; padding: 0; }
-.deal-rail li { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: start; column-gap: 16px; padding-bottom: 22px; }
-.deal-rail li:last-child { padding-bottom: 0; }
-.deal-rail li::after { content: ''; position: absolute; left: 17px; top: 36px; bottom: 0; width: 2px; background: var(--line); }
-.deal-rail li:last-child::after { display: none; }
-.deal-rail b { margin-top: 5px; font-size: 18px; line-height: 26px; font-weight: 700; letter-spacing: -0.02em; }
-.deal-s { margin-top: 2px; font-size: 14px; line-height: 20px; color: var(--dim); }
-.deal-m { margin-top: 7px; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--text-2); white-space: nowrap; }
-.deal-m.lime { color: var(--lime); }
-.deal-rail .end b { color: var(--text-2); }
-/* 흐름 끝 '안드메이트로 출시한 앱 n개 →'(2026-12-12, 3개부터만): 작은 아이콘 겹침 + 한 줄, 누르면 출시한 앱 쪽 */
-.deal-proof { display: flex; align-items: center; gap: 14px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 15px; line-height: 22px; font-weight: 600; color: var(--text-2); }
-.deal-proof[hidden] { display: none; }
-.dp-tiles { display: inline-flex; flex: none; }
-.dp-tiles .tile { width: 28px; height: 28px; border-radius: 8px; font-size: 13px; box-shadow: 0 0 0 2px #15181C; }
-.dp-tiles .tile + .tile { margin-left: -6px; }
-.dp-t { min-width: 0; }
-.dp-go { margin-left: auto; color: var(--lime); }
-.deal-proof:hover .dp-t { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+/* 첫 화면 오른쪽 '지금 안드메이트' 전광판(2026-12-18 사용자 'A로 넣어', 전에는 '먼저 받고, 받은 만큼 갚아요' 흐름).
+   실제 앱 여섯 줄: 아이콘 · 이름/주인 · 오른쪽 단계 글 + 칸 막대. 모집 중만 라임 네모, 14일 테스트는 오늘 칸만 라임. 바닥은 숫자 셋 + 모집 중인 앱 → */
+.nw { padding: 24px 26px 20px; }
+.nw-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.nw-l { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--muted); }
+.nw-t { font-size: 12px; color: var(--dim); }
+.nw-rows { margin-top: 12px; }
+.nw-r { display: grid; grid-template-columns: 32px minmax(0, 1fr) 150px; gap: 12px; align-items: center; min-height: 59px; padding: 11px 0; border-top: 1px solid var(--line-soft); color: inherit; text-decoration: none; }
+.nw-r .tile { width: 32px; height: 32px; border-radius: 9px; font-size: 14px; color: var(--text-2); }
+.nw-n { display: grid; min-width: 0; }
+.nw-n b { font-size: 15px; line-height: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nw-n > span { font-size: 12px; line-height: 16px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+a.nw-r:hover .nw-n b { text-decoration: underline; text-underline-offset: 3px; }
+.nw-s { display: grid; gap: 6px; min-width: 0; }
+.nw-st { font-size: 12px; line-height: 16px; color: var(--muted); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nw-st.rec { color: var(--text); }
+.nw-st.rec::before { content: ''; display: inline-block; width: 5px; height: 5px; margin-right: 6px; vertical-align: 2px; background: var(--lime); }
+.nw-d { font-size: 12px; line-height: 16px; color: var(--dim); text-align: right; white-space: nowrap; }
+.nw-c { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2px; }
+.nw-c i { display: block; height: 4px; background: #23272D; }
+.nw-c i.f { background: var(--text); }
+.nw-c i.n { background: var(--lime); }
+.nw-none { display: block; min-height: 0; padding: 18px 0; font-size: 14px; color: var(--muted); }
+.nw-f { margin-top: 4px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; font-size: 13px; color: var(--muted); }
+.nw-k { color: inherit; text-decoration: none; white-space: nowrap; }
+.nw-k .mono { margin-right: 5px; font-size: 16px; font-weight: 600; color: var(--text); }
+.nw-k:hover span:last-child { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.nw-go { margin-left: auto; color: var(--text); font-weight: 700; white-space: nowrap; }
+.nw-go:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* 읽는 동안 회색 자리 */
+.nw-sk .tile { background: #15181C; border-color: #1E2126; }
+.nw-sk i { display: block; height: 10px; background: #1A1D22; }
+.nw-sk i:last-child { height: 4px; }
+/* 처음 한 번: 줄이 차례로 떠오르고 칸이 왼쪽부터 찬다. 움직임 줄이기면 안 함 */
+@media (prefers-reduced-motion: no-preference) {
+  .nw-rows > a.nw-r { animation: nw-in .4s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(120ms + var(--r, 0) * 70ms); }
+  .nw-rows > a.nw-r .nw-c i.f { animation: nw-f .3s both; animation-delay: calc(300ms + var(--r, 0) * 70ms + var(--i, 0) * 35ms); }
+}
+@keyframes nw-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes nw-f { from { background: #23272D; } }
 /* 시작하기 · 처음부터 출시까지 노선도와 '그룹 한 번이면 다 열림' 그림 (2026-12-03 캔버스 '웹 · 그룹 한 번 = 모든 앱' D) */
 .jtrack { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .jstop { position: relative; padding-right: 18px; }
@@ -563,7 +579,7 @@ h1, h2, p { margin: 0; }
 
 @media (max-width: 1080px) {
   .hero { grid-template-columns: minmax(0, 1fr); }
-  .deal { max-width: 620px; }
+  .nw { max-width: 620px; }
   /* 2026-12-04 그룹 상자 글이 길어져(폭 300) 태블릿부터는 상자를 위에 두고 앱 줄을 넓게 쓴다(폰도 이 규칙) */
   .fan { grid-template-columns: minmax(0, 1fr); }
   .gbox { margin: 0 0 22px; max-width: 340px; }
@@ -576,9 +592,9 @@ h1, h2, p { margin: 0; }
 @media (max-width: 760px) {
   .hero h1 { font-size: 48px; line-height: 56px; }
   .hero { overflow-x: clip; }
-  .deal { padding: 22px 20px 24px; }
-  .deal-t { font-size: 24px; line-height: 32px; }
-  .deal-rail b { font-size: 17px; }
+  .nw { padding: 20px 18px 18px; }
+  .nw-r { grid-template-columns: 32px minmax(0, 1fr) 118px; gap: 10px; }
+  .nw-go { flex-basis: 100%; margin-left: 0; }
   .jtrack { grid-template-columns: minmax(0, 1fr); margin-top: 22px; }
   .jstop { padding: 0 0 22px 52px; min-height: 36px; }
   .jstop:last-child { padding-bottom: 0; }

@@ -1278,15 +1278,57 @@
     p.innerHTML = `<span class="sq" aria-hidden="true"></span>${tr(want ? '로그인하면 열려던 화면으로 바로 가요' : '로그인하면 볼 수 있는 화면이에요')}`;
     go.parentElement.after(p);
   }
-  // 메인 흐름 판 끝 '안드메이트로 출시한 앱 n개 →'(2026-12-12): 상단 메뉴로 올리면 처음 온 사람이 카드 한두 장을 보게 돼서,
-  // 3개부터만 아이콘 넷까지와 함께 보인다. 그 전에는 바닥 링크 '출시한 앱'만
-  const LAUNCHED_MIN = 3;
-  function showLaunchedProof(list) {
-    const a = $('#deal-proof');
-    if (!a || !list || list.length < LAUNCHED_MIN) return;
-    a.innerHTML = `<span class="dp-tiles" aria-hidden="true">${list.slice(0, 4).map((l) => `<span class="tile" translate="no">${tileOf(l.app, l.icon_path)}</span>`).join('')}</span>`
-      + `<span class="dp-t">${tr('안드메이트로 출시한 앱 <span class="mono">{n}</span>개', { n: list.length })}</span><span class="dp-go" aria-hidden="true">→</span>`;
-    a.hidden = false;
+  // 첫 화면 오른쪽 '지금 안드메이트' 전광판(2026-12-18 사용자 '첫 화면만 다른 시안' → 'A로 넣어'). 전에는 '먼저 받고, 받은 만큼 갚아요' 흐름과
+  // 출시한 앱 3개부터 '안드메이트로 출시한 앱 n개 →'였다. 실제 앱이 어느 단계에 있는지 여섯 줄: 모집 중(최근 시작 순) → 14일 테스트(많이 센 순) →
+  // 출시 신청 전 · 심사 중 · 심사 통과(출시에 가까운 순) → 출시(최근). 단계마다 모자라면 모집 중으로 채운다. 해외 화면에서는 해외에서 못 받는 앱을 뺀다.
+  // 바닥은 모집 중 · 출시 준비 중 · 출시했어요 수(0이면 안 보임)와 '모집 중인 앱 →'. 줄을 누르면 앱 상세(내 앱은 출시 진행), 출시한 앱은 플레이 스토어
+  function drawNow(open, prog, launched, nOpen) {
+    const box = $('#nw-rows');
+    if (!box) return;
+    const now = new Date();
+    $('#nw-t').textContent = `${mdDot(now)} ${two(now.getHours())}:${two(now.getMinutes())}`;
+    const cells = (n, f, cur) => {
+      let h = '';
+      for (let i = 0; i < n; i++) h += `<i${i < f ? ` class="f${cur && i === f - 1 ? ' n' : ''}" style="--i:${i}"` : ''}></i>`;
+      return `<span class="nw-c" style="--n:${n}" aria-hidden="true">${h}</span>`;
+    };
+    const who = (x) => (x.mine || isMine(x.request_id) ? trc('내 앱', 'one') : tr('{owner}님 앱', { owner: own(x.owner) }));
+    const row = (href, x, sub, st, bar, ext) => `<a href="${href}" class="nw-r"${ext ? ' target="_blank" rel="noopener"' : ''}>`
+      + `<span class="tile" translate="no">${tileOf(x.app, x.icon_path)}</span><span class="nw-n"><b translate="no">${esc(x.app)}</b><span>${sub}</span></span>`
+      + `<span class="nw-s">${st}${bar}</span></a>`;
+    const recRow = (b) => {
+      const seats = Math.max(1, Number(b.seats) || 12);
+      const n = Math.min(seats, 20);
+      const f = Math.round(Math.min(b.testers, seats) / seats * n);
+      return row(appHref(b.request_id), b, who(b), `<span class="nw-st rec">${tr('모집 중')} <span class="mono">${b.testers}/${seats}</span></span>`, cells(n, f));
+    };
+    const progRowNow = (p) => {
+      if (p.phase === 'counting') {
+        const day = Math.max(1, Math.min(14, (p.day || 0) + 1));
+        return row(appHref(p.request_id), p, who(p), `<span class="nw-st">${tr('14일 테스트 · {n}일째', { n: `<span class="mono">${day}</span>` })}</span>`, cells(14, day, true));
+      }
+      const st = { ready: tr('출시 신청 전'), review: tr('출시 심사 중'), done: tr('심사 통과') }[p.phase];
+      return row(appHref(p.request_id), p, who(p), `<span class="nw-st">${st}</span>`, cells(14, 14));
+    };
+    const launchRow = (l) => row(storeUrl(l.package_name), l, tr('테스터 {n}', { n: `<span class="mono">${l.testers}</span>` }),
+      `<span class="nw-st">${tr('출시 ✓')}</span>`, `<span class="nw-d">${tr('{d} 출시', { d: `<span class="mono">${mdDot(new Date(l.launched_at))}</span>` })}</span>`, true);
+    const counting = prog.filter((p) => p.phase === 'counting').sort((a, b) => (b.day || 0) - (a.day || 0));
+    const later = prog.filter((p) => ['ready', 'review', 'done'].includes(p.phase));
+    const rec = open.slice().sort((a, b) => new Date(b.started_at || 0) - new Date(a.started_at || 0));
+    const pickC = counting.slice(0, 1);
+    const pickL = later.slice(0, 1);
+    const pickD = launched.slice(0, 1);
+    const pickR = rec.slice(0, 6 - pickC.length - pickL.length - pickD.length);
+    const html = [...pickR.map(recRow), ...pickC.map(progRowNow), ...pickL.map(progRowNow), ...pickD.map(launchRow)];
+    $('#nw').removeAttribute('aria-busy');
+    box.innerHTML = html.length ? html.join('') : `<div class="nw-r nw-none">${tr('지금 테스터를 모으는 앱이 없어요')}</div>`;
+    box.querySelectorAll('.nw-r').forEach((r, i) => r.style.setProperty('--r', i));
+    const nPrep = prog.filter((p) => !['paused', 'full'].includes(p.phase)).length;
+    const nums = [[nOpen, '모집 중', 'browse'], [nPrep, '출시 준비 중', 'browse#prog-list'], [launched.length, '출시했어요', 'launched']]
+      .filter(([n]) => n > 0)
+      .map(([n, k, to]) => `<a href="${to}" class="nw-k">${cntNum(n)}<span>${tr(k)}</span></a>`).join('');
+    $('#nw-f').innerHTML = nums + `<a href="browse" class="nw-go">${tr('모집 중인 앱 →')}</a>`;
+    $('#nw-f').querySelectorAll('.cnt').forEach((c) => countUp(c, 800, 500));
   }
   async function initStart() {
     let recruiting = D.recruiting;
@@ -1294,22 +1336,36 @@
     // 그동안은 지금 테스트 중인 사람 수와 폰 앱 줄을 보여 준다. 예시 화면은 ?demo=solo로 본다
     const solo = new URLSearchParams(location.search).get('demo') === 'solo';
     let pulse = live ? null : (solo ? { testing: 12, owners: 1 } : { testing: 12, owners: 3 });
-    // 안드메이트로 출시한 앱(2026-12-12 사용자 '네, 만들어'): 흐름 판 끝 증거 한 줄. 예시 ?demo=solo는 하나뿐이라 안 보인다
+    // 안드메이트로 출시한 앱(2026-12-12 사용자 '네, 만들어'): 첫 화면 전광판 맨 아래 줄과 바닥 숫자. 예시 ?demo=solo는 하나
     let launched = live ? [] : (solo ? (D.launched || []).slice(0, 1) : D.launched || []);
+    // 전광판(drawNow): 모집 중 줄 · 출시 준비 중 묶음(public_progress) · 모집 중 전체 수(public_open_count)
+    let browseRows = live ? [] : (D.browse || []);
+    let prog = live ? [] : (D.publicProgress || []);
+    let nOpen = null;
     const mineLoad = loadMine();
     if (live) {
       // 둘러보기와 같은 목록(모자란 순)에서 넷
-      const [rows, p, ls] = await Promise.all([
+      const [rows, p, ls, pg, no] = await Promise.all([
         api.browse().catch((err) => { console.warn('모집 중인 앱을 불러오지 못했어요', err); return []; }),
         api.pulse().catch((err) => { console.warn('지금 숫자를 불러오지 못했어요', err); return null; }),
         api.launched().catch((err) => { console.warn('출시한 앱을 불러오지 못했어요', err); return []; }),
+        api.publicProgress().catch((err) => { console.warn('진행 중인 앱을 불러오지 못했어요', err); return []; }),
+        api.openCount().catch((err) => { console.warn('모집 중 숫자를 불러오지 못했어요', err); return null; }),
       ]);
       // 내가 참여해서 남은 앱(멈춤 · 다 참)은 메인 넷에서 뺀다(2026-12-12 public_browse가 참여한 앱을 남겨서)
       recruiting = (rows || []).filter((b) => !(b.joined && (b.paused || b.closed || (!b.keep_open && b.testers >= b.seats)))).slice(0, 4).map((b) => ({ request_id: b.request_id, name: b.app, owner: b.owner, testers: b.testers, seats: b.seats }));
       pulse = p;
       launched = ls || [];
+      browseRows = rows || [];
+      prog = pg || [];
+      nOpen = typeof no === 'number' ? no : null;
     }
-    showLaunchedProof(launched);
+    {
+      // 전광판 모집 중 줄: 지금 참여할 수 있는 앱(멈춤 · 닫음 · 다 참 빼고). 해외 화면이면 해외에서 못 받는 앱(한국만 · 나라 보고)을 뺀다
+      const away = abroad() || browseRows.some((b) => b.me_abroad);
+      const open = browseRows.filter((b) => !b.paused && !b.closed && (b.keep_open || b.testers < b.seats) && !(away && (b.regions === 'kr' || b.kr_only)));
+      drawNow(open, prog || [], launched, nOpen != null ? nOpen : open.length);
+    }
     const heroGo = document.querySelector('.hero [data-action="signin"]');
     if (heroGo && signedIn()) { heroGo.removeAttribute('data-action'); heroGo.firstChild.textContent = tr('오늘 할 일 보기'); } // 로그인했으면 시작 버튼 대신
     await mineLoad;

@@ -82,20 +82,13 @@
 <p class="deck">구글 플레이 새 개인 계정은 테스터 12명이 14일 동안 써 봐야 출시할 수 있어요. 이 비공개 테스트를 크레딧도 점수도 없이 개발자끼리 서로 해 줘요. 대신 받으면 2일 안에 갚아요.</p>
 <div style="margin-top:34px;display:flex;flex-wrap:wrap;gap:14px"><a href="my-apps" class="btn" data-action="signin">구글로 시작하기<span aria-hidden="true">→</span></a><a href="#steps" class="btn2">이용 순서 보기</a></div>
 </div>
-<!-- 2026-12-07 메인 분석(사용자 '1~3번 고쳐'): 원형 다이얼 대신 '먼저 받고, 받은 만큼 갚아요' 흐름.
-     처음 온 사람이 '해 준 게 없으니 못 받겠다'로 읽지 않게, 실제 규칙(등록하면 바로 모집 → 내 앱을 해 준 사람에게 갚기) 순서로 -->
-<div class="panel deal rise" style="animation-delay:.15s">
-<h2 class="deal-t" data-i18n>먼저 <span class="lime">받고</span>,<br>받은 만큼 갚아요</h2>
-<ol class="deal-rail">
-<li><span class="jnode">1</span><b>내 앱 등록</b><span class="deal-m">5분</span></li>
-<!-- 2026-12-16 웹 전체 점검 A5: 오른쪽은 언제인지만(2는 조건이 라임이라 할 일처럼 보였고, 3은 14일과 2일 안에가 한 줄에 섞였다) -->
-<li><span class="jnode">2</span><span class="deal-x"><b>테스터 받기</b><span class="deal-s">안드메이트 폰 앱에 로그인하면 시작</span></span><span class="deal-m">바로</span></li>
-<li><span class="jnode">3</span><span class="deal-x"><b>받은 만큼 갚기</b><span class="deal-s">내 앱을 설치한 사람의 앱을 설치해 14일 두기</span></span><span class="deal-m">2일 안에</span></li>
-<li class="end"><span class="jnode">→</span><b>출시 신청</b><span class="deal-m">12명 · 14일</span></li>
-</ol>
-<!-- 2026-12-12 사용자 '출시된 앱을 상단으로 빼는 건 불필요할지?' → '네, 만들어': 메뉴 대신 흐름 끝에 증거 한 줄.
-     안드메이트로 출시한 앱이 3개부터만 보인다(andmate.js initStart, 서버 public_launched). 누르면 출시한 앱 쪽 -->
-<a href="launched" class="deal-proof" id="deal-proof" hidden></a>
+<!-- 2026-12-18 사용자 '첫 화면만 다른 시안 · 안 예쁜 것 같아' → 시안 넷 가운데 'A로 넣어': 오른쪽은 '지금 안드메이트' 전광판.
+     실제 앱들이 어느 단계에 있는지(모집 중 · 14일 테스트 · 심사 · 출시) 여섯 줄과 바닥 숫자 셋. andmate.js initStart의 drawNow()가 채운다.
+     전에는 '먼저 받고, 받은 만큼 갚아요' 흐름 판(2026-12-07)과 '안드메이트로 출시한 앱 n개 →'(2026-12-12)였다 -->
+<div class="panel nw rise" id="nw" style="animation-delay:.15s" aria-busy="true">
+<div class="nw-h"><span class="nw-l" data-i18n>지금 안드메이트</span><span class="nw-t mono" id="nw-t"></span></div>
+<div class="nw-rows" id="nw-rows"><div class="nw-r nw-sk"><span class="tile"></span><i></i><i></i></div><div class="nw-r nw-sk"><span class="tile"></span><i></i><i></i></div><div class="nw-r nw-sk"><span class="tile"></span><i></i><i></i></div><div class="nw-r nw-sk"><span class="tile"></span><i></i><i></i></div><div class="nw-r nw-sk"><span class="tile"></span><i></i><i></i></div><div class="nw-r nw-sk"><span class="tile"></span><i></i><i></i></div></div>
+<div class="nw-f" id="nw-f"><a href="browse" class="nw-go" data-i18n>모집 중인 앱 →</a></div>
 </div>
 </section>
 <!-- 2026-12-14 사용자 '안드메이트 소개가 빈약하다 · 강점을 추려 소개 글을' → 캔버스 intro 'B로 만들어'.
