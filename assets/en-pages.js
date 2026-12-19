@@ -253,12 +253,13 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '다르면 내 기록 › 설정에서 로그아웃하고 플레이 스토어 계정으로 다시 들어와요': 'If not, sign out in My record › Settings and sign back in with your Play Store account',
   // 폰 앱 받는 법(2026-12-04 점검 1번)
   '안드메이트 폰 앱은 어떻게 받나요?': 'How do I get the AndMate phone app?',
-  '설치 확인과 14일 세기는 폰 앱이 해요. 폰 앱도 비공개 테스트라 그룹 가입부터 해요.': 'The phone app checks installs and counts the 14 days. It is in closed testing too, so join the group first.',
-  '안드메이트 그룹에 가입해요': 'Join the AndMate group',
-  "폰에서 폰 앱 테스트 페이지를 열고 '테스터 되기'를 눌러요": "On your phone, open the phone app's test page and tap 'Become a tester'",
-  '플레이 스토어에서 설치하고, 웹과 같은 구글 계정으로 로그인해요': 'Install from the Play Store and sign in with the same Google account as on the web',
+  // 2026-12-19 스토어 공개 뒤로는 그룹 가입 없이 플레이 스토어에서 받는다
+  '설치 확인과 14일 세기는 폰 앱이 해요. 플레이 스토어에서 누구나 받아요.': 'The phone app checks installs and counts the 14 days. Anyone can get it on the Play Store.',
+  '플레이 스토어에서 AndMate를 설치해요': 'Install AndMate from the Play Store',
+  '웹과 같은 구글 계정으로 로그인해요': 'Sign in with the same Google account as on the web',
+  '남의 앱을 테스트하려면 안드메이트 그룹에도 한 번 가입해요.': "To test other members' apps, also join the AndMate group once.",
+  '플레이 스토어 ↗': 'Play Store ↗',
   '그룹 페이지 ↗': 'Group page ↗',
-  '폰 앱 테스트 페이지 ↗': 'Phone app test page ↗',
   // 실제 폰으로만 테스트(2026-12-13 사용자 '에뮬레이터는 사용하지 못하게끔 · 내용에도 잘 담아줘')
   '실제 폰이 꼭 있어야 하나요?': 'Do I need a real phone?',
   '안드메이트는 실제 폰 설치만 세요 · 에뮬레이터(가상 폰)는 안 세요': 'AndMate counts installs on real phones only · emulators (virtual phones) don\'t count',

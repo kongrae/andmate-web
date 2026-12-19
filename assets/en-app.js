@@ -447,7 +447,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '이미 요청을 올린 앱이에요': 'You already posted a request for this app',
 
   // 폰 앱 받기(QR)
-  '안드메이트 테스트 참여 페이지 열기': 'Open the AndMate test page',
+  '플레이 스토어에서 안드메이트 폰 앱 열기': 'Open AndMate on Google Play',
   '안드메이트 그룹': 'AndMate group',
   // 2026-12-04 점검 다섯 가지: 폰 앱 받기를 할 일로 · 14일 세는 중 · 표 '12명 기준'
   '안드메이트 폰 앱 받기': 'Get the AndMate phone app',
@@ -456,7 +456,6 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '같은 구글 계정으로 로그인하면 설치를 확인해요': 'Sign in with the same Google account and it checks the install',
   '폰 카메라로 비춰 받아요': 'Scan with your phone camera',
   '폰 카메라로 비춰요': 'Scan with your phone camera',
-  '{group} 가입 뒤 받아요': 'Join the {group} to get it',
   '14일 세는 중': 'Counting 14 days',
   '14일 기다리는 중': 'Waiting out the 14 days',
   '12명 기준': 'of 12 required',
