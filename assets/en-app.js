@@ -494,7 +494,6 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   // 첫 화면 연결 그림(2026-12-21)
   '서로 설치한 사이': 'mutual pairs',
   '이번 주 설치': 'installs this week',
-  '한쪽만': 'One way',
   '서로 설치 {a} · 설치해 준 앱 {b}': 'Mutual {a} · Installs {b}',
   '아이콘을 누르면 그 앱과 이어진 앱이 보여요': 'Tap an icon to see the apps it’s linked to',
   '직접 고름': 'Picked',

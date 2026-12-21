@@ -1397,7 +1397,9 @@
   // 자리는 0~1000 안에서 한 번 센다(힘으로 펴기 → 바깥 점 당기기 → 겹침 풀기, 같은 데이터면 늘 같은 모양). 화면에는 %로 둬서 폭이 바뀌어도 다시 안 센다.
   // 아이콘은 마우스로만(키보드 칸이 54개 생기지 않게), 키보드는 ‹ ›와 아래 줄. 클래스 앞이름 gx-. 예시 모드는 GRAPH_START 뒤나 ?graph=1(data.js swapGraph)
   // 가볍게(2026-12-21 사용자 '최적화해서 쾌적하게'): 그림이 화면 가까이 올 때 채우고(whenNear), 칸은 contain: size라 안이 바뀌어도 페이지를
-  // 다시 배치하지 않는다. 선은 한 번 그리고 판째 떠오름, 글자 칸 크기는 네 가지, 자리 셈은 숫자 배열 + sqrt, 화면 밖이면 비추기를 넘기지 않는다
+  // 다시 배치하지 않는다. 선은 한 번 그리고 판째 떠오름, 자리 셈은 숫자 배열 + sqrt, 화면 밖이면 비추기를 넘기지 않는다.
+  // 차분하게(같은 날 '더 난잡해 보인다' → '네, 고쳐 봐'): 선 567개가 같은 밝기라 회색 실타래였다. 선은 서로 설치만(한쪽만은 자리 셈에만 씀)
+  // 아주 흐리게 깔고, 비추는 앱의 선만 흰색. 아이콘 없는 앱은 글자 없이 회색 네모(첫 글자가 흩어진 글자처럼 보였다), 이름은 아래 줄에
   function graphLayout(g) {
     const n = g.n.length, E = g.e.length;
     const deg = new Float64Array(n), mu = new Array(n).fill(0), adj = g.n.map(() => []);
@@ -1485,7 +1487,7 @@
     // 틀부터 그린다: 그림 칸은 정사각형 자리만(contain: size라 안을 채워도 페이지를 다시 배치하지 않음)
     box.innerHTML = `<div class="gx-pf"><span>${cntNum(g.mutual)}${tr('서로 설치한 사이')}</span><span>${cntNum(g.week)}${tr('이번 주 설치')}</span></div>`
       + `<div class="gx-g" role="img" aria-label="${esc(tr('회원끼리 서로 앱을 설치한 연결'))}"></div>`
-      + `<div class="gx-lg"><span class="gx-key"><i class="m"></i>${tr('서로 설치')}<i class="o"></i>${tr('한쪽만')}</span>`
+      + `<div class="gx-lg"><span class="gx-key"><i class="m"></i>${tr('서로 설치')}</span>`
       + `<span class="gx-nav"><span class="mono gx-cnt"></span><button type="button" class="gx-b" data-go="-1" aria-label="${esc(tr('이전 앱'))}">‹</button>`
       + `<button type="button" class="gx-b" data-go="1" aria-label="${esc(tr('다음 앱'))}">›</button></span></div>`
       + `<div class="gx-sel" aria-live="polite"><div class="nw-r gx-hint">${tr('아이콘을 누르면 그 앱과 이어진 앱이 보여요')}</div></div>`;
@@ -1497,16 +1499,14 @@
     const L = graphLayout(g);
     const pc = (v) => `${(v / 10).toFixed(2)}%`;
     // 선은 한 번만 그린다(선마다 따로 그려지는 움직임은 3초 넘게 그림 전체를 매 장면 다시 그렸다). 판 전체가 한 번 떠오름
-    const lines = g.e.map(([a, b, m]) => `<path d="${gxCurve(L.pos[a], L.pos[b])}"${m ? ' class="m"' : ''}/>`).join('');
+    const lines = g.e.filter((e) => e[2]).map(([a, b]) => `<path d="${gxCurve(L.pos[a], L.pos[b])}"/>`).join('');
     const nodes = g.n.map((x, i) => {
       const at = `--x:${pc(L.pos[i][0])};--y:${pc(L.pos[i][1])};--d:${(0.2 + i / g.n.length * 1.3).toFixed(2)}s`;
       if (!x[0]) return `<i class="gx-d" data-i="${i}" style="${at}"></i>`;
       const sz = L.sz[i] / 10;
       const u = iconUrl(x[1]);
-      // 글자 칸 크기는 네 가지로만(크기마다 글꼴을 새로 준비해서 칸마다 다르면 첫 배치가 두 배 걸렸다)
-      const f = Math.max(1.4, Math.round(sz * 0.42 / 0.7) * 0.7);
-      const face = u ? `<img src="${u}" alt="" loading="lazy" decoding="async">` : tileOf(x[0], x[1]);
-      return `<button type="button" class="gx-n" data-i="${i}" tabindex="-1" title="${esc(x[0])}" aria-label="${esc(x[0])}" translate="no" style="${at};--s:${sz.toFixed(2)}%;--f:${f.toFixed(1)}">${face}</button>`;
+      const face = u ? `<img src="${u}" alt="" loading="lazy" decoding="async">` : '';
+      return `<button type="button" class="gx-n${u ? '' : ' gx-e'}" data-i="${i}" tabindex="-1" title="${esc(x[0])}" aria-label="${esc(x[0])}" translate="no" style="${at};--s:${sz.toFixed(2)}%">${face}</button>`;
     }).join('');
     G.innerHTML = `<svg class="gx-ln" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>`
       + `<svg class="gx-hot" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"></svg>${nodes}<span class="gx-rt"></span>`;
@@ -1532,10 +1532,11 @@
         return;
       }
       const me = L.pos[s];
-      lit = [s, ...L.adj[s].map((q) => q[0])].map((i) => els.get(i)).filter(Boolean);
+      const mine = L.adj[s].filter((q) => q[1]);
+      lit = [s, ...mine.map((q) => q[0])].map((i) => els.get(i)).filter(Boolean);
       lit.forEach((e) => e.classList.add('near'));
-      hot.innerHTML = L.adj[s].map((q) => ({ q, d: Math.hypot(L.pos[q[0]][0] - me[0], L.pos[q[0]][1] - me[1]) })).sort((a, b) => a.d - b.d)
-        .map(({ q }, j) => `<path d="${gxCurve(me, L.pos[q[0]])}" pathLength="1"${q[1] ? ' class="m"' : ''} style="--d:${(j * 0.018).toFixed(3)}s"/>`).join('');
+      hot.innerHTML = mine.map((q) => ({ q, d: Math.hypot(L.pos[q[0]][0] - me[0], L.pos[q[0]][1] - me[1]) })).sort((a, b) => a.d - b.d)
+        .map(({ q }, j) => `<path d="${gxCurve(me, L.pos[q[0]])}" pathLength="1" style="--d:${(j * 0.018).toFixed(3)}s"/>`).join('');
       rt.innerHTML = `<span class="gx-ret" style="--x:${pc(me[0])};--y:${pc(me[1])};--s:${(L.sz[s] / 10).toFixed(2)}%"><i></i><i></i><i></i><i></i></span>`;
       const x = g.n[s];
       const ext = !x[2] && x[3];
