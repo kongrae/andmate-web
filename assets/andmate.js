@@ -366,15 +366,16 @@
   function setBadges(b) {
     const nav = document.querySelector('#top .menu');
     if (!nav || !b) return;
-    let op = nav.querySelector('.navi[href="ops"]');
+    let op = nav.querySelector('.navi[href^="ops"]');
     nav.classList.toggle('op', b.op != null);
     if (b.op == null) op?.remove();
     else {
       if (!op) {
         nav.insertAdjacentHTML('beforeend', `<a href="ops" class="navi${page === 'ops' ? ' on' : ''}"${page === 'ops' ? ' aria-current="page"' : ''} translate="no">운영</a>`);
-        op = nav.querySelector('.navi[href="ops"]');
+        op = nav.querySelector('.navi[href^="ops"]');
       }
       navBadge(op, b.op, '답할 문의');
+      op.setAttribute('href', b.op > 0 ? 'ops?tab=ask' : 'ops'); // 답할 문의가 있으면 바로 문의 탭(2026-12-21)
     }
     const help = nav.querySelector('.navi[href="help"]');
     if (help) navBadge(help, page === 'help' ? 0 : b.answers || 0, tr('새 문의 답'));
@@ -716,6 +717,8 @@
     shotUrl: async (path) => (await run(sb.storage.from('inquiry-shots').createSignedUrl(path, 600))).signedUrl,
     uploadShot: (path, file) => run(sb.storage.from('inquiry-shots').upload(path, file, { contentType: file.type, upsert: false })),
     ops: () => run(sb.rpc('ops_overview')), // 운영 현황(운영자만, 아니면 42501)
+    // 운영 · 문의 탭(2026-12-21): 묶음 open · report · done, 주제 idea · bug · etc · report, 이어 보기는 앞 쪽 마지막 줄의 sort_at · id
+    opsInquiries: (box, topic, before) => run(sb.rpc('ops_inquiries', { p_box: box, p_topic: topic || null, p_before_at: before ? before.at : null, p_before_id: before ? before.id : null, p_limit: 30 })),
     // 운영 현황 최근 활동(운영자만): 묶음 · 앞 쪽 마지막 줄(at · key)부터 n개 → { items, more }. q는 찾을 글(2026-12-18, 비면 안 보냄)
     opsActivity: (group, before, limit, q) => run(sb.rpc('ops_activity', {
       p_group: group || null, p_before_at: before ? before.at : null, p_before_key: before ? before.key : null, p_limit: limit,
@@ -7295,7 +7298,7 @@
       const go = (attr, label = '보기') => `<button type="button" class="od-go" ${attr}>${label}<span aria-hidden="true"> →</span></button>`;
       const probs = [['설치 안 됨', t.cant], ['그만둠', t.quit], ['폰에서 안 보임', t.missing]].filter((x) => x[1] > 0);
       $('#ops-todo').innerHTML = `<div class="od-c${t.asks > 0 ? ' hot' : ''}"><div class="od-l">${t.asks > 0 ? '<span class="sq" aria-hidden="true"></span>' : ''}답할 문의</div>${num(t.asks, '개', ' lime')}`
-        + `<div class="od-s">${t.reports ? `앱 신고 ${t.reports}` : '앱 신고 없음'}${t.asks > 0 ? `<a class="od-go" href="#ops-ask">보기<span aria-hidden="true"> →</span></a>` : ''}</div></div>`
+        + `<div class="od-s">${t.reports ? `앱 신고 ${t.reports}` : '앱 신고 없음'}${t.asks > 0 ? go('data-tab="ask"') : ''}</div></div>`
         + `<div class="od-c"><div class="od-l">시작 전 앱</div>${num(t.waiting, '개', '')}<div class="od-s">하루 넘게 모집 시작 전${t.waiting > 0 ? go('data-pick="waiting" aria-controls="ops-pick"') : ''}</div></div>`
         + `<div class="od-c"><div class="od-l">모집 멈춤</div>${num(t.paused, '개', ' amber')}<div class="od-s">2일 넘김 · 안 갚은 사람 3명 · 설치 안 됨 3건${t.paused > 0 ? go('data-pick="paused" aria-controls="ops-pick"') : ''}</div></div>`
         + `<div class="od-c"><div class="od-l">오늘 문제</div>${num(t.cant + t.quit + t.missing, '건', ' amber')}<div class="od-s">${probs.length ? probs.map((x) => `${x[0]} ${x[1]}`).join(' · ') : '없음'}${probs.length ? go('data-feed="problem"', '활동 보기') : ''}</div></div>`;
@@ -7435,6 +7438,7 @@
       });
     }
     $('#ops-todo').addEventListener('click', (e) => {
+      if (e.target.closest('[data-tab="ask"]')) { setTab('ask'); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
       const b = e.target.closest('[data-pick]');
       if (b) { pick = pick === b.dataset.pick ? '' : b.dataset.pick; drawPick(); return; }
       const f = e.target.closest('[data-feed]');
@@ -7450,43 +7454,141 @@
       const T = o.totals;
       if (o.dash) drawDash(o.dash, T, now);
       const n = T.inquiries;
-      $('#ops-ask').classList.toggle('now', n > 0);
-      $('#ops-ask-n').className = `mono ${n > 0 ? 'lime' : 'dim'}`;
-      $('#ops-ask-n').textContent = String(n);
-      const opNav = document.querySelector('#top .navi[href="ops"]');
-      if (opNav) navBadge(opNav, n, '답할 문의');
-      // 답 쓰는 중이면 1분마다 다시 그리지 않는다(쓴 글이 지워지지 않게)
-      if ([...document.querySelectorAll('#ops-asks textarea')].some((t) => t.value.trim() || t === document.activeElement)) return;
-      const qWhen = (s) => { const d = new Date(s); return sameDay(d, now) ? hm(d) : `${mdDot(d)} ${hm(d)}`; };
-      const more = n - o.inquiries.length;
-      // 문의 한 개: 언제 · 주제 · 보낸 사람(과 그 사람 앱), 글 전체, 화면 사진, 답 칸(2026-12-10 사용자 '문의에 답하는 기능')
-      // 앱 신고(2026-12-11 '이 앱은 안 할래요'): 신고한 앱(누르면 그 앱 쪽)과 '모집 내리기'. 닫기는 '문제없음으로 닫기'(신고한 사람에게 알림이 간다)
-      const rappOf = (q) => {
-        const r = q.rapp;
-        const href = r.gone ? '' : appLink(q.request_id);
-        const nm = href ? `<a class="oa-n" href="${href}" translate="no">${esc(r.name)}</a>` : `<b class="oa-n" translate="no">${esc(r.name)}</b>`;
-        return `<div class="oq-app"><span class="oa-to${r.gone ? ' gone' : ''}"><span class="oa-tile" aria-hidden="true">${tileOf(r.name, r.icon)}</span>${nm}</span>`
-          + (r.gone ? `<span class="dim">${r.down ? '모집 내림' : '앱 지움'}</span>` : '') + '</div>';
-      };
-      $('#ops-asks').innerHTML = (o.inquiries.length
-        ? o.inquiries.map((q) => {
-          const rep = q.topic === 'report' && q.rapp;
-          return `<div class="oq" data-id="${esc(q.id)}">`
-          + `<div class="oq-h"><span class="mono">${qWhen(q.created_at)}</span><b>${topic(q.topic)}</b><span>${esc(q.who)}${q.apps && q.apps.length ? ` · ${q.apps.map(esc).join(', ')}` : ''}</span></div>`
-          + (rep ? rappOf(q) : '')
-          + `<p class="oq-b">${esc(q.body)}</p>`
-          // 보낸 화면 · 기기(2026-12-21 의견 보내기, 서버 _page_name · _inquiry_dev)
-          + (q.page || q.dev ? `<p class="oq-ctx">${[q.page, q.dev].filter(Boolean).map(esc).join(' · ')}</p>` : '')
-          + (q.shot_path ? `<button type="button" class="tlink oq-shot" data-shot="${esc(q.shot_path)}">화면 사진 보기 ↗</button>` : '')
-          + `<textarea class="area oq-ta" maxlength="2000" aria-label="답" placeholder="${rep ? '신고한 사람에게 갈 답 · 비워도 돼요' : '답을 적어 주세요 · 폰 앱 알림과 도움말 \'내 문의\'로 가요'}"></textarea>`
-          + '<div class="oq-act"><button type="button" class="btn sm" data-ans>답 보내기<span aria-hidden="true">→</span></button>'
-          + `<button type="button" class="oq-close" data-close>${rep ? '문제없음으로 닫기' : '답 없이 닫기'}</button>`
-          + (rep && !q.rapp.gone ? '<button type="button" class="oq-close oq-down" data-down>모집 내리기</button>' : '')
-          + '</div></div>';
-        }).join('')
-        : '<p class="dim" style="padding-top:10px;font-size:14px">답할 문의가 없어요</p>')
-        + (more > 0 ? `<p class="dim" style="padding-top:10px;font-size:14px">그 밖에 ${more}개</p>` : '');
+      const opNav = document.querySelector('#top .navi[href^="ops"]');
+      if (opNav) { navBadge(opNav, n, '답할 문의'); opNav.setAttribute('href', n > 0 ? 'ops?tab=ask' : 'ops'); }
+      $('#ops-tab-n').className = `mono${n > 0 ? ' lime' : ''}`;
+      $('#ops-tab-n').textContent = n > 0 ? String(n) : '';
     };
+    // ---- 문의 탭(2026-12-21 사용자 '문의를 볼 수 있는 창구가 따로 없다 · 별도 메뉴로' → '네, 따로 빼', 서버 ops_inquiries()) ----
+    // 묶음 셋: 답할 문의(앱 신고 빼고) · 앱 신고 · 답한 문의(신고 포함). 주제로 거르고 30개씩 '더 보기'. 답할 것은 전처럼 답 칸과 단추,
+    // 답한 것은 답 글(또는 '답 없이 닫음')과 언제 · 누가. 1분마다 운영 현황을 다시 읽을 때 문의 탭이면 맨 앞 쪽도 다시 읽는다(답 쓰는 중이면 그대로)
+    let tab = new URLSearchParams(location.search).get('tab') === 'ask' ? 'ask' : '';
+    let box = 'open';
+    let qTopic = '';
+    let asks = [];
+    let askMore = false;
+    const qWhen = (s2) => { const d = new Date(s2); return sameDay(d, new Date()) ? hm(d) : `${mdDot(d)} ${hm(d)}`; };
+    const rappOf = (q) => {
+      const r = q.rapp;
+      const href = r.gone ? '' : appLink(q.request_id);
+      const nm = href ? `<a class="oa-n" href="${href}" translate="no">${esc(r.name)}</a>` : `<b class="oa-n" translate="no">${esc(r.name)}</b>`;
+      return `<div class="oq-app"><span class="oa-to${r.gone ? ' gone' : ''}"><span class="oa-tile" aria-hidden="true">${tileOf(r.name, r.icon)}</span>${nm}</span>`
+        + (r.gone ? `<span class="dim">${r.down ? '모집 내림' : '앱 지움'}</span>` : '') + '</div>';
+    };
+    // 문의 한 개: 언제 · 주제 · 보낸 사람(과 그 사람 앱), 글 전체, 보낸 화면 · 기기, 화면 사진. 답할 것이면 답 칸 · 단추, 답한 것이면 답
+    const askHtml = (q) => {
+      const rep = q.topic === 'report' && q.rapp;
+      const done = !!q.answered_at;
+      const head = `<div class="oq" data-id="${esc(q.id)}">`
+        + `<div class="oq-h"><span class="mono">${qWhen(q.created_at)}</span><b>${topic(q.topic)}</b><span>${esc(q.who)}${q.apps && q.apps.length ? ` · ${q.apps.map(esc).join(', ')}` : ''}</span></div>`
+        + (rep ? rappOf(q) : '')
+        + `<p class="oq-b">${esc(q.body)}</p>`
+        + (q.page || q.dev ? `<p class="oq-ctx">${[q.page, q.dev].filter(Boolean).map(esc).join(' · ')}</p>` : '')
+        + (q.shot_path ? `<button type="button" class="tlink oq-shot" data-shot="${esc(q.shot_path)}">화면 사진 보기 ↗</button>` : '');
+      if (done) {
+        const who = q.by_me ? '내가' : `${esc(q.by || '운영자')}님이`;
+        const how = q.answer ? '답함' : rep ? (q.rapp.down ? '모집 내림' : '문제없음으로 닫음') : '답 없이 닫음';
+        return head + `<div class="oq-done"><div class="oq-dh"><span class="mono">${qWhen(q.answered_at)}</span><span>${who} ${how}</span></div>`
+          + (q.answer ? `<p class="oq-ans">${esc(q.answer)}</p>` : '') + '</div></div>';
+      }
+      return head
+        + `<textarea class="area oq-ta" maxlength="2000" aria-label="답" placeholder="${rep ? '신고한 사람에게 갈 답 · 비워도 돼요' : '답을 적어 주세요 · 폰 앱 알림과 도움말 \'내 문의\'로 가요'}"></textarea>`
+        + '<div class="oq-act"><button type="button" class="btn sm" data-ans>답 보내기<span aria-hidden="true">→</span></button>'
+        + `<button type="button" class="oq-close" data-close>${rep ? '문제없음으로 닫기' : '답 없이 닫기'}</button>`
+        + (rep && !q.rapp.gone ? '<button type="button" class="oq-close oq-down" data-down>모집 내리기</button>' : '')
+        + '</div></div>';
+    };
+    const NONE = { open: '답할 문의가 없어요', report: '살펴볼 앱 신고가 없어요', done: '답한 문의가 없어요' };
+    const drawAsks = () => {
+      $('#ops-asks').innerHTML = asks.length ? asks.map(askHtml).join('') : `<p class="dim" style="padding-top:12px;font-size:14px">${qTopic ? '이 주제에는 없어요' : NONE[box]}</p>`;
+      $('#ops-ask-more').hidden = !askMore;
+    };
+    const drawCounts = (c) => {
+      if (!c) return;
+      $('#ops-box').querySelectorAll('[data-c]').forEach((el) => {
+        const v = c[el.dataset.c] || 0;
+        el.textContent = v ? ` ${v}` : '';
+        el.className = `mono${v && el.dataset.c !== 'done' ? ' lime' : ''}`;
+      });
+    };
+    // 예시 모드: data.js의 ops.inquiries(답할 것 · 신고)와 opsAnswered(답한 것)를 서버처럼 거른다
+    const demoAsks = () => {
+      const all = (D.ops.inquiries || []).concat(D.opsAnswered || []);
+      const inBox = (q) => (box === 'done' ? !!q.answered_at : !q.answered_at && (box === 'report') === (q.topic === 'report'));
+      const inTopic = (q) => !qTopic || (qTopic === 'etc' ? ['join', 'poomasi', 'apps', 'other'].includes(q.topic) : q.topic === qTopic);
+      const cnt = (b) => all.filter((q) => (b === 'done' ? !!q.answered_at : !q.answered_at && (b === 'report') === (q.topic === 'report'))).length;
+      return { items: all.filter((q) => inBox(q) && inTopic(q)), more: false, counts: { open: cnt('open'), report: cnt('report'), done: cnt('done') } };
+    };
+    const typing = () => [...document.querySelectorAll('#ops-asks textarea')].some((t) => t.value.trim() || t === document.activeElement);
+    const loadAsks = async (force) => {
+      if (!force && typing()) return;
+      const b = box;
+      const tp = qTopic;
+      try {
+        const r = live ? await api.opsInquiries(b, tp) : demoAsks();
+        if (b !== box || tp !== qTopic) return;
+        asks = r.items || [];
+        askMore = !!r.more;
+        drawCounts(r.counts);
+        drawAsks();
+      } catch (err) {
+        console.warn('문의를 불러오지 못했어요', err);
+        if (force) $('#ops-asks').innerHTML = '<p class="dim" style="padding-top:12px;font-size:14px">불러오지 못했어요 · 잠시 뒤 다시 열어 주세요</p>';
+      }
+    };
+    const setTab = (t) => {
+      tab = t;
+      $('#ops-tabs').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.tab === t)));
+      $('#ops-dash').hidden = t === 'ask';
+      $('#ops-inq').hidden = t !== 'ask';
+      const u = new URL(location.href);
+      if (t) u.searchParams.set('tab', t); else u.searchParams.delete('tab');
+      history.replaceState(null, '', u.pathname.split('/').pop() + u.search + u.hash);
+      if (t === 'ask') loadAsks(true);
+    };
+    $('#ops-tabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-tab]'); if (b && b.dataset.tab !== tab) setTab(b.dataset.tab); });
+    $('#ops-box').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-box]');
+      if (!b || b.dataset.box === box) return;
+      box = b.dataset.box;
+      $('#ops-box').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      // 앱 신고 묶음에는 주제가 하나라 거르기를 숨기고, 답한 문의에는 '앱 신고' 주제를 더한다
+      $('#ops-topic').hidden = box === 'report';
+      const rt = $('#ops-topic').querySelector('[data-t="report"]');
+      rt.hidden = box !== 'done';
+      if (box === 'report' || (box !== 'done' && qTopic === 'report')) { qTopic = ''; $('#ops-topic').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.t === ''))); }
+      asks = []; askMore = false; $('#ops-asks').innerHTML = ''; $('#ops-ask-more').hidden = true;
+      loadAsks(true);
+    });
+    $('#ops-topic').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-t]');
+      if (!b || b.dataset.t === qTopic) return;
+      qTopic = b.dataset.t;
+      $('#ops-topic').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      loadAsks(true);
+    });
+    $('#ops-ask-more').addEventListener('click', async () => {
+      const btn = $('#ops-ask-more');
+      const last = asks[asks.length - 1];
+      if (!last || !live) return;
+      btn.disabled = true;
+      const b = box;
+      const tp = qTopic;
+      try {
+        const r = await api.opsInquiries(b, tp, { at: last.sort_at, id: last.id });
+        if (b === box && tp === qTopic) {
+          const ids = new Set(asks.map((q) => q.id));
+          asks = asks.concat((r.items || []).filter((q) => !ids.has(q.id)));
+          askMore = !!r.more;
+          drawCounts(r.counts);
+          drawAsks();
+        }
+      } catch (err) {
+        console.warn('문의를 더 불러오지 못했어요', err);
+        toast('더 불러오지 못했어요 · 잠시 뒤 다시 해 주세요');
+      }
+      btn.disabled = false;
+    });
     let reload = async () => {};
     // 답 칸은 쓰는 만큼 늘어난다(2026-12-15 사용자 '칸 좀 넓혀 줘 · 너무 좁아서 보기 힘들다', 끝은 CSS max-height 70vh에서 스크롤)
     const oqGrow = (ta) => { ta.style.height = 'auto'; ta.style.height = `${ta.scrollHeight + 2}px`; };
@@ -7521,12 +7623,14 @@
           ta.value = '';
           toast(`모집을 내렸어요 · 테스터 ${n || 0}명에게 알렸어요`);
           await reload();
+          await loadAsks(true);
           return;
         }
         await api.answerInquiry(row.dataset.id, send ? text : null);
         ta.value = '';
         toast(send ? '답을 보냈어요 · 폰 앱 알림과 도움말 내 문의에 보여요' : rep ? '문제없음으로 닫았어요 · 신고한 사람에게 알렸어요' : '답 없이 닫았어요');
         await reload();
+        await loadAsks(true);
       } catch (err) {
         console.warn('문의에 답하지 못했어요', err);
         toast(err && err.message ? err.message : '보내지 못했어요 · 잠시 뒤 다시 해 주세요');
@@ -7677,7 +7781,8 @@
       // 처음 한 번(1분마다 다시 읽을 때는 그대로): 숫자가 올라가고 흐름 막대 · 이번 주 막대 · 30일 선이 참
       if (first) fxReveal(['#ops-todo', '#ops-fun', '#ops-week', '#ops-scale'].map((x) => $(x)).filter(Boolean));
     };
-    if (!live) { draw(D.ops); show(); loadActs(true); return; }
+    setTab(tab);
+    if (!live) { draw(D.ops); show(); loadActs(true); loadAsks(true); return; }
     const load = async () => {
       try {
         draw(await api.ops());
@@ -7688,7 +7793,7 @@
         if ($('#ops').hidden) $('#ops-wait').textContent = '불러오지 못했어요 · 잠시 뒤 다시 열어 주세요';
         return;
       }
-      await loadActs(false);
+      if (tab === 'ask') await loadAsks(false); else await loadActs(false);
     };
     reload = load;
     await load();

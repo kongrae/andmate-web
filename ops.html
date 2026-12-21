@@ -23,6 +23,9 @@
 <div style="display:flex;align-items:baseline;gap:8px 16px;flex-wrap:wrap"><h1 class="ttl">운영 현황</h1><span class="chip">운영자만</span><span class="mono dim" id="ops-time" style="font-size:14px"></span></div>
 <a href="https://analytics.google.com/analytics/web/#/p566696240/reports/intelligenthome" target="_blank" rel="noopener" style="font-size:15px;font-weight:600;color:var(--text-2)">방문 수는 구글 애널리틱스 ↗</a>
 </div>
+<!-- 현황 · 문의 두 탭(2026-12-21 사용자 '문의를 볼 수 있는 창구가 따로 없다 · 별도 메뉴로 빼서 관리' → '네, 따로 빼'). 주소 ops?tab=ask면 문의 -->
+<nav class="bw-tabs od-tabs" id="ops-tabs" aria-label="운영 보기"><button type="button" data-tab="" aria-pressed="true">현황</button><button type="button" data-tab="ask" aria-pressed="false">문의<span class="mono" id="ops-tab-n"></span></button></nav>
+<div id="ops-dash">
 <!-- 운영 현황 A(2026-12-11 사용자 '화살표 말고 보기 좋은 표현 · 운영자에게 필요한 지표로' → 캔버스 opsfeed 'A로 만들어'): 맨 위는 손댈 일 네 칸,
      그 아래 출시까지 흐름(앱마다 가장 멀리 간 단계)과 이번 주 여섯 칸. 숫자는 ops_overview()의 dash -->
 <section class="panel od-todo" aria-label="지금 챙길 것"><div class="od-cs" id="ops-todo"></div><div class="od-pick" id="ops-pick" hidden></div></section>
@@ -32,11 +35,6 @@
 <section class="panel od-p" aria-labelledby="ops-fun-h"><div class="od-ph"><h2 class="ptitle" id="ops-fun-h">출시까지 흐름</h2><span class="od-sub">앱 · 지금까지</span></div><div id="ops-fun"></div></section>
 <section class="panel od-p" aria-labelledby="ops-week-h"><div class="od-ph"><h2 class="ptitle" id="ops-week-h">이번 주</h2><span class="od-sub mono" id="ops-week-d"></span></div><div class="od-wg" id="ops-week"></div></section>
 </div>
-<!-- 답할 문의는 운영자 할 일이라 맨 위 숫자 바로 아래에 둔다(2026-12-10 사용자 '문의에 답하는 기능': 오른쪽 아래에 있어 못 찾았다) -->
-<section class="panel" id="ops-ask" style="padding:24px 28px 22px" aria-labelledby="ops-ask-h">
-<div style="display:flex;align-items:baseline;justify-content:space-between"><h2 class="ptitle" id="ops-ask-h">답할 문의</h2><span class="mono" id="ops-ask-n" style="font-size:14px"></span></div>
-<div id="ops-asks"></div>
-</section>
 <!-- 최근 활동(2026-12-11 사용자 '더 자세하게 · 더 많이 · ○○ → A 테스터 이런 식의 약간의 시각화'): 서버 ops_activity()로 100개씩.
      같은 날 저녁 운영 현황 A로 화살표 대신 칸을 맞춘 줄: 시각 | 그림 + 한 일 | 누가 | 무엇에 | 자세히 -->
 <section class="panel" style="margin-top:16px;padding:24px 28px 22px" aria-labelledby="ops-recent-h">
@@ -46,6 +44,16 @@
 <div id="ops-recent"></div>
 <button type="button" class="btn2 sm oa-more" id="ops-more" hidden>더 보기</button>
 </section>
+</div>
+<!-- 문의 탭: 묶음 셋(답할 문의 · 앱 신고 · 답한 문의)과 주제 거르기, 30개씩 이어 보기. 서버 ops_inquiries() -->
+<div id="ops-inq" hidden>
+<section class="panel" id="ops-ask" style="padding:24px 28px 22px" aria-label="문의">
+<div class="oa-head oq-top"><div class="seg" id="ops-box" role="group" aria-label="문의 묶음"><button type="button" data-box="open" aria-pressed="true">답할 문의<span class="mono" data-c="open"></span></button><button type="button" data-box="report" aria-pressed="false">앱 신고<span class="mono" data-c="report"></span></button><button type="button" data-box="done" aria-pressed="false">답한 문의<span class="mono" data-c="done"></span></button></div>
+<div class="seg oa-seg" id="ops-topic" role="group" aria-label="주제"><button type="button" data-t="" aria-pressed="true">전체</button><button type="button" data-t="idea" aria-pressed="false">기능 제안</button><button type="button" data-t="bug" aria-pressed="false">버그</button><button type="button" data-t="etc" aria-pressed="false">그 밖</button><button type="button" data-t="report" aria-pressed="false" hidden>앱 신고</button></div></div>
+<div id="ops-asks"></div>
+<button type="button" class="btn2 sm oa-more" id="ops-ask-more" hidden>더 보기</button>
+</section>
+</div>
 </div>
 </main>
 <footer class="wrap foot" id="foot"></footer>

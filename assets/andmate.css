@@ -2274,6 +2274,18 @@ body:has(#td-pic .td-qr) #poomasi .pend .qr { flex-wrap: wrap; }
 .oq .oq-ta:not(:focus):placeholder-shown { min-height: 52px; height: 52px; resize: none; } /* 빈 답 칸은 한 줄로 접어 두고, 누르면 원래 큰 칸(2026-12-16: 문의마다 240px 빈 칸이 목록을 길게 했다) */
 .oq-app { margin-top: 10px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 15px; }
 .oq-app .dim { font-size: 13px; }
+/* 운영 · 문의 탭(2026-12-21 사용자 '문의를 별도 메뉴로 빼서 관리'): 현황 · 문의 두 탭, 문의 묶음 셋과 주제 거르기, 답한 문의의 답 */
+.od-tabs { margin: 22px 0 18px; }
+.od-tabs button .lime { color: var(--lime); }
+.oq-top { margin-bottom: 6px; }
+.oq-top .seg button { white-space: nowrap; }
+@media (max-width: 760px) { .oq-top #ops-box { width: 100%; } .oq-top #ops-box button { flex: 1 1 auto; padding: 0 8px; } .oq-top .seg button .mono { margin-left: 4px; } }
+.oq-top .seg button .mono { margin-left: 6px; font-size: 13px; color: var(--dim); }
+.oq-top .seg button .mono.lime { color: var(--lime); }
+.oq-top .seg button[aria-pressed="true"] .mono { color: var(--bg); }
+.oq-done { margin-top: 14px; padding-left: 16px; }
+.oq-dh { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; line-height: 18px; color: var(--muted); }
+.oq-ans { margin-top: 6px; font-size: 15px; line-height: 24px; color: var(--text-2); white-space: pre-wrap; overflow-wrap: anywhere; max-width: 860px; }
 /* 오늘 '이 앱은 안 할래요'(2026-12-11): 고르는 줄과 다른 앱 줄. 줄 전체가 누르는 곳 */
 .oo-sec { margin-top: 18px; }
 .oo-sec .hint { margin-top: 6px; }

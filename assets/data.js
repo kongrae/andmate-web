@@ -292,6 +292,16 @@ window.ANDMATE = {
       ],
     };
   })(),
+  // 운영 · 문의 탭의 답한 문의(2026-12-21, 서버 ops_inquiries('done')의 items와 같은 모양)
+  opsAnswered: (() => {
+    const ago = (m) => new Date(Date.now() - m * 60000).toISOString();
+    return [
+      { id: 'q9', created_at: ago(60 * 20), answered_at: ago(60 * 18), topic: 'idea', who: '윤슬', apps: ['식물 물주기'], shot_path: null, body: '모집 중인 앱을 나라별로 거를 수 있으면 좋겠어요', answer: '해외 회원에게는 받을 수 없는 앱을 이미 빼고 보여 드려요. 나라 고르기는 더 살펴볼게요.', by: '하늘', by_me: true },
+      { id: 'q8', created_at: ago(60 * 50), answered_at: ago(60 * 47), topic: 'bug', who: '구름', apps: null, shot_path: null, page: '웹 · 오늘', dev: 'Chrome · macOS · 1440', body: '오늘 화면에서 갚을 차례 숫자가 이상해요', answer: '지금 갚을 수 있는 사람만 세도록 고쳤어요.', by: '하늘', by_me: true },
+      { id: 'q7', created_at: ago(60 * 80), answered_at: ago(60 * 79), topic: 'other', who: '해', apps: ['알람 메모'], shot_path: null, body: '카톡으로 연락 부탁드려요', answer: null, by: '하늘', by_me: true },
+      { id: 'q6', created_at: ago(60 * 100), answered_at: ago(60 * 96), topic: 'report', who: '달', apps: null, shot_path: null, request_id: 's3', rapp: { name: '버스 언제 와', icon: null, gone: false, down: false }, body: '[other] 설명과 다른 앱 같아요', answer: null, by: '하늘', by_me: true },
+    ];
+  })(),
   // 운영 현황 최근 활동(2026-12-11, 서버 ops_activity()의 items와 같은 모양). 예시는 20개씩 보여서 '더 보기'가 보인다
   opsActivity: (() => {
     const ago = (m) => new Date(Date.now() - m * 60000).toISOString();
