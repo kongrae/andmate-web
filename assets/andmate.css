@@ -45,21 +45,26 @@ h1, h2, p { margin: 0; }
 .top { border-bottom: 1px solid var(--line-soft); background: var(--bg); position: sticky; top: 0; z-index: 10; } /* 바탕은 꽉 채운다: 92%일 때 스크롤하면 아래 글이 메뉴에 비쳤다(2026-12-04 점검) */
 .top .wrap { height: 72px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; }
 .top .who { justify-self: end; }
-.logo { display: flex; align-items: center; gap: 10px; font-size: 22px; line-height: 28px; font-weight: 800; letter-spacing: -0.02em; }
-.menu { display: flex; gap: 32px; }
-.navi { height: 72px; display: flex; align-items: center; font-size: 15px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+/* 2026-12-21 사용자 '맨 위 머리 메뉴도 고급스럽게': 로고는 조금 작고 단단하게, 메뉴 사이를 넓히고 글은 살짝 좁게,
+   숫자(할 일 · 답 · 문의)는 이름 오른쪽 위 작은 글, 이름 단추는 가는 선 · 꺾쇠 그림. 머리 높이 72는 그대로(아래 화면이 안 움직이게) */
+.logo { display: flex; align-items: center; gap: 9px; font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.03em; }
+.logo svg { width: 24px; height: 24px; }
+.menu { display: flex; gap: 36px; }
+.navi { height: 72px; display: flex; align-items: center; font-size: 15px; font-weight: 500; letter-spacing: -0.01em; color: var(--muted); white-space: nowrap; transition: color .15s; }
 .navi:hover { color: var(--text); }
 .navi.on { color: var(--text); box-shadow: inset 0 -2px 0 var(--lime); }
 .navi .nv-s { display: none; }
-.navi .nv-n { margin-left: 6px; font-size: 12px; font-weight: 700; color: var(--lime); } /* '오늘' 옆 할 일 수(2026-12-07) */
+.navi .nv-n { margin-left: 4px; font-size: 11px; line-height: 14px; font-weight: 600; color: var(--lime); transform: translateY(-7px); } /* '오늘' 옆 할 일 수(2026-12-07) */
 .who { display: flex; align-items: center; gap: 18px; font-size: 15px; color: var(--muted); white-space: nowrap; }
 .who .mono { font-size: 13px; }
 /* 머리의 보이는 이름 단추와 창(2026-12-03 이름 바꾸기) */
 .top .wrap { position: relative; }
-.who-btn { display: inline-flex; align-items: center; gap: 8px; max-width: 220px; height: 40px; padding: 0 14px; border: 1px solid var(--line-strong); background: none; color: var(--text); font-size: 15px; line-height: 20px; font-weight: 700; cursor: pointer; }
+.who-btn { display: inline-flex; align-items: center; gap: 10px; max-width: 220px; height: 38px; padding: 0 12px 0 14px; border: 1px solid var(--line); background: none; color: var(--text); font-size: 14px; line-height: 20px; font-weight: 600; cursor: pointer; transition: border-color .15s; }
 .who-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.who-btn i { font-style: normal; font-size: 10px; color: var(--muted); }
+.who-btn i { display: flex; color: var(--muted); transition: transform .15s; }
 .who-btn:hover, .who-btn[aria-expanded="true"] { border-color: var(--text-2); }
+.who-btn[aria-expanded="true"] i { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .navi, .who-btn, .who-btn i { transition: none; } }
 .panel.who-pop { position: absolute; right: 0; top: 66px; z-index: 20; width: min(360px, 100%); padding: 0; background: #121418; text-align: left; white-space: normal; }
 /* 계정 창(2026-12-18 사용자 '구성이랑 UI 깔끔하게'): 계정 → 알림 → 로그아웃 세 칸 */
 .who-id { display: flex; align-items: center; gap: 12px; padding: 18px 20px 16px; }
@@ -252,7 +257,7 @@ h1, h2, p { margin: 0; }
   .menu { order: 3; width: 100%; overflow-x: auto; gap: 22px; }
   .navi { height: 48px; }
   .who .mono { display: none; }
-  .who-btn { max-width: 160px; }
+  .who-btn { max-width: 160px; height: 40px; } /* 폰은 40 그대로: 로고 줄 높이(52)에 맞춘 머리 띠 위치가 안 바뀌게 */
   .panel.who-pop { top: 58px; }
   .ttl { font-size: 32px; line-height: 40px; }
   /* 영어 메뉴 이름이 길어 390px에서 '도움말'이 잘렸다: 영어만 간격을 좁힌다.

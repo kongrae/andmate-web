@@ -304,7 +304,7 @@
       `<a href="${href}" class="navi${id === cur ? ' on' : ''}"${id === cur ? ' aria-current="page"' : ''}>${label}</a>`).join('');
     const email = live ? (user && user.email) || '' : D.me.email;
     const right = signedIn()
-      ? `<button type="button" class="who-btn" id="who-btn" aria-expanded="false" aria-controls="who-pop" aria-label="${tr('보이는 이름')}"><span translate="no">${esc(myName())}</span><i aria-hidden="true">▼</i></button>`
+      ? `<button type="button" class="who-btn" id="who-btn" aria-expanded="false" aria-controls="who-pop" aria-label="${tr('보이는 이름')}"><span translate="no">${esc(myName())}</span><i aria-hidden="true"><svg width="10" height="6" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></i></button>`
       : '<a href="my-apps" class="btn sm" data-action="signin">구글로 시작하기</a>';
     // 계정 창(2026-12-18 사용자 '구성이랑 UI 깔끔하게'): 계정(이름 · 로그인 메일) → 알림 스위치 → 로그아웃, 세 칸으로 나눈다.
     // 이름 첫 글자 네모는 뺐다(같은 날 사용자 '프로필 사진 기능도 없는데 네모는 무슨 의미야' → '네, 빼 줘': 사진 자리처럼 보였다).
