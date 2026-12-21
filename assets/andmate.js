@@ -2460,17 +2460,20 @@
     const receive = P.receive || [];
     // 모집 중인 내 앱이 있으면 받을 차례는 지금 갚을 차례다(2일 시계). 없으면 다음 앱을 올릴 때(2026-12-14 글 점검 W5)
     const recvNow = apps.some((a) => ['recruiting', 'counting', 'closed', 'paused', 'full'].includes(a.status));
-    const oweN = owes.reduce((n, o) => n + (o.count || 1), 0);
+    // 칸 숫자는 지금 갚을 수 있는 사람(그 사람 앱이 모집 중이라 갚을 앱이 있는 줄)만 센다(2026-12-21 사용자 '갚을 차례 26은 왜 26이야?' → '네, 바꿔').
+    // 전에는 남은 설치를 모두 더해 운영자 계정이 26이었는데 지금 갚을 수 있는 건 1명이었다. 앱이 없는 사람은 목록 아래 흐린 한 줄
+    const oweNow = owes.filter((o) => o.app);
+    const oweWait = owes.length - oweNow.length;
+    const oweN = oweNow.length;
     const keptN = P.kept != null ? P.kept : fin.length;
     const pmLists = {
       owe: () => owes.filter((o) => o.app).map((o) => `<div class="prow"><span class="pm-who"><b>${own(o.who)}${o.count > 1 ? ` <span class="mono dim">×${o.count}</span>` : ''}</b>`
           + (o.request_id
             ? `<a class="lime" href="${swapHref(o.request_id, 'owe')}" style="font-weight:700"><span translate="no">${esc(o.app)}</span> →</a>`
             : `<b class="lime" translate="no">${esc(o.app)}</b>`) + `</span><span class="pm-st">${dueBit(o)}</span></div>`).join('')
-        // 지금 갚을 수 있는 앱이 없는 사람은 한 줄로 묶는다(2026-12-05 실제 계정 점검: 이름 없이 '그 밖에 6명'만 보였다)
-        + (owes.some((o) => !o.app)
-          ? `<div class="prow"><span class="muted">${tr(owes.some((o) => o.app) ? '그 밖에 {n}명 · 모집 중인 앱이 생기면 알려 줘요' : '{n}명 · 모집 중인 앱이 생기면 알려 줘요', { n: owes.filter((o) => !o.app).length })}</span></div>` : '')
-        + (owes.length ? '' : none('갚을 차례가 없어요')),
+        + (oweN ? '' : none('지금 갚을 차례가 없어요'))
+        // 지금 갚을 앱이 없는 사람은 흐린 한 줄로만(그 사람이 새 앱을 올리면 그때 갚을 차례, 칸 숫자에는 안 셈)
+        + (oweWait ? `<div class="prow"><span class="dim pm-none">${tr('다음 앱이 생기면 · {n}명', { n: oweWait })}</span></div>` : ''),
       repaying: () => repaying.map((t) => `<div class="prow"><span class="pm-who"><b translate="no">${esc(t.app)}</b><span class="dim">${own(t.who)}</span></span>`
           + (t.state === 'todo' || t.due_at
             ? `<a href="${swapHref(t.request_id, 'install')}" class="pm-st">${t.due_at ? dueBit(t) : tr('설치 전')} →</a>`

@@ -29,7 +29,8 @@ window.ANDMATE = {
   // 품앗이 · 갚을(내가 테스트해 줄 차례) · 받을(내 다음 앱을 해 줄 사람) · 갚는 중
   poomasi: {
     // 갚을 차례에는 갚을 시계(2026-12-10): 그 사람이 내 앱을 설치하고 2일 안. due_at이 지나면 late
-    owe: [{ who: '나무', app: '독서 타이머', request_id: 's7', due_at: new Date(Date.now() + 1.21 * 86400000).toISOString(), late: false }],
+    owe: [{ who: '나무', app: '독서 타이머', request_id: 's7', due_at: new Date(Date.now() + 1.21 * 86400000).toISOString(), late: false },
+      { who: '바다', count: 2 }], // 바다님은 지금 모집 중인 앱이 없어 '다음 앱이 생기면'(칸 숫자에는 안 셈)
     receive: [{ who: '윤슬' }, { who: '새벽' }],
     repaying: [{ who: '별', app: '영수증 정리', days: 3, request_id: 's8', state: 'keeping' }],
     // 해 준 테스트(14일 채운 것, app_record finished) · 약속 기록
