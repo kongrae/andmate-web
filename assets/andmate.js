@@ -1279,14 +1279,19 @@
   // 업데이트 테스트 카드(모집 중인 앱 아래 묶음, 2026-12-09): 앱 · 버전 · 자리 · 3일
   function utCard(u, k) {
     const left = u.seats - u.joined;
-    return `<a href="${utHref(u.test_id)}" class="panel rise" style="display:block;animation-delay:${(k * 0.06).toFixed(2)}s">`
-      + `<div style="display:flex;align-items:center;gap:12px"><span class="tile" translate="no">${tileOf(u.app, u.icon_path)}</span><div style="min-width:0">`
-      + `<b translate="no" style="display:block;font-size:17px;line-height:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(u.app)} <span class="mono ut-cv">${esc(verTag(u.version_name))}</span></b>`
-      + `<div class="muted" style="font-size:13px;line-height:18px">${tr('{owner}님 앱 · {since}', { owner: own(u.owner), since: since(u.started_at) })}</div></div>`
-      + `${u.me_joined ? `<span class="chip first joined">${tr('참여 중')}</span>` : u.owe ? `<span class="chip care first">${tr('갚을 차례')}</span>` : ''}</div>`
+    const chip = u.me_joined ? `<span class="chip first joined">${tr('참여 중')}</span>` : u.owe ? `<span class="chip care first">${tr('갚을 차례')}</span>` : '';
+    // 폰 폭(760 아래) 한 줄(2026-12-21 사용자 '업데이트 테스트 카드도 줄로 바꿔', 모집 카드 한 줄과 같은 틀): 아이콘 · 이름 + 버전 / '{주인}님 앱 · 날짜' + 딱지,
+    // 오른쪽 참여 n/자리와 얇은 막대(다 찼으면 글). 소개 · 칸 막대 · '자세히 보기'는 숨김. 넓은 화면은 카드 그대로
+    return `<a href="${utHref(u.test_id)}" class="panel rise utk" style="display:block;animation-delay:${(k * 0.06).toFixed(2)}s">`
+      + `<div class="utk-h" style="display:flex;align-items:center;gap:12px"><span class="tile" translate="no">${tileOf(u.app, u.icon_path)}</span><div class="utk-g" style="min-width:0">`
+      + `<b translate="no" class="utk-name" style="display:block;font-size:17px;line-height:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(u.app)} <span class="mono ut-cv">${esc(verTag(u.version_name))}</span></b>`
+      + `<div class="muted utk-sub" style="font-size:13px;line-height:18px"><span class="utk-meta">${tr('{owner}님 앱 · {since}', { owner: own(u.owner), since: since(u.started_at) })}</span>${chip ? `<span class="utk-mchip">${chip}</span>` : ''}</div></div>`
+      + `${chip}</div>`
       + `<p class="card-intro" translate="no">${esc(u.note || String(u.intro || '').split('\n')[0])}</p>`
       + `<div class="sg" aria-hidden="true" style="margin-top:12px;grid-template-columns:repeat(${u.seats},minmax(0,1fr))">${Array.from({ length: u.seats }, (_, i) => `<i${i < u.joined ? ' class="f"' : ''}></i>`).join('')}</div>`
-      + '<div style="margin-top:10px;display:flex;justify-content:space-between;align-items:baseline">'
+      + `<span class="ac-ms utk-ms"><span class="mono">${u.joined}<span class="dim">/${u.seats}</span></span>`
+      + (left > 0 ? `<i class="ac-mbar"><i style="width:${Math.min(100, Math.round(u.joined / Math.max(1, u.seats) * 100))}%"></i></i>` : `<span class="ac-mst">${tr('다 찼어요')}</span>`) + '</span>'
+      + '<div class="utk-cnt" style="margin-top:10px;display:flex;justify-content:space-between;align-items:baseline">'
       + `<span class="mono" style="font-size:14px">${u.joined}<span class="dim">/${u.seats}</span></span>`
       + `<b style="font-size:14px">${left > 0 ? tr('{n}자리 남음', { n: left }) : tr('다 찼어요')} · ${tr('3일')}</b></div>`
       + `<span class="pick">${tr('자세히 보기 →')}</span></a>`;

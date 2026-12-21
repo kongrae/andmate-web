@@ -2440,7 +2440,7 @@ details.tl-tbl summary::-webkit-details-marker { display: none; }
 /* 모집 카드 폰 폭 한 줄(2026-12-21 사용자 '모바일 웹은 앱 카드라 스크롤이 엄청 생긴다' → '네, 줄로 바꿔'): 카드 한 장 341px → 한 줄 70px쯤.
    폰 앱 A 목록처럼 아이콘 · 이름 / '{주인}님 앱 · 약속 기록 · 한국만 · 접속', 오른쪽 참여 n/자리와 얇은 막대. 주인 기록 두 칸 · 소개 · 칸 막대 · '자세히 보기'는 숨기고(앱 상세에 있음)
    갚을 차례 · 참여 중 할 일 줄만 셋째 줄로 남긴다. 넓은 화면은 카드 그대로. ② 출시 준비 중 줄(.bw-row)과 같은 틀(테두리 · 꺾쇠 없음) */
-.ac-m2, .ac-ms { display: none; }
+.ac-m2, .ac-ms, .utk-mchip { display: none; }
 @media (max-width: 760px) {
   .cards { gap: 8px; }
   .cards .panel.ac { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 14px; row-gap: 2px; align-items: center; padding: 14px 16px; }
@@ -2461,6 +2461,21 @@ details.tl-tbl summary::-webkit-details-marker { display: none; }
   .cards .ac > .ac-foot { display: none; }
   .cards .ac > .ac-foot.ac-fmy { display: flex; grid-column: 2 / -1; grid-row: 3; margin-top: 6px; }
   .cards .ac > .ac-foot.ac-fmy .ac-fr { display: none; }
+  /* 업데이트 테스트 카드도 같은 한 줄(2026-12-21 사용자 '업데이트 테스트 카드도 줄로 바꿔'). 인라인 display가 있어 !important */
+  .cards .panel.utk { display: grid !important; grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 14px; align-items: center; padding: 14px 16px; }
+  .cards .panel.utk::before, .cards .panel.utk::after { display: none; }
+  .cards .utk > .utk-h, .cards .utk .utk-g { display: contents !important; }
+  .cards .utk .tile { grid-column: 1; grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: 11px; font-size: 18px; }
+  .cards .utk .utk-name { grid-column: 2; grid-row: 1; font-size: 16px !important; line-height: 22px !important; }
+  .cards .utk .utk-sub { grid-column: 2; grid-row: 2; display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+  .cards .utk .utk-meta { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cards .utk .utk-mchip { margin-left: auto; flex: none; }
+  .cards .utk .utk-mchip .chip { font-size: 12px; }
+  .cards .utk > .utk-h > .chip, .cards .utk > .card-intro, .cards .utk > .sg, .cards .utk > .utk-cnt, .cards .utk > .pick { display: none !important; }
+  .cards .utk > .utk-ms { grid-column: 3; grid-row: 1 / span 2; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; font-size: 14px; line-height: 18px; }
+  .cards .utk .ac-mbar { display: block; width: 56px; height: 3px; background: var(--line); }
+  .cards .utk .ac-mbar > i { display: block; height: 100%; background: var(--text); }
+  .cards .utk .ac-mst { font-size: 12px; line-height: 16px; color: var(--muted); white-space: nowrap; }
   .cards .panel.ac.sk { min-height: 70px; }
   .cards .panel.ac.sk > i { display: none; }
   .cards .panel.newapp { flex-direction: row; align-items: center; gap: 14px; padding: 14px 16px; }
