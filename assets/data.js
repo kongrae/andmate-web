@@ -157,6 +157,26 @@ window.ANDMATE = {
     { app: '분리수거 알림', package_name: 'kr.sample.recycle', icon_path: null, intro: '동네 분리수거 요일을 전날 저녁에 알려 줘요.', launched_at: '2026-12-06T11:00:00+09:00', testers: 12 },
     { app: '주차 위치 메모', package_name: 'kr.sample.parking', icon_path: null, intro: '어디에 주차했는지 사진 한 장으로 남겨요.', launched_at: '2026-12-02T10:00:00+09:00', testers: 13 },
   ],
+  // 첫 화면 연결 그림(2026-12-21, 서버 public_swap_graph()와 같은 모양, 12월 28일 뒤나 ?graph=1): 지어낸 앱 · 이름 없는 점 여덟 개,
+  // 선은 정해진 차례의 수로 만든다(앱끼리 더 자주 · 서로 설치가 더 많게). n: [앱, 아이콘, 요청 id, 패키지명, 설치해 준 앱] · e: [점, 점, 서로 설치면 1]
+  swapGraph: (() => {
+    const apps = [['알람 메모', 's1', 4], ['단어 카드', 's2', 0], ['오늘 뭐 먹지', 's3', 12], ['식물 물주기', 's4', 7], ['가계부 한 줄', 's5', 1], ['타자 연습', 's6', 9],
+      ['물 한 잔', 'sample', 5], ['독서 타이머', 's7', 6], ['하루 한 줄', 'p1', 8], ['주차 메모', 'p2', 6], ['산책 기록', 'p3', 10], ['습관 체크', 'p4', 3],
+      ['소리 일기', 'p5', 2], ['퍼즐 타임', 'p6', 5], ['메모 카드', 'p7', 4]];
+    const n = apps.map(([a, r, g]) => [a, null, r, null, g]);
+    [['걸음 수 일기', 'kr.sample.steps'], ['분리수거 알림', 'kr.sample.recycle'], ['주차 위치 메모', 'kr.sample.parking']].forEach(([a, p]) => n.push([a, null, null, p, 6]));
+    for (let i = 0; i < 8; i += 1) n.push([null, null, null, null, 0]);
+    let seed = 11;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const e = [];
+    for (let i = 0; i < n.length; i += 1) {
+      for (let j = i + 1; j < n.length; j += 1) {
+        const both = n[i][0] && n[j][0];
+        if (rnd() < (both ? 0.34 : 0.16)) e.push([i, j, rnd() < (both ? 0.7 : 0.3) ? 1 : 0]);
+      }
+    }
+    return { n, e, mutual: e.filter((x) => x[2]).length, week: 64 };
+  })(),
   // 출시 준비 중(전 '12명 모였어요') · 지금은 모집 안 해요(2026-12-13 묶음 넷, 처음엔 '테스트 진행 중' 하나, 서버 public_progress()와 같은 모양, 출시에 가까운 순). 지어낸 앱
   // phase: done 심사 통과 · review 출시 심사 중 · ready 14일 끝 · counting 14일 세는 중(day) · paused 모집 멈춤 · full 자리 다 참
   // 출시가 3개 전인 모습은 browse?demo=few

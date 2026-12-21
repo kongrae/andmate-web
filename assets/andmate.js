@@ -74,6 +74,8 @@
   const TZ_START = Date.parse('2026-12-22T00:00:00+09:00');
   // 의견 보내기의 보낸 화면 · 기기 정보(2026-12-21): 처리방침 7일 전 알림에 맞춰 12월 28일부터(서버 _inquiry_extra_from)
   const ASK_EXTRA_START = Date.parse('2026-12-28T00:00:00+09:00');
+  // 첫 화면 연결 그림(2026-12-21): 처리방침 7일 전 알림에 맞춰 12월 28일부터(서버 _graph_from). 예시 모드도 이때부터(그 전엔 ?graph=1)
+  const GRAPH_START = Date.parse('2026-12-28T00:00:00+09:00');
   // 테스터 폰 한 줄: '베트남 · Samsung SM-S911N · Android 14 (API 34) · arm64-v8a'(나라 이름은 브라우저가 화면 언어로)
   function devLine(d) {
     if (!d) return '';
@@ -346,9 +348,12 @@
   function whoWhen() {
     const mail = !phoneApp && Date.now() < EMAIL_START;
     const tz = Date.now() < TZ_START;
+    const graph = Date.now() < GRAPH_START;
     return mail && tz ? tr('12월 18일부터 이메일 알림 · 12월 22일부터 내 시간대로 보내요')
       : mail ? tr('12월 18일부터 이메일 알림을 보내요')
-      : tz ? tr('12월 22일부터 알림이 내 시간대를 따라요') : '';
+      : tz && graph ? tr('12월 22일부터 알림이 내 시간대를 따라요 · 12월 28일부터 첫 화면에 서로 설치한 연결이 보여요')
+      : tz ? tr('12월 22일부터 알림이 내 시간대를 따라요')
+      : graph ? tr('12월 28일부터 첫 화면에 서로 설치한 연결이 보여요') : '';
   }
   // 폰 앱이 있는지 안 뒤에(로그인하면 늦게 안다) 이름 창을 맞춘다
   function whoPhone() {
@@ -659,6 +664,7 @@
     publicProgress: () => run(sb.rpc('public_progress')), // (이름 progress는 위 my_progress가 쓴다: 같은 이름이면 뒤의 것이 덮는다) 테스트 진행 중인 앱(모집 멈춤 · 다 참 · 14일 · 심사, 로그인 전에도, 2026-12-13)
     pulse: () => run(sb.rpc('public_pulse')), // 메인 숫자(지금 테스트 중인 사람 수, 모집 앱 주인 수). 로그인 전에도
     publicApp: (requestId) => run(sb.rpc('public_app', { p_request: requestId })), // 앱 상세(로그인 전에도). 없으면 null
+    swapGraph: () => run(sb.rpc('public_swap_graph')), // 첫 화면 연결 그림(로그인 전에도, 2026-12-21). 12월 28일 전엔 null
     openCount: () => run(sb.rpc('public_open_count')), // 위 '모집 중' 숫자: 누구에게나 같은 모집 중 앱 수(로그인 전 목록 줄 수, 2026-12-17)
     holds: (requestId) => run(sb.rpc('public_holds', requestId ? { p_request: requestId } : {})), // 모집 멈춘 까닭(late · cap · unpaid, 로그인 전에도, 2026-12-15)
     // 웹에서 참여하기(앱 상세). 설치 확인(mark_installed)만 폰 앱에서 한다.
@@ -1313,7 +1319,7 @@
   // 출시한 앱 3개부터 '안드메이트로 출시한 앱 n개 →'였다. 실제 앱이 어느 단계에 있는지 여섯 줄: 모집 중(최근 시작 순) → 14일 테스트(많이 센 순) →
   // 출시 신청 전 · 심사 중 · 심사 통과(출시에 가까운 순) → 출시(최근). 단계마다 모자라면 모집 중으로 채운다. 해외 화면에서는 해외에서 못 받는 앱을 뺀다.
   // 바닥은 모집 중 · 출시 준비 중 · 출시했어요 수(0이면 안 보임)와 '모집 중인 앱 →'. 줄을 누르면 앱 상세(내 앱은 출시 진행), 출시한 앱은 플레이 스토어
-  function drawNow(open, prog, launched, nOpen) {
+  function drawNow(open, prog, launched, nOpen, graph, rows) {
     const box = $('#nw-rows');
     if (!box) return;
     const now = new Date();
@@ -1324,42 +1330,212 @@
       return `<span class="nw-c" style="--n:${n}" aria-hidden="true">${h}</span>`;
     };
     const who = (x) => (x.mine || isMine(x.request_id) ? trc('내 앱', 'one') : tr('{owner}님 앱', { owner: own(x.owner) }));
-    const row = (href, x, sub, st, bar, ext) => `<a href="${href}" class="nw-r"${ext ? ' target="_blank" rel="noopener"' : ''}>`
+    const row = (href, x, sub, st, ext) => `<a href="${href}" class="nw-r"${ext ? ' target="_blank" rel="noopener"' : ''}>`
       + `<span class="tile" translate="no">${tileOf(x.app, x.icon_path)}</span><span class="nw-n"><b translate="no">${esc(x.app)}</b><span>${sub}</span></span>`
-      + `<span class="nw-s">${st}${bar}</span></a>`;
-    const recRow = (b) => {
+      + `<span class="nw-s">${st}</span></a>`;
+    // 단계 글 + 칸 막대(줄 오른쪽). 연결 그림의 비추는 앱 한 줄도 같은 것을 쓴다
+    const recSt = (b) => {
       const seats = Math.max(1, Number(b.seats) || 12);
       const n = Math.min(seats, 20);
       const f = Math.round(Math.min(b.testers, seats) / seats * n);
-      return row(appHref(b.request_id), b, who(b), `<span class="nw-st rec">${tr('모집 중')} <span class="mono">${b.testers}/${seats}</span></span>`, cells(n, f));
+      return `<span class="nw-st rec">${tr('모집 중')} <span class="mono">${b.testers}/${seats}</span></span>${cells(n, f)}`;
     };
-    const progRowNow = (p) => {
+    const progSt = (p) => {
       if (p.phase === 'counting') {
         const day = Math.max(1, Math.min(14, (p.day || 0) + 1));
-        return row(appHref(p.request_id), p, who(p), `<span class="nw-st">${tr('14일 테스트 · {n}일째', { n: `<span class="mono">${day}</span>` })}</span>`, cells(14, day, true));
+        return `<span class="nw-st">${tr('14일 테스트 · {n}일째', { n: `<span class="mono">${day}</span>` })}</span>${cells(14, day, true)}`;
       }
       const st = { ready: tr('출시 신청 전'), review: tr('출시 심사 중'), done: tr('심사 통과') }[p.phase];
-      return row(appHref(p.request_id), p, who(p), `<span class="nw-st">${st}</span>`, cells(14, 14));
+      return `<span class="nw-st">${st}</span>${cells(14, 14)}`;
     };
-    const launchRow = (l) => row(storeUrl(l.package_name), l, tr('테스터 {n}', { n: `<span class="mono">${l.testers}</span>` }),
-      `<span class="nw-st">${tr('출시 ✓')}</span>`, `<span class="nw-d">${tr('{d} 출시', { d: `<span class="mono">${mdDot(new Date(l.launched_at))}</span>` })}</span>`, true);
-    const counting = prog.filter((p) => p.phase === 'counting').sort((a, b) => (b.day || 0) - (a.day || 0));
-    const later = prog.filter((p) => ['ready', 'review', 'done'].includes(p.phase));
-    const rec = open.slice().sort((a, b) => new Date(b.started_at || 0) - new Date(a.started_at || 0));
-    const pickC = counting.slice(0, 1);
-    const pickL = later.slice(0, 1);
-    const pickD = launched.slice(0, 1);
-    const pickR = rec.slice(0, 6 - pickC.length - pickL.length - pickD.length);
-    const html = [...pickR.map(recRow), ...pickC.map(progRowNow), ...pickL.map(progRowNow), ...pickD.map(launchRow)];
+    const launchSt = (l) => `<span class="nw-st">${tr('출시 ✓')}</span><span class="nw-d">${tr('{d} 출시', { d: `<span class="mono">${mdDot(new Date(l.launched_at))}</span>` })}</span>`;
+    const recRow = (b) => row(appHref(b.request_id), b, who(b), recSt(b));
+    const progRowNow = (p) => row(appHref(p.request_id), p, who(p), progSt(p));
+    const launchRow = (l) => row(storeUrl(l.package_name), l, tr('테스터 {n}', { n: `<span class="mono">${l.testers}</span>` }), launchSt(l), true);
     $('#nw').removeAttribute('aria-busy');
-    box.innerHTML = html.length ? html.join('') : `<div class="nw-r nw-none">${tr('지금 테스터를 모으는 앱이 없어요')}</div>`;
-    box.querySelectorAll('.nw-r').forEach((r, i) => r.style.setProperty('--r', i));
+    if (graph && Array.isArray(graph.n) && Array.isArray(graph.e) && graph.e.length && graph.n.some((x) => x[0])) {
+      // 연결 그림: 비추는 앱의 지금 단계는 전광판과 같은 목록(public_browse · public_progress · public_launched)에서 찾는다
+      const byR = new Map((rows || []).map((b) => [String(b.request_id), b]));
+      const pgR = new Map(prog.map((p) => [String(p.request_id), p]));
+      const lnP = new Map(launched.map((l) => [String(l.package_name || '').toLowerCase(), l]));
+      const stageOf = (x) => {
+        const l = x[3] && lnP.get(String(x[3]).toLowerCase());
+        if (l) return launchSt(l);
+        const p = x[2] && pgR.get(String(x[2]));
+        if (p && ['counting', 'ready', 'review', 'done'].includes(p.phase)) return progSt(p);
+        const b = x[2] && byR.get(String(x[2]));
+        if (b && !b.paused && !b.closed && (b.keep_open || b.testers < b.seats)) return recSt(b);
+        if (!b && !p) return '';
+        const word = (b && b.closed) || (p && p.closed) ? '모집 끝' : (b && b.paused) || (p && p.phase === 'paused') ? '모집 멈춤' : '자리 다 참';
+        return `<span class="nw-st">${tr(word)}</span>`;
+      };
+      $('#nw').classList.add('gx');
+      const hero = $('#nw').closest('.hero');
+      if (hero) hero.classList.add('gx-on');
+      drawGraph(box, graph, stageOf);
+    } else {
+      const counting = prog.filter((p) => p.phase === 'counting').sort((a, b) => (b.day || 0) - (a.day || 0));
+      const later = prog.filter((p) => ['ready', 'review', 'done'].includes(p.phase));
+      const rec = open.slice().sort((a, b) => new Date(b.started_at || 0) - new Date(a.started_at || 0));
+      const pickC = counting.slice(0, 1);
+      const pickL = later.slice(0, 1);
+      const pickD = launched.slice(0, 1);
+      const pickR = rec.slice(0, 6 - pickC.length - pickL.length - pickD.length);
+      const html = [...pickR.map(recRow), ...pickC.map(progRowNow), ...pickL.map(progRowNow), ...pickD.map(launchRow)];
+      box.innerHTML = html.length ? html.join('') : `<div class="nw-r nw-none">${tr('지금 테스터를 모으는 앱이 없어요')}</div>`;
+      box.querySelectorAll('.nw-r').forEach((r, i) => r.style.setProperty('--r', i));
+    }
     const nPrep = prog.filter((p) => !['paused', 'full'].includes(p.phase)).length;
     const nums = [[nOpen, '모집 중', 'browse'], [nPrep, '출시 준비 중', 'browse?view=prog'], [launched.length, '출시했어요', 'launched']]
       .filter(([n]) => n > 0)
       .map(([n, k, to]) => `<a href="${to}" class="nw-k">${cntNum(n)}<span>${tr(k)}</span></a>`).join('');
     $('#nw-f').innerHTML = nums + `<a href="browse" class="nw-go">${tr('모집 중인 앱 →')}</a>`;
     $('#nw-f').querySelectorAll('.cnt').forEach((c) => countUp(c, 800, 500));
+  }
+  // 첫 화면 연결 그림(2026-12-21 사용자 '품앗이를 실제 데이터로 노드와 노드가 얽힌 그림으로' → 캔버스 A → '위 영역과 겹친다 · 하나만' →
+  // '합친 안 그려 줘' → '웹에만 적용하고 앱에는 하지마'): 전광판 여섯 줄 자리에 회원끼리 서로 앱을 설치한 선. 서버 public_swap_graph는
+  // 처리방침 7일 전 알림에 맞춰 12월 28일부터 내보내고 그 전엔 null이라 전광판 그대로다. 점 하나가 회원 한 명(앱이 있으면 받은 설치가 가장 많은
+  // 앱 아이콘, 없으면 이름 없는 점). 위에 서로 설치한 사이 · 이번 주 설치, 아래 범례 · ‹ ›, 비추는 앱 한 줄(전광판 줄과 같은 단계 글과 칸 막대,
+  // 누르면 앱 상세). 서로 설치가 많은 앱 16개를 3.6초씩 한 바퀴만 비추고 멈춘다(긴 첫 화면 연출 X, 움직임 줄이기면 첫 앱만 비춤).
+  // 자리는 0~1000 안에서 한 번 센다(힘으로 펴기 → 바깥 점 당기기 → 겹침 풀기, 같은 데이터면 늘 같은 모양). 화면에는 %로 둬서 폭이 바뀌어도 다시 안 센다.
+  // 아이콘은 마우스로만(키보드 칸이 54개 생기지 않게), 키보드는 ‹ ›와 아래 줄. 클래스 앞이름 gx-. 예시 모드는 12월 28일 뒤나 ?graph=1(data.js swapGraph)
+  function graphLayout(g) {
+    const n = g.n.length;
+    const deg = new Array(n).fill(0), mu = new Array(n).fill(0), adj = g.n.map(() => []);
+    g.e.forEach(([a, b, m]) => { deg[a]++; deg[b]++; if (m) { mu[a]++; mu[b]++; } adj[a].push([b, m]); adj[b].push([a, m]); });
+    const mx = Math.max(1, ...deg);
+    const sz = g.n.map((x, i) => (x[0] ? 1000 * (0.034 + 0.052 * Math.sqrt(deg[i] / mx)) : 10));
+    const P = g.n.map((x, i) => { const t = i / n * Math.PI * 2; return [500 + 380 * Math.cos(t), 500 + 380 * Math.sin(t)]; });
+    const k = 120;
+    let T = 60;
+    for (let it = 0; it < 460; it++) {
+      const F = P.map(() => [0, 0]);
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+        let dx = P[i][0] - P[j][0], dy = P[i][1] - P[j][1];
+        const dd = Math.max(1, Math.hypot(dx, dy)), f = k * k / dd;
+        dx /= dd; dy /= dd; F[i][0] += dx * f; F[i][1] += dy * f; F[j][0] -= dx * f; F[j][1] -= dy * f;
+      }
+      g.e.forEach(([a, b, m]) => {
+        let dx = P[a][0] - P[b][0], dy = P[a][1] - P[b][1];
+        const dd = Math.max(1, Math.hypot(dx, dy)), f = dd * dd / k * (m ? 0.06 : 0.03);
+        dx /= dd; dy /= dd; F[a][0] -= dx * f; F[a][1] -= dy * f; F[b][0] += dx * f; F[b][1] += dy * f;
+      });
+      for (let i = 0; i < n; i++) {
+        F[i][0] += (500 - P[i][0]) * 7; F[i][1] += (500 - P[i][1]) * 7;
+        const l = Math.max(1, Math.hypot(F[i][0], F[i][1]));
+        P[i][0] += F[i][0] / l * Math.min(l, T); P[i][1] += F[i][1] / l * Math.min(l, T);
+      }
+      T = Math.max(0.6, T * 0.985);
+    }
+    // 바깥으로 튄 점은 안쪽으로 당겨 덩어리가 틀을 채우게
+    let cx = 0, cy = 0;
+    P.forEach((p) => { cx += p[0] / n; cy += p[1] / n; });
+    const rs = P.map((p) => Math.hypot(p[0] - cx, p[1] - cy)).sort((a, b) => a - b);
+    const r0 = rs[Math.floor(n * 0.8)] || 1;
+    P.forEach((p) => {
+      const dx = p[0] - cx, dy = p[1] - cy, r = Math.hypot(dx, dy);
+      if (r > r0) { const r2 = r0 + (r - r0) * 0.35; p[0] = cx + dx / r * r2; p[1] = cy + dy / r * r2; }
+    });
+    let rm = 1;
+    P.forEach((p) => { rm = Math.max(rm, Math.hypot(p[0] - cx, p[1] - cy)); });
+    const sc = (500 - Math.max(...sz) / 2 - 10) / rm;
+    const Q = P.map((p) => [500 + (p[0] - cx) * sc, 500 + (p[1] - cy) * sc]);
+    for (let it = 0; it < 160; it++) for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      const need = (sz[i] + sz[j]) / 2 + 10, dx = Q[i][0] - Q[j][0], dy = Q[i][1] - Q[j][1], dd = Math.max(0.1, Math.hypot(dx, dy));
+      if (dd < need) { const q = (need - dd) / 2; Q[i][0] += dx / dd * q; Q[i][1] += dy / dd * q; Q[j][0] -= dx / dd * q; Q[j][1] -= dy / dd * q; }
+    }
+    const pos = Q.map((q, i) => [Math.min(1000 - sz[i] / 2, Math.max(sz[i] / 2, q[0])), Math.min(1000 - sz[i] / 2, Math.max(sz[i] / 2, q[1]))]);
+    const order = g.n.map((x, i) => i).filter((i) => g.n[i][0]).sort((a, b) => mu[b] - mu[a] || deg[b] - deg[a]).slice(0, 16);
+    return { pos, sz, mu, adj, order };
+  }
+  const gxCurve = (a, b) => {
+    const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1];
+    return `M${a[0].toFixed(1)} ${a[1].toFixed(1)}Q${(mx - dy * 0.14).toFixed(1)} ${(my + dx * 0.14).toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}`;
+  };
+  function drawGraph(box, g, stageOf) {
+    const L = graphLayout(g);
+    const pc = (v) => `${(v / 10).toFixed(2)}%`;
+    const N = g.e.length;
+    const lines = g.e.map(([a, b, m], j) => `<path d="${gxCurve(L.pos[a], L.pos[b])}" pathLength="1" stroke="rgba(242,243,245,${m ? 0.24 : 0.08})" stroke-width="${m ? 0.9 : 0.6}" style="--d:${(j / N * 2.6).toFixed(2)}s"/>`).join('');
+    const nodes = g.n.map((x, i) => {
+      const at = `--x:${pc(L.pos[i][0])};--y:${pc(L.pos[i][1])};--d:${(0.2 + i / g.n.length * 1.3).toFixed(2)}s`;
+      if (!x[0]) return `<i class="gx-d" data-i="${i}" style="${at}"></i>`;
+      const sz = L.sz[i] / 10;
+      return `<button type="button" class="gx-n" data-i="${i}" tabindex="-1" title="${esc(x[0])}" aria-label="${esc(x[0])}" translate="no" style="${at};--s:${sz.toFixed(2)}%;--f:${(sz * 0.42).toFixed(2)}">${tileOf(x[0], x[1])}</button>`;
+    }).join('');
+    const len = L.order.length;
+    box.innerHTML = `<div class="gx-pf"><span>${cntNum(g.mutual)}${tr('서로 설치한 사이')}</span><span>${cntNum(g.week)}${tr('이번 주 설치')}</span></div>`
+      + `<div class="gx-g" role="img" aria-label="${esc(tr('회원끼리 서로 앱을 설치한 연결'))}"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">`
+      + `<g class="gx-ln">${lines}</g><g class="gx-hot"></g></svg>${nodes}<span class="gx-rt"></span></div>`
+      + `<div class="gx-lg"><span class="gx-key"><i class="m"></i>${tr('서로 설치')}<i class="o"></i>${tr('한쪽만')}</span>`
+      + `<span class="gx-nav"><span class="mono gx-cnt"></span><button type="button" class="gx-b" data-go="-1" aria-label="${esc(tr('이전 앱'))}">‹</button>`
+      + `<button type="button" class="gx-b" data-go="1" aria-label="${esc(tr('다음 앱'))}">›</button></span></div>`
+      + '<div class="gx-sel" aria-live="polite"></div>';
+    box.querySelectorAll('.gx-pf .cnt').forEach((c) => countUp(c, 900, 300));
+    const G = box.querySelector('.gx-g');
+    const hot = G.querySelector('.gx-hot');
+    const rt = G.querySelector('.gx-rt');
+    const cnt = box.querySelector('.gx-cnt');
+    const sel = box.querySelector('.gx-sel');
+    const els = new Map(Array.from(G.querySelectorAll('[data-i]')).map((e) => [Number(e.dataset.i), e]));
+    let k = -1, hover = -1, pin = -1, shown = -2, timer = 0;
+    const stopAuto = () => { clearTimeout(timer); clearInterval(timer); timer = 0; };
+    const render = () => {
+      const s = hover >= 0 ? hover : pin >= 0 ? pin : k >= 0 ? L.order[k] : -1;
+      cnt.textContent = s < 0 ? '' : hover >= 0 || pin >= 0 ? tr('직접 고름') : `${two(k + 1)} / ${two(len)}`;
+      if (s === shown) return;
+      shown = s;
+      G.classList.toggle('lit', s >= 0);
+      els.forEach((e) => e.classList.remove('near'));
+      if (s < 0) {
+        hot.innerHTML = '';
+        rt.innerHTML = '';
+        sel.innerHTML = `<div class="nw-r gx-hint">${tr('아이콘을 누르면 그 앱과 이어진 앱이 보여요')}</div>`;
+        return;
+      }
+      const me = L.pos[s];
+      [s, ...L.adj[s].map((q) => q[0])].forEach((i) => els.get(i) && els.get(i).classList.add('near'));
+      hot.innerHTML = L.adj[s].map((q) => ({ q, d: Math.hypot(L.pos[q[0]][0] - me[0], L.pos[q[0]][1] - me[1]) })).sort((a, b) => a.d - b.d)
+        .map(({ q }, j) => `<path d="${gxCurve(me, L.pos[q[0]])}" pathLength="1" stroke="${q[1] ? '#F2F3F5' : 'rgba(242,243,245,.5)'}" stroke-width="${q[1] ? 1.5 : 0.8}" style="--d:${(j * 0.018).toFixed(3)}s"/>`).join('');
+      rt.innerHTML = `<span class="gx-ret" style="--x:${pc(me[0])};--y:${pc(me[1])};--s:${(L.sz[s] / 10).toFixed(2)}%"><i></i><i></i><i></i><i></i></span>`;
+      const x = g.n[s];
+      const ext = !x[2] && x[3];
+      const href = x[2] ? appHref(x[2]) : ext ? storeUrl(x[3]) : 'browse';
+      sel.innerHTML = `<a href="${href}" class="nw-r"${ext ? ' target="_blank" rel="noopener"' : ''}><span class="tile" translate="no">${tileOf(x[0], x[1])}</span>`
+        + `<span class="nw-n"><b translate="no">${esc(x[0])}</b><span>${tr('서로 설치 {a} · 설치해 준 앱 {b}', { a: `<span class="mono">${L.mu[s]}</span>`, b: `<span class="mono">${Number(x[4]) || 0}</span>` })}</span></span>`
+        + `<span class="nw-s">${stageOf(x)}</span></a>`;
+    };
+    const pick = (i) => {
+      stopAuto();
+      const at = L.order.indexOf(i);
+      if (at >= 0) { k = at; pin = -1; } else pin = i;
+      hover = -1;
+      render();
+    };
+    G.addEventListener('mouseover', (ev) => {
+      const b = ev.target.closest('.gx-n');
+      if (b && hover !== Number(b.dataset.i)) { hover = Number(b.dataset.i); render(); }
+    });
+    G.addEventListener('mouseleave', () => { if (hover >= 0) { hover = -1; render(); } });
+    G.addEventListener('click', (ev) => { const b = ev.target.closest('.gx-n'); if (b) pick(Number(b.dataset.i)); });
+    box.querySelectorAll('.gx-b').forEach((b) => b.addEventListener('click', () => {
+      stopAuto();
+      const d = Number(b.dataset.go);
+      k = k < 0 ? (d > 0 ? 0 : len - 1) : (k + d + len) % len;
+      pin = -1; hover = -1;
+      render();
+    }));
+    render();
+    // 비추기: 1.6초 뒤 첫 앱, 3.6초마다 다음, 16개를 한 바퀴 돌면 멈춤. 마우스를 올린 동안 · 다른 탭에 있는 동안은 넘기지 않는다
+    if (FX_OFF || !len) { k = len ? 0 : -1; render(); return; }
+    timer = setTimeout(() => {
+      k = 0; render();
+      timer = setInterval(() => {
+        if (hover >= 0 || document.hidden) return;
+        if (k + 1 >= len) { stopAuto(); return; }
+        k += 1; render();
+      }, 3600);
+    }, 1600);
   }
   // 첫 화면 전광판 읽기(2026-12-18 사용자 '웹 로딩이 느리다'): 모집 중인 앱 · 오늘처럼 boot가 로그인 확인 바로 뒤에 불러
   // 내 정보(profiles · devices)를 기다리지 않고 먼저 시작한다(로그인했을 때 그만큼 늦게 떴다)
@@ -1370,6 +1546,7 @@
     api.launched().catch((err) => { console.warn('출시한 앱을 불러오지 못했어요', err); return []; }),
     api.publicProgress().catch((err) => { console.warn('진행 중인 앱을 불러오지 못했어요', err); return []; }),
     api.openCount().catch((err) => { console.warn('모집 중 숫자를 불러오지 못했어요', err); return null; }),
+    api.swapGraph().catch((err) => { console.warn('연결 그림을 불러오지 못했어요', err); return null; }),
   ]);
   async function initStart() {
     let recruiting = D.recruiting;
@@ -1383,10 +1560,12 @@
     let browseRows = live ? [] : (D.browse || []);
     let prog = live ? [] : (D.publicProgress || []);
     let nOpen = null;
+    // 연결 그림(2026-12-21): 서버는 12월 28일부터 내보낸다. 예시 모드는 그 뒤나 ?graph=1
+    let graph = live ? null : ((Date.now() >= GRAPH_START || new URLSearchParams(location.search).get('graph') === '1') ? D.swapGraph || null : null);
     const mineLoad = loadMine();
     if (live) {
       // 둘러보기와 같은 목록(모자란 순)에서 넷
-      const [rows, p, ls, pg, no] = await (startEarly || startLoads());
+      const [rows, p, ls, pg, no, gr] = await (startEarly || startLoads());
       startEarly = null;
       // 내가 참여해서 남은 앱(멈춤 · 다 참)은 메인 넷에서 뺀다(2026-12-12 public_browse가 참여한 앱을 남겨서)
       recruiting = (rows || []).filter((b) => !(b.joined && (b.paused || b.closed || (!b.keep_open && b.testers >= b.seats)))).slice(0, 4).map((b) => ({ request_id: b.request_id, name: b.app, owner: b.owner, testers: b.testers, seats: b.seats }));
@@ -1395,12 +1574,13 @@
       browseRows = rows || [];
       prog = pg || [];
       nOpen = typeof no === 'number' ? no : null;
+      graph = gr || null;
     }
     {
       // 전광판 모집 중 줄: 지금 참여할 수 있는 앱(멈춤 · 닫음 · 다 참 빼고). 해외 화면이면 해외에서 못 받는 앱(한국만 · 나라 보고)을 뺀다
       const away = abroad() || browseRows.some((b) => b.me_abroad);
       const open = browseRows.filter((b) => !b.paused && !b.closed && (b.keep_open || b.testers < b.seats) && !(away && (b.regions === 'kr' || b.kr_only)));
-      drawNow(open, prog || [], launched, nOpen != null ? nOpen : open.length);
+      drawNow(open, prog || [], launched, nOpen != null ? nOpen : open.length, graph, browseRows);
     }
     const heroGo = document.querySelector('.hero [data-action="signin"]');
     if (heroGo && signedIn()) { heroGo.removeAttribute('data-action'); heroGo.firstChild.textContent = tr('오늘 할 일 보기'); } // 로그인했으면 시작 버튼 대신

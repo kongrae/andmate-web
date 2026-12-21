@@ -323,6 +323,45 @@ a.nw-r:hover .nw-n b { text-decoration: underline; text-underline-offset: 3px; }
 }
 @keyframes nw-in { from { opacity: 0; transform: translateY(6px); } }
 @keyframes nw-f { from { background: #23272D; } }
+/* 첫 화면 연결 그림(2026-12-21 '합친 안', 12월 28일부터): 전광판 자리에 회원끼리 서로 앱을 설치한 선. 오른쪽 칸 460 → 520, 그림은 정사각형 480까지.
+   자리 · 크기는 %(--x · --y · --s), 글자는 그림 폭 기준(cqw). 선은 viewBox 0~1000이라 굵기는 non-scaling-stroke */
+@media (min-width: 1081px) { .hero.gx-on { grid-template-columns: minmax(0, 1fr) 520px; } }
+.gx-pf { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; font-size: 13px; color: var(--muted); }
+.gx-pf .mono { margin-right: 5px; font-size: 16px; font-weight: 600; color: var(--text); }
+.gx-g { position: relative; width: 100%; max-width: 480px; aspect-ratio: 1; margin: 10px auto 0; container-type: inline-size; }
+.gx-g svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.gx-g path { fill: none; vector-effect: non-scaling-stroke; }
+.gx-ln { transition: opacity .4s; }
+.gx-g.lit .gx-ln { opacity: .32; }
+.gx-n { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); transform: translate(-50%, -50%); padding: 0; border: 0; border-radius: 22%; overflow: hidden; background: #1A1D22; color: var(--text-2); font-family: inherit; font-size: calc(var(--f) * 1cqw); font-weight: 700; line-height: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: opacity .4s, filter .4s; }
+.gx-n img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gx-d { position: absolute; left: var(--x); top: var(--y); width: 5px; height: 5px; transform: translate(-50%, -50%); background: #6B7078; transition: opacity .4s; }
+.gx-g.lit .gx-n:not(.near), .gx-g.lit .gx-d:not(.near) { opacity: .3; filter: grayscale(1); }
+.gx-ret { position: absolute; left: var(--x); top: var(--y); width: calc(var(--s) + 12px); height: calc(var(--s) + 12px); transform: translate(-50%, -50%); pointer-events: none; }
+.gx-ret i { position: absolute; width: 9px; height: 9px; border: 0 solid var(--text); }
+.gx-ret i:nth-child(1) { left: 0; top: 0; border-left-width: 2px; border-top-width: 2px; }
+.gx-ret i:nth-child(2) { right: 0; top: 0; border-right-width: 2px; border-top-width: 2px; }
+.gx-ret i:nth-child(3) { left: 0; bottom: 0; border-left-width: 2px; border-bottom-width: 2px; }
+.gx-ret i:nth-child(4) { right: 0; bottom: 0; border-right-width: 2px; border-bottom-width: 2px; }
+.gx-lg { margin-top: 8px; min-height: 28px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--dim); }
+.gx-key i { display: inline-block; width: 18px; margin-right: 6px; vertical-align: middle; }
+.gx-key i.m { height: 2px; background: rgba(242, 243, 245, .6); }
+.gx-key i.o { height: 1px; margin-left: 14px; background: rgba(242, 243, 245, .25); }
+.gx-nav { display: flex; align-items: center; gap: 6px; }
+.gx-cnt { margin-right: 4px; font-size: 12px; color: var(--text-2); white-space: nowrap; }
+.gx-b { width: 28px; height: 28px; padding: 0; border: 1px solid var(--line); background: transparent; color: var(--text); font-size: 14px; line-height: 1; cursor: pointer; }
+.gx-b:hover { border-color: var(--muted); }
+.gx-sel { margin-top: 6px; }
+.gx-hint { display: flex; font-size: 13px; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .gx-ln path { stroke-dasharray: 1; animation: gx-draw 1.1s ease-out backwards; animation-delay: var(--d, 0s); }
+  .gx-hot path { stroke-dasharray: 1; animation: gx-draw .55s ease-out backwards; animation-delay: var(--d, 0s); }
+  .gx-n, .gx-d { animation: gx-pop .5s ease-out backwards; animation-delay: var(--d, 0s); }
+  .gx-ret { animation: gx-ret .35s ease-out; }
+}
+@keyframes gx-draw { from { stroke-dashoffset: 1; } }
+@keyframes gx-pop { from { opacity: 0; } }
+@keyframes gx-ret { from { opacity: 0; scale: 1.5; } }
 /* 시작하기 · 처음부터 출시까지 노선도와 '그룹 한 번이면 다 열림' 그림 (2026-12-03 캔버스 '웹 · 그룹 한 번 = 모든 앱' D) */
 .jtrack { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .jstop { position: relative; padding-right: 18px; }
@@ -606,6 +645,12 @@ a.nw-r:hover .nw-n b { text-decoration: underline; text-underline-offset: 3px; }
   .nw { padding: 20px 18px 18px; }
   .nw-r { grid-template-columns: 32px minmax(0, 1fr) 118px; gap: 10px; }
   .nw-go { flex-basis: 100%; margin-left: 0; }
+  /* 연결 그림 비추는 앱 줄: 이름이 잘리지 않게 단계 글과 칸 막대를 이름 아래 한 줄로 */
+  .gx-sel .nw-r { grid-template-columns: 32px minmax(0, 1fr); row-gap: 10px; }
+  .gx-sel .nw-s { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .gx-sel .nw-st { text-align: left; }
+  .gx-sel .nw-c { width: 150px; flex: none; }
+  .gx-sel .gx-hint { display: flex; }
   .jtrack { grid-template-columns: minmax(0, 1fr); margin-top: 22px; }
   .jstop { padding: 0 0 22px 52px; min-height: 36px; }
   .jstop:last-child { padding-bottom: 0; }
