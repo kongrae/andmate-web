@@ -758,8 +758,9 @@
   function drawFoot() {
     const f = $('#foot');
     if (!f) return;
-    // 점 뒤 <wbr>: 폰 너비 360에서 링크 줄이 한 덩어리로 안 끊겨 '개인정보처리방침'이 화면 밖으로 나갔다(2026-12-07)
-    const sep = '&nbsp;&nbsp;·&nbsp;&nbsp;<wbr>';
+    // 2026-12-21 사용자 '그 아래 판도 고급스럽게'(첫 화면 맨 아래 = 꼬리): 한 줄에 점으로 잇던 것을 두 줄로.
+    // 위 줄은 작은 로고 · 링크(점 없이 간격), 아래 줄은 흐린 선 아래 © · 언어. 팁 · 영어 질문 쪽 꼬리(build-articles.js · build-answers.js)도 같은 틀
+    const sep = '&nbsp;&nbsp;·&nbsp;&nbsp;';
     // 영어 화면에는 영어 질문 페이지(answers/, 2026-12-05), 한국어 화면에는 팁(articles/, 2026-12-06) 링크를 더한다(주 메뉴에도 있다)
     // 언어 바꾸기: 지금 언어는 밝게, 다른 쪽을 누르면 그 언어로 다시 연다(i18n.js를 안 부르는 ops.html에는 없다)
     const langs = window.AM_I18N
@@ -767,7 +768,9 @@
         ? `<b lang="${k}" aria-current="true">${n}</b>`
         : `<a href="?lang=${k}" lang="${k}" hreflang="${k}" data-action="setlang" data-to="${k}">${n}</a>`)).join(sep)}</span>`
       : '';
-    f.innerHTML = `<span class="mono">© 2026 AndMate</span><span><a href="guide">출시 가이드</a>${sep}<a href="launched">출시한 앱</a>${sep}<a href="help">도움말</a>${sep}${EN ? '<a href="/answers/">Answers</a>' : '<a href="/articles/">팁</a>'}${sep}<a href="${askHref()}">${tr('의견 · 문의')}</a>${sep}<a href="terms">이용 약관</a>${sep}<a href="privacy">개인정보처리방침</a>${langs}</span>`;
+    f.innerHTML = `<div class="ft-top"><a href="./" class="ft-logo" translate="no">${LOGO.replace('width="28" height="28"', 'width="20" height="20"')}<span>AndMate</span></a>`
+      + `<nav class="ft-nav"><a href="guide">출시 가이드</a><a href="launched">출시한 앱</a><a href="help">도움말</a>${EN ? '<a href="/answers/">Answers</a>' : '<a href="/articles/">팁</a>'}<a href="${askHref()}">${tr('의견 · 문의')}</a><a href="terms">이용 약관</a><a href="privacy">개인정보처리방침</a></nav></div>`
+      + `<div class="ft-bot"><span translate="no">© 2026 AndMate</span>${langs}</div>`;
   }
   // 지금 화면(의견 보내기의 보낸 곳): 파일 이름(.html 없이) + 요청 · 앱 · 업데이트 · 보기 열쇠만(2026-12-21)
   function herePage() {

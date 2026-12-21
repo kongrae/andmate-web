@@ -90,9 +90,16 @@ h1, h2, p { margin: 0; }
 .who-out { display: flex; align-items: center; height: 48px; padding: 0 20px; border-top: 1px solid var(--line-soft); font-size: 14px; line-height: 20px; color: var(--muted); }
 .who-out:hover { color: var(--text); background: rgba(255, 255, 255, .03); }
 @media (prefers-reduced-motion: reduce) { .who-sw input, .who-sw input::after { transition: none; } }
-.foot { margin-top: 56px; padding: 20px 0 32px; border-top: 1px solid var(--line-soft); display: flex; justify-content: space-between; font-size: 13px; line-height: 20px; color: var(--dim); }
-/* 꼬리의 언어 바꾸기(2026-12-03 다국어): 지금 언어는 밝게, 링크 묶음과 조금 띄운다 */
-.foot .langs { margin-left: 28px; white-space: nowrap; }
+/* 꼬리(2026-12-21 사용자 '그 아래 판도 고급스럽게'): 위 줄 작은 로고 · 링크(점 없이 간격), 아래 줄 흐린 선 아래 © · 언어 */
+.foot { margin-top: 72px; padding: 30px 0 34px; border-top: 1px solid var(--line-soft); font-size: 13px; line-height: 20px; color: var(--dim); }
+.ft-top { display: flex; align-items: center; justify-content: space-between; gap: 18px 40px; flex-wrap: wrap; }
+.ft-logo { display: inline-flex; align-items: center; gap: 9px; font-size: 16px; line-height: 22px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); }
+.ft-nav { display: flex; flex-wrap: wrap; gap: 8px 26px; font-size: 14px; line-height: 22px; }
+.ft-nav a { color: var(--muted); white-space: nowrap; }
+.ft-nav a:hover, .ft-logo:hover { color: var(--text); }
+.ft-bot { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line-soft); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+/* 꼬리의 언어 바꾸기(2026-12-03 다국어): 지금 언어는 밝게 */
+.foot .langs { white-space: nowrap; }
 .foot .langs b { font-weight: 600; color: var(--text-2); }
 .foot .langs a:hover { color: var(--text); }
 
@@ -248,8 +255,6 @@ h1, h2, p { margin: 0; }
   .who-btn { max-width: 160px; }
   .panel.who-pop { top: 58px; }
   .ttl { font-size: 32px; line-height: 40px; }
-  /* 언어 바꾸기는 좁은 화면에선 링크 아래 줄로(390px에서 7px 넘쳤다) */
-  .foot .langs { display: block; margin: 8px 0 0; }
   /* 영어 메뉴 이름이 길어 390px에서 '도움말'이 잘렸다: 영어만 간격을 좁힌다.
      'Recruiting apps'(2026-12-07)로 로그인 메뉴가 또 넘쳐서 좁은 화면에선 'Recruiting'만 보이고 글자도 14px */
   .lang-en .menu { gap: 12px; }
@@ -265,10 +270,12 @@ h1, h2, p { margin: 0; }
   main a:not([class])::after, .foot a::after, .top .who a::after, .logo::after, a.lime::after, a.muted::after, .g-st .go::after, .tlink::after, .qi::after {
     content: ''; position: absolute; left: -6px; right: -6px; top: 50%; height: 44px; transform: translateY(-50%);
   }
-  /* 꼬리: 좁은 폰에서 '© 2026 AndMate'와 '이용 약관'이 두 줄로 쪼개졌다 → 세로로 쌓고 링크는 줄바꿈 없이 */
-  .foot { flex-direction: column; gap: 6px; line-height: 30px; }
+  /* 꼬리: 폰에서는 로고 아래 링크를 여러 줄로(줄 사이 30px라 누르는 범위 44px가 덜 겹침), 아래 줄은 그대로 © · 언어 */
+  .foot { margin-top: 56px; padding-top: 26px; }
+  .ft-top { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .ft-nav { gap: 0 22px; line-height: 30px; }
+  .ft-bot { margin-top: 18px; }
   .foot a { white-space: nowrap; }
-  .foot .langs { margin-top: 14px; }
 }
 /* 360px 폰(안드로이드에 흔함)에서 영어 메뉴 'Help'가 13px 잘렸다(2026-12-03 점검): 글자와 간격을 줄여 한 줄에 다 보이게 */
 @media (max-width: 380px) {
