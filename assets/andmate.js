@@ -1350,7 +1350,7 @@
     const progRowNow = (p) => row(appHref(p.request_id), p, who(p), progSt(p));
     const launchRow = (l) => row(storeUrl(l.package_name), l, tr('테스터 {n}', { n: `<span class="mono">${l.testers}</span>` }), launchSt(l), true);
     $('#nw').removeAttribute('aria-busy');
-    if (graph && Array.isArray(graph.n) && Array.isArray(graph.e) && graph.e.length && graph.n.some((x) => x[0])) {
+    if (gxWide() && graph && Array.isArray(graph.n) && Array.isArray(graph.e) && graph.e.length && graph.n.some((x) => x[0])) {
       // 연결 그림: 비추는 앱의 지금 단계는 전광판과 같은 목록(public_browse · public_progress · public_launched)에서 찾는다
       const byR = new Map((rows || []).map((b) => [String(b.request_id), b]));
       const pgR = new Map(prog.map((p) => [String(p.request_id), p]));
@@ -1472,6 +1472,8 @@
     const order = g.n.map((x, i) => i).filter((i) => g.n[i][0]).sort((a, b) => mu[b] - mu[a] || deg[b] - deg[a]).slice(0, 16);
     return { pos, sz, mu, adj, order };
   }
+  // 폰 폭(760 아래) 웹은 연결 그림 없이 전광판 그대로(2026-12-21 사용자 '모바일 웹에도 해당 그림은 필요없어'). 그림 데이터도 안 읽는다
+  const gxWide = () => !window.matchMedia || !matchMedia('(max-width: 760px)').matches;
   const gxCurve = (a, b) => {
     const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1];
     return `M${a[0].toFixed(1)} ${a[1].toFixed(1)}Q${(mx - dy * 0.14).toFixed(1)} ${(my + dx * 0.14).toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}`;
@@ -1587,7 +1589,7 @@
     api.launched().catch((err) => { console.warn('출시한 앱을 불러오지 못했어요', err); return []; }),
     api.publicProgress().catch((err) => { console.warn('진행 중인 앱을 불러오지 못했어요', err); return []; }),
     api.openCount().catch((err) => { console.warn('모집 중 숫자를 불러오지 못했어요', err); return null; }),
-    api.swapGraph().catch((err) => { console.warn('연결 그림을 불러오지 못했어요', err); return null; }),
+    gxWide() ? api.swapGraph().catch((err) => { console.warn('연결 그림을 불러오지 못했어요', err); return null; }) : null,
   ]);
   async function initStart() {
     let recruiting = D.recruiting;
