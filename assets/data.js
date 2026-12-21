@@ -157,7 +157,7 @@ window.ANDMATE = {
     { app: '분리수거 알림', package_name: 'kr.sample.recycle', icon_path: null, intro: '동네 분리수거 요일을 전날 저녁에 알려 줘요.', launched_at: '2026-12-06T11:00:00+09:00', testers: 12 },
     { app: '주차 위치 메모', package_name: 'kr.sample.parking', icon_path: null, intro: '어디에 주차했는지 사진 한 장으로 남겨요.', launched_at: '2026-12-02T10:00:00+09:00', testers: 13 },
   ],
-  // 첫 화면 연결 그림(2026-12-21, 서버 public_swap_graph()와 같은 모양, 12월 28일 뒤나 ?graph=1): 지어낸 앱 · 이름 없는 점 여덟 개,
+  // 첫 화면 연결 그림(2026-12-21, 서버 public_swap_graph()와 같은 모양, 12월 21일부터. 그 전 날짜로 볼 땐 ?graph=1): 지어낸 앱 · 이름 없는 점 여덟 개,
   // 선은 정해진 차례의 수로 만든다(앱끼리 더 자주 · 서로 설치가 더 많게). n: [앱, 아이콘, 요청 id, 패키지명, 설치해 준 앱] · e: [점, 점, 서로 설치면 1]
   swapGraph: (() => {
     const apps = [['알람 메모', 's1', 4], ['단어 카드', 's2', 0], ['오늘 뭐 먹지', 's3', 12], ['식물 물주기', 's4', 7], ['가계부 한 줄', 's5', 1], ['타자 연습', 's6', 9],

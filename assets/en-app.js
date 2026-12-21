@@ -491,7 +491,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '오늘로': 'Back to Today',
   '지금 테스터를 모으는 앱이 없어요': 'No apps are looking for testers right now',
   '출시 ✓': 'Launched ✓', // 첫 화면 전광판 출시한 앱 줄(2026-12-18)
-  // 첫 화면 연결 그림(2026-12-21, 12월 28일부터)
+  // 첫 화면 연결 그림(2026-12-21)
   '서로 설치한 사이': 'mutual pairs',
   '이번 주 설치': 'installs this week',
   '한쪽만': 'One way',
@@ -502,8 +502,6 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '다음 앱': 'Next app',
   '회원끼리 서로 앱을 설치한 연결': 'Members installing each other’s apps',
   '모집 멈춤': 'Paused',
-  '12월 22일부터 알림이 내 시간대를 따라요 · 12월 28일부터 첫 화면에 서로 설치한 연결이 보여요': 'From Dec 22, notifications follow your time zone · From Dec 28, the home page shows who installed each other’s apps',
-  '12월 28일부터 첫 화면에 서로 설치한 연결이 보여요': 'From Dec 28, the home page shows who installed each other’s apps',
   '지금 14일을 채우는 중인 사람': 'People counting their 14 days right now', // 메인 아래 판(운영자 앱만 모집 중일 때, 2026-12-07)
   '안드메이트 폰 앱': 'AndMate phone app',
   '열림': 'Open', // 시작하기 '그룹 한 번이면 다 열려요' 그림의 앱 줄

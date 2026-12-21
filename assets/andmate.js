@@ -74,8 +74,8 @@
   const TZ_START = Date.parse('2026-12-22T00:00:00+09:00');
   // 의견 보내기의 보낸 화면 · 기기 정보(2026-12-21): 처리방침 7일 전 알림에 맞춰 12월 28일부터(서버 _inquiry_extra_from)
   const ASK_EXTRA_START = Date.parse('2026-12-28T00:00:00+09:00');
-  // 첫 화면 연결 그림(2026-12-21): 처리방침 7일 전 알림에 맞춰 12월 28일부터(서버 _graph_from). 예시 모드도 이때부터(그 전엔 ?graph=1)
-  const GRAPH_START = Date.parse('2026-12-28T00:00:00+09:00');
+  // 첫 화면 연결 그림(2026-12-21): 처음엔 처리방침 7일 전 알림에 맞춰 12월 28일부터였는데 같은 날 사용자 '지금 바로 보이게'로 12월 21일부터(서버 _graph_from)
+  const GRAPH_START = Date.parse('2026-12-21T00:00:00+09:00');
   // 테스터 폰 한 줄: '베트남 · Samsung SM-S911N · Android 14 (API 34) · arm64-v8a'(나라 이름은 브라우저가 화면 언어로)
   function devLine(d) {
     if (!d) return '';
@@ -348,12 +348,9 @@
   function whoWhen() {
     const mail = !phoneApp && Date.now() < EMAIL_START;
     const tz = Date.now() < TZ_START;
-    const graph = Date.now() < GRAPH_START;
     return mail && tz ? tr('12월 18일부터 이메일 알림 · 12월 22일부터 내 시간대로 보내요')
       : mail ? tr('12월 18일부터 이메일 알림을 보내요')
-      : tz && graph ? tr('12월 22일부터 알림이 내 시간대를 따라요 · 12월 28일부터 첫 화면에 서로 설치한 연결이 보여요')
-      : tz ? tr('12월 22일부터 알림이 내 시간대를 따라요')
-      : graph ? tr('12월 28일부터 첫 화면에 서로 설치한 연결이 보여요') : '';
+      : tz ? tr('12월 22일부터 알림이 내 시간대를 따라요') : '';
   }
   // 폰 앱이 있는지 안 뒤에(로그인하면 늦게 안다) 이름 창을 맞춘다
   function whoPhone() {
@@ -664,7 +661,7 @@
     publicProgress: () => run(sb.rpc('public_progress')), // (이름 progress는 위 my_progress가 쓴다: 같은 이름이면 뒤의 것이 덮는다) 테스트 진행 중인 앱(모집 멈춤 · 다 참 · 14일 · 심사, 로그인 전에도, 2026-12-13)
     pulse: () => run(sb.rpc('public_pulse')), // 메인 숫자(지금 테스트 중인 사람 수, 모집 앱 주인 수). 로그인 전에도
     publicApp: (requestId) => run(sb.rpc('public_app', { p_request: requestId })), // 앱 상세(로그인 전에도). 없으면 null
-    swapGraph: () => run(sb.rpc('public_swap_graph')), // 첫 화면 연결 그림(로그인 전에도, 2026-12-21). 12월 28일 전엔 null
+    swapGraph: () => run(sb.rpc('public_swap_graph')), // 첫 화면 연결 그림(로그인 전에도, 2026-12-21). 막는 날 전엔 null
     openCount: () => run(sb.rpc('public_open_count')), // 위 '모집 중' 숫자: 누구에게나 같은 모집 중 앱 수(로그인 전 목록 줄 수, 2026-12-17)
     holds: (requestId) => run(sb.rpc('public_holds', requestId ? { p_request: requestId } : {})), // 모집 멈춘 까닭(late · cap · unpaid, 로그인 전에도, 2026-12-15)
     // 웹에서 참여하기(앱 상세). 설치 확인(mark_installed)만 폰 앱에서 한다.
@@ -1394,11 +1391,11 @@
   }
   // 첫 화면 연결 그림(2026-12-21 사용자 '품앗이를 실제 데이터로 노드와 노드가 얽힌 그림으로' → 캔버스 A → '위 영역과 겹친다 · 하나만' →
   // '합친 안 그려 줘' → '웹에만 적용하고 앱에는 하지마'): 전광판 여섯 줄 자리에 회원끼리 서로 앱을 설치한 선. 서버 public_swap_graph는
-  // 처리방침 7일 전 알림에 맞춰 12월 28일부터 내보내고 그 전엔 null이라 전광판 그대로다. 점 하나가 회원 한 명(앱이 있으면 받은 설치가 가장 많은
+  // 막는 날(_graph_from, 12월 21일. 처음엔 처리방침 7일 전 알림에 맞춰 28일이었다) 전엔 null이라 전광판 그대로다. 점 하나가 회원 한 명(앱이 있으면 받은 설치가 가장 많은
   // 앱 아이콘, 없으면 이름 없는 점). 위에 서로 설치한 사이 · 이번 주 설치, 아래 범례 · ‹ ›, 비추는 앱 한 줄(전광판 줄과 같은 단계 글과 칸 막대,
   // 누르면 앱 상세). 서로 설치가 많은 앱 16개를 3.6초씩 한 바퀴만 비추고 멈춘다(긴 첫 화면 연출 X, 움직임 줄이기면 첫 앱만 비춤).
   // 자리는 0~1000 안에서 한 번 센다(힘으로 펴기 → 바깥 점 당기기 → 겹침 풀기, 같은 데이터면 늘 같은 모양). 화면에는 %로 둬서 폭이 바뀌어도 다시 안 센다.
-  // 아이콘은 마우스로만(키보드 칸이 54개 생기지 않게), 키보드는 ‹ ›와 아래 줄. 클래스 앞이름 gx-. 예시 모드는 12월 28일 뒤나 ?graph=1(data.js swapGraph)
+  // 아이콘은 마우스로만(키보드 칸이 54개 생기지 않게), 키보드는 ‹ ›와 아래 줄. 클래스 앞이름 gx-. 예시 모드는 GRAPH_START 뒤나 ?graph=1(data.js swapGraph)
   function graphLayout(g) {
     const n = g.n.length;
     const deg = new Array(n).fill(0), mu = new Array(n).fill(0), adj = g.n.map(() => []);
@@ -1560,7 +1557,7 @@
     let browseRows = live ? [] : (D.browse || []);
     let prog = live ? [] : (D.publicProgress || []);
     let nOpen = null;
-    // 연결 그림(2026-12-21): 서버는 12월 28일부터 내보낸다. 예시 모드는 그 뒤나 ?graph=1
+    // 연결 그림(2026-12-21): 서버는 막는 날(12월 21일)부터 내보낸다. 예시 모드는 그 뒤나 ?graph=1
     let graph = live ? null : ((Date.now() >= GRAPH_START || new URLSearchParams(location.search).get('graph') === '1') ? D.swapGraph || null : null);
     const mineLoad = loadMine();
     if (live) {
