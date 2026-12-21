@@ -323,15 +323,20 @@ a.nw-r:hover .nw-n b { text-decoration: underline; text-underline-offset: 3px; }
 }
 @keyframes nw-in { from { opacity: 0; transform: translateY(6px); } }
 @keyframes nw-f { from { background: #23272D; } }
-/* 첫 화면 연결 그림(2026-12-21 '합친 안', 12월 28일부터): 전광판 자리에 회원끼리 서로 앱을 설치한 선. 오른쪽 칸 460 → 520, 그림은 정사각형 480까지.
+/* 첫 화면 연결 그림(2026-12-21 '합친 안'): 전광판 자리에 회원끼리 서로 앱을 설치한 선. 오른쪽 칸 460 → 520, 그림은 정사각형 480까지.
+   가볍게(같은 날 '최적화해서 쾌적하게'): 그림 칸은 contain: size라 안을 바꿔도 페이지를 다시 배치하지 않고, 선 판(.gx-ln)은 따로 된 층이라 흐려질 때 다시 안 그림.
    자리 · 크기는 %(--x · --y · --s), 글자는 그림 폭 기준(cqw). 선은 viewBox 0~1000이라 굵기는 non-scaling-stroke */
 @media (min-width: 1081px) { .hero.gx-on { grid-template-columns: minmax(0, 1fr) 520px; } }
 .gx-pf { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; font-size: 13px; color: var(--muted); }
 .gx-pf .mono { margin-right: 5px; font-size: 16px; font-weight: 600; color: var(--text); }
-.gx-g { position: relative; width: 100%; max-width: 480px; aspect-ratio: 1; margin: 10px auto 0; container-type: inline-size; }
+.gx-g { position: relative; width: 100%; max-width: 480px; aspect-ratio: 1; margin: 10px auto 0; container-type: inline-size; contain: size layout style; }
 .gx-g svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .gx-g path { fill: none; vector-effect: non-scaling-stroke; }
-.gx-ln { transition: opacity .4s; }
+.gx-ln { transition: opacity .4s; will-change: opacity; }
+.gx-ln path { stroke: rgba(242, 243, 245, .08); stroke-width: .6; }
+.gx-ln path.m { stroke: rgba(242, 243, 245, .24); stroke-width: .9; }
+.gx-hot path { stroke: rgba(242, 243, 245, .5); stroke-width: .8; }
+.gx-hot path.m { stroke: #F2F3F5; stroke-width: 1.5; }
 .gx-g.lit .gx-ln { opacity: .32; }
 .gx-n { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); transform: translate(-50%, -50%); padding: 0; border: 0; border-radius: 22%; overflow: hidden; background: #1A1D22; color: var(--text-2); font-family: inherit; font-size: calc(var(--f) * 1cqw); font-weight: 700; line-height: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: opacity .4s, filter .4s; }
 .gx-n img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -354,7 +359,7 @@ a.nw-r:hover .nw-n b { text-decoration: underline; text-underline-offset: 3px; }
 .gx-sel { margin-top: 6px; }
 .gx-hint { display: flex; font-size: 13px; color: var(--muted); }
 @media (prefers-reduced-motion: no-preference) {
-  .gx-ln path { stroke-dasharray: 1; animation: gx-draw 1.1s ease-out backwards; animation-delay: var(--d, 0s); }
+  .gx-ln { animation: gx-pop 1s ease-out .1s backwards; }
   .gx-hot path { stroke-dasharray: 1; animation: gx-draw .55s ease-out backwards; animation-delay: var(--d, 0s); }
   .gx-n, .gx-d { animation: gx-pop .5s ease-out backwards; animation-delay: var(--d, 0s); }
   .gx-ret { animation: gx-ret .35s ease-out; }

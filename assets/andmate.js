@@ -1396,52 +1396,77 @@
   // 누르면 앱 상세). 서로 설치가 많은 앱 16개를 3.6초씩 한 바퀴만 비추고 멈춘다(긴 첫 화면 연출 X, 움직임 줄이기면 첫 앱만 비춤).
   // 자리는 0~1000 안에서 한 번 센다(힘으로 펴기 → 바깥 점 당기기 → 겹침 풀기, 같은 데이터면 늘 같은 모양). 화면에는 %로 둬서 폭이 바뀌어도 다시 안 센다.
   // 아이콘은 마우스로만(키보드 칸이 54개 생기지 않게), 키보드는 ‹ ›와 아래 줄. 클래스 앞이름 gx-. 예시 모드는 GRAPH_START 뒤나 ?graph=1(data.js swapGraph)
+  // 가볍게(2026-12-21 사용자 '최적화해서 쾌적하게'): 그림이 화면 가까이 올 때 채우고(whenNear), 칸은 contain: size라 안이 바뀌어도 페이지를
+  // 다시 배치하지 않는다. 선은 한 번 그리고 판째 떠오름, 글자 칸 크기는 네 가지, 자리 셈은 숫자 배열 + sqrt, 화면 밖이면 비추기를 넘기지 않는다
   function graphLayout(g) {
-    const n = g.n.length;
-    const deg = new Array(n).fill(0), mu = new Array(n).fill(0), adj = g.n.map(() => []);
-    g.e.forEach(([a, b, m]) => { deg[a]++; deg[b]++; if (m) { mu[a]++; mu[b]++; } adj[a].push([b, m]); adj[b].push([a, m]); });
-    const mx = Math.max(1, ...deg);
+    const n = g.n.length, E = g.e.length;
+    const deg = new Float64Array(n), mu = new Array(n).fill(0), adj = g.n.map(() => []);
+    const ea = new Int32Array(E), eb = new Int32Array(E), ew = new Float64Array(E);
+    g.e.forEach(([a, b, m], j) => {
+      deg[a]++; deg[b]++; if (m) { mu[a]++; mu[b]++; }
+      adj[a].push([b, m]); adj[b].push([a, m]);
+      ea[j] = a; eb[j] = b; ew[j] = m ? 0.06 : 0.03;
+    });
+    let mx = 1;
+    for (let i = 0; i < n; i++) if (deg[i] > mx) mx = deg[i];
     const sz = g.n.map((x, i) => (x[0] ? 1000 * (0.034 + 0.052 * Math.sqrt(deg[i] / mx)) : 10));
-    const P = g.n.map((x, i) => { const t = i / n * Math.PI * 2; return [500 + 380 * Math.cos(t), 500 + 380 * Math.sin(t)]; });
-    const k = 120;
+    // 힘으로 펴기: 자리와 힘을 숫자 배열 하나씩에 두고(돌 때마다 새 배열을 안 만듦) 거리는 sqrt로(Math.hypot은 몇 배 느림)
+    const X = new Float64Array(n), Y = new Float64Array(n), FX = new Float64Array(n), FY = new Float64Array(n);
+    for (let i = 0; i < n; i++) { const t = i / n * Math.PI * 2; X[i] = 500 + 380 * Math.cos(t); Y[i] = 500 + 380 * Math.sin(t); }
+    const k = 120, kk = k * k;
     let T = 60;
     for (let it = 0; it < 460; it++) {
-      const F = P.map(() => [0, 0]);
-      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
-        let dx = P[i][0] - P[j][0], dy = P[i][1] - P[j][1];
-        const dd = Math.max(1, Math.hypot(dx, dy)), f = k * k / dd;
-        dx /= dd; dy /= dd; F[i][0] += dx * f; F[i][1] += dy * f; F[j][0] -= dx * f; F[j][1] -= dy * f;
-      }
-      g.e.forEach(([a, b, m]) => {
-        let dx = P[a][0] - P[b][0], dy = P[a][1] - P[b][1];
-        const dd = Math.max(1, Math.hypot(dx, dy)), f = dd * dd / k * (m ? 0.06 : 0.03);
-        dx /= dd; dy /= dd; F[a][0] -= dx * f; F[a][1] -= dy * f; F[b][0] += dx * f; F[b][1] += dy * f;
-      });
+      FX.fill(0); FY.fill(0);
       for (let i = 0; i < n; i++) {
-        F[i][0] += (500 - P[i][0]) * 7; F[i][1] += (500 - P[i][1]) * 7;
-        const l = Math.max(1, Math.hypot(F[i][0], F[i][1]));
-        P[i][0] += F[i][0] / l * Math.min(l, T); P[i][1] += F[i][1] / l * Math.min(l, T);
+        const xi = X[i], yi = Y[i];
+        let fx = 0, fy = 0;
+        for (let j = i + 1; j < n; j++) {
+          const dx = xi - X[j], dy = yi - Y[j];
+          let dd = Math.sqrt(dx * dx + dy * dy);
+          if (dd < 1) dd = 1;
+          const f = kk / (dd * dd);
+          fx += dx * f; fy += dy * f; FX[j] -= dx * f; FY[j] -= dy * f;
+        }
+        FX[i] += fx; FY[i] += fy;
+      }
+      for (let j = 0; j < E; j++) {
+        const a = ea[j], b = eb[j], dx = X[a] - X[b], dy = Y[a] - Y[b];
+        let dd = Math.sqrt(dx * dx + dy * dy);
+        if (dd < 1) dd = 1;
+        const f = dd / k * ew[j];
+        FX[a] -= dx * f; FY[a] -= dy * f; FX[b] += dx * f; FY[b] += dy * f;
+      }
+      for (let i = 0; i < n; i++) {
+        const fx = FX[i] + (500 - X[i]) * 7, fy = FY[i] + (500 - Y[i]) * 7;
+        let l = Math.sqrt(fx * fx + fy * fy);
+        if (l < 1) l = 1;
+        const s = Math.min(l, T) / l;
+        X[i] += fx * s; Y[i] += fy * s;
       }
       T = Math.max(0.6, T * 0.985);
     }
     // 바깥으로 튄 점은 안쪽으로 당겨 덩어리가 틀을 채우게
     let cx = 0, cy = 0;
-    P.forEach((p) => { cx += p[0] / n; cy += p[1] / n; });
-    const rs = P.map((p) => Math.hypot(p[0] - cx, p[1] - cy)).sort((a, b) => a - b);
+    for (let i = 0; i < n; i++) { cx += X[i] / n; cy += Y[i] / n; }
+    const rs = Array.from(X, (x, i) => Math.sqrt((x - cx) ** 2 + (Y[i] - cy) ** 2)).sort((p, q) => p - q);
     const r0 = rs[Math.floor(n * 0.8)] || 1;
-    P.forEach((p) => {
-      const dx = p[0] - cx, dy = p[1] - cy, r = Math.hypot(dx, dy);
-      if (r > r0) { const r2 = r0 + (r - r0) * 0.35; p[0] = cx + dx / r * r2; p[1] = cy + dy / r * r2; }
-    });
     let rm = 1;
-    P.forEach((p) => { rm = Math.max(rm, Math.hypot(p[0] - cx, p[1] - cy)); });
-    const sc = (500 - Math.max(...sz) / 2 - 10) / rm;
-    const Q = P.map((p) => [500 + (p[0] - cx) * sc, 500 + (p[1] - cy) * sc]);
-    for (let it = 0; it < 160; it++) for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
-      const need = (sz[i] + sz[j]) / 2 + 10, dx = Q[i][0] - Q[j][0], dy = Q[i][1] - Q[j][1], dd = Math.max(0.1, Math.hypot(dx, dy));
-      if (dd < need) { const q = (need - dd) / 2; Q[i][0] += dx / dd * q; Q[i][1] += dy / dd * q; Q[j][0] -= dx / dd * q; Q[j][1] -= dy / dd * q; }
+    for (let i = 0; i < n; i++) {
+      const dx = X[i] - cx, dy = Y[i] - cy, r = Math.sqrt(dx * dx + dy * dy);
+      const r2 = r > r0 ? r0 + (r - r0) * 0.35 : r;
+      if (r > r0) { X[i] = cx + dx / r * r2; Y[i] = cy + dy / r * r2; }
+      if (r2 > rm) rm = r2;
     }
-    const pos = Q.map((q, i) => [Math.min(1000 - sz[i] / 2, Math.max(sz[i] / 2, q[0])), Math.min(1000 - sz[i] / 2, Math.max(sz[i] / 2, q[1]))]);
+    const sc = (500 - Math.max(...sz) / 2 - 10) / rm;
+    for (let i = 0; i < n; i++) { X[i] = 500 + (X[i] - cx) * sc; Y[i] = 500 + (Y[i] - cy) * sc; }
+    // 겹침 풀기
+    for (let it = 0; it < 160; it++) for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      const dx = X[i] - X[j], dy = Y[i] - Y[j], need = (sz[i] + sz[j]) / 2 + 10;
+      if (dx * dx + dy * dy >= need * need) continue;
+      const dd = Math.max(0.1, Math.sqrt(dx * dx + dy * dy)), q = (need - dd) / 2;
+      X[i] += dx / dd * q; Y[i] += dy / dd * q; X[j] -= dx / dd * q; Y[j] -= dy / dd * q;
+    }
+    const pos = g.n.map((x, i) => [Math.min(1000 - sz[i] / 2, Math.max(sz[i] / 2, X[i])), Math.min(1000 - sz[i] / 2, Math.max(sz[i] / 2, Y[i]))]);
     const order = g.n.map((x, i) => i).filter((i) => g.n[i][0]).sort((a, b) => mu[b] - mu[a] || deg[b] - deg[a]).slice(0, 16);
     return { pos, sz, mu, adj, order };
   }
@@ -1449,33 +1474,48 @@
     const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1];
     return `M${a[0].toFixed(1)} ${a[1].toFixed(1)}Q${(mx - dy * 0.14).toFixed(1)} ${(my + dx * 0.14).toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}`;
   };
+  // 화면 가까이(위아래 400px) 오면 한 번 부른다. 폰 폭은 그림이 첫 화면 아래라 그때까지 자리 셈 · 아이콘 받기를 미룬다
+  const whenNear = (el, fn) => {
+    if (!('IntersectionObserver' in window)) { fn(); return; }
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); fn(); } }, { rootMargin: '400px 0px' });
+    io.observe(el);
+  };
   function drawGraph(box, g, stageOf) {
+    const len = Math.min(16, g.n.filter((x) => x[0]).length);
+    // 틀부터 그린다: 그림 칸은 정사각형 자리만(contain: size라 안을 채워도 페이지를 다시 배치하지 않음)
+    box.innerHTML = `<div class="gx-pf"><span>${cntNum(g.mutual)}${tr('서로 설치한 사이')}</span><span>${cntNum(g.week)}${tr('이번 주 설치')}</span></div>`
+      + `<div class="gx-g" role="img" aria-label="${esc(tr('회원끼리 서로 앱을 설치한 연결'))}"></div>`
+      + `<div class="gx-lg"><span class="gx-key"><i class="m"></i>${tr('서로 설치')}<i class="o"></i>${tr('한쪽만')}</span>`
+      + `<span class="gx-nav"><span class="mono gx-cnt"></span><button type="button" class="gx-b" data-go="-1" aria-label="${esc(tr('이전 앱'))}">‹</button>`
+      + `<button type="button" class="gx-b" data-go="1" aria-label="${esc(tr('다음 앱'))}">›</button></span></div>`
+      + `<div class="gx-sel" aria-live="polite"><div class="nw-r gx-hint">${tr('아이콘을 누르면 그 앱과 이어진 앱이 보여요')}</div></div>`;
+    box.querySelectorAll('.gx-pf .cnt').forEach((c) => countUp(c, 900, 300));
+    const G = box.querySelector('.gx-g');
+    whenNear(G, () => fillGraph(box, G, g, stageOf, len));
+  }
+  function fillGraph(box, G, g, stageOf, len) {
     const L = graphLayout(g);
     const pc = (v) => `${(v / 10).toFixed(2)}%`;
-    const N = g.e.length;
-    const lines = g.e.map(([a, b, m], j) => `<path d="${gxCurve(L.pos[a], L.pos[b])}" pathLength="1" stroke="rgba(242,243,245,${m ? 0.24 : 0.08})" stroke-width="${m ? 0.9 : 0.6}" style="--d:${(j / N * 2.6).toFixed(2)}s"/>`).join('');
+    // 선은 한 번만 그린다(선마다 따로 그려지는 움직임은 3초 넘게 그림 전체를 매 장면 다시 그렸다). 판 전체가 한 번 떠오름
+    const lines = g.e.map(([a, b, m]) => `<path d="${gxCurve(L.pos[a], L.pos[b])}"${m ? ' class="m"' : ''}/>`).join('');
     const nodes = g.n.map((x, i) => {
       const at = `--x:${pc(L.pos[i][0])};--y:${pc(L.pos[i][1])};--d:${(0.2 + i / g.n.length * 1.3).toFixed(2)}s`;
       if (!x[0]) return `<i class="gx-d" data-i="${i}" style="${at}"></i>`;
       const sz = L.sz[i] / 10;
-      return `<button type="button" class="gx-n" data-i="${i}" tabindex="-1" title="${esc(x[0])}" aria-label="${esc(x[0])}" translate="no" style="${at};--s:${sz.toFixed(2)}%;--f:${(sz * 0.42).toFixed(2)}">${tileOf(x[0], x[1])}</button>`;
+      const u = iconUrl(x[1]);
+      // 글자 칸 크기는 네 가지로만(크기마다 글꼴을 새로 준비해서 칸마다 다르면 첫 배치가 두 배 걸렸다)
+      const f = Math.max(1.4, Math.round(sz * 0.42 / 0.7) * 0.7);
+      const face = u ? `<img src="${u}" alt="" loading="lazy" decoding="async">` : tileOf(x[0], x[1]);
+      return `<button type="button" class="gx-n" data-i="${i}" tabindex="-1" title="${esc(x[0])}" aria-label="${esc(x[0])}" translate="no" style="${at};--s:${sz.toFixed(2)}%;--f:${f.toFixed(1)}">${face}</button>`;
     }).join('');
-    const len = L.order.length;
-    box.innerHTML = `<div class="gx-pf"><span>${cntNum(g.mutual)}${tr('서로 설치한 사이')}</span><span>${cntNum(g.week)}${tr('이번 주 설치')}</span></div>`
-      + `<div class="gx-g" role="img" aria-label="${esc(tr('회원끼리 서로 앱을 설치한 연결'))}"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">`
-      + `<g class="gx-ln">${lines}</g><g class="gx-hot"></g></svg>${nodes}<span class="gx-rt"></span></div>`
-      + `<div class="gx-lg"><span class="gx-key"><i class="m"></i>${tr('서로 설치')}<i class="o"></i>${tr('한쪽만')}</span>`
-      + `<span class="gx-nav"><span class="mono gx-cnt"></span><button type="button" class="gx-b" data-go="-1" aria-label="${esc(tr('이전 앱'))}">‹</button>`
-      + `<button type="button" class="gx-b" data-go="1" aria-label="${esc(tr('다음 앱'))}">›</button></span></div>`
-      + '<div class="gx-sel" aria-live="polite"></div>';
-    box.querySelectorAll('.gx-pf .cnt').forEach((c) => countUp(c, 900, 300));
-    const G = box.querySelector('.gx-g');
+    G.innerHTML = `<svg class="gx-ln" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>`
+      + `<svg class="gx-hot" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"></svg>${nodes}<span class="gx-rt"></span>`;
     const hot = G.querySelector('.gx-hot');
     const rt = G.querySelector('.gx-rt');
     const cnt = box.querySelector('.gx-cnt');
     const sel = box.querySelector('.gx-sel');
     const els = new Map(Array.from(G.querySelectorAll('[data-i]')).map((e) => [Number(e.dataset.i), e]));
-    let k = -1, hover = -1, pin = -1, shown = -2, timer = 0;
+    let k = -1, hover = -1, pin = -1, shown = -2, timer = 0, seen = true, lit = [];
     const stopAuto = () => { clearTimeout(timer); clearInterval(timer); timer = 0; };
     const render = () => {
       const s = hover >= 0 ? hover : pin >= 0 ? pin : k >= 0 ? L.order[k] : -1;
@@ -1483,17 +1523,19 @@
       if (s === shown) return;
       shown = s;
       G.classList.toggle('lit', s >= 0);
-      els.forEach((e) => e.classList.remove('near'));
+      lit.forEach((e) => e.classList.remove('near'));
       if (s < 0) {
+        lit = [];
         hot.innerHTML = '';
         rt.innerHTML = '';
         sel.innerHTML = `<div class="nw-r gx-hint">${tr('아이콘을 누르면 그 앱과 이어진 앱이 보여요')}</div>`;
         return;
       }
       const me = L.pos[s];
-      [s, ...L.adj[s].map((q) => q[0])].forEach((i) => els.get(i) && els.get(i).classList.add('near'));
+      lit = [s, ...L.adj[s].map((q) => q[0])].map((i) => els.get(i)).filter(Boolean);
+      lit.forEach((e) => e.classList.add('near'));
       hot.innerHTML = L.adj[s].map((q) => ({ q, d: Math.hypot(L.pos[q[0]][0] - me[0], L.pos[q[0]][1] - me[1]) })).sort((a, b) => a.d - b.d)
-        .map(({ q }, j) => `<path d="${gxCurve(me, L.pos[q[0]])}" pathLength="1" stroke="${q[1] ? '#F2F3F5' : 'rgba(242,243,245,.5)'}" stroke-width="${q[1] ? 1.5 : 0.8}" style="--d:${(j * 0.018).toFixed(3)}s"/>`).join('');
+        .map(({ q }, j) => `<path d="${gxCurve(me, L.pos[q[0]])}" pathLength="1"${q[1] ? ' class="m"' : ''} style="--d:${(j * 0.018).toFixed(3)}s"/>`).join('');
       rt.innerHTML = `<span class="gx-ret" style="--x:${pc(me[0])};--y:${pc(me[1])};--s:${(L.sz[s] / 10).toFixed(2)}%"><i></i><i></i><i></i><i></i></span>`;
       const x = g.n[s];
       const ext = !x[2] && x[3];
@@ -1523,12 +1565,13 @@
       render();
     }));
     render();
-    // 비추기: 1.6초 뒤 첫 앱, 3.6초마다 다음, 16개를 한 바퀴 돌면 멈춤. 마우스를 올린 동안 · 다른 탭에 있는 동안은 넘기지 않는다
+    // 비추기: 1.6초 뒤 첫 앱, 3.6초마다 다음, 16개를 한 바퀴 돌면 멈춤. 마우스를 올린 동안 · 다른 탭 · 그림이 화면 밖인 동안은 넘기지 않는다
     if (FX_OFF || !len) { k = len ? 0 : -1; render(); return; }
+    if ('IntersectionObserver' in window) new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; }).observe(G);
     timer = setTimeout(() => {
       k = 0; render();
       timer = setInterval(() => {
-        if (hover >= 0 || document.hidden) return;
+        if (hover >= 0 || document.hidden || !seen) return;
         if (k + 1 >= len) { stopAuto(); return; }
         k += 1; render();
       }, 3600);

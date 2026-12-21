@@ -317,6 +317,10 @@
     <lastmod>2026-12-14</lastmod>
   </url>
   <url>
+    <loc>https://andmate.app/apps/com.dojangkkuk.app</loc>
+    <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
     <loc>https://andmate.app/apps/com.dokimlabs.housenotebook</loc>
     <lastmod>2026-12-18</lastmod>
   </url>
@@ -611,5 +615,9 @@
   <url>
     <loc>https://andmate.app/apps/lab.mudo.training</loc>
     <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://andmate.app/apps/local.easyscore.app</loc>
+    <lastmod>2026-12-21</lastmod>
   </url>
 </urlset>
