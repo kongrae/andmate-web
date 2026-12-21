@@ -283,6 +283,17 @@ h1, h2, p { margin: 0; }
 .hero { padding: 64px 0 56px; display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 48px; align-items: center; }
 .hero h1 { margin-top: 22px; font-size: 76px; line-height: 86px; font-weight: 800; letter-spacing: -0.045em; }
 .deck { margin-top: 24px; max-width: 540px; font-size: 19px; line-height: 32px; color: var(--muted); }
+/* 첫 화면 왼쪽(2026-12-21 사용자 '왼쪽 소개 영역도 고급스럽게'): 머리 줄은 오른쪽 '품앗이 현황'과 같은 15/20 · 라임은 네모만,
+   소개 글은 한 문장 한 줄 · 마지막 약속 줄만 흰 글, 단추 줄은 오른쪽 바닥 숫자 줄과 같은 바닥 */
+.hero .today { font-size: 15px; line-height: 20px; font-weight: 500; color: var(--muted); }
+.hero .today b { font-weight: 700; color: var(--text); }
+.hero h1 { margin-top: 26px; font-weight: 780; letter-spacing: -0.05em; }
+.hero .deck { margin-top: 28px; max-width: 560px; font-size: 18px; line-height: 30px; text-wrap: pretty; }
+.hero .deck > span, .hero .deck > b { display: block; }
+.hero .deck > b { margin-top: 6px; font-weight: 600; color: var(--text); }
+.hero-go { margin-top: 36px; display: flex; flex-wrap: wrap; gap: 12px; }
+.hero-go .btn2 { border-color: var(--line); }
+.hero-go .btn2:hover { border-color: var(--lime); }
 /* 첫 화면 오른쪽 '지금 안드메이트' 전광판(2026-12-18 사용자 'A로 넣어', 전에는 '먼저 받고, 받은 만큼 갚아요' 흐름).
    실제 앱 여섯 줄: 아이콘 · 이름/주인 · 오른쪽 단계 글 + 칸 막대. 모집 중만 라임 네모, 14일 테스트는 오늘 칸만 라임. 바닥은 숫자 셋 + 모집 중인 앱 → */
 .nw { padding: 24px 26px 20px; }
@@ -330,10 +341,14 @@ a.nw-r:hover .nw-n b { text-decoration: underline; text-underline-offset: 3px; }
 /* 테두리 빼고 현황만, 왼쪽 소개와 높이 맞춤(2026-12-21 사용자 '방금 그린 영역과 왼쪽 테스터 12명 영역 높이를 맞추고 · 테두리를 빼고 현황만'):
    그림이 있을 때는 판 테두리 · 꺾쇠 · 바탕 · 안쪽 여백을 빼고, 넓은 화면(두 칸)에서는 줄 높이를 왼쪽 소개가 정하고 그림 칸이 남는 높이를 채운다.
    그림 칸은 contain: size라 줄 높이를 키우지 않는다. 자리 셈은 그 칸의 가로세로 비로(andmate.js graphLayout) */
-.hero.gx-on .nw { padding: 0; border: 0; background: none; }
-.hero.gx-on .nw-h { align-items: center; }
-.hero.gx-on .nw-f { border-top-color: var(--line-soft); }
-.hero.gx-on .nw::before, .hero.gx-on .nw::after { content: none; }
+/* gx-on은 HTML에 처음부터 있어서(테두리가 그려졌다 사라지지 않게) 폰 폭에서는 안 본다. 그림을 읽는 동안 전광판 회색 줄은 숨김 */
+@media (min-width: 761px) {
+  .hero.gx-on .nw { padding: 0; border: 0; background: none; }
+  .hero.gx-on .nw-h { align-items: center; }
+  .hero.gx-on .nw-f { border-top-color: var(--line-soft); }
+  .hero.gx-on .nw::before, .hero.gx-on .nw::after { content: none; }
+  .hero.gx-on .nw-sk { visibility: hidden; }
+}
 @media (min-width: 1081px) {
   .hero.gx-on { grid-template-columns: minmax(0, 1fr) 520px; align-items: stretch; }
   .hero.gx-on .nw { display: flex; flex-direction: column; }

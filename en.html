@@ -73,13 +73,16 @@
 <body data-page="start">
 <header class="top" id="top" style="min-height:72px"></header>
 <main class="wrap">
-<section class="hero" aria-label="About">
+<!-- gx-on은 처음부터 단다(2026-12-21 사용자 '처음 들어올 때 품앗이 현황 테두리가 그려졌다가 없어진다': JS가 붙이기 전 한 번 테두리 판으로 그려졌다).
+     폰 폭(760 아래)에서는 CSS가 gx-on을 안 보고, 그림이 없으면 drawNow가 떼어 전광판 판으로 되돌린다 -->
+<section class="hero gx-on" aria-label="About">
 <div class="rise">
-<!-- 2026-12-18 사용자 '무료인 점 어필' → '네, 둘 다': 한 단어만. 바로 아래 글의 '대신 받으면 2일 안에 갚아요'와 함께 읽히게 -->
-<div class="today"><span class="sq blink" aria-hidden="true"></span>Free · Google Play closed testing swap</div>
+<!-- 2026-12-18 사용자 '무료인 점 어필' → '네, 둘 다': 한 단어만. 바로 아래 글의 '대신 받으면 2일 안에 갚아요'와 함께 읽히게.
+     2026-12-21 사용자 '왼쪽 소개 영역도 고급스럽게': 머리 줄은 오른쪽 '품앗이 현황'과 같은 줄 높이 · 깜빡임 없이, 소개 글은 한 문장 한 줄(제목의 12명 · 14일을 다시 풀지 않음)과 흰 약속 줄 -->
+<div class="today"><span class="sq" aria-hidden="true"></span><span><b>Free</b> · Google Play closed testing swap</span></div>
 <h1><span class="lime">12 testers</span>, <span class="lime">14&nbsp;days</span>.<br>Developers<br>swap tests.</h1>
-<p class="deck">A new Google Play personal account needs 12 testers using the app for 14 days before it can launch. Developers do this closed test for each other here, with no credits or points. In return, you test back within 2 days.</p>
-<div style="margin-top:34px;display:flex;flex-wrap:wrap;gap:14px"><a href="my-apps" class="btn" data-action="signin">Continue with Google<span aria-hidden="true">→</span></a><a href="#steps" class="btn2">See how it works</a></div>
+<p class="deck"><span>What a new Google Play personal account needs before launch.</span> <span>Developers test for each other, with no credits or points.</span> <b>In return, you test back within 2 days.</b></p>
+<div class="hero-go"><a href="my-apps" class="btn" data-action="signin">Continue with Google<span aria-hidden="true">→</span></a><a href="#steps" class="btn2">See how it works<span aria-hidden="true">↓</span></a></div>
 </div>
 <!-- 2026-12-18 사용자 '첫 화면만 다른 시안 · 안 예쁜 것 같아' → 시안 넷 가운데 'A로 넣어': 오른쪽은 전광판(제목은 2026-12-21 사용자 '품앗이 현황으로', 전 '지금 안드메이트').
      넓은 화면은 2026-12-21부터 연결 그림(andmate.js drawGraph).

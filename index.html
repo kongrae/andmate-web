@@ -74,13 +74,16 @@
 <body data-page="start">
 <header class="top" id="top" style="min-height:72px"></header>
 <main class="wrap">
-<section class="hero" aria-label="소개">
+<!-- gx-on은 처음부터 단다(2026-12-21 사용자 '처음 들어올 때 품앗이 현황 테두리가 그려졌다가 없어진다': JS가 붙이기 전 한 번 테두리 판으로 그려졌다).
+     폰 폭(760 아래)에서는 CSS가 gx-on을 안 보고, 그림이 없으면 drawNow가 떼어 전광판 판으로 되돌린다 -->
+<section class="hero gx-on" aria-label="소개">
 <div class="rise">
-<!-- 2026-12-18 사용자 '무료인 점 어필' → '네, 둘 다': 한 단어만. 바로 아래 글의 '대신 받으면 2일 안에 갚아요'와 함께 읽히게 -->
-<div class="today"><span class="sq blink" aria-hidden="true"></span>무료 · 구글 플레이 비공개 테스트 품앗이</div>
+<!-- 2026-12-18 사용자 '무료인 점 어필' → '네, 둘 다': 한 단어만. 바로 아래 글의 '대신 받으면 2일 안에 갚아요'와 함께 읽히게.
+     2026-12-21 사용자 '왼쪽 소개 영역도 고급스럽게': 머리 줄은 오른쪽 '품앗이 현황'과 같은 줄 높이 · 깜빡임 없이, 소개 글은 한 문장 한 줄(제목의 12명 · 14일을 다시 풀지 않음)과 흰 약속 줄 -->
+<div class="today"><span class="sq" aria-hidden="true"></span><span data-i18n><b>무료</b> · 구글 플레이 비공개 테스트 품앗이</span></div>
 <h1 data-i18n>테스터 <span class="lime">12명</span>, <span class="lime">14일</span>.<br>개발자끼리<br>주고받아요.</h1>
-<p class="deck">구글 플레이 새 개인 계정은 테스터 12명이 14일 동안 써 봐야 출시할 수 있어요. 이 비공개 테스트를 크레딧도 점수도 없이 개발자끼리 서로 해 줘요. 대신 받으면 2일 안에 갚아요.</p>
-<div style="margin-top:34px;display:flex;flex-wrap:wrap;gap:14px"><a href="my-apps" class="btn" data-action="signin">구글로 시작하기<span aria-hidden="true">→</span></a><a href="#steps" class="btn2">이용 순서 보기</a></div>
+<p class="deck"><span>구글 플레이 새 개인 계정의 출시 조건이에요.</span> <span>크레딧도 점수도 없이 개발자끼리 서로 해 줘요.</span> <b>대신 받으면 2일 안에 갚아요.</b></p>
+<div class="hero-go"><a href="my-apps" class="btn" data-action="signin">구글로 시작하기<span aria-hidden="true">→</span></a><a href="#steps" class="btn2">이용 순서 보기<span aria-hidden="true">↓</span></a></div>
 </div>
 <!-- 2026-12-18 사용자 '첫 화면만 다른 시안 · 안 예쁜 것 같아' → 시안 넷 가운데 'A로 넣어': 오른쪽은 전광판(제목은 2026-12-21 사용자 '품앗이 현황으로', 전 '지금 안드메이트').
      넓은 화면은 2026-12-21부터 연결 그림(andmate.js drawGraph).

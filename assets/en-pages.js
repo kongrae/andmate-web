@@ -12,11 +12,13 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '구글 플레이 개인 개발자 계정은 프로덕션 출시 전에 테스터 12명이 14일 동안 비공개 테스트에 참여해야 해요. 안드메이트는 개발자끼리 서로의 앱을 테스트해 주는 무료 품앗이 서비스예요. 크레딧도 점수도 없이, 내 앱을 해 준 사람의 앱을 내가 해 줘요.':
     "New Google Play personal developer accounts need 12 testers in closed testing for 14 days before going to production. AndMate is a free test swap where developers test each other's apps. No credits, no points: you test the app of whoever tested yours.",
   '구글 플레이 비공개 테스트 품앗이': 'Google Play closed testing swap',
-  '무료 · 구글 플레이 비공개 테스트 품앗이': 'Free · Google Play closed testing swap',
+  '<b>무료</b> · 구글 플레이 비공개 테스트 품앗이': '<b>Free</b> · Google Play closed testing swap', // 2026-12-21 첫 화면 머리 줄
+  // 2026-12-21 첫 화면 소개 글을 한 문장 한 줄로(사용자 '왼쪽 소개 영역도 고급스럽게')
+  '구글 플레이 새 개인 계정의 출시 조건이에요.': 'What a new Google Play personal account needs before launch.',
+  '크레딧도 점수도 없이 개발자끼리 서로 해 줘요.': 'Developers test for each other, with no credits or points.',
+  '대신 받으면 2일 안에 갚아요.': 'In return, you test back within 2 days.',
   '테스터 <span class="lime">12명</span>, <span class="lime">14일</span>.<br>개발자끼리<br>주고받아요.':
     '<span class="lime">12 testers</span>, <span class="lime">14&nbsp;days</span>.<br>Developers<br>swap tests.',
-  '구글 플레이 새 개인 계정은 테스터 12명이 14일 동안 써 봐야 출시할 수 있어요. 이 비공개 테스트를 크레딧도 점수도 없이 개발자끼리 서로 해 줘요. 대신 받으면 2일 안에 갚아요.':
-    'A new Google Play personal account needs 12 testers using the app for 14 days before it can launch. Developers do this closed test for each other here, with no credits or points. In return, you test back within 2 days.',
   '구글로 시작하기': 'Continue with Google',
   '이용 순서 보기': 'See how it works',
   '구글 그룹(테스터 명단)에 한 번만 가입하면 모든 앱이 열려요': 'Join the Google Group (the tester list) once and every app opens',
