@@ -330,6 +330,15 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '빼기': 'Remove',
   '답을 받을 곳': 'Reply to',
   '문의 보내기': 'Send message',
+  // 의견 · 문의(2026-12-21 기능 제안 · 버그)
+  '의견 · 문의': 'Feedback & contact',
+  '있었으면 하는 기능, 버그, 막힌 곳 모두 좋아요. 운영자만 봐요.': 'Feature ideas, bugs, places you got stuck: all welcome. Only the operator reads it.',
+  '무엇에 대한 건가요': 'What is it about?',
+  '기능 제안': 'Feature idea',
+  '버그': 'Bug',
+  '보내기': 'Send',
+  '같이 보내기': 'Send along',
+  '12월 28일부터 보낸 화면과 기기 정보도 같이 가요': 'From December 28, the screen you came from and device info go along too',
   '보통 하루 안에 이메일로 답해요': 'We usually reply by email within a day',
 
   // ---------- 문서 쪽 제목(본문은 각 페이지에 두 언어를 나란히) ----------

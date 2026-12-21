@@ -158,22 +158,26 @@
 <div class="acc"><h3><button type="button" aria-expanded="false" aria-controls="faq-5">테스트를 그만두면 어떻게 되나요?<i aria-hidden="true">+</i></button></h3><div class="body" id="faq-5" hidden><p>14일을 채우기 전에 &#39;그만두기&#39;를 누르면 그만둔 것이 돼요. 채운 날은 해 준 테스트로 세지 않고, 약속 기록에 &#39;그만둔 테스트&#39; 하나가 남아요. 그 사람이 내 앱을 설치해 줬으면 다시 갚을 차례가 돼요(그만둔 때부터 2일). 앱만 지운 건 그만둔 게 아니에요. 안드메이트가 &#39;다시 설치해 주세요&#39;를 알려 줘요. 앱 주인이 앱을 지워서 끝난 것은 그만둔 것으로 치지 않고, 그 앱으로 갚은 것이었으면 갚은 것으로 그대로 세요.</p><p style="margin-top:10px">안드메이트 그룹에서 나가면 참여 중인 테스트에서 한꺼번에 빠져요.</p></div></div>
 <div class="acc"><h3><button type="button" aria-expanded="false" aria-controls="faq-6">심사에서 떨어지면 어떻게 되나요?<i aria-hidden="true">+</i></button></h3><div class="body" id="faq-6" hidden><p>플레이가 테스트를 더 해 달라고 하면 검토일부터 14일을 더 테스트한 뒤 다시 신청해요. 출시 신청 화면에서 &#39;떨어졌어요&#39;를 누르면 안드메이트가 그날부터 다시 세고, 테스터들에게 14일 더 둬 달라는 부탁 알림을 보내요. 꼭 지켜야 하는 건 아니라서 품앗이 셈은 바뀌지 않아요. 참여한 테스터가 모집 인원보다 적으면 모집이 다시 열려 새 테스터를 받아요.</p></div></div>
 </section>
-<section class="panel rise" id="ask" aria-label="문의 남기기" style="animation-delay:.12s;padding:26px 28px 28px">
-<h2 class="ptitle">문의 남기기</h2>
-<p class="pdesc">공개 게시판은 없어요. 남긴 문의는 운영자만 봐요.</p>
+<section class="panel rise" id="ask" aria-label="의견 · 문의" style="animation-delay:.12s;padding:26px 28px 28px">
+<h2 class="ptitle">의견 · 문의</h2>
+<p class="pdesc">있었으면 하는 기능, 버그, 막힌 곳 모두 좋아요. 운영자만 봐요.</p>
 <div id="ask-login" hidden>
 <div class="kv" style="margin-top:22px;border-top:1px solid var(--line-soft)"><span class="label">운영자 메일</span><span class="mono" translate="no" style="font-size:14px">sky7700sky@naver.com</span></div>
 <a href="mailto:sky7700sky@naver.com?subject=AndMate" class="btn" style="margin-top:18px;width:100%">메일로 문의하기<span aria-hidden="true">→</span></a>
 <a href="my-apps" class="btn2" data-action="signin" data-after="help#ask" style="margin-top:12px;width:100%">로그인하고 여기서 쓰기</a>
 </div>
 <form id="ask-form">
-<div class="label" style="margin-top:20px" id="topic-label">무엇이 막혔나요</div>
-<div class="seg2" id="topic" role="group" aria-labelledby="topic-label" style="margin-top:10px"><button type="button" data-topic="join" aria-pressed="true">참여·설치</button><button type="button" data-topic="poomasi" aria-pressed="false">품앗이 계산</button><button type="button" data-topic="apps" aria-pressed="false">내 앱·신청서</button><button type="button" data-topic="other" aria-pressed="false">그 밖에</button></div>
-<label class="label" for="ask-body" style="display:block;margin-top:20px">어떤 일이 있었나요</label>
+<div class="label" style="margin-top:20px" id="topic-label">무엇에 대한 건가요</div>
+<!-- 기능 제안 · 버그(2026-12-21 사용자 '1·2번 만들어'): 전에는 '무엇이 막혔나요'뿐이라 제안 · 버그를 보낼 자리가 없었다 -->
+<div class="seg2" id="topic" role="group" aria-labelledby="topic-label" style="margin-top:10px"><button type="button" data-topic="idea" aria-pressed="false">기능 제안</button><button type="button" data-topic="bug" aria-pressed="false">버그</button><button type="button" data-topic="join" aria-pressed="true">참여·설치</button><button type="button" data-topic="poomasi" aria-pressed="false">품앗이 계산</button><button type="button" data-topic="apps" aria-pressed="false">내 앱·신청서</button><button type="button" data-topic="other" aria-pressed="false">그 밖에</button></div>
+<label class="label" for="ask-body" id="ask-body-label" style="display:block;margin-top:20px">어떤 일이 있었나요</label>
 <textarea class="area" id="ask-body" maxlength="2000" style="margin-top:10px;min-height:132px" placeholder="예: 테스터 되기를 눌렀는데 '앱을 찾을 수 없음'이 떠요"></textarea>
 <div class="attach"><button type="button" class="plus" id="shot-add" aria-label="화면 사진 붙이기">+</button><span id="shot-name">화면 사진 붙이기 <span style="color:var(--faint)">(선택)</span></span><button type="button" id="shot-del" hidden style="margin-left:auto;padding:0;border:0;background:none;font-size:13px;color:var(--muted);border-bottom:1px solid var(--faint)">빼기</button></div>
 <input type="file" id="shot" accept="image/png,image/jpeg,image/webp" hidden>
-<button type="submit" class="btn" id="ask-send" style="margin-top:18px;width:100%">문의 보내기<span aria-hidden="true">→</span></button>
+<!-- 같이 가는 것(2026-12-21): 어느 화면에서 왔는지, 버그면 브라우저 · 화면 폭. 보내기 전에 보이고 끌 수 있다(12월 28일부터, 처리방침) -->
+<label class="ask-ctx" id="ask-ctx" hidden><input type="checkbox" id="ask-ctx-on" checked><span><b id="ask-ctx-what">같이 보내기</b><span class="ask-ctx-v" id="ask-ctx-v" translate="no"></span></span></label>
+<p class="hint" id="ask-ctx-soon" hidden>12월 28일부터 보낸 화면과 기기 정보도 같이 가요</p>
+<button type="submit" class="btn" id="ask-send" style="margin-top:18px;width:100%">보내기<span aria-hidden="true">→</span></button>
 <p class="hint" style="text-align:center">답은 폰 앱 알림과 아래 내 문의로 와요</p>
 </form>
 <!-- 내 문의와 답(2026-12-10 사용자 '문의에 대한 답변하는 기능'): 운영자가 운영 현황에서 답하면 여기와 폰 앱 알림에 온다 -->

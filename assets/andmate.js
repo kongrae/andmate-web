@@ -72,6 +72,8 @@
   const DEVICE_START = Date.parse('2026-12-21T00:00:00+09:00');
   // 기기 시간대를 적고 알림 · 아침 메일을 그 시간대로 보내는 때(2026-12-15, 처리방침 7일 전 알림, 서버 _tz_from과 같음)
   const TZ_START = Date.parse('2026-12-22T00:00:00+09:00');
+  // 의견 보내기의 보낸 화면 · 기기 정보(2026-12-21): 처리방침 7일 전 알림에 맞춰 12월 28일부터(서버 _inquiry_extra_from)
+  const ASK_EXTRA_START = Date.parse('2026-12-28T00:00:00+09:00');
   // 테스터 폰 한 줄: '베트남 · Samsung SM-S911N · Android 14 (API 34) · arm64-v8a'(나라 이름은 브라우저가 화면 언어로)
   function devLine(d) {
     if (!d) return '';
@@ -331,6 +333,8 @@
         + sw('who-email', '이메일', '폰 앱이 없을 때', '', ` id="who-email-row"${phoneApp ? ' hidden' : ''}`)
         // 시작 날 안내는 한 줄로(2026-12-16 C12). 시간대(2026-12-15 해외 확장): 아침 메일은 내 아침에, 해외 밤에는 폰 알림을 미룬다
         + `<p class="hint" id="who-when"${whoWhen() ? '' : ' hidden'}>${whoWhen()}</p></div>`
+        // 어디서나 여는 의견 보내기(2026-12-21 사용자 '1·2번 만들어'): 어느 화면에서 눌렀는지 도움말 문의 칸에 같이 간다
+        + `<a href="${askHref()}" class="who-out who-ask">${tr('의견 보내기')}</a>`
         + '<a href="./" class="who-out" data-action="signout">로그아웃</a></form>'
       : '';
     top.innerHTML = `<div class="wrap"><a href="./" class="logo">${LOGO}<span>AndMate</span></a>`
@@ -701,7 +705,7 @@
     commentUpdate: (joinId, text) => run(sb.rpc('comment_update', { p_join: joinId, p_text: text })),
     reportApp: (requestId, why, note) => run(sb.rpc('report_request', { p_request: requestId, p_reason: why, ...(note ? { p_body: note } : {}) })), // 이 앱 신고(운영자 문의함으로, 2026-12-11 웹에도)
     replyUpdate: (joinId, text) => run(sb.rpc('reply_update', { p_join: joinId, p_text: text })), // 앱 주인: 업데이트 테스트 의견에 답장 한 줄(빈 글이면 지움, 2026-12-11)
-    sendInquiry: (topic, body, shot) => run(sb.rpc('send_inquiry', { p_topic: topic, p_body: body, p_shot: shot })),
+    sendInquiry: (topic, body, shot, page, device) => run(sb.rpc('send_inquiry', { p_topic: topic, p_body: body, p_shot: shot, p_page: page, p_device: device })),
     // 문의 답(2026-12-10): 운영자가 답하거나 답 없이 닫음(null) · 내 문의 · 본 답 적기 · 머리 메뉴 숫자 · 운영자가 문의 사진 열기
     answerInquiry: (id, answer) => run(sb.rpc('answer_inquiry', { p_inquiry: id, p_answer: answer })),
     opsTakedown: (id, answer) => run(sb.rpc('ops_takedown', { p_inquiry: id, p_answer: answer })), // 운영자: 신고한 앱 모집 내리기(2026-12-11)
@@ -757,8 +761,17 @@
         ? `<b lang="${k}" aria-current="true">${n}</b>`
         : `<a href="?lang=${k}" lang="${k}" hreflang="${k}" data-action="setlang" data-to="${k}">${n}</a>`)).join(sep)}</span>`
       : '';
-    f.innerHTML = `<span class="mono">© 2026 AndMate</span><span><a href="guide">출시 가이드</a>${sep}<a href="launched">출시한 앱</a>${sep}<a href="help">도움말</a>${sep}${EN ? '<a href="/answers/">Answers</a>' : '<a href="/articles/">팁</a>'}${sep}<a href="help#ask">문의</a>${sep}<a href="terms">이용 약관</a>${sep}<a href="privacy">개인정보처리방침</a>${langs}</span>`;
+    f.innerHTML = `<span class="mono">© 2026 AndMate</span><span><a href="guide">출시 가이드</a>${sep}<a href="launched">출시한 앱</a>${sep}<a href="help">도움말</a>${sep}${EN ? '<a href="/answers/">Answers</a>' : '<a href="/articles/">팁</a>'}${sep}<a href="${askHref()}">${tr('의견 · 문의')}</a>${sep}<a href="terms">이용 약관</a>${sep}<a href="privacy">개인정보처리방침</a>${langs}</span>`;
   }
+  // 지금 화면(의견 보내기의 보낸 곳): 파일 이름(.html 없이) + 요청 · 앱 · 업데이트 · 보기 열쇠만(2026-12-21)
+  function herePage() {
+    const name = location.pathname.split('/').pop().replace(/\.html$/, '').replace(/\.en$/, '');
+    if (name === 'help') return null;
+    const q = new URLSearchParams(location.search);
+    const keep = ['r', 'app', 't', 'view'].filter((k) => q.get(k)).map((k) => `${k}=${q.get(k)}`);
+    return (name || 'index') + (keep.length ? `?${keep.join('&')}` : '');
+  }
+  const askHref = () => { const h = herePage(); return h ? `help?from=${encodeURIComponent(h)}#ask` : 'help#ask'; };
   const md = (d) => (window.AM_I18N ? window.AM_I18N.md(d) : `${d.getMonth() + 1}월 ${d.getDate()}일`);
   const mdDot = (d) => (EN ? md(d) : `${d.getMonth() + 1}.${two(d.getDate())}`);
   // 받침에 맞춰 조사를 붙인다: josa('물 한 잔', '을', '를') = '물 한 잔을'
@@ -6973,7 +6986,7 @@
       return;
     }
     // 내 문의와 답(2026-12-10): 새 답이 있으면 보는 순간 본 것으로 적는다(머리 '도움말' 숫자가 사라진다)
-    const TOPIC = { join: '참여·설치', poomasi: '품앗이 계산', apps: '내 앱·신청서', other: '그 밖에' };
+    const TOPIC = { idea: '기능 제안', bug: '버그', join: '참여·설치', poomasi: '품앗이 계산', apps: '내 앱·신청서', other: '그 밖에' };
     const drawMine = async () => {
       const list = live ? await api.myInquiries() : D.myInquiries;
       $('#mine').hidden = !list.length;
@@ -6992,13 +7005,50 @@
     drawMine().then(() => {
       if (location.hash === '#mine' && !$('#mine').hidden) $('#mine').scrollIntoView({ block: 'start' });
     }).catch((err) => console.warn('내 문의를 불러오지 못했어요', err));
-    let topic = 'join';
+    // 어느 화면에서 왔는지(머리 이름 창 · 꼬리 '의견 · 문의'가 ?from=을 붙인다, 2026-12-21). 거기서 왔으면 처음 주제는 기능 제안
+    const qs = new URLSearchParams(location.search);
+    const from = (qs.get('from') || '').replace(/[^\w.?=&-]/g, '').slice(0, 80) || null;
+    let topic = ['idea', 'bug', 'join', 'poomasi', 'apps', 'other'].includes(qs.get('topic')) ? qs.get('topic') : (from ? 'idea' : 'join');
     let shot = null;
+    const PAGE_NAME = { index: '시작하기', browse: '모집 중인 앱', 'my-apps': '오늘', app: '앱 상세', progress: '출시 진행', register: '앱 등록',
+      recruit: '테스터 모으기', apply: '출시 신청', guide: '출시 가이드', record: '테스트 기록', update: '업데이트 테스트', launched: '출시한 앱', ops: '운영' };
+    // 웹 기기 정보(버그만): 브라우저 · 운영체제 · 화면 폭. 사람을 알아볼 것은 안 보낸다
+    const webDevice = () => {
+      const ua = navigator.userAgent;
+      const m = /Edg\/(\d+)/.exec(ua) ? ['Edge', /Edg\/(\d+)/.exec(ua)[1]] : /SamsungBrowser\/(\d+)/.exec(ua) ? ['Samsung Internet', /SamsungBrowser\/(\d+)/.exec(ua)[1]]
+        : /Firefox\/(\d+)/.exec(ua) ? ['Firefox', /Firefox\/(\d+)/.exec(ua)[1]] : /Chrome\/(\d+)/.exec(ua) ? ['Chrome', /Chrome\/(\d+)/.exec(ua)[1]]
+        : /Version\/(\d+).*Safari/.exec(ua) ? ['Safari', /Version\/(\d+)/.exec(ua)[1]] : null;
+      const os = /Android (\d+)/.exec(ua) ? `Android ${/Android (\d+)/.exec(ua)[1]}` : /iPhone|iPad/.test(ua) ? 'iOS' : /Windows/.test(ua) ? 'Windows'
+        : /Mac OS X/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : null;
+      return { browser: m ? `${m[0]} ${m[1]}` : null, platform: os, w: window.innerWidth };
+    };
+    const extraOn = () => Date.now() >= ASK_EXTRA_START || /[?&]extra=1/.test(location.search);
+    const drawCtx = () => {
+      const pg = from ? tr(PAGE_NAME[from.split('?')[0]] || from) : null;
+      const d = topic === 'bug' ? webDevice() : null;
+      const parts = [pg, d && d.browser, d && d.platform, d && `${d.w}px`].filter(Boolean);
+      const on = extraOn() && parts.length > 0;
+      $('#ask-ctx').hidden = !on;
+      $('#ask-ctx-soon').hidden = on || !(from || topic === 'bug') || extraOn();
+      if (on) {
+        $('#ask-ctx-what').textContent = tr(d ? '보낸 화면 · 기기 정보 같이 보내기' : '보낸 화면 같이 보내기');
+        $('#ask-ctx-v').textContent = parts.join(' · ');
+      }
+      // 주제마다 글 칸 이름과 예시(기능 제안은 '무엇이 있으면', 버그는 '무엇을 하다가')
+      $('#ask-body-label').textContent = tr(topic === 'idea' ? '어떤 기능이 있으면 좋을까요' : topic === 'bug' ? '무엇을 하다가 어떻게 됐나요' : '어떤 일이 있었나요');
+      $('#ask-body').placeholder = tr(topic === 'idea' ? '예: 모집 중인 앱을 최근 접속 순으로도 보고 싶어요'
+        : topic === 'bug' ? "예: 출시 진행에서 '새 버전 알리기'를 눌렀는데 아무 일도 없어요"
+          : "예: 테스터 되기를 눌렀는데 '앱을 찾을 수 없음'이 떠요");
+    };
+    const pickTopic = (t) => {
+      topic = t;
+      document.querySelectorAll('#topic button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.topic === t)));
+      drawCtx();
+    };
+    pickTopic(topic);
     $('#topic').addEventListener('click', (e) => {
       const b = e.target.closest('button[data-topic]');
-      if (!b) return;
-      topic = b.dataset.topic;
-      document.querySelectorAll('#topic button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      if (b) pickTopic(b.dataset.topic);
     });
     const showShot = () => {
       $('#shot-name').innerHTML = shot ? `<span style="color:var(--text)" translate="no">${esc(shot.name)}</span>` : `${tr('화면 사진 붙이기')} <span style="color:var(--faint)">${tr('(선택)')}</span>`;
@@ -7029,11 +7079,12 @@
           path = `${user.id}/${Date.now()}.${{ 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }[shot.type]}`;
           await api.uploadShot(path, shot);
         }
-        await api.sendInquiry(topic, body, path);
+        const ctx = extraOn() && $('#ask-ctx-on').checked;
+        await api.sendInquiry(topic, body, path, ctx ? from : null, ctx && topic === 'bug' ? webDevice() : null);
         $('#ask-body').value = '';
         shot = null;
         showShot();
-        toast(tr('문의를 보냈어요 · 답은 폰 앱 알림과 아래 내 문의로 와요'));
+        toast(tr(topic === 'idea' ? '제안을 보냈어요 · 고마워요 · 답은 폰 앱 알림과 아래 내 문의로 와요' : '보냈어요 · 답은 폰 앱 알림과 아래 내 문의로 와요'));
         drawMine().catch(() => {});
       } catch (err) {
         console.warn('문의를 보내지 못했어요', err);
@@ -7041,7 +7092,7 @@
       }
       busy = false;
     });
-    if (location.hash === '#ask') $('#ask-body').focus();
+    if (location.hash === '#ask') { $('#ask').scrollIntoView({ block: 'start' }); $('#ask-body').focus({ preventScroll: true }); }
   }
 
   // ---------- 출시 가이드 ----------
@@ -7136,7 +7187,7 @@
   // 열어 둔 동안 1분마다 다시 읽는다. 예시 모드는 data.js의 ops를 쓴다.
   // 출시까지 흐름 일곱 칸(dash.funnel과 같은 순서)
   const OD_FUN = ['앱 등록', '모집 시작', '12명 채움', '14일 끝', '출시 신청', '심사 통과', '정식 출시'];
-  const OPS_TOPIC = { join: '참여·설치', poomasi: '품앗이 계산', apps: '내 앱·신청서', other: '그 밖에', report: '앱 신고' }; // help.html 문의 주제와 같은 이름
+  const OPS_TOPIC = { idea: '기능 제안', bug: '버그', join: '참여·설치', poomasi: '품앗이 계산', apps: '내 앱·신청서', other: '그 밖에', report: '앱 신고' }; // help.html 문의 주제와 같은 이름
   // 최근 활동(2026-12-11 사용자 '최근활동을 더 자세하게 · 더 많이 · ○○ → A 테스터 이런 식의 약간의 시각화'): 서버 ops_activity()로 100개씩 읽는다(바쁜 날은 다섯 시간에 200개쯤).
   // 줄마다 누가 ─한 일→ 무엇에(앱은 아이콘과 이름, 누르면 그 앱 쪽) · 오른쪽에 자세히(앱 주인 · 방법 · 글). 날마다 묶고,
   // 위에서 묶음을 고르고, 아래 '더 보기'로 이어 본다. 1분마다 맨 앞 쪽만 다시 읽는다(더 본 뒤쪽은 그대로 둔다). 문제(그만둠 · 설치 안 됨 · 안 보임 · 신고)만 주황.
@@ -7411,6 +7462,8 @@
           + `<div class="oq-h"><span class="mono">${qWhen(q.created_at)}</span><b>${topic(q.topic)}</b><span>${esc(q.who)}${q.apps && q.apps.length ? ` · ${q.apps.map(esc).join(', ')}` : ''}</span></div>`
           + (rep ? rappOf(q) : '')
           + `<p class="oq-b">${esc(q.body)}</p>`
+          // 보낸 화면 · 기기(2026-12-21 의견 보내기, 서버 _page_name · _inquiry_dev)
+          + (q.page || q.dev ? `<p class="oq-ctx">${[q.page, q.dev].filter(Boolean).map(esc).join(' · ')}</p>` : '')
           + (q.shot_path ? `<button type="button" class="tlink oq-shot" data-shot="${esc(q.shot_path)}">화면 사진 보기 ↗</button>` : '')
           + `<textarea class="area oq-ta" maxlength="2000" aria-label="답" placeholder="${rep ? '신고한 사람에게 갈 답 · 비워도 돼요' : '답을 적어 주세요 · 폰 앱 알림과 도움말 \'내 문의\'로 가요'}"></textarea>`
           + '<div class="oq-act"><button type="button" class="btn sm" data-ans>답 보내기<span aria-hidden="true">→</span></button>'

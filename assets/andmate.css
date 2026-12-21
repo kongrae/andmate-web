@@ -862,6 +862,11 @@ a.nw-r:hover .nw-n b { text-decoration: underline; text-underline-offset: 3px; }
 .attach { margin-top: 12px; display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
 .attach .plus { width: 36px; height: 36px; border: 1px dashed var(--line-strong); background: transparent; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; color: var(--muted); padding: 0; }
 .attach .plus:hover { border-color: var(--lime); color: var(--text); }
+/* 의견 보내기 · 같이 가는 것(2026-12-21): 보낸 화면 · 버그면 기기 정보, 보내기 전에 보이고 끌 수 있다 */
+.ask-ctx { margin-top: 12px; display: flex; align-items: flex-start; gap: 10px; font-size: 14px; line-height: 20px; color: var(--muted); cursor: pointer; }
+.ask-ctx input { margin: 2px 0 0; width: 16px; height: 16px; accent-color: var(--text); flex: none; }
+.ask-ctx b { font-weight: 600; color: var(--text-2); }
+.ask-ctx-v { display: block; color: var(--muted); overflow-wrap: anywhere; }
 
 /* 확인 창 */
 .dim-bg { position: fixed; inset: 0; z-index: 40; background: rgba(5, 6, 7, .74); display: flex; align-items: flex-start; justify-content: center; padding: 140px 20px 20px; overflow: auto; }
@@ -2258,6 +2263,7 @@ body:has(#td-pic .td-qr) #poomasi .pend .qr { flex-wrap: wrap; }
 .oq-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 14px; line-height: 20px; color: var(--muted); }
 .oq-h b { color: var(--text-2); font-weight: 600; }
 .oq-b { margin-top: 8px; font-size: 16px; line-height: 26px; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; max-width: 880px; }
+.oq-ctx { margin-top: 6px; font-size: 13px; line-height: 18px; color: var(--muted); overflow-wrap: anywhere; } /* 보낸 화면 · 기기(2026-12-21) */
 .oq-shot { margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--text-2); background: none; border: 0; padding: 0; border-bottom: 1px solid var(--faint); cursor: pointer; }
 .oq .area { margin-top: 14px; min-height: 240px; max-height: 70vh; } /* 답 칸(2026-12-15 사용자 '너무 좁아서 보기 힘들다'): 판 폭 그대로, 열 줄쯤 보이고 쓰는 만큼 늘어남(oqGrow) */
 .oq-act { margin-top: 12px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
