@@ -2041,6 +2041,15 @@
   // 45개면 왼쪽만 2,800px이 되고 오른쪽 그림 판이 그만큼 늘어 비었다. 넷부터는 할 일 · 그림 아래 너비 전체 판에 여러 칸으로,
   // 셋까지는 전처럼 왼쪽 칸에(넓은 판에 하나만 있으면 그 판이 비어 보여서). 줄마다 14일 칸 막대를 단다.
   // 16개부터는 12개만 보이고 '나머지 n개 보기'. 순서는 끝에 가까운 앱 먼저(appWait의 end)
+  // '나머지 n개 보기'를 누른 뒤: 새로 보인 첫 줄을 단추가 있던 자리에 두고 그 줄로 포커스를 옮긴다(2026-12-21 사용자 '포커스가 아래에 유지된 채 열린다 ·
+  // 보통은 잘린 부분으로 가지 않나'). 브라우저 스크롤 고정이 아래 묶음을 붙잡아 목록 끝이 보였다. top = 누르기 전 단추의 화면 위치
+  function showFrom(top, el) {
+    if (!el) return;
+    if (!el.matches('a[href], button, input, textarea, [tabindex]')) el.tabIndex = -1;
+    const y = el.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: Math.max(0, y - top), behavior: 'instant' });
+    el.focus({ preventScroll: true });
+  }
   const WAIT_SHOW = 12;
   const WAIT_RAIL = 3;
   function drawWait(wait, ctx) {
@@ -2074,8 +2083,11 @@
       const all = e.target.closest('[data-wait-all]');
       if (!all) return;
       ctx.waitOpen = true;
-      all.closest('.td-wait').querySelectorAll('.tw-x').forEach((el) => el.classList.remove('tw-x'));
+      const top = all.getBoundingClientRect().top;
+      const xs = [...all.closest('.td-wait').querySelectorAll('.tw-x')];
+      xs.forEach((el) => el.classList.remove('tw-x'));
       all.closest('.tw-more').remove();
+      showFrom(top, xs[0]);
     });
     const curIt = () => (ctx.items || [])[ctx.cur];
     const done = (msg) => { toast(tr(msg)); setTimeout(() => location.reload(), 900); };
@@ -2515,7 +2527,7 @@
         + (recvWait ? `<div class="prow"><span class="dim pm-none">${tr('내 다음 앱이 생기면 · {n}명', { n: recvWait })}</span></div>` : ''),
       // 해 준 테스트(2026-12-11 사용자 '남은 작은 기능'): 그 앱이 스토어에 출시했으면 '출시 ↗'(플레이 스토어), 다섯 넘으면 '나머지 n개 보기'(서버는 최근 20개)
       kept: () => (fin.some((f) => f.launched) ? `<div class="prow"><span class="muted pm-none">${tr('그중 <b class="mono">{n}</b>개가 출시했어요', { n: fin.filter((f) => f.launched).length })}</span></div>` : '')
-        + (pmAll ? fin : fin.slice(0, 5)).map((f) => `<div class="prow"><span class="pm-who"><b translate="no">${esc(f.app)}</b><span class="dim">${own(f.owner)}</span></span>`
+        + (pmAll ? fin : fin.slice(0, 5)).map((f, i) => `<div class="prow"${i === 5 ? ' data-pm-first' : ''}><span class="pm-who"><b translate="no">${esc(f.app)}</b><span class="dim">${own(f.owner)}</span></span>`
           + `<span class="pm-st muted">${f.launched && f.package_name ? extA(playStore(f.package_name), trc('출시', 'rec'), 'tlink pm-out') + ' · ' : ''}<span class="mono">${mdDot(new Date(f.done_at))}</span> ✓</span></div>`).join('')
         + (fin.length > 5 ? `<div class="prow"><button type="button" class="tlink pm-none" data-pm-all>${pmAll ? tr('접기') : tr('나머지 {n}개 보기', { n: fin.length - 5 })}</button></div>` : '')
         + (pmAll && keptN > fin.length ? `<div class="prow"><span class="dim pm-none">${tr('그 밖에 {n}개', { n: keptN - fin.length })}</span></div>` : '')
@@ -2537,11 +2549,14 @@
     drawPm();
     $('#poomasi').querySelectorAll('.pm-tile b[data-n]').forEach((c) => countUp(c, 700, 300)); // 처음 한 번(판이 .3s 늦게 떠오름)
     $('#poomasi').addEventListener('click', (e) => {
-      if (e.target.closest('[data-pm-all]')) {
+      const pa = e.target.closest('[data-pm-all]');
+      if (pa) {
+        const top = pa.getBoundingClientRect().top;
         pmAll = !pmAll;
         drawPm();
         const nb = $('#poomasi [data-pm-all]');
-        if (nb) nb.focus();
+        if (pmAll) showFrom(top, $('#poomasi [data-pm-first]'));
+        else if (nb) nb.focus();
         return;
       }
       const b = e.target.closest('[data-pm]');
@@ -5031,7 +5046,12 @@
         toast(saveError(err, '저장'));
       }
     };
-    $('#c-more').addEventListener('click', () => { cmAll = !cmAll; drawComments(); });
+    $('#c-more').addEventListener('click', () => {
+      const top = $('#c-more').getBoundingClientRect().top;
+      cmAll = !cmAll;
+      drawComments();
+      if (cmAll) showFrom(top, $('#c-list').children[CM_SHOW]);
+    });
     $('#c-list').addEventListener('click', async (e) => {
       // 테스터가 붙인 화면 사진(2026-12-15): 서명 주소로 새 창에서(10분)
       const sh = e.target.closest('[data-fb-shot]');
@@ -5525,10 +5545,10 @@
     $('#cards').addEventListener('click', (e) => { if (e.target.closest('button[data-view]')) setView('all'); });
     $('#cards-more').addEventListener('click', (e) => {
       if (!e.target.closest('button')) return;
+      const top = $('#cards-more').getBoundingClientRect().top;
       cardsOpen = true;
       draw();
-      const next = $('#cards').children[CLIP];
-      if (next) next.focus({ preventScroll: true });
+      showFrom(top, $('#cards').children[CLIP]);
     });
     // 위 숫자 셋: 그 묶음 탭을 고르고 탭 줄로 내려간다(2026-12-18 묶음 탭)
     $('#bw-stat').addEventListener('click', (e) => {
