@@ -490,23 +490,32 @@ a.nw-r:hover .nw-n b { text-decoration: underline; text-underline-offset: 3px; }
   .ir-do { margin-top: 10px; gap: 12px; }
 }
 
-.fanp { margin-top: 16px; padding: 26px 28px 18px; }
-.fan-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+/* 2026-12-21 사용자 '앱마다 따로 가입하지 않아요 판도 고급스럽게': 위 두 판과 같은 틀(제목 28 · 굵기 780 · 여백 36/40),
+   그룹 상자는 테두리 없이 글로만(누르는 것이 아니라서), 잇는 선은 라임 대신 가는 회색, 라임은 '1' 하나, 막대 2px */
+.fanp { margin-top: 16px; padding: 36px 40px 26px; }
+.fan-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.fan-head .ptitle { font-size: 28px; line-height: 38px; font-weight: 780; letter-spacing: -0.04em; }
 .fan-all { font-size: 15px; font-weight: 600; white-space: nowrap; }
-.fan { margin-top: 22px; display: grid; grid-template-columns: 300px minmax(0, 1fr); align-items: center; }
-.gbox { position: relative; border: 1px solid var(--lime); padding: 20px 22px; margin-right: 44px; }
-.gbox::after { content: ''; position: absolute; right: -45px; top: 50%; width: 44px; height: 1px; background: var(--lime); }
+.fan { margin-top: 30px; display: grid; grid-template-columns: 300px minmax(0, 1fr); align-items: center; }
+.gbox { position: relative; margin-right: 48px; }
+.gbox::after { content: ''; position: absolute; right: -49px; top: 50%; width: 48px; height: 1px; background: var(--line-strong); }
+.gbox::before { content: ''; position: absolute; z-index: 1; right: -6px; top: calc(50% - 5.5px); width: 12px; height: 12px; box-sizing: border-box; background: var(--bg); border: 1.5px solid var(--text-2); } /* 선이 시작하는 점(소개 판 점과 같은 네모) */
 /* 2026-12-04 상자 글: 처음 1번만 가입하면 / 이 앱들 모두 테스터 명단에 등록 */
-.gbox .g-once { margin-top: 6px; display: flex; align-items: baseline; gap: 6px; font-size: 18px; font-weight: 600; color: var(--text-2); white-space: nowrap; }
-.gbox .g-once b { margin: 0 2px; font-family: var(--mono); font-size: 44px; line-height: 48px; color: var(--lime); font-weight: 700; }
-.gbox .g-all { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 21px; line-height: 29px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); }
+.gbox .g-once { margin-top: 10px; display: flex; align-items: baseline; gap: 6px; font-size: 17px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.gbox .g-once b { margin: 0 4px; font-family: var(--mono); font-size: 48px; line-height: 52px; color: var(--lime); font-weight: 600; }
+.gbox .g-all { margin-top: 16px; font-size: 22px; line-height: 31px; font-weight: 760; letter-spacing: -0.03em; color: var(--text); }
 .bus { position: relative; padding-left: 34px; }
-.bus::before { content: ''; position: absolute; left: 0; top: 29px; bottom: 24px; width: 1px; background: var(--lime); }
-.bus .rrow { position: relative; grid-template-columns: 2fr 2.2fr .8fr 1.1fr; }
-.bus .rrow::before { content: ''; position: absolute; left: -34px; top: 50%; width: 26px; height: 1px; background: var(--lime); }
+.bus::before { content: ''; position: absolute; left: 0; top: 32px; bottom: 24px; width: 1px; background: var(--line-strong); }
+.bus .rrow { position: relative; height: 64px; grid-template-columns: 2fr 2.2fr .8fr 1.1fr; }
+.bus .rrow::before { content: ''; position: absolute; left: -34px; top: 50%; width: 26px; height: 1px; background: var(--line-strong); }
 .bus .rrow .opened { justify-self: end; }
+.bus .rrow b { font-size: 17px; font-weight: 650; letter-spacing: -0.01em; }
+.bus .rrow b + .muted { color: var(--dim); }
+.bus .bar { height: 2px; }
+.bus .rrow .num { color: var(--text); }
+.bus .rrow .seats { font-size: 14px; font-weight: 500; color: var(--muted); }
 .bus-more { position: relative; height: 48px; display: flex; align-items: center; font-size: 14px; color: var(--dim); border-top: 1px solid var(--line-soft); }
-.bus-more::before { content: ''; position: absolute; left: -34px; top: 50%; width: 26px; height: 0; border-top: 1px dashed var(--lime); }
+.bus-more::before { content: ''; position: absolute; left: -34px; top: 50%; width: 26px; height: 0; border-top: 1px dashed var(--line-strong); }
 .rrow { height: 58px; border-bottom: 1px solid var(--line-soft); display: grid; grid-template-columns: 2.2fr 3fr 1fr 1.3fr; align-items: center; column-gap: 24px; }
 .rrow:last-child { border-bottom: 0; }
 /* 2026-12-07 메인 분석 1번: 운영자 앱만 모집 중일 때 앱 목록 대신(지금 숫자 · 폰 앱 줄) */
@@ -677,8 +686,9 @@ a.nw-r:hover .nw-n b { text-decoration: underline; text-underline-offset: 3px; }
   /* 2026-12-04 그룹 상자 글이 길어져(폭 300) 태블릿부터는 상자를 위에 두고 앱 줄을 넓게 쓴다(폰도 이 규칙) */
   .fan { grid-template-columns: minmax(0, 1fr); }
   .gbox { margin: 0 0 22px; max-width: 340px; }
-  .gbox::after { right: auto; left: 20px; top: 100%; width: 1px; height: 22px; }
-  .bus { margin-left: 20px; padding-left: 22px; }
+  .gbox::after { right: auto; left: 0; top: calc(100% + 10px); width: 1px; height: 12px; }
+  .gbox::before { display: none; }
+  .bus { margin-left: 0; padding-left: 22px; }
   .bus::before { top: -22px; }
   .bus .rrow::before { left: -22px; width: 16px; }
   .bus-more::before { left: -22px; width: 16px; }
@@ -710,6 +720,10 @@ a.nw-r:hover .nw-n b { text-decoration: underline; text-underline-offset: 3px; }
   .reg3 .jnode { grid-row: span 2; }
   .reg3 li b { margin-top: 0; font-size: 17px; line-height: 24px; }
   .fanp { padding: 22px 20px 14px; }
+  .fan-head { flex-wrap: wrap; row-gap: 6px; }
+  .fan-head .ptitle { font-size: 24px; line-height: 32px; }
+  .fan { margin-top: 22px; }
+  .bus .rrow { height: auto; }
   .bus .rrow { grid-template-columns: minmax(0, 1fr) auto; }
   .bus .rrow .opened { position: absolute; right: 0; top: 12px; }
   .bus .rrow > span:first-child { grid-column: 1 / -1; min-height: 26px; display: flex; align-items: center; flex-wrap: wrap; }

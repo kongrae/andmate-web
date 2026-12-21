@@ -38,7 +38,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '앱마다 따로 가입하지 않아요': 'No separate sign-up for each app',
   '안드메이트 그룹': 'AndMate group',
   '처음 <b>1</b>번만 가입하면': 'Just <b>1</b> sign-up',
-  '이 앱들 모두<br><span class="lime">테스터 명단에 등록</span>': 'All these apps<br><span class="lime">list you as a tester</span>',
+  '이 앱들 모두<br>테스터 명단에 등록': 'All these apps<br>list you as a tester',
   '+ 앞으로 올라올 앱도': '+ every app added later',
   '내 앱 등록, <span class="lime">5분</span>이면 끝나요': 'Register your app in <span class="lime">5 minutes</span>',
   '앱 이름과 패키지명, 그룹 주소 한 번이면 돼요': 'All it takes is the app name, the package name and the group address, once',
