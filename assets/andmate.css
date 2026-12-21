@@ -2320,8 +2320,10 @@ body:has(#td-pic .td-qr) #poomasi .pend .qr { flex-wrap: wrap; }
 .myq-a { margin-top: 10px; } /* 테두리는 누르는 것에만(디자인 규칙) */
 .myq-a p { margin-top: 4px; font-size: 15px; line-height: 24px; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
 /* 운영자는 머리 메뉴가 여섯 칸('운영' 더함, 2026-12-10): 좁은 폰에서 넘치지 않게 간격만 줄인다 */
-@media (max-width: 760px) { .menu.op { gap: 12px; } .lang-en .menu.op { gap: 8px; } }
-@media (max-width: 380px) { .menu.op { gap: 9px; } .lang-en .menu.op { gap: 6px; } }
+/* 운영자 메뉴는 '운영' · '문의' 두 칸이 더 붙어 일곱 칸(2026-12-21): 폰 폭은 글자 14px · 간격을 줄여 390에서 한 줄에 다 보이게,
+   더 좁으면 옆으로 밀리고 지금 칸이 보이게 옮긴다(opsNavOn) */
+@media (max-width: 760px) { .menu.op { gap: 8px; } .menu.op .navi { font-size: 14px; } .lang-en .menu.op { gap: 6px; } }
+@media (max-width: 380px) { .menu.op { gap: 6px; } .lang-en .menu.op { gap: 5px; } }
 
 /* 테스트 기록 한 장(2026-12-11 경쟁 비교 개선점 8번 → 사용자 '네, 8번부터'): record?app=, 출시 진행에서 연다.
    요약 숫자 · 날마다 유지 수(막대 하나에 하루, 12명 넘은 날은 밝게, 점선은 구글 기준 12명) · 테스터 · 의견과 답장.

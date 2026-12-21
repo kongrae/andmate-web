@@ -363,19 +363,32 @@
     a.querySelector('.nv-n')?.remove();
     if (n > 0) a.insertAdjacentHTML('beforeend', `<span class="nv-n mono" title="${esc(title)}">${n}</span>`);
   }
+  // 운영 화면에서는 지금 탭(현황 · 문의)에 맞는 메뉴를 켠다
+  function opsNavOn(t) {
+    document.querySelectorAll('#top .navi[data-opnav]').forEach((a) => {
+      const on = page === 'ops' && a.dataset.opnav === t;
+      a.classList.toggle('on', on);
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      if (on) { // 폰 폭에서 메뉴가 옆으로 넘치면 켜진 칸이 보이게
+        const m = a.parentElement, r = a.getBoundingClientRect(), mr = m.getBoundingClientRect();
+        if (r.right > mr.right) m.scrollLeft += r.right - mr.right + 4;
+      }
+    });
+  }
   function setBadges(b) {
     const nav = document.querySelector('#top .menu');
     if (!nav || !b) return;
-    let op = nav.querySelector('.navi[href^="ops"]');
     nav.classList.toggle('op', b.op != null);
-    if (b.op == null) op?.remove();
+    if (b.op == null) nav.querySelectorAll('.navi[data-opnav]').forEach((a) => a.remove());
     else {
-      if (!op) {
-        nav.insertAdjacentHTML('beforeend', `<a href="ops" class="navi${page === 'ops' ? ' on' : ''}"${page === 'ops' ? ' aria-current="page"' : ''} translate="no">운영</a>`);
-        op = nav.querySelector('.navi[href^="ops"]');
+      // 문의는 운영과 따로 된 메뉴(2026-12-21 사용자 '문의 탭을 별도로 뺀다고 했던 것 같은데 웹은 그대로'):
+      // '운영'은 현황, '문의'는 문의 탭(ops?tab=ask)이고 답할 문의 수는 '문의' 옆에 단다.
+      if (!nav.querySelector('.navi[data-opnav]')) {
+        nav.insertAdjacentHTML('beforeend', '<a href="ops" class="navi" data-opnav="" translate="no">운영</a>'
+          + '<a href="ops?tab=ask" class="navi" data-opnav="ask" translate="no">문의</a>');
+        opsNavOn(page === 'ops' && new URLSearchParams(location.search).get('tab') === 'ask' ? 'ask' : '');
       }
-      navBadge(op, b.op, '답할 문의');
-      op.setAttribute('href', b.op > 0 ? 'ops?tab=ask' : 'ops'); // 답할 문의가 있으면 바로 문의 탭(2026-12-21)
+      navBadge(nav.querySelector('.navi[data-opnav="ask"]'), b.op, '답할 문의');
     }
     const help = nav.querySelector('.navi[href="help"]');
     if (help) navBadge(help, page === 'help' ? 0 : b.answers || 0, tr('새 문의 답'));
@@ -7493,8 +7506,8 @@
       const T = o.totals;
       if (o.dash) drawDash(o.dash, T, now);
       const n = T.inquiries;
-      const opNav = document.querySelector('#top .navi[href^="ops"]');
-      if (opNav) { navBadge(opNav, n, '답할 문의'); opNav.setAttribute('href', n > 0 ? 'ops?tab=ask' : 'ops'); }
+      const askNav = document.querySelector('#top .navi[data-opnav="ask"]');
+      if (askNav) navBadge(askNav, n, '답할 문의');
       $('#ops-tab-n').className = `mono${n > 0 ? ' lime' : ''}`;
       $('#ops-tab-n').textContent = n > 0 ? String(n) : '';
     };
@@ -7578,6 +7591,7 @@
     const setTab = (t) => {
       tab = t;
       $('#ops-tabs').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.tab === t)));
+      opsNavOn(t);
       $('#ops-dash').hidden = t === 'ask';
       $('#ops-inq').hidden = t !== 'ask';
       const u = new URL(location.href);
@@ -7586,6 +7600,14 @@
       if (t === 'ask') loadAsks(true);
     };
     $('#ops-tabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-tab]'); if (b && b.dataset.tab !== tab) setTab(b.dataset.tab); });
+    // 운영 화면에서 머리 메뉴 '운영' · '문의'를 누르면 다시 열지 않고 탭만 바꾼다
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('#top .navi[data-opnav]');
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      e.preventDefault();
+      if (a.dataset.opnav !== tab) setTab(a.dataset.opnav);
+      window.scrollTo(0, 0);
+    });
     $('#ops-box').addEventListener('click', (e) => {
       const b = e.target.closest('button[data-box]');
       if (!b || b.dataset.box === box) return;
