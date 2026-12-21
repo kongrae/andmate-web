@@ -1371,6 +1371,8 @@
       if (hero) hero.classList.add('gx-on');
       drawGraph(box, graph, stageOf);
     } else {
+      const hero = $('#nw').closest('.hero');
+      if (hero) hero.classList.remove('gx-on');
       const counting = prog.filter((p) => p.phase === 'counting').sort((a, b) => (b.day || 0) - (a.day || 0));
       const later = prog.filter((p) => ['ready', 'review', 'done'].includes(p.phase));
       const rec = open.slice().sort((a, b) => new Date(b.started_at || 0) - new Date(a.started_at || 0));
@@ -1403,8 +1405,10 @@
   // 짝 비추기(같은 날 '이 시안이 품앗이 컨셉이랑 어울려?' → 캔버스 pair → '네, 만들어'): 앱 하나와 선 수십 개는 흔한 연결망 그림이고
   // 크기 차이 · 많이 이어진 앱 비추기는 순위처럼 읽혔다. 그래서 크기는 하나, 비추는 것은 서로 설치한 짝 하나(먼저 설치 → 갚음),
   // 간격은 넓이 고르게 펴서 덜 붙게, 아이콘 없는 앱은 다시 첫 글자 칸(크기가 하나라 글자 크기도 하나), 바탕 선은 더 흐리게
-  function graphLayout(g) {
-    const n = g.n.length, E = g.e.length;
+  // 그림 칸이 가로로 길면(k = 세로/가로 < 1, 2026-12-21 왼쪽 소개와 높이 맞춤) 세로 1000k 안에서 센다: 넓이 고르게 펴기는 둥근 네모(초타원) 안으로,
+  // 아이콘이 들어갈 넓이가 모자라면 아이콘과 간격을 같이 조금 줄인다(정사각형이면 전과 같음)
+  function graphLayout(g, k = 1) {
+    const n = g.n.length, E = g.e.length, H = 1000 * k, cy0 = H / 2;
     const mu = new Array(n).fill(0), adj = g.n.map(() => []);
     const ea = new Int32Array(E), eb = new Int32Array(E), ew = new Float64Array(E);
     g.e.forEach(([a, b, m], j) => {
@@ -1412,11 +1416,11 @@
       adj[a].push([b, m]); adj[b].push([a, m]);
       ea[j] = a; eb[j] = b; ew[j] = m ? 0.06 : 0.03;
     });
-    const sz = g.n.map((x) => (x[0] ? 64 * (iconUrl(x[1]) ? 1 : 0.84) : 8)); // 글자 칸은 아이콘보다 눈에 띄어 조금 작게
+    let sz = g.n.map((x) => (x[0] ? 64 * (iconUrl(x[1]) ? 1 : 0.84) : 8)); // 글자 칸은 아이콘보다 눈에 띄어 조금 작게
     // 힘으로 펴기: 자리와 힘을 숫자 배열 하나씩에 두고(돌 때마다 새 배열을 안 만듦) 거리는 sqrt로(Math.hypot은 몇 배 느림)
     const X = new Float64Array(n), Y = new Float64Array(n), FX = new Float64Array(n), FY = new Float64Array(n);
-    for (let i = 0; i < n; i++) { const t = i / n * Math.PI * 2; X[i] = 500 + 380 * Math.cos(t); Y[i] = 500 + 380 * Math.sin(t); }
-    const k = 120, kk = k * k;
+    for (let i = 0; i < n; i++) { const t = i / n * Math.PI * 2; X[i] = 500 + 380 * Math.cos(t); Y[i] = cy0 + 380 * k * Math.sin(t); }
+    const kL = 120, kk = kL * kL;
     let T = 60;
     for (let it = 0; it < 460; it++) {
       FX.fill(0); FY.fill(0);
@@ -1436,11 +1440,11 @@
         const a = ea[j], b = eb[j], dx = X[a] - X[b], dy = Y[a] - Y[b];
         let dd = Math.sqrt(dx * dx + dy * dy);
         if (dd < 1) dd = 1;
-        const f = dd / k * ew[j];
+        const f = dd / kL * ew[j];
         FX[a] -= dx * f; FY[a] -= dy * f; FX[b] += dx * f; FY[b] += dy * f;
       }
       for (let i = 0; i < n; i++) {
-        const fx = FX[i] + (500 - X[i]) * 7, fy = FY[i] + (500 - Y[i]) * 7;
+        const fx = FX[i] + (500 - X[i]) * 7, fy = FY[i] + (cy0 - Y[i]) * 7;
         let l = Math.sqrt(fx * fx + fy * fy);
         if (l < 1) l = 1;
         const s = Math.min(l, T) / l;
@@ -1451,18 +1455,28 @@
     // 넓이 고르게: 가운데서 가까운 순으로 세우고, 앞의 점들이 차지한 넓이만큼 바깥으로(방향은 힘으로 편 그대로). 가운데만 다닥다닥 붙지 않게
     let cx = 0, cy = 0;
     for (let i = 0; i < n; i++) { cx += X[i] / n; cy += Y[i] / n; }
-    const GAP = 20;
+    let GAP = 20;
     const dist = (i) => Math.sqrt((X[i] - cx) ** 2 + (Y[i] - cy) ** 2);
     const byR = Array.from({ length: n }, (_, i) => i).sort((p, q) => dist(p) - dist(q));
     const area = (i) => (sz[i] + GAP) ** 2;
     let tot = 0;
     for (let i = 0; i < n; i++) tot += area(i);
-    const R = 500 - Math.max(...sz) / 2 - 8;
+    const sq = Math.abs(k - 1) < 0.1, pw = sq ? 2 : 4; // 정사각형이면 원(전과 같음), 가로로 길면 둥근 네모
+    let ra = 500 - Math.max(...sz) / 2 - 8, rb = cy0 - Math.max(...sz) / 2 - 8;
+    const room = 4 * ra * rb * (sq ? 0.785 : 0.927);
+    if (tot > room * 0.62) {
+      const f = Math.sqrt(room * 0.62 / tot);
+      sz = sz.map((v) => v * f); GAP *= f; tot = 0;
+      for (let i = 0; i < n; i++) tot += area(i);
+      ra = 500 - Math.max(...sz) / 2 - 8; rb = cy0 - Math.max(...sz) / 2 - 8;
+    }
     let acc = 0;
     byR.forEach((i) => {
       acc += area(i) / 2;
-      const d = dist(i) || 1, nr = R * Math.sqrt(acc / tot);
-      X[i] = 500 + (X[i] - cx) / d * nr; Y[i] = 500 + (Y[i] - cy) / d * nr;
+      const d = dist(i) || 1, ux = (X[i] - cx) / d, uy = (Y[i] - cy) / d;
+      const edge = (Math.abs(ux / ra) ** pw + Math.abs(uy / rb) ** pw) ** (-1 / pw);
+      const nr = edge * Math.sqrt(acc / tot);
+      X[i] = 500 + ux * nr; Y[i] = cy0 + uy * nr;
       acc += area(i) / 2;
     });
     // 겹침 풀기
@@ -1472,8 +1486,8 @@
       const dd = Math.max(0.1, Math.sqrt(dx * dx + dy * dy)), q = (need - dd) / 2;
       X[i] += dx / dd * q; Y[i] += dy / dd * q; X[j] -= dx / dd * q; Y[j] -= dy / dd * q;
     }
-    const pos = g.n.map((x, i) => [Math.min(1000 - sz[i] / 2, Math.max(sz[i] / 2, X[i])), Math.min(1000 - sz[i] / 2, Math.max(sz[i] / 2, Y[i]))]);
-    return { pos, sz, mu, adj };
+    const pos = g.n.map((x, i) => [Math.min(1000 - sz[i] / 2, Math.max(sz[i] / 2, X[i])), Math.min(H - sz[i] / 2, Math.max(sz[i] / 2, Y[i]))]);
+    return { pos, sz, mu, adj, H };
   }
   // 폰 폭(760 아래) 웹은 연결 그림 없이 전광판 그대로(2026-12-21 사용자 '모바일 웹에도 해당 그림은 필요없어'). 그림 데이터도 안 읽는다
   const gxWide = () => !window.matchMedia || !matchMedia('(max-width: 760px)').matches;
@@ -1509,32 +1523,36 @@
   function drawGraph(box, g, stageOf) {
     const P = gxPairs(g);
     // 틀부터 그린다: 그림 칸은 정사각형 자리만(contain: size라 안을 채워도 페이지를 다시 배치하지 않음)
-    box.innerHTML = `<div class="gx-pf"><span>${cntNum(g.mutual)}${tr('서로 설치한 사이')}</span><span>${cntNum(g.week)}${tr('이번 주 설치')}</span></div>`
-      + `<div class="gx-g" role="img" aria-label="${esc(tr('회원끼리 서로 앱을 설치한 연결'))}"></div>`
-      + `<div class="gx-lg"><span class="gx-key"><i class="m"></i>${tr('서로 설치')}</span>`
+    // 2026-12-21 사용자 '왼쪽 소개와 높이를 맞추고 테두리를 빼서 현황만': 범례 줄('— 서로 설치')을 빼고 ‹ ›를 숫자 줄 오른쪽으로(세로 자리를 그림에)
+    box.innerHTML = `<div class="gx-pf"><span>${cntNum(g.mutual)}${tr('서로 설치한 사이')}</span><span>${cntNum(g.week)}${tr('이번 주 설치')}</span>`
       + `<span class="gx-nav"${P.length ? '' : ' hidden'}><span class="mono gx-cnt"></span><button type="button" class="gx-b" data-go="-1" aria-label="${esc(tr('이전 짝'))}">‹</button>`
       + `<button type="button" class="gx-b" data-go="1" aria-label="${esc(tr('다음 짝'))}">›</button></span></div>`
+      + `<div class="gx-g" role="img" aria-label="${esc(tr('회원끼리 서로 앱을 설치한 연결'))}"></div>`
       + `<div class="gx-sel" aria-live="polite">${gxHint(P.length)}</div>`;
     box.querySelectorAll('.gx-pf .cnt').forEach((c) => countUp(c, 900, 300));
     const G = box.querySelector('.gx-g');
     whenNear(G, () => fillGraph(box, G, g, stageOf, P));
   }
   function fillGraph(box, G, g, stageOf, P) {
-    const L = graphLayout(g);
+    // 넓은 화면은 그림 칸 높이가 왼쪽 소개 높이를 따라가서 가로로 긴 네모다. 그 비(세로/가로)로 자리를 센다(0~1000 × 0~1000k)
+    const ar = G.clientWidth && G.clientHeight ? Math.min(1.4, Math.max(0.45, G.clientHeight / G.clientWidth)) : 1;
+    const L = graphLayout(g, ar);
     const len = P.length;
-    const pc = (v) => `${(v / 10).toFixed(2)}%`;
+    const px = (v) => `${(v / 10).toFixed(2)}%`, py = (v) => `${(v / L.H * 100).toFixed(2)}%`;
+    const pos = (i) => `--x:${px(L.pos[i][0])};--y:${py(L.pos[i][1])}`;
     // 선은 한 번만 그린다(선마다 따로 그려지는 움직임은 3초 넘게 그림 전체를 매 장면 다시 그렸다). 판 전체가 한 번 떠오름
     const lines = g.e.filter((e) => e[2]).map(([a, b]) => `<path d="${gxCurve(L.pos[a], L.pos[b])}"/>`).join('');
     const nodes = g.n.map((x, i) => {
-      const at = `--x:${pc(L.pos[i][0])};--y:${pc(L.pos[i][1])};--d:${(0.2 + i / g.n.length * 1.3).toFixed(2)}s`;
+      const at = `${pos(i)};--d:${(0.2 + i / g.n.length * 1.3).toFixed(2)}s`;
       if (!x[0]) return `<i class="gx-d" data-i="${i}" style="${at}"></i>`;
       const sz = L.sz[i] / 10;
       const u = iconUrl(x[1]);
       const face = u ? `<img src="${u}" alt="" loading="lazy" decoding="async">` : esc((Array.from(x[0].trim())[0] || '').toUpperCase());
-      return `<button type="button" class="gx-n${u ? '' : ' gx-e'}" data-i="${i}" tabindex="-1" title="${esc(x[0])}" aria-label="${esc(x[0])}" translate="no" style="${at};--s:${sz.toFixed(2)}%">${face}</button>`;
+      return `<button type="button" class="gx-n${u ? '' : ' gx-e'}" data-i="${i}" tabindex="-1" title="${esc(x[0])}" aria-label="${esc(x[0])}" translate="no" style="${at};--s:${sz.toFixed(2)}cqw">${face}</button>`;
     }).join('');
-    G.innerHTML = `<svg class="gx-ln" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>`
-      + `<svg class="gx-hot" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"></svg>${nodes}<span class="gx-rt"></span>`;
+    const vb = `0 0 1000 ${L.H.toFixed(1)}`;
+    G.innerHTML = `<svg class="gx-ln" viewBox="${vb}" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>`
+      + `<svg class="gx-hot" viewBox="${vb}" preserveAspectRatio="none" aria-hidden="true"></svg>${nodes}<span class="gx-rt"></span>`;
     const hot = G.querySelector('.gx-hot');
     const rt = G.querySelector('.gx-rt');
     const cnt = box.querySelector('.gx-cnt');
@@ -1542,7 +1560,7 @@
     const els = new Map(Array.from(G.querySelectorAll('[data-i]')).map((e) => [Number(e.dataset.i), e]));
     let k = -1, hover = -1, pin = -1, shown = '', timer = 0, seen = true, lit = [];
     const stopAuto = () => { clearTimeout(timer); clearInterval(timer); timer = 0; };
-    const ret = (i) => `<span class="gx-ret" style="--x:${pc(L.pos[i][0])};--y:${pc(L.pos[i][1])};--s:${(L.sz[i] / 10).toFixed(2)}%"><i></i><i></i><i></i><i></i></span>`;
+    const ret = (i) => `<span class="gx-ret" style="${pos(i)};--s:${(L.sz[i] / 10).toFixed(2)}cqw"><i></i><i></i><i></i><i></i></span>`;
     // 누르면 가는 곳: 앱 상세, 요청 없이 패키지명만 있는 앱(출시한 앱)은 스토어
     const go = (x) => (x[2] ? `href="${appHref(x[2])}"` : x[3] ? `href="${storeUrl(x[3])}" target="_blank" rel="noopener"` : 'href="browse"');
     const took = (h) => (h < 1 ? tr('1시간 안에 갚음') : h < 24 ? tr('{n}시간 만에 갚음', { n: h }) : tr('{n}일 만에 갚음', { n: Math.round(h / 24) }));
@@ -1641,6 +1659,9 @@
     // 연결 그림(2026-12-21): 서버는 막는 날(12월 21일)부터 내보낸다. 예시 모드는 그 뒤나 ?graph=1
     let graph = live ? null : ((Date.now() >= GRAPH_START || new URLSearchParams(location.search).get('graph') === '1') ? D.swapGraph || null : null);
     const mineLoad = loadMine();
+    // 그림이 올 화면(넓은 화면 · 막는 날 뒤)이면 읽는 동안에도 그림 틀(테두리 없음 · 왼쪽 높이에 맞춤)로 둔다. 그림이 없으면 drawNow가 되돌림
+    const heroEl = $('#nw') && $('#nw').closest('.hero');
+    if (heroEl && gxWide() && (live ? Date.now() >= GRAPH_START : graph)) heroEl.classList.add('gx-on');
     if (live) {
       // 둘러보기와 같은 목록(모자란 순)에서 넷
       const [rows, p, ls, pg, no, gr] = await (startEarly || startLoads());
