@@ -496,11 +496,8 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '이번 주 설치': 'installs this week',
   '서로 설치 {a} · 설치해 준 앱 {b}': 'Mutual {a} · Installs {b}',
   '아이콘을 누르면 그 앱과 이어진 앱이 보여요': 'Tap an icon to see the apps it’s linked to',
-  '직접 고름': 'Picked',
   // 연결 그림 짝 비추기(2026-12-21)
   '최근 서로 설치한 짝을 차례로 보여 줘요': 'Recent mutual installs, one pair at a time',
-  '이전 짝': 'Previous pair',
-  '다음 짝': 'Next pair',
   '먼저 설치 · {d}': 'Installed first · {d}',
   '1시간 안에 갚음': 'Repaid within 1h',
   '{n}시간 만에 갚음': 'Repaid in {n}h',

@@ -1178,7 +1178,7 @@
     const n = Number(el.dataset.n);
     if (FX_OFF || !(n > 0)) return;
     const pad = Number(el.dataset.pad) || 0;
-    const fmt = (v) => String(v).padStart(pad, '0');
+    const fmt = (v) => (el.dataset.sep ? Number(v).toLocaleString('en-US') : String(v).padStart(pad, '0'));
     el.setAttribute('aria-label', fmt(n));
     el.textContent = fmt(0);
     const t0 = performance.now() + delay;
@@ -1416,7 +1416,8 @@
       adj[a].push([b, m]); adj[b].push([a, m]);
       ea[j] = a; eb[j] = b; ew[j] = m ? 0.06 : 0.03;
     });
-    let sz = g.n.map((x) => (x[0] ? 64 * (iconUrl(x[1]) ? 1 : 0.84) : 8)); // 글자 칸은 아이콘보다 눈에 띄어 조금 작게
+    // 2026-12-21 사용자 '아이콘 좀 더 키워줘': 기본 64 → 70, 간격 20 → 12, 넓이 채움 0.62 → 0.72(1440에서 30 → 36px쯤)
+    let sz = g.n.map((x) => (x[0] ? 70 * (iconUrl(x[1]) ? 1 : 0.84) : 8)); // 글자 칸은 아이콘보다 눈에 띄어 조금 작게
     // 힘으로 펴기: 자리와 힘을 숫자 배열 하나씩에 두고(돌 때마다 새 배열을 안 만듦) 거리는 sqrt로(Math.hypot은 몇 배 느림)
     const X = new Float64Array(n), Y = new Float64Array(n), FX = new Float64Array(n), FY = new Float64Array(n);
     for (let i = 0; i < n; i++) { const t = i / n * Math.PI * 2; X[i] = 500 + 380 * Math.cos(t); Y[i] = cy0 + 380 * k * Math.sin(t); }
@@ -1455,7 +1456,7 @@
     // 넓이 고르게: 가운데서 가까운 순으로 세우고, 앞의 점들이 차지한 넓이만큼 바깥으로(방향은 힘으로 편 그대로). 가운데만 다닥다닥 붙지 않게
     let cx = 0, cy = 0;
     for (let i = 0; i < n; i++) { cx += X[i] / n; cy += Y[i] / n; }
-    let GAP = 20;
+    let GAP = 12;
     const dist = (i) => Math.sqrt((X[i] - cx) ** 2 + (Y[i] - cy) ** 2);
     const byR = Array.from({ length: n }, (_, i) => i).sort((p, q) => dist(p) - dist(q));
     const area = (i) => (sz[i] + GAP) ** 2;
@@ -1464,8 +1465,8 @@
     const sq = Math.abs(k - 1) < 0.1, pw = sq ? 2 : 4; // 정사각형이면 원(전과 같음), 가로로 길면 둥근 네모
     let ra = 500 - Math.max(...sz) / 2 - 8, rb = cy0 - Math.max(...sz) / 2 - 8;
     const room = 4 * ra * rb * (sq ? 0.785 : 0.927);
-    if (tot > room * 0.62) {
-      const f = Math.sqrt(room * 0.62 / tot);
+    if (tot > room * 0.72) {
+      const f = Math.sqrt(room * 0.72 / tot);
       sz = sz.map((v) => v * f); GAP *= f; tot = 0;
       for (let i = 0; i < n; i++) tot += area(i);
       ra = 500 - Math.max(...sz) / 2 - 8; rb = cy0 - Math.max(...sz) / 2 - 8;
@@ -1479,12 +1480,23 @@
       X[i] = 500 + ux * nr; Y[i] = cy0 + uy * nr;
       acc += area(i) / 2;
     });
-    // 겹침 풀기
-    for (let it = 0; it < 160; it++) for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
-      const dx = X[i] - X[j], dy = Y[i] - Y[j], need = (sz[i] + sz[j]) / 2 + (g.n[i][0] && g.n[j][0] ? GAP : 14);
-      if (dx * dx + dy * dy >= need * need) continue;
-      const dd = Math.max(0.1, Math.sqrt(dx * dx + dy * dy)), q = (need - dd) / 2;
-      X[i] += dx / dd * q; Y[i] += dy / dd * q; X[j] -= dx / dd * q; Y[j] -= dy / dd * q;
+    // 겹침 풀기: 아이콘은 네모라 가로 · 세로 중 먼 쪽 거리로 본다(대각선으로 붙은 두 네모가 겹치지 않게). 돌 때마다 틀 안으로 되돌리고, 다 풀리면 멈춤
+    for (let it = 0; it < 240; it++) {
+      let moved = false;
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+        const dx = X[i] - X[j], dy = Y[i] - Y[j], need = (sz[i] + sz[j]) / 2 + (g.n[i][0] && g.n[j][0] ? GAP : GAP * 0.8);
+        const c = Math.max(Math.abs(dx), Math.abs(dy));
+        if (c >= need) continue;
+        moved = true;
+        if (c < 0.1) { X[i] += need / 2; X[j] -= need / 2; continue; }
+        const q = (need / c - 1) / 2;
+        X[i] += dx * q; Y[i] += dy * q; X[j] -= dx * q; Y[j] -= dy * q;
+      }
+      for (let i = 0; i < n; i++) {
+        X[i] = Math.min(1000 - sz[i] / 2, Math.max(sz[i] / 2, X[i]));
+        Y[i] = Math.min(H - sz[i] / 2, Math.max(sz[i] / 2, Y[i]));
+      }
+      if (!moved) break;
     }
     const pos = g.n.map((x, i) => [Math.min(1000 - sz[i] / 2, Math.max(sz[i] / 2, X[i])), Math.min(H - sz[i] / 2, Math.max(sz[i] / 2, Y[i]))]);
     return { pos, sz, mu, adj, H };
@@ -1523,10 +1535,10 @@
   function drawGraph(box, g, stageOf) {
     const P = gxPairs(g);
     // 틀부터 그린다: 그림 칸은 정사각형 자리만(contain: size라 안을 채워도 페이지를 다시 배치하지 않음)
-    // 2026-12-21 사용자 '왼쪽 소개와 높이를 맞추고 테두리를 빼서 현황만': 범례 줄('— 서로 설치')을 빼고 ‹ ›를 숫자 줄 오른쪽으로(세로 자리를 그림에)
-    box.innerHTML = `<div class="gx-pf"><span>${cntNum(g.mutual)}${tr('서로 설치한 사이')}</span><span>${cntNum(g.week)}${tr('이번 주 설치')}</span>`
-      + `<span class="gx-nav"${P.length ? '' : ' hidden'}><span class="mono gx-cnt"></span><button type="button" class="gx-b" data-go="-1" aria-label="${esc(tr('이전 짝'))}">‹</button>`
-      + `<button type="button" class="gx-b" data-go="1" aria-label="${esc(tr('다음 짝'))}">›</button></span></div>`
+    // 2026-12-21 사용자 '왼쪽 소개와 높이를 맞추고 테두리를 빼서 현황만': 범례 줄('— 서로 설치')을 뺌(세로 자리를 그림에).
+    // 같은 날 '우측 상단 페이지 영역은 지워도 될 것 같다 · 고급스럽게': 쪽 넘김(02 / 16 ‹ ›)도 빼고 숫자 둘을 크게(천 단위 쉼표)
+    const big = (n) => (Number(n) > 0 ? `<span class="mono cnt" data-n="${Number(n)}" data-sep="1">${Number(n).toLocaleString('en-US')}</span>` : `<span class="mono">${Number(n) || 0}</span>`);
+    box.innerHTML = `<div class="gx-pf"><span>${big(g.mutual)}${tr('서로 설치한 사이')}</span><span>${big(g.week)}${tr('이번 주 설치')}</span></div>`
       + `<div class="gx-g" role="img" aria-label="${esc(tr('회원끼리 서로 앱을 설치한 연결'))}"></div>`
       + `<div class="gx-sel" aria-live="polite">${gxHint(P.length)}</div>`;
     box.querySelectorAll('.gx-pf .cnt').forEach((c) => countUp(c, 900, 300));
@@ -1555,7 +1567,6 @@
       + `<svg class="gx-hot" viewBox="${vb}" preserveAspectRatio="none" aria-hidden="true"></svg>${nodes}<span class="gx-rt"></span>`;
     const hot = G.querySelector('.gx-hot');
     const rt = G.querySelector('.gx-rt');
-    const cnt = box.querySelector('.gx-cnt');
     const sel = box.querySelector('.gx-sel');
     const els = new Map(Array.from(G.querySelectorAll('[data-i]')).map((e) => [Number(e.dataset.i), e]));
     let k = -1, hover = -1, pin = -1, shown = '', timer = 0, seen = true, lit = [];
@@ -1569,7 +1580,6 @@
     const render = () => {
       const app = hover >= 0 ? hover : pin;
       const key = app >= 0 ? `a${app}` : k >= 0 ? `p${k}` : '';
-      cnt.textContent = !key ? '' : app >= 0 ? tr('직접 고름') : `${two(k + 1)} / ${two(len)}`;
       if (key === shown) return;
       shown = key;
       G.classList.toggle('lit', !!key);
@@ -1612,14 +1622,6 @@
     });
     G.addEventListener('mouseleave', () => { if (hover >= 0) { hover = -1; render(); } });
     G.addEventListener('click', (ev) => { const b = ev.target.closest('.gx-n'); if (b) pick(Number(b.dataset.i)); });
-    box.querySelectorAll('.gx-b').forEach((b) => b.addEventListener('click', () => {
-      if (!len) return;
-      stopAuto();
-      const d = Number(b.dataset.go);
-      k = k < 0 ? (d > 0 ? 0 : len - 1) : (k + d + len) % len;
-      pin = -1; hover = -1;
-      render();
-    }));
     render();
     // 비추기: 1.6초 뒤 첫 짝, 3.6초마다 다음, 16개를 한 바퀴 돌면 멈춤. 마우스를 올린 동안 · 다른 탭 · 그림이 화면 밖인 동안은 넘기지 않는다
     if (FX_OFF || !len) { k = len ? 0 : -1; render(); return; }
