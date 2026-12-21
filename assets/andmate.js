@@ -1131,12 +1131,22 @@
     const oweLate = o && (o.late || (o.due_at && !dueLeft(o.due_at)));
     // 아래 줄 오른쪽: 나라(한국만) · 앱 주인 최근 접속(2026-12-12 머리 한 줄에서 옮김: 머리가 두 줄이 되면 카드끼리 줄이 어긋나서)
     const foot = [b.regions === 'kr' ? regionText('kr') : '', mine || b.seen == null ? '' : seenText(b.seen)].filter(Boolean).join(' · ');
+    // 폰 폭(760 아래) 한 줄(2026-12-21 사용자 '모바일 웹은 앱 카드라 스크롤이 많다' → '네, 줄로 바꿔'): 카드 한 장이 341px이라 한 화면에 2장 반이었다.
+    // 폰 앱 A(OwnerSub)처럼 둘째 줄은 '{주인}님 앱 · 약속 어김 n(주황) · ✓ 어긴 적 없음 · 한국만 · 접속', 오른쪽은 참여 n/자리와 얇은 막대.
+    // 주인 기록 두 칸 · 소개 · 칸 막대는 폰 폭에서 숨긴다(앱 상세에 다 있음). 넓은 화면은 그대로 카드
+    const late = b.late_n || 0, quit = b.quit || 0;
+    const rec = mine || b.gave == null ? []
+      : late + quit > 0 ? [late ? `<b class="amber">${tr('약속 어김 <b class="mono">{n}</b>', { n: late })}</b>` : '', quit ? `<b class="amber">${tr('그만둠 <b class="mono">{n}</b>', { n: quit })}</b>` : '']
+        : Math.max(b.gave || 0, b.kept || 0) > 0 ? [`<span class="ac-ok">✓ ${tr('어긴 적 없음')}</span>`] : [];
+    const m2 = [mine ? `${trc('내 앱', 'one')} · ${since(b.started_at)}` : tr('{owner}님 앱', { owner: own(b.owner) }), ...rec, foot].filter(Boolean).join(' · ');
+    const mSeat = b.closed ? tr('주인이 닫음') : b.paused ? tr('모집 멈춤') : left > 0 ? '' : tr('다 찼어요');
+    const myFoot = (o && oweFoot(o)) || (!mine && b.joined && myLine(b.my)) || '';
     return `<a href="${o && !live ? swapHref(b.request_id, 'owe') : appHref(b.request_id)}" class="panel rise ac${o ? ' now' : ''}${mine ? ' ac-mine' : ''}" style="animation-delay:${(k * 0.06).toFixed(2)}s">`
       // 머리(2026-12-14 모집 중인 앱 점검 4번): 이름은 두 줄까지(1280에서 25개 중 14개가 '뚝딱 대장간: 도...'로 잘렸다), '참여 중' · '첫 테스터'는 이름 옆이 아니라
       // 아래 '…님 앱' 줄 오른쪽에. 머리 높이가 달라도 숫자 띠부터는 카드 아래에 붙어(.ac > .ost) 한 줄의 카드끼리 같은 높이다
       + `<div class="ac-h"><span class="tile">${tileOf(b.app, b.icon_path)}</span><div class="ac-hg">`
       + `<b translate="no" class="ac-name">${esc(b.app)}</b>`
-      + `<div class="ac-sub"><span class="muted ac-meta">${mine ? `${trc('내 앱', 'one')} · ${since(b.started_at)}` : tr('{owner}님 앱 · {since}', { owner: own(b.owner), since: since(b.started_at) })}</span>`
+      + `<div class="ac-sub"><span class="muted ac-m2" translate="no">${m2}</span><span class="muted ac-meta">${mine ? `${trc('내 앱', 'one')} · ${since(b.started_at)}` : tr('{owner}님 앱 · {since}', { owner: own(b.owner), since: since(b.started_at) })}</span>`
       + `${o ? `<span class="chip owe${oweLate ? ' amb' : ''}">${tr(oweLate ? '기한 넘김' : '갚을 차례')}</span>`
         : b.joined ? `<span class="chip joined">${tr('참여 중')}</span>` : b.testers === 0 ? `<span class="chip care">${tr('첫 테스터')}</span>` : ''}</div></div></div>`
       // 주인 기록 두 칸 위에 '{주인}님 기록'(2026-12-16 웹 전체 점검 A4: 앱 이름 밑 '설치해 준 앱 0'이 '이 앱을 설치한 사람 0'으로 읽혔다).
@@ -1147,11 +1157,13 @@
       // 2026-12-14 점검 7번: 두 줄까지(.ac .card-intro), 첫 문단이 짧아도 두 줄을 채우게 문단을 이어 붙인다
       + `<p class="card-intro" translate="no">${esc(String(b.intro || '').trim().replace(/\s*\n+\s*/g, ' '))}</p>`
       + `<div class="ac-seat">${seatBar(b.seats, b.testers)}</div>`
-      + '<div style="margin-top:10px;display:flex;justify-content:space-between;align-items:baseline">'
+      + `<span class="ac-ms"><span class="mono"><span class="cnt" data-n="${b.testers}">${b.testers}</span><span class="dim">/${b.seats}</span></span>`
+      + (mSeat ? `<span class="ac-mst">${mSeat}</span>` : `<i class="ac-mbar"><i style="width:${Math.min(100, Math.round(b.testers / Math.max(1, b.seats) * 100))}%"></i></i>`) + '</span>'
+      + '<div class="ac-cnt" style="margin-top:10px;display:flex;justify-content:space-between;align-items:baseline">'
       + `<span class="mono" style="font-size:14px"><span style="color:${color}" class="cnt" data-n="${b.testers}">${b.testers}</span><span class="dim">/${b.seats}</span></span>`
       // 참여한 앱은 모집이 멈춰도 목록에 남는다(2026-12-12 '셋 다 고쳐', public_browse): 자리 대신 '모집 멈춤'
       + `<b style="font-size:14px;color:${b.paused || b.closed ? 'var(--muted)' : color}">${b.closed ? tr('주인이 닫음') : b.paused ? (holdWhy(b) ? tr('모집 멈춤 · {why}', { why: holdWhy(b) }) : tr('모집 멈춤 · 규칙')) : left > 0 ? tr('{n}자리 남음', { n: left }) : tr('다 찼어요')}</b></div>`
-      + `<div class="ac-foot">${(o && oweFoot(o)) || (!mine && b.joined && myLine(b.my)) || `<span class="pick">${tr(mine ? '출시 진행 보기 →' : '자세히 보기 →')}</span>`}${foot ? `<span class="ac-fr">${foot}</span>` : ''}</div></a>`;
+      + `<div class="ac-foot${myFoot ? ' ac-fmy' : ''}">${myFoot || `<span class="pick">${tr(mine ? '출시 진행 보기 →' : '자세히 보기 →')}</span>`}${foot ? `<span class="ac-fr">${foot}</span>` : ''}</div></a>`;
   }
   // ---------- 움직임(2026-12-15 사용자 '웹 디자인을 좀 더 꾸며 보면 · 애니메이션 · 디테일' → '모집 중인 앱에 먼저') ----------
   // 바탕은 그대로 두고 숫자와 칸만: 처음 보일 때 한 번 칸이 왼쪽부터 차고 숫자가 0부터 올라간다. 다시 그릴 때(정렬 · 보기 바꾸기)는 안 한다.
@@ -5387,7 +5399,7 @@
     let groups = {};
     let nCan = 0;
     let nAll = 0;
-    const CLIP = 6;
+    const CLIP = 12; // 폰 폭에서 처음 보일 줄 수(2026-12-21 한 줄 목록으로 바꾸며 6 → 12)
     let cardsOpen = false;
     let sort = 'new'; // 기본은 새로 올라온 순(2026-12-10 사용자 '새로 올라온 순이 기본값이 좋을 듯', 전에는 모자란 순)
     let firstDraw = true; // 칸 차기 · 숫자 올리기는 처음 그릴 때만

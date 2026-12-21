@@ -2166,8 +2166,8 @@ body:has(#td-pic .td-qr) #poomasi .pend .qr { flex-wrap: wrap; }
   body[data-page="browse"] main.wrap { display: flex; flex-direction: column; }
   body[data-page="browse"] #open-h, body[data-page="browse"] #cards { order: 1; }
   body[data-page="browse"] #cards { margin-top: 16px !important; }
-  /* 처음 6개만(2026-12-14 점검 1번) */
-  body[data-page="browse"] #cards.bw-clip > :nth-child(n+7) { display: none; }
+  /* 처음 12개만(2026-12-14 점검 1번은 6개, 2026-12-21 한 줄 목록으로 바꾸며 12개. JS CLIP과 같이) */
+  body[data-page="browse"] #cards.bw-clip > :nth-child(n+13) { display: none; }
   body[data-page="browse"] #cards-more, body[data-page="browse"] #kr-more { order: 1; }
   body[data-page="browse"] #cards-more:not([hidden]) { display: block; margin-top: 16px; }
   body[data-page="browse"] .phone-strip.ps-min .jtrack { display: none; } /* 폰 폭에서 접으면 단계가 한 줄씩 쌓여 높아서 제목과 '펼치기'만 */
@@ -2437,3 +2437,36 @@ details.tl-tbl summary::-webkit-details-marker { display: none; }
 .rc-card .rc-intro { margin-top: 14px; font-size: 15px; line-height: 24px; color: var(--text-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .rc-card .pv-foot { margin-top: 18px; }
 .sum-side .sum-when { flex: none; margin-top: 18px; padding: 0; border: 0; background: none; }
+/* 모집 카드 폰 폭 한 줄(2026-12-21 사용자 '모바일 웹은 앱 카드라 스크롤이 엄청 생긴다' → '네, 줄로 바꿔'): 카드 한 장 341px → 한 줄 70px쯤.
+   폰 앱 A 목록처럼 아이콘 · 이름 / '{주인}님 앱 · 약속 기록 · 한국만 · 접속', 오른쪽 참여 n/자리와 얇은 막대. 주인 기록 두 칸 · 소개 · 칸 막대 · '자세히 보기'는 숨기고(앱 상세에 있음)
+   갚을 차례 · 참여 중 할 일 줄만 셋째 줄로 남긴다. 넓은 화면은 카드 그대로. ② 출시 준비 중 줄(.bw-row)과 같은 틀(테두리 · 꺾쇠 없음) */
+.ac-m2, .ac-ms { display: none; }
+@media (max-width: 760px) {
+  .cards { gap: 8px; }
+  .cards .panel.ac { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 14px; row-gap: 2px; align-items: center; padding: 14px 16px; }
+  .cards .panel.ac::before, .cards .panel.ac::after { display: none; }
+  .cards .ac > .ac-h, .cards .ac .ac-hg { display: contents; }
+  .cards .ac .tile { grid-column: 1; grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: 11px; font-size: 18px; }
+  .cards .ac .ac-name { grid-column: 2; grid-row: 1; -webkit-line-clamp: 1; font-size: 16px; line-height: 22px; }
+  .cards .ac .ac-sub { grid-column: 2; grid-row: 2; }
+  .cards .ac .ac-sub .ac-meta { display: none; }
+  .cards .ac .ac-m2 { display: block; flex: 0 1 auto; min-width: 0; font-size: 13px; line-height: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cards .ac .ac-m2 .ac-ok { color: var(--text-2); }
+  .cards .ac .ac-sub .chip { font-size: 12px; }
+  .cards .ac > .ost-who, .cards .ac > .ost, .cards .ac > .card-intro, .cards .ac > .ac-seat, .cards .ac > .ac-cnt { display: none !important; } /* .ac-cnt는 인라인 display:flex라 !important */
+  .cards .ac > .ac-ms { grid-column: 3; grid-row: 1 / span 2; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; font-size: 14px; line-height: 18px; }
+  .cards .ac .ac-mbar { display: block; width: 56px; height: 3px; background: var(--line); }
+  .cards .ac .ac-mbar > i { display: block; height: 100%; background: var(--text); }
+  .cards .ac .ac-mst { font-size: 12px; line-height: 16px; color: var(--muted); white-space: nowrap; }
+  .cards .ac > .ac-foot { display: none; }
+  .cards .ac > .ac-foot.ac-fmy { display: flex; grid-column: 2 / -1; grid-row: 3; margin-top: 6px; }
+  .cards .ac > .ac-foot.ac-fmy .ac-fr { display: none; }
+  .cards .panel.ac.sk { min-height: 70px; }
+  .cards .panel.ac.sk > i { display: none; }
+  .cards .panel.newapp { flex-direction: row; align-items: center; gap: 14px; padding: 14px 16px; }
+  .cards .panel.newapp::before, .cards .panel.newapp::after { display: none; }
+  .cards .panel.newapp .tile { width: 40px; height: 40px; border-radius: 11px; font-size: 20px; }
+  .cards .panel.newapp b { margin-top: 0; font-size: 16px; }
+  .cards .panel.newapp .muted { display: none; }
+  .cards .panel.newapp .pick { margin: 0 0 0 auto; }
+}
