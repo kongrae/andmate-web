@@ -579,6 +579,8 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '다음 앱이 생기면 · {n}명': 'When their next app comes · {n}',
   '지금 받을 차례가 없어요': 'No one owes you an install right now',
   '내 다음 앱이 생기면 · {n}명': 'When your next app comes · {n}',
+  '지금 설치할 앱이 없어요': 'Nothing to install right now',
+  '설치해 두고 14일 세는 중 · {n}개': 'Installed, counting 14 days · {n}',
   '{n}명 · 모집 중인 앱이 생기면 알려 줘요': "{n} people · We'll tell you when they recruit",
   '내 다음 앱을 해 줄 차례': 'Will test your next app',
   '내 앱을 불러오지 못했어요': "Couldn't load your apps",
