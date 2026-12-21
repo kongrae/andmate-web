@@ -175,7 +175,10 @@ window.ANDMATE = {
         if (rnd() < (both ? 0.34 : 0.16)) e.push([i, j, rnd() < (both ? 0.7 : 0.3) ? 1 : 0]);
       }
     }
-    return { n, e, mutual: e.filter((x) => x[2]).length, week: 64 };
+    // 짝 비추기(2026-12-21): 서버 p와 같은 모양 [먼저 설치한 점, 갚은 점, 날, 걸린 시간], 최근 순. 지어낸 날짜 · 시간
+    const day = (j) => { const d = new Date(Date.now() - Math.floor(j / 4) * 86400000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    const p = e.filter((x) => x[2]).reverse().slice(0, 40).map(([a, b], j) => (j % 2 ? [b, a] : [a, b]).concat([day(j), [0, 3, 8, 26, 1, 51][j % 6]]));
+    return { n, e, mutual: e.filter((x) => x[2]).length, week: 64, p };
   })(),
   // 출시 준비 중(전 '12명 모였어요') · 지금은 모집 안 해요(2026-12-13 묶음 넷, 처음엔 '테스트 진행 중' 하나, 서버 public_progress()와 같은 모양, 출시에 가까운 순). 지어낸 앱
   // phase: done 심사 통과 · review 출시 심사 중 · ready 14일 끝 · counting 14일 세는 중(day) · paused 모집 멈춤 · full 자리 다 참

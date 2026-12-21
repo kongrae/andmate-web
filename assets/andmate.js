@@ -1394,24 +1394,25 @@
   // 막는 날(_graph_from, 12월 21일. 처음엔 처리방침 7일 전 알림에 맞춰 28일이었다) 전엔 null이라 전광판 그대로다. 점 하나가 회원 한 명(앱이 있으면 받은 설치가 가장 많은
   // 앱 아이콘, 없으면 이름 없는 점). 위에 서로 설치한 사이 · 이번 주 설치, 아래 범례 · ‹ ›, 비추는 앱 한 줄(전광판 줄과 같은 단계 글과 칸 막대,
   // 누르면 앱 상세). 서로 설치가 많은 앱 16개를 3.6초씩 한 바퀴만 비추고 멈춘다(긴 첫 화면 연출 X, 움직임 줄이기면 첫 앱만 비춤).
-  // 자리는 0~1000 안에서 한 번 센다(힘으로 펴기 → 바깥 점 당기기 → 겹침 풀기, 같은 데이터면 늘 같은 모양). 화면에는 %로 둬서 폭이 바뀌어도 다시 안 센다.
+  // 자리는 0~1000 안에서 한 번 센다(힘으로 펴기 → 넓이 고르게 펴기 → 겹침 풀기, 같은 데이터면 늘 같은 모양). 화면에는 %로 둬서 폭이 바뀌어도 다시 안 센다.
   // 아이콘은 마우스로만(키보드 칸이 54개 생기지 않게), 키보드는 ‹ ›와 아래 줄. 클래스 앞이름 gx-. 예시 모드는 GRAPH_START 뒤나 ?graph=1(data.js swapGraph)
   // 가볍게(2026-12-21 사용자 '최적화해서 쾌적하게'): 그림이 화면 가까이 올 때 채우고(whenNear), 칸은 contain: size라 안이 바뀌어도 페이지를
   // 다시 배치하지 않는다. 선은 한 번 그리고 판째 떠오름, 자리 셈은 숫자 배열 + sqrt, 화면 밖이면 비추기를 넘기지 않는다.
   // 차분하게(같은 날 '더 난잡해 보인다' → '네, 고쳐 봐'): 선 567개가 같은 밝기라 회색 실타래였다. 선은 서로 설치만(한쪽만은 자리 셈에만 씀)
   // 아주 흐리게 깔고, 비추는 앱의 선만 흰색. 아이콘 없는 앱은 글자 없이 회색 네모(첫 글자가 흩어진 글자처럼 보였다), 이름은 아래 줄에
+  // 짝 비추기(같은 날 '이 시안이 품앗이 컨셉이랑 어울려?' → 캔버스 pair → '네, 만들어'): 앱 하나와 선 수십 개는 흔한 연결망 그림이고
+  // 크기 차이 · 많이 이어진 앱 비추기는 순위처럼 읽혔다. 그래서 크기는 하나, 비추는 것은 서로 설치한 짝 하나(먼저 설치 → 갚음),
+  // 간격은 넓이 고르게 펴서 덜 붙게, 아이콘 없는 앱은 다시 첫 글자 칸(크기가 하나라 글자 크기도 하나), 바탕 선은 더 흐리게
   function graphLayout(g) {
     const n = g.n.length, E = g.e.length;
-    const deg = new Float64Array(n), mu = new Array(n).fill(0), adj = g.n.map(() => []);
+    const mu = new Array(n).fill(0), adj = g.n.map(() => []);
     const ea = new Int32Array(E), eb = new Int32Array(E), ew = new Float64Array(E);
     g.e.forEach(([a, b, m], j) => {
-      deg[a]++; deg[b]++; if (m) { mu[a]++; mu[b]++; }
+      if (m) { mu[a]++; mu[b]++; }
       adj[a].push([b, m]); adj[b].push([a, m]);
       ea[j] = a; eb[j] = b; ew[j] = m ? 0.06 : 0.03;
     });
-    let mx = 1;
-    for (let i = 0; i < n; i++) if (deg[i] > mx) mx = deg[i];
-    const sz = g.n.map((x, i) => (x[0] ? 1000 * (0.034 + 0.052 * Math.sqrt(deg[i] / mx)) : 10));
+    const sz = g.n.map((x) => (x[0] ? 64 * (iconUrl(x[1]) ? 1 : 0.84) : 8)); // 글자 칸은 아이콘보다 눈에 띄어 조금 작게
     // 힘으로 펴기: 자리와 힘을 숫자 배열 하나씩에 두고(돌 때마다 새 배열을 안 만듦) 거리는 sqrt로(Math.hypot은 몇 배 느림)
     const X = new Float64Array(n), Y = new Float64Array(n), FX = new Float64Array(n), FY = new Float64Array(n);
     for (let i = 0; i < n; i++) { const t = i / n * Math.PI * 2; X[i] = 500 + 380 * Math.cos(t); Y[i] = 500 + 380 * Math.sin(t); }
@@ -1447,33 +1448,52 @@
       }
       T = Math.max(0.6, T * 0.985);
     }
-    // 바깥으로 튄 점은 안쪽으로 당겨 덩어리가 틀을 채우게
+    // 넓이 고르게: 가운데서 가까운 순으로 세우고, 앞의 점들이 차지한 넓이만큼 바깥으로(방향은 힘으로 편 그대로). 가운데만 다닥다닥 붙지 않게
     let cx = 0, cy = 0;
     for (let i = 0; i < n; i++) { cx += X[i] / n; cy += Y[i] / n; }
-    const rs = Array.from(X, (x, i) => Math.sqrt((x - cx) ** 2 + (Y[i] - cy) ** 2)).sort((p, q) => p - q);
-    const r0 = rs[Math.floor(n * 0.8)] || 1;
-    let rm = 1;
-    for (let i = 0; i < n; i++) {
-      const dx = X[i] - cx, dy = Y[i] - cy, r = Math.sqrt(dx * dx + dy * dy);
-      const r2 = r > r0 ? r0 + (r - r0) * 0.35 : r;
-      if (r > r0) { X[i] = cx + dx / r * r2; Y[i] = cy + dy / r * r2; }
-      if (r2 > rm) rm = r2;
-    }
-    const sc = (500 - Math.max(...sz) / 2 - 10) / rm;
-    for (let i = 0; i < n; i++) { X[i] = 500 + (X[i] - cx) * sc; Y[i] = 500 + (Y[i] - cy) * sc; }
+    const GAP = 20;
+    const dist = (i) => Math.sqrt((X[i] - cx) ** 2 + (Y[i] - cy) ** 2);
+    const byR = Array.from({ length: n }, (_, i) => i).sort((p, q) => dist(p) - dist(q));
+    const area = (i) => (sz[i] + GAP) ** 2;
+    let tot = 0;
+    for (let i = 0; i < n; i++) tot += area(i);
+    const R = 500 - Math.max(...sz) / 2 - 8;
+    let acc = 0;
+    byR.forEach((i) => {
+      acc += area(i) / 2;
+      const d = dist(i) || 1, nr = R * Math.sqrt(acc / tot);
+      X[i] = 500 + (X[i] - cx) / d * nr; Y[i] = 500 + (Y[i] - cy) / d * nr;
+      acc += area(i) / 2;
+    });
     // 겹침 풀기
     for (let it = 0; it < 160; it++) for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
-      const dx = X[i] - X[j], dy = Y[i] - Y[j], need = (sz[i] + sz[j]) / 2 + 10;
+      const dx = X[i] - X[j], dy = Y[i] - Y[j], need = (sz[i] + sz[j]) / 2 + (g.n[i][0] && g.n[j][0] ? GAP : 14);
       if (dx * dx + dy * dy >= need * need) continue;
       const dd = Math.max(0.1, Math.sqrt(dx * dx + dy * dy)), q = (need - dd) / 2;
       X[i] += dx / dd * q; Y[i] += dy / dd * q; X[j] -= dx / dd * q; Y[j] -= dy / dd * q;
     }
     const pos = g.n.map((x, i) => [Math.min(1000 - sz[i] / 2, Math.max(sz[i] / 2, X[i])), Math.min(1000 - sz[i] / 2, Math.max(sz[i] / 2, Y[i]))]);
-    const order = g.n.map((x, i) => i).filter((i) => g.n[i][0]).sort((a, b) => mu[b] - mu[a] || deg[b] - deg[a]).slice(0, 16);
-    return { pos, sz, mu, adj, order };
+    return { pos, sz, mu, adj };
   }
   // 폰 폭(760 아래) 웹은 연결 그림 없이 전광판 그대로(2026-12-21 사용자 '모바일 웹에도 해당 그림은 필요없어'). 그림 데이터도 안 읽는다
   const gxWide = () => !window.matchMedia || !matchMedia('(max-width: 760px)').matches;
+  // 비출 짝: 서버 p(서로 설치가 된 때 최근 순, [먼저 설치한 점, 갚은 점, 날, 걸린 시간])에서 둘 다 앱이 있는 짝, 한 앱은 한 번만, 16개.
+  // 아이콘 있는 앱이 낀 짝부터 고르고 모자라면 나머지로 채운다(둘 다 글자 칸이면 무슨 앱인지 알기 어려워서). 순서는 최근 순 그대로
+  const gxPairs = (g) => {
+    const p = Array.isArray(g.p) ? g.p : [];
+    const ok = (q) => q[0] !== q[1] && g.n[q[0]] && g.n[q[1]] && g.n[q[0]][0] && g.n[q[1]][0];
+    const used = new Set(), take = new Set();
+    [true, false].forEach((strict) => p.forEach((q, j) => {
+      if (take.size >= 16 || take.has(j) || !ok(q) || used.has(q[0]) || used.has(q[1])) return;
+      if (strict && !iconUrl(g.n[q[0]][1]) && !iconUrl(g.n[q[1]][1])) return;
+      used.add(q[0]); used.add(q[1]); take.add(j);
+    }));
+    return p.filter((q, j) => take.has(j));
+  };
+  const gxDay = (day) => {
+    const [y, m, d] = String(day || '').split('-').map(Number);
+    return y && m && d ? mdDot(new Date(y, m - 1, d)) : '';
+  };
   const gxCurve = (a, b) => {
     const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1];
     return `M${a[0].toFixed(1)} ${a[1].toFixed(1)}Q${(mx - dy * 0.14).toFixed(1)} ${(my + dx * 0.14).toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}`;
@@ -1484,21 +1504,24 @@
     const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); fn(); } }, { rootMargin: '400px 0px' });
     io.observe(el);
   };
+  // 짝이 없으면(옛 서버 · 아직 없음) 전처럼 아이콘을 눌러 보는 그림만
+  const gxHint = (len) => `<div class="nw-r gx-hint">${len ? tr('최근 서로 설치한 짝을 차례로 보여 줘요') : tr('아이콘을 누르면 그 앱과 이어진 앱이 보여요')}</div>`;
   function drawGraph(box, g, stageOf) {
-    const len = Math.min(16, g.n.filter((x) => x[0]).length);
+    const P = gxPairs(g);
     // 틀부터 그린다: 그림 칸은 정사각형 자리만(contain: size라 안을 채워도 페이지를 다시 배치하지 않음)
     box.innerHTML = `<div class="gx-pf"><span>${cntNum(g.mutual)}${tr('서로 설치한 사이')}</span><span>${cntNum(g.week)}${tr('이번 주 설치')}</span></div>`
       + `<div class="gx-g" role="img" aria-label="${esc(tr('회원끼리 서로 앱을 설치한 연결'))}"></div>`
       + `<div class="gx-lg"><span class="gx-key"><i class="m"></i>${tr('서로 설치')}</span>`
-      + `<span class="gx-nav"><span class="mono gx-cnt"></span><button type="button" class="gx-b" data-go="-1" aria-label="${esc(tr('이전 앱'))}">‹</button>`
-      + `<button type="button" class="gx-b" data-go="1" aria-label="${esc(tr('다음 앱'))}">›</button></span></div>`
-      + `<div class="gx-sel" aria-live="polite"><div class="nw-r gx-hint">${tr('아이콘을 누르면 그 앱과 이어진 앱이 보여요')}</div></div>`;
+      + `<span class="gx-nav"${P.length ? '' : ' hidden'}><span class="mono gx-cnt"></span><button type="button" class="gx-b" data-go="-1" aria-label="${esc(tr('이전 짝'))}">‹</button>`
+      + `<button type="button" class="gx-b" data-go="1" aria-label="${esc(tr('다음 짝'))}">›</button></span></div>`
+      + `<div class="gx-sel" aria-live="polite">${gxHint(P.length)}</div>`;
     box.querySelectorAll('.gx-pf .cnt').forEach((c) => countUp(c, 900, 300));
     const G = box.querySelector('.gx-g');
-    whenNear(G, () => fillGraph(box, G, g, stageOf, len));
+    whenNear(G, () => fillGraph(box, G, g, stageOf, P));
   }
-  function fillGraph(box, G, g, stageOf, len) {
+  function fillGraph(box, G, g, stageOf, P) {
     const L = graphLayout(g);
+    const len = P.length;
     const pc = (v) => `${(v / 10).toFixed(2)}%`;
     // 선은 한 번만 그린다(선마다 따로 그려지는 움직임은 3초 넘게 그림 전체를 매 장면 다시 그렸다). 판 전체가 한 번 떠오름
     const lines = g.e.filter((e) => e[2]).map(([a, b]) => `<path d="${gxCurve(L.pos[a], L.pos[b])}"/>`).join('');
@@ -1507,7 +1530,7 @@
       if (!x[0]) return `<i class="gx-d" data-i="${i}" style="${at}"></i>`;
       const sz = L.sz[i] / 10;
       const u = iconUrl(x[1]);
-      const face = u ? `<img src="${u}" alt="" loading="lazy" decoding="async">` : '';
+      const face = u ? `<img src="${u}" alt="" loading="lazy" decoding="async">` : esc((Array.from(x[0].trim())[0] || '').toUpperCase());
       return `<button type="button" class="gx-n${u ? '' : ' gx-e'}" data-i="${i}" tabindex="-1" title="${esc(x[0])}" aria-label="${esc(x[0])}" translate="no" style="${at};--s:${sz.toFixed(2)}%">${face}</button>`;
     }).join('');
     G.innerHTML = `<svg class="gx-ln" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>`
@@ -1517,40 +1540,51 @@
     const cnt = box.querySelector('.gx-cnt');
     const sel = box.querySelector('.gx-sel');
     const els = new Map(Array.from(G.querySelectorAll('[data-i]')).map((e) => [Number(e.dataset.i), e]));
-    let k = -1, hover = -1, pin = -1, shown = -2, timer = 0, seen = true, lit = [];
+    let k = -1, hover = -1, pin = -1, shown = '', timer = 0, seen = true, lit = [];
     const stopAuto = () => { clearTimeout(timer); clearInterval(timer); timer = 0; };
+    const ret = (i) => `<span class="gx-ret" style="--x:${pc(L.pos[i][0])};--y:${pc(L.pos[i][1])};--s:${(L.sz[i] / 10).toFixed(2)}%"><i></i><i></i><i></i><i></i></span>`;
+    // 누르면 가는 곳: 앱 상세, 요청 없이 패키지명만 있는 앱(출시한 앱)은 스토어
+    const go = (x) => (x[2] ? `href="${appHref(x[2])}"` : x[3] ? `href="${storeUrl(x[3])}" target="_blank" rel="noopener"` : 'href="browse"');
+    const took = (h) => (h < 1 ? tr('1시간 안에 갚음') : h < 24 ? tr('{n}시간 만에 갚음', { n: h }) : tr('{n}일 만에 갚음', { n: Math.round(h / 24) }));
+    const side = (i, sub) => `<a class="gx-pa" ${go(g.n[i])}><span class="tile" translate="no">${tileOf(g.n[i][0], g.n[i][1])}</span>`
+      + `<span class="gx-pt"><b translate="no">${esc(g.n[i][0])}</b><span>${sub}</span></span></a>`;
     const render = () => {
-      const s = hover >= 0 ? hover : pin >= 0 ? pin : k >= 0 ? L.order[k] : -1;
-      cnt.textContent = s < 0 ? '' : hover >= 0 || pin >= 0 ? tr('직접 고름') : `${two(k + 1)} / ${two(len)}`;
-      if (s === shown) return;
-      shown = s;
-      G.classList.toggle('lit', s >= 0);
+      const app = hover >= 0 ? hover : pin;
+      const key = app >= 0 ? `a${app}` : k >= 0 ? `p${k}` : '';
+      cnt.textContent = !key ? '' : app >= 0 ? tr('직접 고름') : `${two(k + 1)} / ${two(len)}`;
+      if (key === shown) return;
+      shown = key;
+      G.classList.toggle('lit', !!key);
+      hot.classList.toggle('pair', app < 0);
       lit.forEach((e) => e.classList.remove('near'));
-      if (s < 0) {
-        lit = [];
-        hot.innerHTML = '';
-        rt.innerHTML = '';
-        sel.innerHTML = `<div class="nw-r gx-hint">${tr('아이콘을 누르면 그 앱과 이어진 앱이 보여요')}</div>`;
+      if (!key) { lit = []; hot.innerHTML = ''; rt.innerHTML = ''; sel.innerHTML = gxHint(len); return; }
+      if (app < 0) {
+        // 짝: 먼저 설치한 쪽 → 상대로 선, 0.7초 뒤 상대 → 먼저 설치한 쪽으로 선(곡선이 반대로 휘어 두 줄이 된다)
+        const [a, b, day, h] = P[k];
+        lit = [a, b].map((i) => els.get(i)).filter(Boolean);
+        lit.forEach((e) => e.classList.add('near'));
+        hot.innerHTML = `<path d="${gxCurve(L.pos[a], L.pos[b])}" pathLength="1"/><path d="${gxCurve(L.pos[b], L.pos[a])}" pathLength="1" style="--d:.7s"/>`;
+        rt.innerHTML = ret(a) + ret(b);
+        sel.innerHTML = `<div class="gx-pr">${side(a, tr('먼저 설치 · {d}', { d: `<span class="mono">${gxDay(day)}</span>` }))}`
+          + `<span class="gx-sw" aria-hidden="true">⇄</span>${side(b, took(Number(h) || 0))}</div>`;
         return;
       }
+      const s = app;
       const me = L.pos[s];
       const mine = L.adj[s].filter((q) => q[1]);
       lit = [s, ...mine.map((q) => q[0])].map((i) => els.get(i)).filter(Boolean);
       lit.forEach((e) => e.classList.add('near'));
       hot.innerHTML = mine.map((q) => ({ q, d: Math.hypot(L.pos[q[0]][0] - me[0], L.pos[q[0]][1] - me[1]) })).sort((a, b) => a.d - b.d)
         .map(({ q }, j) => `<path d="${gxCurve(me, L.pos[q[0]])}" pathLength="1" style="--d:${(j * 0.018).toFixed(3)}s"/>`).join('');
-      rt.innerHTML = `<span class="gx-ret" style="--x:${pc(me[0])};--y:${pc(me[1])};--s:${(L.sz[s] / 10).toFixed(2)}%"><i></i><i></i><i></i><i></i></span>`;
+      rt.innerHTML = ret(s);
       const x = g.n[s];
-      const ext = !x[2] && x[3];
-      const href = x[2] ? appHref(x[2]) : ext ? storeUrl(x[3]) : 'browse';
-      sel.innerHTML = `<a href="${href}" class="nw-r"${ext ? ' target="_blank" rel="noopener"' : ''}><span class="tile" translate="no">${tileOf(x[0], x[1])}</span>`
+      sel.innerHTML = `<a ${go(x)} class="nw-r"><span class="tile" translate="no">${tileOf(x[0], x[1])}</span>`
         + `<span class="nw-n"><b translate="no">${esc(x[0])}</b><span>${tr('서로 설치 {a} · 설치해 준 앱 {b}', { a: `<span class="mono">${L.mu[s]}</span>`, b: `<span class="mono">${Number(x[4]) || 0}</span>` })}</span></span>`
         + `<span class="nw-s">${stageOf(x)}</span></a>`;
     };
     const pick = (i) => {
       stopAuto();
-      const at = L.order.indexOf(i);
-      if (at >= 0) { k = at; pin = -1; } else pin = i;
+      pin = i;
       hover = -1;
       render();
     };
@@ -1561,6 +1595,7 @@
     G.addEventListener('mouseleave', () => { if (hover >= 0) { hover = -1; render(); } });
     G.addEventListener('click', (ev) => { const b = ev.target.closest('.gx-n'); if (b) pick(Number(b.dataset.i)); });
     box.querySelectorAll('.gx-b').forEach((b) => b.addEventListener('click', () => {
+      if (!len) return;
       stopAuto();
       const d = Number(b.dataset.go);
       k = k < 0 ? (d > 0 ? 0 : len - 1) : (k + d + len) % len;
@@ -1568,7 +1603,7 @@
       render();
     }));
     render();
-    // 비추기: 1.6초 뒤 첫 앱, 3.6초마다 다음, 16개를 한 바퀴 돌면 멈춤. 마우스를 올린 동안 · 다른 탭 · 그림이 화면 밖인 동안은 넘기지 않는다
+    // 비추기: 1.6초 뒤 첫 짝, 3.6초마다 다음, 16개를 한 바퀴 돌면 멈춤. 마우스를 올린 동안 · 다른 탭 · 그림이 화면 밖인 동안은 넘기지 않는다
     if (FX_OFF || !len) { k = len ? 0 : -1; render(); return; }
     if ('IntersectionObserver' in window) new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; }).observe(G);
     timer = setTimeout(() => {
