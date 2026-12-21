@@ -338,7 +338,7 @@ a.nw-r:hover .nw-n b { text-decoration: underline; text-underline-offset: 3px; }
 .gx-g.lit .gx-ln { opacity: .45; }
 .gx-n { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); transform: translate(-50%, -50%); padding: 0; border: 0; border-radius: 22%; overflow: hidden; background: #1A1D22; color: var(--text-2); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: opacity .4s, filter .4s; }
 .gx-n img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.gx-n.gx-e { background: #1F2328; }
+.gx-n.gx-e { background: #33383F; }
 .gx-d { position: absolute; left: var(--x); top: var(--y); width: 5px; height: 5px; transform: translate(-50%, -50%); background: #6B7078; transition: opacity .4s; }
 .gx-g.lit .gx-n:not(.near), .gx-g.lit .gx-d:not(.near) { opacity: .3; filter: grayscale(1); }
 .gx-ret { position: absolute; left: var(--x); top: var(--y); width: calc(var(--s) + 12px); height: calc(var(--s) + 12px); transform: translate(-50%, -50%); pointer-events: none; }
