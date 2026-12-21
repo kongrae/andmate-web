@@ -5548,6 +5548,8 @@
       const top = $('#cards-more').getBoundingClientRect().top;
       cardsOpen = true;
       draw();
+      // 다시 그린 카드가 차례로 떠오르면 펼친 줄이 1~2초 비어 보여서 떠오르기를 뺀다(찾기와 같게)
+      document.querySelectorAll('#cards .rise').forEach((el) => el.classList.remove('rise'));
       showFrom(top, $('#cards').children[CLIP]);
     });
     // 위 숫자 셋: 그 묶음 탭을 고르고 탭 줄로 내려간다(2026-12-18 묶음 탭)
