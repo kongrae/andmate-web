@@ -382,6 +382,8 @@ a.nw-r:hover .nw-n b { text-decoration: underline; text-underline-offset: 3px; }
 .gx-ret i:nth-child(3) { left: 0; bottom: 0; border-left-width: 2px; border-bottom-width: 2px; }
 .gx-ret i:nth-child(4) { right: 0; bottom: 0; border-right-width: 2px; border-bottom-width: 2px; }
 .gx-sel { margin-top: 6px; }
+/* 아래 한 줄은 늘 62px(2026-12-21 사용자 '앱에 커서를 대면 아래가 움찔움찔': 짝 줄 62 · 앱 줄 59라 올릴 때마다 그림 칸 · 바닥 줄이 3px씩 움직였다) */
+.gx-sel > .nw-r, .gx-sel > .gx-pr { height: 62px; min-height: 62px; overflow: hidden; }
 .gx-hint { display: flex; font-size: 13px; color: var(--muted); }
 .gx-pr { display: flex; align-items: center; gap: 14px; min-height: 62px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
 .gx-pa { display: flex; align-items: center; gap: 10px; flex: 1 1 0; min-width: 0; color: var(--text); text-decoration: none; }
@@ -446,25 +448,26 @@ a.nw-r:hover .nw-n b { text-decoration: underline; text-underline-offset: 3px; }
   .reg-worry { grid-column: 2; grid-row: 3; justify-content: space-between; }
 }
 /* 메인 소개 판(2026-12-14 캔버스 intro B): 출시 단계 다섯 칸 + 단계마다 안드메이트가 하는 일. 760px 아래는 세로 노선 */
-.ivp { padding: 28px 30px 30px; }
+/* 2026-12-21 사용자 '아래 소개 판도 고급스럽게': 점 → 단계 이름 · 걸리는 때 → 할 일 순서로 위에서 아래로(전에는 이름이 선 위라 걸리는 때가 다음 점에 붙어 읽혔다),
+   선은 가늘게, 할 일 앞 네모를 빼고 흰 글 + 흐린 한 줄, 여백을 넓게 */
+.ivp { padding: 36px 40px 30px; }
 .ivp + .regp { margin-top: 16px; }
-.iv-t { font-size: 28px; line-height: 38px; font-weight: 800; letter-spacing: -0.03em; }
-.iv-sub { margin-top: 8px; font-size: 16px; line-height: 24px; color: var(--text-2); }
+.iv-t { font-size: 30px; line-height: 40px; font-weight: 780; letter-spacing: -0.04em; }
+.iv-sub { margin-top: 10px; font-size: 16px; line-height: 24px; color: var(--muted); }
 /* 칸마다 이름 줄 높이가 달라도(영어 'Apply for production' 두 줄) 선이 한 높이에 오게 li를 subgrid 세 줄로 */
-.iv-route { list-style: none; margin: 30px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.iv-route > li { position: relative; padding-right: 22px; display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; }
-.ir-top { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; align-self: end; min-height: 26px; }
+.iv-route { list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.iv-route > li { position: relative; padding-right: 28px; display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; }
+.ir-top { display: flex; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; align-self: start; margin-bottom: 16px; }
 .ir-top b { font-size: 18px; line-height: 26px; font-weight: 700; letter-spacing: -0.02em; }
 .ir-time { font-size: 14px; line-height: 20px; color: var(--dim); white-space: nowrap; }
-.ir-dot { position: relative; display: block; height: 14px; margin: 14px 0 18px; }
-.ir-dot::before { content: ''; position: absolute; left: 0; right: -22px; top: 6px; height: 2px; background: var(--line-strong); }
-.ir-end .ir-dot::before { right: 0; height: 0; background: none; border-top: 2px dashed var(--line-strong); }
-.ir-dot::after { content: ''; position: absolute; left: 0; top: 0; width: 14px; height: 14px; box-sizing: border-box; background: var(--bg); border: 2px solid var(--text-2); }
-.ir-do { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; align-content: start; }
-.ir-do li { display: grid; grid-template-columns: 6px minmax(0, 1fr); column-gap: 10px; font-size: 15px; line-height: 22px; color: var(--text-2); }
-.ir-do li::before { content: ''; width: 6px; height: 6px; margin-top: 8px; background: var(--text-2); grid-row: span 2; }
-.ir-do small { display: block; font-size: 14px; line-height: 20px; color: var(--dim); }
-.iv-foot { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; font-size: 15px; line-height: 22px; color: var(--muted); }
+.ir-dot { order: -1; position: relative; display: block; height: 12px; margin: 0 0 18px; }
+.ir-dot::before { content: ''; position: absolute; left: 12px; right: -28px; top: 5.5px; height: 1px; background: var(--line-strong); }
+.ir-end .ir-dot::before { right: 0; height: 0; background: none; border-top: 1px dashed var(--line-strong); }
+.ir-dot::after { content: ''; position: absolute; left: 0; top: 0; width: 12px; height: 12px; box-sizing: border-box; background: var(--bg); border: 1.5px solid var(--text-2); }
+.ir-do { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; align-content: start; }
+.ir-do li { display: block; font-size: 15px; line-height: 22px; font-weight: 500; color: var(--text); }
+.ir-do small { display: block; margin-top: 2px; font-size: 13.5px; line-height: 20px; font-weight: 400; color: var(--dim); }
+.iv-foot { margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--line-soft); display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; font-size: 14px; line-height: 22px; color: var(--dim); }
 .iv-more { font-size: 15px; line-height: 22px; font-weight: 600; color: var(--lime); white-space: nowrap; }
 .iv-more:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 1080px) {
@@ -478,11 +481,11 @@ a.nw-r:hover .nw-n b { text-decoration: underline; text-underline-offset: 3px; }
   .iv-route { grid-template-columns: minmax(0, 1fr); row-gap: 0; margin-top: 22px; }
   .iv-route > li { display: block; padding: 0 0 22px 30px; }
   .iv-route > li:last-child { padding-bottom: 0; }
-  .ir-dot { position: absolute; left: 0; top: 6px; bottom: 0; width: 14px; height: auto; margin: 0; }
-  .ir-dot::before, .iv-route > li:nth-child(3) .ir-dot::before { left: 6px; right: auto; top: 14px; bottom: -6px; width: 2px; height: auto; }
+  .ir-dot { position: absolute; left: 0; top: 7px; bottom: 0; width: 12px; height: auto; margin: 0; }
+  .ir-dot::before, .iv-route > li:nth-child(3) .ir-dot::before { left: 5.5px; right: auto; top: 12px; bottom: -7px; width: 1px; height: auto; }
   .ir-end .ir-dot::before { display: none; }
-  .ir-top { justify-content: flex-start; gap: 10px; }
-  .ir-do { margin-top: 10px; }
+  .ir-top { justify-content: flex-start; gap: 10px; margin-bottom: 0; }
+  .ir-do { margin-top: 10px; gap: 12px; }
 }
 
 .fanp { margin-top: 16px; padding: 26px 28px 18px; }
