@@ -31,7 +31,7 @@ window.ANDMATE = {
     // 갚을 차례에는 갚을 시계(2026-12-10): 그 사람이 내 앱을 설치하고 2일 안. due_at이 지나면 late
     owe: [{ who: '나무', app: '독서 타이머', request_id: 's7', due_at: new Date(Date.now() + 1.21 * 86400000).toISOString(), late: false },
       { who: '바다', count: 2 }], // 바다님은 지금 모집 중인 앱이 없어 '다음 앱이 생기면'(칸 숫자에는 안 셈)
-    receive: [{ who: '윤슬' }, { who: '새벽' }],
+    receive: [{ who: '윤슬', now: true, due_at: new Date(Date.now() + 1.6 * 86400000).toISOString(), late: false }, { who: '새벽', now: false }],
     repaying: [{ who: '별', app: '영수증 정리', days: 3, request_id: 's8', state: 'keeping' }],
     // 해 준 테스트(14일 채운 것, app_record finished) · 약속 기록
     kept: 3, quit: 0,

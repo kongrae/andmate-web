@@ -2460,6 +2460,10 @@
     const receive = P.receive || [];
     // 모집 중인 내 앱이 있으면 받을 차례는 지금 갚을 차례다(2일 시계). 없으면 다음 앱을 올릴 때(2026-12-14 글 점검 W5)
     const recvNow = apps.some((a) => ['recruiting', 'counting', 'closed', 'paused', 'full'].includes(a.status));
+    // 받을 차례도 갚을 차례처럼(2026-12-21 사용자 '받을 차례 숫자도 같은 방식으로'): 칸은 지금 내 앱으로 갚을 수 있는 사람(서버 receive의 now)만,
+    // 나머지는 아래 흐린 한 줄. now가 없는 옛 서버면 모집 중인 내 앱이 있을 때 모두를 지금으로 본다
+    const recvOk = receive.filter((x) => (x.now == null ? recvNow : x.now));
+    const recvWait = receive.length - recvOk.length;
     // 칸 숫자는 지금 갚을 수 있는 사람(그 사람 앱이 모집 중이라 갚을 앱이 있는 줄)만 센다(2026-12-21 사용자 '갚을 차례 26은 왜 26이야?' → '네, 바꿔').
     // 전에는 남은 설치를 모두 더해 운영자 계정이 26이었는데 지금 갚을 수 있는 건 1명이었다. 앱이 없는 사람은 목록 아래 흐린 한 줄
     const oweNow = owes.filter((o) => o.app);
@@ -2480,9 +2484,10 @@
             : `<a href="${swapHref(t.request_id, 'days')}" class="pm-st"><span class="mono">${Math.min(t.days || 0, 14)}/14</span> →</a>`) + '</div>'
           + (t.state === 'todo' ? '' : `<div class="prow pm-bar">${cells(14, Math.min(t.days || 0, 14), 'var(--text)', '.9s')}</div>`)).join('')
         + (repaying.length ? '' : none('갚는 중인 앱이 없어요')),
-      receive: () => (receive.length
-        ? receive.map((x) => `<div class="prow"><b>${own(x.who)}${x.count > 1 ? ` <span class="mono dim">×${x.count}</span>` : ''}</b><span class="muted">${tr(recvNow ? '내 앱을 설치할 차례' : '내 다음 앱')}</span></div>`).join('')
-        : none('받을 차례가 없어요')),
+      receive: () => (recvOk.length
+        ? recvOk.map((x) => `<div class="prow"><b>${own(x.who)}${x.count > 1 ? ` <span class="mono dim">×${x.count}</span>` : ''}</b><span class="pm-st"><span class="muted">${tr('내 앱을 설치할 차례')}</span>${x.due_at ? ` · ${dueBit(x)}` : ''}</span></div>`).join('')
+        : none('지금 받을 차례가 없어요'))
+        + (recvWait ? `<div class="prow"><span class="dim pm-none">${tr('내 다음 앱이 생기면 · {n}명', { n: recvWait })}</span></div>` : ''),
       // 해 준 테스트(2026-12-11 사용자 '남은 작은 기능'): 그 앱이 스토어에 출시했으면 '출시 ↗'(플레이 스토어), 다섯 넘으면 '나머지 n개 보기'(서버는 최근 20개)
       kept: () => (fin.some((f) => f.launched) ? `<div class="prow"><span class="muted pm-none">${tr('그중 <b class="mono">{n}</b>개가 출시했어요', { n: fin.filter((f) => f.launched).length })}</span></div>` : '')
         + (pmAll ? fin : fin.slice(0, 5)).map((f) => `<div class="prow"><span class="pm-who"><b translate="no">${esc(f.app)}</b><span class="dim">${own(f.owner)}</span></span>`
@@ -2492,7 +2497,7 @@
         + (fin.length ? '' : none('14일을 채우면 여기에 쌓여요'))
         + (P.quit ? `<div class="prow"><span class="dim pm-none">${tr('중간에 그만둔 테스트 {n}개', { n: P.quit })}</span></div>` : ''),
     };
-    const pmTiles = [['owe', '갚을 차례', oweN], ['repaying', '갚는 중', repaying.length], ['receive', '받을 차례', receive.length], ['kept', '해 준 테스트', keptN]];
+    const pmTiles = [['owe', '갚을 차례', oweN], ['repaying', '갚는 중', repaying.length], ['receive', '받을 차례', recvOk.length], ['kept', '해 준 테스트', keptN]];
     let pmOn = (pmTiles.find(([, , n]) => n > 0) || pmTiles[0])[0];
     let pmAll = false; // 해 준 테스트 모두 보기
     const oweTone = owes.some((o) => o.late) ? ' late' : oweN ? ' due' : '';
