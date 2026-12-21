@@ -1722,6 +1722,15 @@ body main :is(a, button):not(.btn):focus-visible { outline: 2px solid var(--lime
   .bw-stat { width: 100%; } .bw-stat > * { flex: 1; padding: 0 12px; } .bw-stat > :first-child { padding-left: 0; } .bw-stat { border-left: 0; } .bw-stat .n { font-size: 22px; line-height: 28px; }
   .bw-stat > :last-child { border-right: 0; } /* 왼쪽 선을 뺐으니 오른쪽 끝 선도(2026-12-14 점검 8번) */
   .bw-rows { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  /* 출시 준비 중 · 모집 안 해요 줄 더 짧게(2026-12-21 사용자 '출시 준비 중 줄도 모바일에서 더 짧게'): 76~82px → 60px.
+     오른쪽은 두 줄(단계 · 날짜)만, 14일 칸은 숨김('n일째'가 같은 뜻) */
+  .bw-row { height: 60px; padding: 0 14px; gap: 12px; }
+  .bw-row .tile { width: 36px; height: 36px; border-radius: 10px; font-size: 16px; }
+  .bw-row .g b { font-size: 14px; line-height: 19px; }
+  .bw-row .r { gap: 2px; flex: 0 1 auto; max-width: 56%; min-width: 0; } /* '안 갚은 사람 4명 · 참여 11/20'처럼 길면 이름 자리를 남기고 잘림 */
+  .bw-row .r > b, .bw-row .r > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .bw-row .r b { font-size: 12px; line-height: 17px; }
+  .bw-row .r .bw-d14 { display: none; }
   .bw-lgrid { display: flex; overflow-x: auto; margin-right: -20px; padding-right: 20px; } .bw-lgrid .bw-lt { width: 150px; flex: none; }
   .bw-h h2 { font-size: 18px; } .bw-hint { display: none; }
 }
