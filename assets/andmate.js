@@ -659,9 +659,8 @@
     appBrowse: () => run(sb.rpc('app_browse')), // 폰 모집 중인 앱과 같은 읽기. 웹은 owe(갚을 차례 판, 2026-12-14)만 쓴다
     launched: () => run(sb.rpc('public_launched')), // 안드메이트로 출시한 앱(로그인 전에도, 2026-12-11)
     publicProgress: () => run(sb.rpc('public_progress')), // (이름 progress는 위 my_progress가 쓴다: 같은 이름이면 뒤의 것이 덮는다) 테스트 진행 중인 앱(모집 멈춤 · 다 참 · 14일 · 심사, 로그인 전에도, 2026-12-13)
-    pulse: () => run(sb.rpc('public_pulse')), // 메인 숫자(지금 테스트 중인 사람 수, 모집 앱 주인 수). 로그인 전에도
+    start: (graph) => run(sb.rpc('public_start', { p_graph: graph })), // 첫 화면에 쓰는 것 한 번에(목록 · 숫자 · 연결 그림, 서버가 1분 저장, 2026-12-22). 로그인 전에도
     publicApp: (requestId) => run(sb.rpc('public_app', { p_request: requestId })), // 앱 상세(로그인 전에도). 없으면 null
-    swapGraph: () => run(sb.rpc('public_swap_graph')), // 첫 화면 연결 그림(로그인 전에도, 2026-12-21). 막는 날 전엔 null
     openCount: () => run(sb.rpc('public_open_count')), // 위 '모집 중' 숫자: 누구에게나 같은 모집 중 앱 수(로그인 전 목록 줄 수, 2026-12-17)
     holds: (requestId) => run(sb.rpc('public_holds', requestId ? { p_request: requestId } : {})), // 모집 멈춘 까닭(late · cap · unpaid, 로그인 전에도, 2026-12-15)
     // 웹에서 참여하기(앱 상세). 설치 확인(mark_installed)만 폰 앱에서 한다.
@@ -1411,12 +1410,14 @@
   // 크기 차이 · 많이 이어진 앱 비추기는 순위처럼 읽혔다. 그래서 크기는 하나, 비추는 것은 서로 설치한 짝 하나(먼저 설치 → 갚음),
   // 간격은 넓이 고르게 펴서 덜 붙게, 아이콘 없는 앱은 다시 첫 글자 칸(크기가 하나라 글자 크기도 하나), 바탕 선은 더 흐리게
   // 애플워치 느낌(2026-12-22 사용자 '애플워치의 UI가 떠올라지는데 스크롤하면 작아지고 커지고, 약간 네이티브한 느낌을 더'): 버튼 64개와 SVG 선이던 것을
-  // 캔버스 한 장으로 바꾸고, 자리는 벌집(가운데가 크고 가장자리로 갈수록 작아지는 볼록 렌즈)으로.
-  // 커서를 따라 커지게(같은 날 사용자 '스크롤 기능은 빼 주고 마우스 커서를 갖다 대면 해당 앱과 그 주위가 같이 커지는 효과'): 굴리기 · 두 손가락 확대 · 페이지 스크롤에
-  // 작아지기를 모두 뺐다. 렌즈 가운데가 커서로 미끄러져 와서 그 앱이 가장 크고 옆 앱들도 같이 커지며 먼 앱은 작고 흐려진다. 벌집 테두리는 늘 화면 안에 그대로다.
-  // 커서가 나가면 렌즈는 누른 앱 → 비추는 짝 → 가운데로 돌아간다. 끌기는 그대로(잡은 앱이 커서에 붙어 옴, 놓으면 미끄러짐, 끝은 고무줄)
+  // 캔버스 한 장으로 바꾸고, 자리는 벌집으로.
+  // 커서 주위만 확대(같은 날 사용자 '스크롤 기능은 빼 주고 커서를 갖다 대면 해당 앱과 그 주위가 같이 커지게' → '기본적으로 아이콘은 동일한 사이즈로 있다가 커서에 있는
+  // 아이콘이 제일 크고 그 주위도 적당하게 커져서 확대되는 효과처럼'): 가만히 있으면 모두 같은 크기이고, 커서를 대면 그 자리가 돋보기처럼 부풀어 멀어질수록 원래 크기로
+  // 돌아온다. 커서가 나가면 누른 앱이 커진 채로 있고, 없으면 모두 같은 크기. 마우스로 끌면 잡은 앱이 따라오고 놓으면 제자리로.
+  // 손가락은 옆으로 밀면 커서처럼 그 자리가 커지고, 떼면 그 앱이 커진 채로 있다
   // 벌집 자리: 가운데 칸부터 아이콘 있는 앱 → 글자 칸 앱 → 앱 없는 회원 점. 같은 묶음 안에서 서로 설치한 앱끼리 가까워지게 자리를 맞바꾼다.
   // 같은 데이터면 늘 같은 모양이고, 칸 간격이 1인 자리라 화면 폭이 바뀌어도 가로세로 비가 같으면 그대로 쓴다
+  const GX_D = 0.82;
   const gxNorm = (x, y) => Math.sqrt(Math.sqrt(x * x * x * x + y * y * y * y)); // 둥근 네모 거리(화면 가장자리가 1)
   function graphHex(g, a) {
     const n = g.n.length, adj = g.n.map(() => []);
@@ -1444,11 +1445,13 @@
       }
       if (!moved) break;
     }
-    const X = at.map((c) => cell[c][0]), Y = at.map((c) => cell[c][1]);
-    const top = (v) => Math.max(1, ...v.map(Math.abs));
-    // 바로 옆 칸(많아야 여섯). 가장자리에서 눌릴 때 서로 겹치지 않게 크기를 맞춘다
+    // 앱끼리 가운데 맞추고, 앱은 아이콘 반 칸까지 · 점은 점만큼 재서 화면에 딱 들어갈 크기(hx · hy)를 낸다
+    const mid = (v) => { const u = v.filter((x, i) => g.n[i][0]), m = (Math.min(...u) + Math.max(...u)) / 2; return v.map((x) => x - m); };
+    const X = mid(at.map((c) => cell[c][0])), Y = mid(at.map((c) => cell[c][1]));
+    const top = (v) => Math.max(1, ...v.map(Math.abs)), half = (v) => Math.max(1, ...v.map((x, i) => Math.abs(x) + (g.n[i][0] ? GX_D / 2 : 0.05)));
+    // 바로 옆 칸(많아야 여섯). 부푼 앱 둘레에서 서로 겹치지 않게 크기를 맞춘다
     const side = X.map((x, i) => X.map((v, j) => j).filter((j) => j !== i && g.n[j][0] && Math.hypot(X[j] - x, Y[j] - Y[i]) < 1.1));
-    return { a, adj, side, X, Y, ex: top(X), ey: top(Y), um: Math.max(0.5, cell[n - 1][2] / 1e5) };
+    return { a, adj, side, X, Y, ex: top(X), ey: top(Y), hx: half(X), hy: half(Y) };
   }
   // 폰 폭(760 아래) 웹은 연결 그림 없이 전광판 그대로(2026-12-21 사용자 '모바일 웹에도 해당 그림은 필요없어'). 그림 데이터도 안 읽는다
   const gxWide = () => !window.matchMedia || !matchMedia('(max-width: 760px)').matches;
@@ -1490,9 +1493,9 @@
     const G = box.querySelector('.gx-g');
     whenNear(G, () => fillGraph(box, G, g, stageOf, P));
   }
-  // 렌즈: 렌즈 가운데는 M배, 화면 가장자리로 갈수록 눌린다. u는 렌즈 가운데에서 잰 거리(그 방향 가장자리가 1), 자리는 u → Mu / (1 + (M^P - 1)u^P)^(1/P)라
-  // 가장자리(1)는 늘 1이고, 크기는 그 기울기. 가만히 있을 때 GX_M배, 커서를 대면 GX_H배
-  const GX_M = 1.62, GX_H = 2.2;
+  // 확대: 커서 자리는 GX_H배, 거리 d(칸)에서는 1 + (GX_H - 1)·e^-(d/GX_R)²배. 커진 넓이만큼 바깥이 밀려나게 자리를 옮겨서(넓이를 적분한 거리) 겹치지 않고,
+  // 멀리 있는 앱은 거의 그대로다. GX_D는 칸 간격에 대한 아이콘 크기(벌집 대각선 이웃과도 안 겹치는 크기)
+  const GX_H = 2, GX_R = 1.3;
   function fillGraph(box, G, g, stageOf, P) {
     const n = g.n.length, len = P.length;
     const sel = box.querySelector('.gx-sel');
@@ -1527,7 +1530,7 @@
       return o;
     };
     const make = (i) => [1, 0.5, 0.25].map((k) => face(i, Math.max(8, Math.round(SP * k))));
-    // 자리 · 크기. 칸 간격 1이 화면 U px이고, 벌집의 가장 먼 칸이 화면 가장자리에 온다
+    // 자리 · 크기. 칸 간격 1이 화면 U px이고, 가장 바깥 아이콘이 꺾쇠 자리(8px)를 남기고 화면에 딱 들어온다
     const measure = () => {
       const w = G.clientWidth, h = G.clientHeight;
       if (!w || !h) return false;
@@ -1536,17 +1539,17 @@
       W = w; H = h; dpr = d; hw = W / 2; hh = H / 2;
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       const a = W / H;
-      if (!L || Math.abs(a / L.a - 1) > 0.05) L = graphHex(g, a);
-      U = hh / L.um * 0.94; D = U * 0.86;
-      const s = Math.ceil(D * GX_H * 1.1 * dpr);
+      if (!L || Math.abs(a / L.a - 1) > 0.05) { L = graphHex(g, a * (a > 1.2 ? 1.2 : 1)); L.a = a; } // 옆으로 넓으면 더 넓게 펴서 위아래에 부풀 자리를 둔다
+      U = Math.min((hw - 8) / L.hx, (hh - 8) / L.hy); D = U * GX_D;
+      const s = Math.ceil(D * GX_H * dpr);
       if (Math.abs(s / SP - 1) > 0.1) { SP = s; spr.fill(null); }
       return true;
     };
     if (!measure()) return;
 
-    // 움직임: 벌집을 끈 자리 cam(칸), 렌즈 가운데 lens(화면 px), 렌즈 배율 mag. 모두 출렁이지 않는 용수철(속도를 이어받음)
-    const cam = { x: { x: 0, v: 0 }, y: { x: 0, v: 0 } }, lens = { x: { x: hw, v: 0 }, y: { x: hh, v: 0 } }, mag = { x: FX_OFF ? GX_M : 1, v: 0 };
-    let tx = 0, ty = 0, wc = 6, lx = hw, ly = hh, tm = GX_M, wl = 5;
+    // 움직임: 벌집을 끈 자리 cam(칸), 확대할 자리 lens(화면 px), 확대 배율 mag(1이면 모두 같은 크기). 모두 출렁이지 않는 용수철(속도를 이어받음)
+    const cam = { x: { x: 0, v: 0 }, y: { x: 0, v: 0 } }, lens = { x: { x: hw, v: 0 }, y: { x: hh, v: 0 } }, mag = { x: 1, v: 0 };
+    let tx = 0, ty = 0, wc = 6, lx = hw, ly = hh, tm = 1, wl = 18;
     const spring = (p, to, w, dt, eps) => {
       if (FX_OFF) { p.x = to; p.v = 0; return false; }
       const d = p.x - to, k = p.v + w * d, e = Math.exp(-w * dt);
@@ -1554,43 +1557,43 @@
       if (Math.abs(p.x - to) < eps && Math.abs(p.v) < eps * 20) { p.x = to; p.v = 0; return false; }
       return true;
     };
-    // 끌 수 있는 데까지. 넘으면 끄는 동안은 고무줄, 놓으면 안으로
+    // 끌 수 있는 데까지. 넘으면 고무줄
     const reach = (x, y) => Math.hypot(x / (L.ex * 0.5), y / (L.ey * 0.5));
-    const inside = (x, y) => { const r = reach(x, y); return r > 1 ? [x / r, y / r] : [x, y]; };
-    // 앱마다: 커짐(비추거나 올린 앱) · 밝기 · 꺾쇠
-    const grow = new Float32Array(n), lum = new Float32Array(n).fill(1), want = new Float32Array(n).fill(1), brk = new Float32Array(n);
-    const sx = new Float32Array(n), sy = new Float32Array(n), sd = new Float32Array(n), bx = new Float32Array(n), by = new Float32Array(n), bd = new Float32Array(n);
-    let lit = null, big = [], marks = []; // lit: 밝게 둘 점(없으면 모두), want: 밝기 목표, big: 더 커질 앱, marks: 꺾쇠 달 앱
+    // 앱마다: 밝기 · 꺾쇠
+    const lum = new Float32Array(n).fill(1), want = new Float32Array(n).fill(1), brk = new Float32Array(n);
+    const sx = new Float32Array(n), sy = new Float32Array(n), sd = new Float32Array(n), bd = new Float32Array(n);
+    let lit = null, marks = []; // lit: 밝게 둘 점(없으면 모두), want: 밝기 목표, marks: 꺾쇠 달 앱
     let hot = [], hotAt = 0, was = [], wasA = 0, web = 0;
     let raf = 0, last = 0, seen = true;
     const born = performance.now(), came = g.n.map((x) => (x[0] && iconUrl(x[1]) ? Infinity : born)); // came: 아이콘이 온 때(그 전엔 안 그림)
     const ease = (t) => 1 - (1 - t) ** 3;
 
     const place = () => {
-      // 커서를 댔을 때(배율이 클 때)는 봉우리를 뾰족하게(P를 낮게) 해서 그 앱 → 옆 → 그 옆 순서로 작아지게
-      const m = mag.x, P1 = 2.6 - 0.7 * Math.min(1, Math.max(0, (m - GX_M) / (GX_H - GX_M))), q = m ** P1 - 1;
-      const fx = lens.x.x, fy = lens.y.x;
+      const m = mag.x - 1, R2 = (GX_R * U) ** 2, fx = lens.x.x, fy = lens.y.x, ox = cam.x.x * U, oy = cam.y.x * U;
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
       for (let i = 0; i < n; i++) {
-        const px = hw + (L.X[i] - cam.x.x) * U - fx, py = hh + (L.Y[i] - cam.y.x) * U - fy;
-        const t = 1 + q * gxNorm(px / (px < 0 ? fx : W - fx), py / (py < 0 ? fy : H - fy)) ** P1, f = m * t ** (-1 / P1);
-        bx[i] = fx + px * f; by[i] = fy + py * f; bd[i] = D * f / t;
+        const px = hw + L.X[i] * U - ox - fx, py = hh + L.Y[i] * U - oy - fy, q = (px * px + py * py) / R2, w = Math.exp(-q);
+        const f = q < 1e-6 ? 1 + m : Math.sqrt(1 + (2 * m * (1 - w) + m * m / 2 * (1 - w * w)) / q);
+        const x = sx[i] = fx + px * f, y = sy[i] = fy + py * f;
+        bd[i] = D * (1 + m * w);
+        if (m > 0) { const h = (g.n[i][0] ? bd[i] : 4) / 2 + 1 + brk[i] * 7; x0 = Math.min(x0, x + ox - h); x1 = Math.max(x1, x + ox + h); y0 = Math.min(y0, y + oy - h); y1 = Math.max(y1, y + oy + h); }
       }
-      const top = D * Math.max(GX_M, m) * (big.length > 1 ? 1 : 1.08);
+      // 부풀어 화면을 넘으면 넘은 만큼 안으로 옮기고, 양쪽 다 넘으면 전체를 조금 줄인다(끌어서 옮긴 만큼은 빼고 잰다)
+      if (m > 0) {
+        const z = Math.min(1, W / (x1 - x0), H / (y1 - y0));
+        const back = (a, b, f, size) => { const lo = f + (a - f) * z, hi = f + (b - f) * z; return lo < 0 ? -lo : hi > size ? size - hi : 0; };
+        const mx = back(x0, x1, fx + ox, W), my = back(y0, y1, fy + oy, H);
+        for (let i = 0; i < n; i++) { sx[i] = fx + (sx[i] - fx) * z + mx; sy[i] = fy + (sy[i] - fy) * z + my; bd[i] *= z; }
+      }
       for (let i = 0; i < n; i++) {
-        const x = bx[i], y = by[i], e = grow[i];
+        const x = sx[i], y = sy[i];
         let fit = 1;
         for (const j of L.side[i]) {
-          const room = (Math.max(Math.abs(bx[j] - x), Math.abs(by[j] - y)) - 1.5) / ((bd[i] + bd[j]) / 2);
+          const room = (Math.max(Math.abs(sx[j] - x), Math.abs(sy[j] - y)) - 1.5) / ((bd[i] + bd[j]) / 2);
           if (room < fit) fit = room;
         }
-        // 화면 끝에 걸리면 그만큼 작게(끝에서 잘리지 않고, 끌려 나가면 사라짐)
-        const d = Math.max(0, Math.min(bd[i] * Math.max(0.3, fit), 2 * Math.min(x, W - x, y, H - y) + 1));
-        if (e > 0.002) {
-          const z = d + (Math.max(d, top) - d) * e, q = z / 2 + 8;
-          sd[i] = z;
-          sx[i] = x + (Math.min(W - q, Math.max(q, x)) - x) * e;
-          sy[i] = y + (Math.min(H - q, Math.max(q, y)) - y) * e;
-        } else { sx[i] = x; sy[i] = y; sd[i] = d; }
+        // 끌려서 화면 끝에 걸리면 그만큼 작게(끝에서 잘리지 않고, 나가면 사라짐)
+        sd[i] = Math.max(0, Math.min(bd[i] * Math.max(0.3, fit), 2 * Math.min(x, W - x, y, H - y) + 1));
       }
     };
     // 두 점을 잇는 휜 선. t까지만 그린다(선이 뻗어 나가는 움직임)
@@ -1630,7 +1633,7 @@
       }
       const age = (now - born) / 1000;
       const node = (i) => {
-        const u = Math.min(1, Math.hypot(bx[i] / hw - 1, by[i] / hh - 1));
+        const u = Math.min(1, Math.hypot(sx[i] / hw - 1, sy[i] / hh - 1));
         const t = FX_OFF ? 1 : Math.min(1, Math.max(0, Math.min(age - u * 0.32, (now - came[i]) / 1000) / 0.5));
         if (came[i] === Infinity) return;
         if (t < 1) more = true;
@@ -1648,13 +1651,12 @@
         c.globalAlpha = show * lum[i];
         c.drawImage(s[px > 0.55 ? 0 : px > 0.28 ? 1 : 2], x, y, d, d);
       };
-      for (let i = 0; i < n; i++) if (grow[i] <= 0.002 && !(lit && lit.has(i))) node(i);
-      for (let i = 0; i < n; i++) if (grow[i] <= 0.002 && lit && lit.has(i)) node(i);
-      for (let i = 0; i < n; i++) if (grow[i] > 0.002) node(i);
+      for (let i = 0; i < n; i++) if (!(lit && lit.has(i))) node(i);
+      for (let i = 0; i < n; i++) if (lit && lit.has(i)) node(i);
       c.lineWidth = 2; c.strokeStyle = '#F2F3F5';
       for (let i = 0; i < n; i++) {
         if (brk[i] <= 0.01) continue;
-        const h = (sd[i] / 2 + 6) * (1 + (1 - brk[i]) * 0.35), x = sx[i], y = sy[i], q = 9;
+        const h = (sd[i] / 2 + Math.min(7, 2 + 2 * sd[i] / D)) * (1 + (1 - brk[i]) * 0.35), x = sx[i], y = sy[i], q = 9;
         c.globalAlpha = brk[i];
         c.beginPath();
         [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([p, r]) => { c.moveTo(x + p * h, y + r * (h - q)); c.lineTo(x + p * h, y + r * h); c.lineTo(x + p * (h - q), y + r * h); });
@@ -1676,17 +1678,17 @@
       let busy = false;
       if (!drag && (spring(cam.x, tx, wc, dt, 0.002) | spring(cam.y, ty, wc, dt, 0.002))) { busy = true; if (over) over.at(); }
       look();
+      if (mag.x < 1.02) { lens.x.x = lx; lens.y.x = ly; lens.x.v = lens.y.v = 0; } // 아직 안 커졌으면 커서 자리에서 바로 부푼다
       busy = spring(lens.x, lx, wl, dt, 0.05) || busy; busy = spring(lens.y, ly, wl, dt, 0.05) || busy;
-      busy = spring(mag, tm, Math.min(12, wl), dt, 0.001) || busy;
+      busy = spring(mag, tm, 13, dt, 0.001) || busy;
       const kg = 1 - Math.exp(-dt * 11), kl = 1 - Math.exp(-dt * 8);
       for (let i = 0; i < n; i++) {
-        busy = soft(grow, i, big.includes(i) ? 1 : 0, kg) || busy;
         busy = soft(lum, i, want[i], kl) || busy;
         busy = soft(brk, i, marks.includes(i) ? 1 : 0, kg) || busy;
       }
       const dim = (v, to) => { const d = to - v; if (Math.abs(d) < 0.01 || FX_OFF) return to; busy = true; return v + d * kl; };
       web = dim(web, lit ? 0 : 1); wasA = dim(wasA, 0);
-      if (drag && drag.moved) focus();
+      if (drag && drag.pan) focus();
       place();
       if (paint(now)) busy = true;
       if (busy && seen && !raf) raf = requestAnimationFrame(frame);
@@ -1713,53 +1715,46 @@
       if (key === shown) return;
       shown = key;
       if (hot.length) { was = hot; wasA = 1; }
-      hot = []; lit = null; big = []; marks = []; hotAt = performance.now();
+      hot = []; lit = null; marks = []; hotAt = performance.now();
       if (foc >= 0) {
-        big = [foc]; marks = [foc];
+        marks = [foc];
         sel.innerHTML = appRow(foc);
       } else if (app >= 0) {
         lit = new Set([app, ...L.adj[app]]);
-        big = [app]; marks = [app];
+        marks = [app];
         hot = L.adj[app].map((q) => ({ a: app, b: q, w: 1, r: Math.hypot(L.X[q] - L.X[app], L.Y[q] - L.Y[app]) })).sort((a, b) => a.r - b.r);
         hot.forEach((h, j) => { h.d = 0.12 + j * 0.018; }); // 스쳐 지나갈 때는 선이 안 번쩍이게 조금 뒤에
         sel.innerHTML = appRow(app);
       } else if (k >= 0) {
         // 짝: 먼저 설치한 쪽 → 상대로 선, 0.7초 뒤 상대 → 먼저 설치한 쪽으로 선(곡선이 반대로 휘어 두 줄이 된다)
         const [a, b, day, h] = P[k];
-        lit = new Set([a, b]); big = [a, b]; marks = [a, b];
+        lit = new Set([a, b]); marks = [a, b];
         hot = [{ a, b, w: 1.6, d: 0.15 }, { a: b, b: a, w: 1.6, d: 0.85 }];
         sel.innerHTML = `<div class="gx-pr">${side(a, tr('먼저 설치 · {d}', { d: `<span class="mono">${gxDay(day)}</span>` }))}`
           + `<span class="gx-sw" aria-hidden="true">⇄</span>${side(b, took(Number(h) || 0))}</div>`;
       } else sel.innerHTML = gxHint();
       // 밝기: 서로 설치한 앱은 그대로, 나머지는 고른 앱에서 멀수록 흐리게(바로 옆은 거의 그대로라 같이 떠오른다). 짝을 비출 때는 둘 말고 모두 흐리게
       const by0 = foc < 0 ? app : -1;
-      for (let i = 0; i < n; i++) want[i] = !lit || lit.has(i) ? 1 : by0 < 0 ? 0.34 : Math.min(1, Math.max(0.34, 1.25 - 0.3 * Math.hypot(L.X[i] - L.X[by0], L.Y[i] - L.Y[by0])));
+      for (let i = 0; i < n; i++) want[i] = !lit || lit.has(i) ? 1 : by0 < 0 ? 0.34 : Math.min(1, Math.max(0.5, 1.3 - 0.22 * Math.hypot(L.X[i] - L.X[by0], L.Y[i] - L.Y[by0])));
       kick();
     };
-    const nearest = (x, y, near = Infinity) => {
+    const nearest = (x, y, near) => {
       let best = -1;
       for (let i = 0; i < n; i++) if (g.n[i][0]) { const r = Math.hypot(L.X[i] - x, L.Y[i] - y); if (r < near) { near = r; best = i; } }
       return best;
     };
-    // 화면 위 한 점의 앱. 렌즈 가운데가 커서에 오면 그 자리는 안 움직이므로 렌즈 없는 벌집에서 찾는다(커지는 동안에도 고른 앱이 흔들리지 않음)
-    const hit = (x, y) => {
-      if (!FX_OFF) return nearest((x - hw) / U + cam.x.x, (y - hh) / U + cam.y.x, 0.66);
-      let best = -1, near = 0.78;
-      for (let i = 0; i < n; i++) if (g.n[i][0]) { const r = Math.hypot(x - bx[i], y - by[i]) / (bd[i] + 8); if (r < near) { near = r; best = i; } }
-      return best;
-    };
-    // 렌즈가 갈 데: 커서 → 누른 앱 → 비추는 짝 가운데 → 화면 가운데. 움직임 줄이기면 가운데 그대로
+    // 화면 위 한 점의 앱. 커서 자리는 부풀어도 안 움직이므로 부풀기 전 벌집에서 찾는다(커지는 동안에도 고른 앱이 흔들리지 않음)
+    const hit = (x, y) => nearest((x - hw) / U + cam.x.x, (y - hh) / U + cam.y.x, 0.66);
+    // 확대할 자리: 커서(손가락) → 누른 앱 → 없으면 있던 자리에서 원래 크기로. 움직임 줄이기면 커서를 따라다니지 않고 그 앱 자리에서만
     const look = () => {
-      const px = (i) => hw + (L.X[i] - cam.x.x) * U, py = (i) => hh + (L.Y[i] - cam.y.x) * U;
-      let x = hw, y = hh; tm = GX_M; wl = 5;
-      if (FX_OFF) return;
-      if (over && (hover >= 0 || (drag && drag.moved))) { x = over.x; y = over.y; tm = GX_H; wl = 18; }
-      else if (drag && drag.moved) wl = 12;
-      else if (pin >= 0) { x = px(pin); y = py(pin); tm = GX_H; wl = 8; }
-      else if (k >= 0) { const [a, b] = P[k]; x = (px(a) + px(b)) / 2; y = (py(a) + py(b)) / 2; wl = 4; }
-      lx = Math.min(W - 26, Math.max(26, x)); ly = Math.min(H - 26, Math.max(26, y));
+      const on = (i) => { lx = hw + (L.X[i] - cam.x.x) * U; ly = hh + (L.Y[i] - cam.y.x) * U; };
+      tm = GX_H; wl = 20;
+      if (over && drag && drag.pan) { lx = over.x; ly = over.y; }
+      else if (over && hover >= 0) { on(hover); if (!FX_OFF) { lx += (over.x - lx) * 0.4; ly += (over.y - ly) * 0.4; } } // 앱 가운데로 살짝 붙어서 둘레가 고르게 커진다
+      else if (pin >= 0) { on(pin); wl = 9; }
+      else tm = 1;
     };
-    const focus = () => { const i = over ? hit(over.x, over.y) : nearest(cam.x.x, cam.y.x); if (i >= 0 && i !== foc) { foc = i; render(); } };
+    const focus = () => { const i = over ? hit(over.x, over.y) : -1; if (i >= 0 && i !== foc) { foc = i; render(); } };
     const free = () => { stopAuto(); k = -1; }; // 손을 대면 짝 비추기는 멈춘다
     const pick = (i) => { free(); pin = i; render(); };
     const reset = () => { free(); pin = -1; hover = -1; tx = 0; ty = 0; wc = 7; render(); };
@@ -1769,12 +1764,13 @@
     G.addEventListener('pointerdown', (ev) => {
       if (!ev.isPrimary || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
       const [x, y] = xy(ev);
-      drag = { x, y, id: ev.pointerId, moved: false, cx: cam.x.x, cy: cam.y.x, log: [] };
-      tx = cam.x.x; ty = cam.y.x; cam.x.v = cam.y.v = 0; // 미끄러지는 중에 짚으면 그 자리에 선다
+      drag = { x, y, id: ev.pointerId, moved: false, pan: false, cx: cam.x.x, cy: cam.y.x };
+      tx = cam.x.x; ty = cam.y.x; cam.x.v = cam.y.v = 0; // 돌아가는 중에 짚으면 그 자리에 선다
     });
     G.addEventListener('pointermove', (ev) => {
       const [x, y] = xy(ev), touch = ev.pointerType === 'touch';
-      if (!touch) over = { x, y, at: () => { const i = over ? hit(over.x, over.y) : -1; if (i !== hover) { hover = i; render(); } } };
+      const here = () => { over = { x, y, at: () => { const i = over ? hit(over.x, over.y) : -1; if (i !== hover) { hover = i; render(); } } }; };
+      if (!touch) here();
       if (drag && !touch && !(ev.buttons & 1)) { drag = null; foc = -1; G.classList.remove('grab'); } // 그림 밖에서 손을 뗀 뒤 돌아옴
       if (drag && drag.id === ev.pointerId) {
         if (!drag.moved) {
@@ -1782,15 +1778,15 @@
           if (touch && Math.abs(y - drag.y) > Math.abs(x - drag.x)) { drag = null; return; } // 위아래로 미는 건 페이지
           drag.moved = true; drag.x = x; drag.y = y;
           free(); pin = -1; hover = -1;
-          G.classList.add('grab');
+          drag.pan = !touch;
+          if (drag.pan) G.classList.add('grab');
           try { G.setPointerCapture(ev.pointerId); } catch (err) { /* 이미 놓은 손가락 */ }
         }
-        const s = 1 / (U * (touch ? GX_M : 1)); // 마우스는 렌즈가 커서에 붙어 있어 잡은 앱이 그대로 따라온다
+        if (touch) { here(); over.at(); kick(); return; }
+        const s = 1 / U; // 확대한 자리가 커서에 붙어 있어 잡은 앱이 그대로 따라온다
         const wx = drag.cx - (x - drag.x) * s, wy = drag.cy - (y - drag.y) * s, r = reach(wx, wy);
         const e = r > 1 ? (1 + 0.4 * (1 - 1 / (1 + (r - 1) * 1.4))) / r : 1;
         cam.x.x = tx = wx * e; cam.y.x = ty = wy * e;
-        drag.log.push([ev.timeStamp, cam.x.x, cam.y.x]);
-        while (drag.log.length > 2 && ev.timeStamp - drag.log[0][0] > 90) drag.log.shift();
         kick();
         return;
       }
@@ -1810,13 +1806,7 @@
         if (i >= 0) pick(i); else reset();
         return;
       }
-      // 놓은 빠르기로 미끄러질 데를 잰다(속도는 용수철이 이어받음). 손가락이면 거기서 가장 가까운 앱을 가운데에 맞추고 고른다
-      const a = d.log[0], b = d.log[d.log.length - 1], dt = a && b && ev.timeStamp - b[0] < 60 ? (b[0] - a[0]) / 1000 : 0;
-      const cap = (v) => Math.min(30, Math.max(-30, v));
-      cam.x.v = dt > 0.004 ? cap((b[1] - a[1]) / dt) : 0; cam.y.v = dt > 0.004 ? cap((b[2] - a[2]) / dt) : 0;
-      foc = -1; wc = 7.5;
-      [tx, ty] = inside(cam.x.x + cam.x.v * 0.22, cam.y.x + cam.y.v * 0.22);
-      if (over) over.at(); else { pin = nearest(tx, ty); if (pin >= 0) [tx, ty] = inside(L.X[pin], L.Y[pin]); }
+      if (d.pan) { foc = -1; tx = 0; ty = 0; wc = 9; if (over) over.at(); } else { pin = hover; over = null; hover = -1; }
       render(); kick();
     };
     G.addEventListener('pointerup', drop);
@@ -1841,7 +1831,7 @@
       document.fonts.load(`600 24px ${font}`, ch).then(() => { spr.forEach((s, i) => { if (s && !img[i]) spr[i] = null; }); kick(); }).catch(() => {});
     }
     render();
-    // 비추기: 2.2초 뒤 첫 짝, 3.6초마다 다음, 16개를 한 바퀴 돌면 멈춤. 렌즈가 짝 쪽으로 미끄러진다. 마우스를 올린 동안 · 다른 탭 · 화면 밖이면 넘기지 않는다
+    // 비추기: 2.2초 뒤 첫 짝, 3.6초마다 다음, 16개를 한 바퀴 돌면 멈춤. 크기는 그대로 두고 꺾쇠 · 선 · 밝기로만 비춘다. 마우스를 올린 동안 · 다른 탭 · 화면 밖이면 넘기지 않는다
     if (!len) return;
     if (FX_OFF) { k = 0; render(); return; }
     timer = setTimeout(() => {
@@ -1856,14 +1846,9 @@
   // 첫 화면 전광판 읽기(2026-12-18 사용자 '웹 로딩이 느리다'): 모집 중인 앱 · 오늘처럼 boot가 로그인 확인 바로 뒤에 불러
   // 내 정보(profiles · devices)를 기다리지 않고 먼저 시작한다(로그인했을 때 그만큼 늦게 떴다)
   let startEarly = null;
-  const startLoads = () => Promise.all([
-    api.browse().catch((err) => { console.warn('모집 중인 앱을 불러오지 못했어요', err); return []; }),
-    api.pulse().catch((err) => { console.warn('지금 숫자를 불러오지 못했어요', err); return null; }),
-    api.launched().catch((err) => { console.warn('출시한 앱을 불러오지 못했어요', err); return []; }),
-    api.publicProgress().catch((err) => { console.warn('진행 중인 앱을 불러오지 못했어요', err); return []; }),
-    api.openCount().catch((err) => { console.warn('모집 중 숫자를 불러오지 못했어요', err); return null; }),
-    gxWide() ? api.swapGraph().catch((err) => { console.warn('연결 그림을 불러오지 못했어요', err); return null; }) : null,
-  ]);
+  // 여섯 읽기를 한 번에(2026-12-22 사용자 '네, 고쳐 줘'): 서버가 로그인 전 답을 1분 동안 저장해 두고 나눠 준다(public_start). 줄의 mine · joined는 늘 false라
+  // 내 앱인지는 isMine()으로 보고, 나라 때문에 '한국만' 앱을 못 받는 회원인지(me_abroad)만 따로 온다
+  const startLoads = () => api.start(gxWide()).catch((err) => { console.warn('첫 화면 현황을 불러오지 못했어요', err); return null; });
   async function initStart() {
     let recruiting = D.recruiting;
     // 2026-12-07 메인 분석 1번: 모집 중인 앱 주인이 한 명뿐이면(운영자 앱만) 'OOO님 앱' 목록이 '혼자 하는 빈 서비스'로 읽혀서,
@@ -1875,7 +1860,7 @@
     // 전광판(drawNow): 모집 중 줄 · 출시 준비 중 묶음(public_progress) · 모집 중 전체 수(public_open_count)
     let browseRows = live ? [] : (D.browse || []);
     let prog = live ? [] : (D.publicProgress || []);
-    let nOpen = null;
+    let nOpen = null, meAbroad = false;
     // 연결 그림(2026-12-21): 서버는 막는 날(12월 21일)부터 내보낸다. 예시 모드는 그 뒤나 ?graph=1
     let graph = live ? null : ((Date.now() >= GRAPH_START || new URLSearchParams(location.search).get('graph') === '1') ? D.swapGraph || null : null);
     const mineLoad = loadMine();
@@ -1884,20 +1869,21 @@
     if (heroEl && gxWide() && (live ? Date.now() >= GRAPH_START : graph)) heroEl.classList.add('gx-on');
     if (live) {
       // 둘러보기와 같은 목록(모자란 순)에서 넷
-      const [rows, p, ls, pg, no, gr] = await (startEarly || startLoads());
+      const all = await (startEarly || startLoads()), S = (all && all.start) || {}, rows = S.browse || [];
       startEarly = null;
-      // 내가 참여해서 남은 앱(멈춤 · 다 참)은 메인 넷에서 뺀다(2026-12-12 public_browse가 참여한 앱을 남겨서)
-      recruiting = (rows || []).filter((b) => !(b.joined && (b.paused || b.closed || (!b.keep_open && b.testers >= b.seats)))).slice(0, 4).map((b) => ({ request_id: b.request_id, name: b.app, owner: b.owner, testers: b.testers, seats: b.seats }));
-      pulse = p;
-      launched = ls || [];
-      browseRows = rows || [];
-      prog = pg || [];
-      nOpen = typeof no === 'number' ? no : null;
-      graph = gr || null;
+      if (signedIn() && !gxWide()) await mineLoad; // 전광판 줄의 '내 앱'
+      meAbroad = !!(all && all.me_abroad);
+      recruiting = rows.slice(0, 4).map((b) => ({ request_id: b.request_id, name: b.app, owner: b.owner, testers: b.testers, seats: b.seats }));
+      pulse = S.pulse || null;
+      launched = S.launched || [];
+      browseRows = rows;
+      prog = S.progress || [];
+      nOpen = typeof S.open === 'number' ? S.open : null;
+      graph = (all && all.graph) || null;
     }
     {
       // 전광판 모집 중 줄: 지금 참여할 수 있는 앱(멈춤 · 닫음 · 다 참 빼고). 해외 화면이면 해외에서 못 받는 앱(한국만 · 나라 보고)을 뺀다
-      const away = abroad() || browseRows.some((b) => b.me_abroad);
+      const away = abroad() || meAbroad;
       const open = browseRows.filter((b) => !b.paused && !b.closed && (b.keep_open || b.testers < b.seats) && !(away && (b.regions === 'kr' || b.kr_only)));
       drawNow(open, prog || [], launched, nOpen != null ? nOpen : open.length, graph, browseRows);
     }
