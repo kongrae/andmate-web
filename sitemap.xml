@@ -44,6 +44,20 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/browse.en"/>
   </url>
   <url>
+    <loc>https://andmate.app/opinions</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/opinions"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/opinions.en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/opinions.en"/>
+  </url>
+  <url>
+    <loc>https://andmate.app/opinions.en</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/opinions"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/opinions.en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/opinions.en"/>
+  </url>
+  <url>
     <loc>https://andmate.app/launched</loc>
     <lastmod>2026-12-14</lastmod>
   </url>

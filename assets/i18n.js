@@ -17,7 +17,7 @@
   // 정적 영어판이 있는 공개 페이지: 한국어 파일 → 영어 파일(build-en.js도 이 목록을 쓴다)
   var EN_PAGES = {
     'index.html': 'en.html', 'guide.html': 'guide.en.html', 'browse.html': 'browse.en.html', 'help.html': 'help.en.html',
-    'terms.html': 'terms.en.html', 'privacy.html': 'privacy.en.html', 'delete-account.html': 'delete-account.en.html',
+    'opinions.html': 'opinions.en.html', 'terms.html': 'terms.en.html', 'privacy.html': 'privacy.en.html', 'delete-account.html': 'delete-account.en.html',
   };
   var KO_PAGES = {};
   for (var kf in EN_PAGES) if (Object.prototype.hasOwnProperty.call(EN_PAGES, kf)) KO_PAGES[EN_PAGES[kf]] = kf;

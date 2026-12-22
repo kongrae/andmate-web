@@ -371,7 +371,7 @@ window.ANDMATE = {
     ];
   })(),
   // 머리 메뉴 숫자(2026-12-10): 예시 모드는 운영자처럼 '운영'이 보이고, 도움말에 새 답 하나
-  badges: { op: 3, answers: 1 }, // op = 운영 현황 예시의 답할 문의 수(3)와 같게(점검 13)
+  badges: { op: 3, answers: 1, opinions: 1 }, // op = 운영 현황 예시의 답할 문의 수(3)와 같게(점검 13)
   // 도움말 내 문의(2026-12-10)
   myInquiries: (() => {
     const ago = (min) => new Date(Date.now() - min * 60000).toISOString();
@@ -379,5 +379,42 @@ window.ANDMATE = {
       { id: 'm1', created_at: ago(60 * 20), topic: 'join', body: '테스터 되기를 눌렀는데 앱을 찾을 수 없다고 나와요', answer: '구글 그룹에 가입한 계정으로 테스트 페이지를 열어 주세요. 가입하고 몇 분 지나야 보이기도 해요.', answered_at: ago(60 * 3), new: true },
       { id: 'm2', created_at: ago(60 * 50), topic: 'other', body: '앱 이름을 바꾸고 싶어요', answer: null, answered_at: null, new: false },
     ];
+  })(),
+  // 출시한 앱 의견 주고받기(2026-12-22, opinion.js). 지어낸 앱. opinions · opinion?a=o2 · opinion?a=mine(받은 의견) · opinion-new
+  opinions: (() => {
+    const ago = (min) => new Date(Date.now() - min * 60000).toISOString();
+    const q = (k, t) => (t ? { k, t } : { k });
+    const app = { id: 'mine', name: '물 한 잔', icon: null, kind: 'look', open: true, got: 3, fresh: 1 };
+    const me = { given: 4, received: 3, left: 1, need: 0, can: 5, app, mine: [{ app: '하루 한 줄', package_name: 'kr.sample.dayline' }] };
+    const items = [
+      { id: 'o1', name: '독서 타이머', owner: '바다', kind: 'look', questions: [q('what'), q('want')], got: 2, cap: 4 },
+      { id: 'o2', name: '식물 물주기', owner: '구름', kind: 'use', questions: [q('easy'), q('again'), q('own', '돈을 내고 쓸 만한가요?')], got: 1, cap: 2 },
+      { id: 'o3', name: '가계부 한 줄', owner: '달', kind: 'look', questions: [q('what'), q('want'), q('own', '첫 번째 그림에서 멈추게 되나요?')], got: 3, cap: 5 },
+      { id: 'o4', name: 'Pocket Tuner', owner: 'Mina', kind: 'look', questions: [q('what'), q('want')], got: 0, cap: 2, lang: 'en' },
+      { id: 'o5', name: '단어 카드', owner: '해', kind: 'use', questions: [q('easy'), q('own', '외운 단어를 다시 찾기 쉬웠나요?')], got: 4, cap: 6 },
+      { id: 'o6', name: '산책 기록', owner: '하람', kind: 'look', questions: [q('what'), q('want')], got: 1, cap: 2, done: true },
+    ].map((x) => ({ icon: null, lang: 'ko', good: x.got > 2 ? 2 : 0, done: false, ...x }));
+    const about = {
+      o1: ['책 읽은 시간을 재고 모아 보는 타이머', '책을 펼치고 버튼 하나만 누르면 읽은 시간이 쌓여요.\n하루 · 한 주 · 한 달 기록을 한눈에 봐요.'],
+      o2: ['화분마다 물 주는 날을 알려 줘요', '화분을 사진으로 등록하면 물 줄 날에 알려 줘요.\n물을 준 날이 달력에 남아요.'],
+      o3: ['하루 한 줄만 적는 가계부', '얼마를 어디에 썼는지 한 줄만 적어요.\n한 달이 지나면 어디에 많이 썼는지 보여 줘요.'],
+    };
+    const one = (x) => ({
+      ...x, open: true, mine: false, package_name: `kr.sample.${x.id}`, shots: [], old: false, my: null, me,
+      summary: (about[x.id] || ['하루에 한 번 쓰는 작은 앱'])[0], about: (about[x.id] || ['', '필요한 것만 남긴 작은 앱이에요.'])[1],
+      next: items.find((y) => y.id !== x.id && !y.done), opinions: [],
+    });
+    const apps = Object.fromEntries(items.map((x) => [x.id, one(x)]));
+    apps.o6.my = { answers: [{ k: 'what', a: '걸은 길을 지도에 남기는 앱' }, { k: 'want', p: 0, a: '산책을 자주 해서 기록이 쌓이면 재밌을 것 같아요' }], created_at: ago(60 * 26), helpful: true, reply: '고마워요, 다음 판에 사진도 넣을게요', replied_at: ago(60 * 20) };
+    const got = (id, who, min, what, p, want, more = {}) => ({ id, who, created_at: ago(min), answers: [{ k: 'what', a: what }, { k: 'want', p, a: want }], helpful: false, reply: null, replied_at: null, fresh: false, ...more });
+    apps.mine = {
+      ...app, questions: [q('what'), q('want')], lang: 'ko', mine: true, package_name: 'kr.sample.water', shots: [], summary: '물 마신 양을 적는 앱', about: '', old: false, owner: '하늘', my: null, me, next: items[0],
+      opinions: [
+        got('g1', '구름', 40, '물 마실 시간을 알려 주는 앱', 1, '알림이 너무 자주 올 것 같아요. 몇 번 오는지 그림에 있으면 좋겠어요', { fresh: true }),
+        got('g2', '해', 60 * 22, '하루 물 양을 적는 앱', 0, '컵 그림이 한눈에 들어와서 쓰기 쉬워 보여요', { helpful: true, reply: '고마워요', replied_at: ago(60 * 20) }),
+        got('g3', '달', 60 * 47, '물 알람 앱 같아요', 2, '이미 비슷한 앱을 쓰고 있어요. 다른 점이 첫 그림에 안 보여요'),
+      ],
+    };
+    return { list: { items, me }, apps, page: { package_name: 'kr.sample.dayline', name: '하루 한 줄', icon: null, summary: '하루를 한 줄로 남기는 일기', shots: [], about: '하루에 한 줄만 적어요.\n한 해가 지나면 365줄이 모여요.', lang: 'ko' } };
   })(),
 };

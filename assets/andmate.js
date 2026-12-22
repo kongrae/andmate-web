@@ -96,9 +96,10 @@
   // '내 앱' 표의 '다음 할 일'과 '+ 새 앱 올리기'로 들어가고, 그 화면들에서는 메뉴의 '내 앱'이 켜진다.
   // 메뉴 셋(2026-12-04 사용자 '메뉴도 셋으로 바꿔'): 오늘(내 앱 쪽) · 모집 중인 앱(전 '둘러보기', 2026-12-07 사용자 '네, 바꿔') · 도움말. 소개는 로고로 간다
   // 출시 가이드는 처음 온 사람이 가장 먼저 찾는 곳이라 메뉴에 되돌렸다(2026-12-04 사용자 '출시 가이드는 왜 뺀 거야?', '누구나 처음 와도 바로 이해')
+  // 의견(2026-12-22 사용자 '첫 화면은 목록에서 고르기로 만들어줘'): 출시한 앱끼리 의견 주고받기. 화면은 assets/opinion.js, 품앗이 · 설치 셈과 상관없다
   // 팁(2026-12-06 사용자 '팁으로 넣어'): 운영자가 쓰는 글(articles/)을 주 메뉴에 둔다. 꼬리에만 있어 찾기 어려웠다. 영어 화면은 짝인 Answers(answers/)
-  const MENU = [['my-apps', '오늘', 'my-apps'], ['guide', '출시 가이드', 'guide'], // 영어 'Recruiting apps'는 폰 너비에서 로그인 메뉴 다섯 개가 한 줄을 넘어 'Help'가 잘렸다 → 좁은 화면에선 'Recruiting'만(2026-12-07)
-    ['browse', EN ? '<span class="nv-l">Recruiting apps</span><span class="nv-s">Recruiting</span>' : '모집 중인 앱', 'browse'],
+  const MENU = [['my-apps', '오늘', 'my-apps'], ['guide', EN ? '<span class="nv-g"><span class="nv-l">Release </span>guide</span>' : '출시 가이드', 'guide'], // 영어 'Recruiting apps'는 폰 너비에서 로그인 메뉴 다섯 개가 한 줄을 넘어 'Help'가 잘렸다 → 좁은 화면에선 'Recruiting'만(2026-12-07)
+    ['browse', EN ? '<span class="nv-l">Recruiting apps</span><span class="nv-s">Recruiting</span>' : '모집 중인 앱', 'browse'], ['opinions', EN ? 'Feedback' : '의견', 'opinions'],
     EN ? ['answers', 'Answers', '/answers/'] : ['articles', '팁', '/articles/'], ['help', '도움말', 'help']];
   const UNDER_MY_APPS = ['progress', 'register', 'recruit', 'apply', 'record'];
   const signedIn = () => !live || !!user; // 예시 모드는 로그인한 것처럼 보인다
@@ -142,7 +143,7 @@
   const AFTER_KEY = 'andmate-after-login';
   // 도움말 문의 칸·새 앱 등록(2026-12-03), 로그인이 필요해 소개로 돌려보낸 화면(신청서·진행판 등, 2026-12-03 폰 '신청서 초안 열기 ↗')
   // 주소는 .html 없이(2026-12-04). 예전 .html 주소로 적어 둔 것도 받는다
-  const AFTER_OK = /^(app(?:\.html)?\?r=[0-9a-f-]{36}|update(?:\.html)?\?t=[0-9a-f-]{36}|help(?:\.html)?#ask|register(?:\.html)?|(apply|progress|recruit|register|record)(?:\.html)?\?app=[0-9a-f-]{36}|apply(?:\.html)?)$/;
+  const AFTER_OK = /^(app(?:\.html)?\?r=[0-9a-f-]{36}|update(?:\.html)?\?t=[0-9a-f-]{36}|help(?:\.html)?#ask|opinions|opinion-new|opinion\?a=[0-9a-f-]{36}|register(?:\.html)?|(apply|progress|recruit|register|record)(?:\.html)?\?app=[0-9a-f-]{36}|apply(?:\.html)?)$/;
   // 로그인 안 된 채 신청서 같은 화면을 열면 소개로 보내는데, 그때 열려던 화면을 적어 두고 '구글로 시작하기' 뒤 거기로 간다
   const WANT_KEY = 'andmate-want';
   async function signIn(after) {
@@ -297,7 +298,7 @@
   function drawTop() {
     const top = $('#top');
     if (!top) return;
-    const cur = UNDER_MY_APPS.includes(page) ? 'my-apps' : page;
+    const cur = UNDER_MY_APPS.includes(page) ? 'my-apps' : page.startsWith('opinion') ? 'opinions' : page;
     // 로그인 전에는 '오늘'을 빼고 셋만 둔다(2026-12-04 점검 6번: 처음 온 사람에게 뜻 없는 첫 메뉴였고, 구경하려고 누르면 구글 로그인이 떴다).
     // 로그인은 오른쪽 '구글로 시작하기'로 한다.
     const items = MENU.filter(([id]) => id !== 'my-apps' || signedIn()).map(([id, label, href]) =>
@@ -341,6 +342,9 @@
       : '';
     top.innerHTML = `<div class="wrap"><a href="./" class="logo">${LOGO}<span>AndMate</span></a>`
       + `<nav class="menu" aria-label="주 메뉴">${items}</nav><div class="who">${right}</div>${pop}</div>`;
+    // 좁은 폰에서 메뉴가 한 줄을 넘으면 지금 메뉴가 보이게(2026-12-22, 메뉴가 여섯 칸이 됐다)
+    const bar = $('.menu', top); const here = bar && $('.navi.on', bar);
+    if (here && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = here.offsetLeft + here.offsetWidth - bar.offsetLeft - bar.clientWidth + 24;
     wireWho();
   }
   const myName = () => (live ? ownerName() : D.me.name);
@@ -381,6 +385,8 @@
     }
     const help = nav.querySelector('.navi[href="help"]');
     if (help) navBadge(help, page === 'help' ? 0 : b.answers || 0, tr('새 문의 답'));
+    const ops = nav.querySelector('.navi[href^="opinions"]'); // 내 앱이 받은 아직 안 본 의견(2026-12-22)
+    if (ops) navBadge(ops, page === 'opinion' ? 0 : b.opinions || 0, tr('새 의견'));
   }
   async function loadBadges() {
     if (!signedIn()) return;
@@ -771,7 +777,7 @@
         : `<a href="${langHref(k)}" lang="${k}" hreflang="${k}" data-action="setlang" data-to="${k}">${n}</a>`)).join(sep)}</span>`
       : '';
     f.innerHTML = `<div class="ft-top"><a href="./" class="ft-logo" translate="no">${LOGO.replace('width="28" height="28"', 'width="20" height="20"')}<span>AndMate</span></a>`
-      + `<nav class="ft-nav"><a href="guide">출시 가이드</a><a href="launched">출시한 앱</a><a href="help">도움말</a><a href="${PLAY_APP}" target="_blank" rel="noopener">폰 앱</a>${EN ? '<a href="/answers/">Answers</a>' : '<a href="/articles/">팁</a>'}<a href="${askHref()}">${tr('의견 · 문의')}</a><a href="terms">이용 약관</a><a href="privacy">개인정보처리방침</a></nav></div>`
+      + `<nav class="ft-nav"><a href="guide">출시 가이드</a><a href="opinions">출시한 앱 의견</a><a href="launched">출시한 앱</a><a href="help">도움말</a><a href="${PLAY_APP}" target="_blank" rel="noopener">폰 앱</a>${EN ? '<a href="/answers/">Answers</a>' : '<a href="/articles/">팁</a>'}<a href="${askHref()}">${tr('의견 · 문의')}</a><a href="terms">이용 약관</a><a href="privacy">개인정보처리방침</a></nav></div>`
       + `<div class="ft-bot"><span translate="no">© 2026 AndMate</span>${langs}</div>`;
   }
   // 지금 화면(의견 보내기의 보낸 곳): 파일 이름(.html 없이) + 요청 · 앱 · 업데이트 · 보기 열쇠만(2026-12-21)
@@ -4784,6 +4790,7 @@
         + `<button type="button" class="btn2" id="as-store-copy" title="${esc(tr('복사'))}">${COPY}<span>${tr('복사')}</span></button></div>`
         + `<div class="as-two" style="margin-top:18px"><a href="${url}" target="_blank" rel="noopener" class="btn">${tr('스토어에서 보기')}<span aria-hidden="true">↗</span></a><a href="register" class="btn2">${tr('다음 앱 등록')}</a></div>`
         + `<p class="hint" style="margin-top:14px">${tr('테스터들에게 알렸어요')} · <button type="button" class="tlink" id="as-unlaunch">${tr('잘못 적혔어요')}</button></p>`
+        + `<p class="hint">${tr('출시한 뒤에도 다른 개발자의 의견을 받아 봐요')} · <a href="opinion-new" class="tlink">${tr('의견 받기')} →</a></p>`
         + badgeBox();
       const stat = (v, u, label) => `<div><b class="mono">${v}${u ? `<small class="muted" style="font-size:15px;font-weight:500">${u}</small>` : ''}</b><span>${tr(label)}</span></div>`;
       const pic = picHead(tr('이 앱의 기록'))
@@ -8466,6 +8473,8 @@
       progress: initProgress, record: initRecord, browse: initBrowse, app: initApp, update: initUpdate, help: initHelp, ops: initOps,
       launched: initLaunched,
       'email-off': initEmailOff,
+      // 출시한 앱 의견 주고받기 세 화면(assets/opinion.js, 그 화면에서만 읽는다)
+      ...(window.AM_OPINION ? window.AM_OPINION({ $, esc, tr, trc, own, md, D, EN, live, sb, run, toast, toastNext, saveError, fxReveal, signedIn, myName }) : {}),
     })[page]?.()).finally(todoBadge);
     const nextToast = sessionStorage.getItem(NEXT_TOAST);
     if (nextToast) { sessionStorage.removeItem(NEXT_TOAST); toast(nextToast, 6000); }
