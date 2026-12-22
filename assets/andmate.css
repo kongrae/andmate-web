@@ -347,12 +347,11 @@ a.nw-r:hover .nw-n b { text-decoration: underline; text-underline-offset: 3px; }
 @keyframes nw-in { from { opacity: 0; transform: translateY(6px); } }
 @keyframes nw-f { from { background: #23272D; } }
 /* 첫 화면 연결 그림(2026-12-21 '합친 안'): 전광판 자리에 회원끼리 서로 앱을 설치한 선. 오른쪽 칸 460 → 520, 그림은 정사각형 480까지.
-   가볍게(같은 날 '최적화해서 쾌적하게'): 그림 칸은 contain: size라 안을 바꿔도 페이지를 다시 배치하지 않고, 선 판(.gx-ln)은 따로 된 층이라 흐려질 때 다시 안 그림.
-   자리 · 크기는 %(--x · --y · --s), 글자는 그림 폭 기준(cqw). 선은 viewBox 0~1000이라 굵기는 non-scaling-stroke.
-   짝 비추기(같은 날 '네, 만들어'): 바탕 선은 더 흐리게, 아이콘 크기는 하나, 비추는 짝의 두 선만 밝게(.gx-hot.pair), 아래 줄은 두 앱(.gx-pr) */
+   가볍게(같은 날 '최적화해서 쾌적하게'): 그림 칸은 contain: size라 안을 바꿔도 페이지를 다시 배치하지 않는다.
+   2026-12-22 사용자 '애플워치 UI처럼': 그림은 캔버스 한 장(벌집 · 렌즈 · 끌기 · 굴리기, andmate.js fillGraph). 위아래로 미는 손가락은 페이지 스크롤 */
 /* 테두리 빼고 현황만, 왼쪽 소개와 높이 맞춤(2026-12-21 사용자 '방금 그린 영역과 왼쪽 테스터 12명 영역 높이를 맞추고 · 테두리를 빼고 현황만'):
    그림이 있을 때는 판 테두리 · 꺾쇠 · 바탕 · 안쪽 여백을 빼고, 넓은 화면(두 칸)에서는 줄 높이를 왼쪽 소개가 정하고 그림 칸이 남는 높이를 채운다.
-   그림 칸은 contain: size라 줄 높이를 키우지 않는다. 자리 셈은 그 칸의 가로세로 비로(andmate.js graphLayout) */
+   그림 칸은 contain: size라 줄 높이를 키우지 않는다. 자리 셈은 그 칸의 가로세로 비로(andmate.js graphHex) */
 /* gx-on은 HTML에 처음부터 있어서(테두리가 그려졌다 사라지지 않게) 폰 폭에서는 안 본다. 그림을 읽는 동안 전광판 회색 줄은 숨김 */
 @media (min-width: 761px) {
   .hero.gx-on .nw { padding: 0; border: 0; background: none; }
@@ -371,28 +370,9 @@ a.nw-r:hover .nw-n b { text-decoration: underline; text-underline-offset: 3px; }
 @media (min-width: 1280px) { .hero.gx-on { grid-template-columns: minmax(0, 1fr) 580px; } }
 .gx-pf { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px 32px; align-items: baseline; font-size: 13px; color: var(--muted); }
 .gx-pf .mono { margin-right: 8px; font-size: 26px; line-height: 30px; font-weight: 600; letter-spacing: -0.02em; color: var(--text); }
-.gx-g { position: relative; width: 100%; max-width: 480px; aspect-ratio: 1; margin: 10px auto 0; container-type: inline-size; contain: size layout style; }
-.gx-g svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.gx-g path { fill: none; vector-effect: non-scaling-stroke; }
-.gx-ln { transition: opacity .4s; will-change: opacity; }
-.gx-ln path { stroke: rgba(242, 243, 245, .042); stroke-width: .6; }
-.gx-hot path { stroke: rgba(242, 243, 245, .5); stroke-width: 1; }
-.gx-hot.pair path { stroke: rgba(242, 243, 245, .92); stroke-width: 1.6; }
-.gx-g.lit .gx-ln { opacity: .3; }
-.gx-n { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); transform: translate(-50%, -50%); padding: 0; border: 0; border-radius: 22%; overflow: hidden; background: #1A1D22; color: var(--text-2); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: opacity .4s, filter .4s; }
-.gx-n img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.gx-n::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); pointer-events: none; }
-/* 아이콘 없는 앱: 첫 글자 칸(칸 크기가 하나라 글자도 2.15cqw 하나, 64 × 0.84 / 10 × 0.4) */
-.gx-n.gx-e { color: #B4B9C0; font-size: 2.15cqw; font-weight: 600; line-height: 1; }
-.gx-n.gx-e::after { box-shadow: inset 0 0 0 1px #343940; }
-.gx-d { position: absolute; left: var(--x); top: var(--y); width: 4px; height: 4px; transform: translate(-50%, -50%); background: #4A4F57; transition: opacity .4s; }
-.gx-g.lit .gx-n:not(.near), .gx-g.lit .gx-d:not(.near) { opacity: .22; filter: grayscale(1); }
-.gx-ret { position: absolute; left: var(--x); top: var(--y); width: calc(var(--s) + 12px); height: calc(var(--s) + 12px); transform: translate(-50%, -50%); pointer-events: none; }
-.gx-ret i { position: absolute; width: 9px; height: 9px; border: 0 solid var(--text); }
-.gx-ret i:nth-child(1) { left: 0; top: 0; border-left-width: 2px; border-top-width: 2px; }
-.gx-ret i:nth-child(2) { right: 0; top: 0; border-right-width: 2px; border-top-width: 2px; }
-.gx-ret i:nth-child(3) { left: 0; bottom: 0; border-left-width: 2px; border-bottom-width: 2px; }
-.gx-ret i:nth-child(4) { right: 0; bottom: 0; border-right-width: 2px; border-bottom-width: 2px; }
+.gx-g { position: relative; width: 100%; max-width: 480px; aspect-ratio: 1; margin: 10px auto 0; contain: size layout style; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.gx-g.grab { cursor: grabbing !important; }
+.gx-g canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .gx-sel { margin-top: 6px; }
 /* 아래 한 줄은 늘 62px(2026-12-21 사용자 '앱에 커서를 대면 아래가 움찔움찔': 짝 줄 62 · 앱 줄 59라 올릴 때마다 그림 칸 · 바닥 줄이 3px씩 움직였다) */
 .gx-sel > .nw-r, .gx-sel > .gx-pr { height: 62px; min-height: 62px; overflow: hidden; }
@@ -406,15 +386,6 @@ a.nw-r:hover .nw-n b { text-decoration: underline; text-underline-offset: 3px; }
 .gx-pt .mono { font-size: 12px; }
 .gx-pa:hover b { text-decoration: underline; text-underline-offset: 3px; }
 .gx-sw { flex: none; color: var(--dim); font-size: 15px; }
-@media (prefers-reduced-motion: no-preference) {
-  .gx-ln { animation: gx-pop 1.8s ease-out .2s backwards; }
-  .gx-hot path { stroke-dasharray: 1; animation: gx-draw .55s ease-out backwards; animation-delay: var(--d, 0s); }
-  .gx-n, .gx-d { animation: gx-pop .5s ease-out backwards; animation-delay: var(--d, 0s); }
-  .gx-ret { animation: gx-ret .35s ease-out; }
-}
-@keyframes gx-draw { from { stroke-dashoffset: 1; } }
-@keyframes gx-pop { from { opacity: 0; } }
-@keyframes gx-ret { from { opacity: 0; scale: 1.5; } }
 /* 시작하기 · 처음부터 출시까지 노선도와 '그룹 한 번이면 다 열림' 그림 (2026-12-03 캔버스 '웹 · 그룹 한 번 = 모든 앱' D) */
 .jtrack { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .jstop { position: relative; padding-right: 18px; }
