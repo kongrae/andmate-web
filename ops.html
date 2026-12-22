@@ -25,21 +25,25 @@
 <div style="display:flex;align-items:baseline;gap:8px 16px;flex-wrap:wrap"><h1 class="ttl">운영 현황</h1><span class="chip">운영자만</span><span class="mono dim" id="ops-time" style="font-size:14px"></span></div>
 <a href="https://analytics.google.com/analytics/web/#/p566696240/reports/intelligenthome" target="_blank" rel="noopener" style="font-size:15px;font-weight:600;color:var(--text-2)">방문 수는 구글 애널리틱스 ↗</a>
 </div>
-<!-- 현황 · 문의 두 탭(2026-12-21 사용자 '문의를 볼 수 있는 창구가 따로 없다 · 별도 메뉴로 빼서 관리' → '네, 따로 빼'). 주소 ops?tab=ask면 문의 -->
-<nav class="bw-tabs od-tabs" id="ops-tabs" aria-label="운영 보기"><button type="button" data-tab="" aria-pressed="true">현황</button><button type="button" data-tab="ask" aria-pressed="false">문의<span class="mono" id="ops-tab-n"></span></button></nav>
+<!-- 현황 · 최근 활동 · 문의 세 탭(문의는 2026-12-21, 최근 활동은 2026-12-22 사용자 '한눈에 보기 좋게 재구성'으로 뺌). 주소 ops?tab=act · ops?tab=ask -->
+<nav class="bw-tabs od-tabs" id="ops-tabs" aria-label="운영 보기"><button type="button" data-tab="" aria-pressed="true">현황</button><button type="button" data-tab="act" aria-pressed="false">최근 활동</button><button type="button" data-tab="ask" aria-pressed="false">문의<span class="mono" id="ops-tab-n"></span></button></nav>
 <div id="ops-dash">
-<!-- 운영 현황 A(2026-12-11 사용자 '화살표 말고 보기 좋은 표현 · 운영자에게 필요한 지표로' → 캔버스 opsfeed 'A로 만들어'): 맨 위는 손댈 일 네 칸,
-     그 아래 출시까지 흐름(앱마다 가장 멀리 간 단계)과 이번 주 여섯 칸. 숫자는 ops_overview()의 dash -->
-<section class="panel od-todo" aria-label="지금 챙길 것"><div class="od-cs" id="ops-todo"></div><div class="od-pick" id="ops-pick" hidden></div></section>
-<!-- 규모(2026-12-12 사용자 '회원수, 모집 중인 앱 수 등 시각화'): 최근 30일 날마다 수(검토 계정 뺌), 서버 ops_overview()의 dash.scale -->
-<section class="panel od-p od-scale" id="ops-scale-p" aria-labelledby="ops-scale-h" hidden><div class="od-ph"><h2 class="ptitle" id="ops-scale-h">규모</h2><span class="od-sub mono" id="ops-scale-d"></span></div><div class="od-sg" id="ops-scale"></div></section>
+<!-- 현황(2026-12-22 다시 짬): 지금 챙길 것 → 오늘(어제 이맘때와) → 앱 | 회원 → 규모 30일 → 품앗이 · 서버. 숫자는 서버 ops_overview()의 dash · more -->
+<section class="panel od-todo" aria-label="지금 챙길 것"><p class="od-al" id="ops-alert" hidden></p><div class="od-cs" id="ops-todo"></div><div class="od-pick" id="ops-pick" hidden></div></section>
+<section class="panel od-p od-gap" aria-labelledby="ops-day-h"><div class="od-ph"><h2 class="ptitle" id="ops-day-h">오늘</h2><span class="od-sub">막대는 최근 14일</span></div><div class="od-tg" id="ops-day"></div></section>
 <div class="od-two">
-<section class="panel od-p" aria-labelledby="ops-fun-h"><div class="od-ph"><h2 class="ptitle" id="ops-fun-h">출시까지 흐름</h2><span class="od-sub">앱 · 지금까지</span></div><div id="ops-fun"></div></section>
-<section class="panel od-p" aria-labelledby="ops-week-h"><div class="od-ph"><h2 class="ptitle" id="ops-week-h">이번 주</h2><span class="od-sub mono" id="ops-week-d"></span></div><div class="od-wg" id="ops-week"></div></section>
+<section class="panel od-p" aria-labelledby="ops-fun-h"><div class="od-ph"><h2 class="ptitle" id="ops-fun-h">앱 · 출시까지</h2><span class="od-sub">%는 앞 단계에서 넘어온 비율</span></div><div class="od-fl" id="ops-fun"></div></section>
+<section class="panel od-p" aria-labelledby="ops-mem-h"><div class="od-ph"><h2 class="ptitle" id="ops-mem-h">회원 · 가입 뒤</h2><span class="od-sub">%는 전체 회원 가운데</span></div><div class="od-fl" id="ops-mem"></div></section>
+</div>
+<!-- 규모(2026-12-12 사용자 '회원수, 모집 중인 앱 수 등 시각화'): 최근 30일 날마다 수(검토 계정 뺌), 서버 ops_overview()의 dash.scale -->
+<section class="panel od-p" id="ops-scale-p" aria-labelledby="ops-scale-h" hidden><div class="od-ph"><h2 class="ptitle" id="ops-scale-h">규모</h2><span class="od-sub mono" id="ops-scale-d"></span></div><div class="od-sg" id="ops-scale"></div></section>
+<section class="panel od-p od-gap" aria-labelledby="ops-swap-h"><div class="od-ph"><h2 class="ptitle" id="ops-swap-h">품앗이</h2><span class="od-sub mono" id="ops-swap-d"></span></div><div class="od-wg" id="ops-swap"></div><div class="od-pick od-slow" id="ops-slow" hidden></div></section>
+<p class="od-srv" id="ops-srv" hidden></p>
 </div>
 <!-- 최근 활동(2026-12-11 사용자 '더 자세하게 · 더 많이 · ○○ → A 테스터 이런 식의 약간의 시각화'): 서버 ops_activity()로 100개씩.
      같은 날 저녁 운영 현황 A로 화살표 대신 칸을 맞춘 줄: 시각 | 그림 + 한 일 | 누가 | 무엇에 | 자세히 -->
-<section class="panel" style="margin-top:16px;padding:24px 28px 22px" aria-labelledby="ops-recent-h">
+<div id="ops-act" hidden>
+<section class="panel" style="padding:24px 28px 22px" aria-labelledby="ops-recent-h">
 <div class="oa-head"><h2 class="ptitle" id="ops-recent-h">최근 활동</h2>
 <label class="bw-find oa-find"><svg aria-hidden="true" viewBox="0 0 16 16"><circle cx="7" cy="7" r="5"/><path d="M10.6 10.6 14 14"/></svg><input class="field" type="search" id="ops-q" placeholder="이름 · 앱 · 글로 찾기" aria-label="최근 활동 찾기" autocomplete="off" enterkeyhint="search" maxlength="40"></label>
 <div class="seg oa-seg" id="ops-groups" role="group" aria-label="활동 묶음"><button type="button" data-g="" aria-pressed="true">전체</button><button type="button" data-g="join" aria-pressed="false">참여·설치</button><button type="button" data-g="app" aria-pressed="false">앱</button><button type="button" data-g="signup" aria-pressed="false">가입</button><button type="button" data-g="talk" aria-pressed="false">의견·문의</button><button type="button" data-g="problem" aria-pressed="false">문제</button></div></div>
