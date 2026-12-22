@@ -8,9 +8,10 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0B0C0E">
 <title>이용 약관 · 안드메이트</title>
-<!-- 언어별 주소: 한국어가 기본, 영어는 정적 영어판 terms.en.html(scripts/prod/build-en.js가 올릴 때 만든다). 이 파일은 두 언어를 나란히 두고 data-lang으로 하나만 보인다. -->
+<!-- 언어별 주소: 한국어가 기본, 영어 · 일본어는 정적판 terms.en.html · terms.ja.html(scripts/prod/build-en.js가 올릴 때 만든다). 이 파일은 세 언어를 나란히 두고 data-lang으로 하나만 보인다. -->
 <link rel="alternate" hreflang="ko" href="https://andmate.app/terms">
 <link rel="alternate" hreflang="en" href="https://andmate.app/terms.en">
+<link rel="alternate" hreflang="ja" href="https://andmate.app/terms.ja">
 <meta name="description" content="안드메이트 이용 약관이에요. 비공개 테스트 품앗이(테스터 12명, 14일)를 쓰는 규칙과 회원·운영자의 책임을 적었어요.">
 <link rel="alternate" hreflang="x-default" href="https://andmate.app/terms.en">
 <link rel="canonical" href="https://andmate.app/terms">
@@ -18,6 +19,7 @@
 <meta property="og:site_name" content="안드메이트">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
 <meta property="og:url" content="https://andmate.app/terms">
 <meta property="og:title" content="이용 약관 · 안드메이트">
 <meta property="og:description" content="안드메이트 이용 약관이에요. 비공개 테스트 품앗이(테스터 12명, 14일)를 쓰는 규칙과 회원·운영자의 책임을 적었어요.">
@@ -32,7 +34,7 @@
 </head>
 <body><main>
 <!-- 언어 바꾸기: 고른 언어는 i18n.js가 이 브라우저에 기억한다 -->
-<p class="langs" translate="no"><a href="?lang=ko" hreflang="ko" lang="ko">한국어</a><span aria-hidden="true"> · </span><a href="terms.en" hreflang="en" lang="en">English</a></p>
+<p class="langs" translate="no"><a href="?lang=ko" hreflang="ko" lang="ko">한국어</a><span aria-hidden="true"> · </span><a href="terms.en" hreflang="en" lang="en">English</a><span aria-hidden="true"> · </span><a href="terms.ja" hreflang="ja" lang="ja">日本語</a></p>
 <div data-lang="ko">
 <h1><span class="mark"></span>이용 약관</h1>
 <p class="sub">안드메이트 · 시행일 2026년 12월 1일 · 고친 날 2026년 12월 22일</p>
@@ -176,6 +178,79 @@
 
 <nav><a href="en">AndMate</a><a href="privacy.en">Privacy policy</a><a href="delete-account.en">Account deletion</a></nav>
 <footer>Operated by MOONGRAE · Contact <a href="mailto:sky7700sky@naver.com">sky7700sky@naver.com</a></footer>
+</div>
+
+<div data-lang="ja" lang="ja">
+<p class="note">この日本語版は、参考のための翻訳です。韓国語版と内容が異なる場合は、韓国語版が優先されます。</p>
+<h1><span class="mark"></span>利用規約</h1>
+<p class="sub">AndMate · 施行日 2026年12月1日 · 改定日 2026年12月22日</p>
+
+<h2>1. サービス</h2>
+<ul>
+<li>AndMate（以下「本サービス」）は、Google Playのクローズドテスト（テスター12人、14日間）をAndroidアプリの開発者同士で行う、相互テストのサービスです。運営者はMOONGRAEです。</li>
+<li>自分のアプリに関する作業（アプリ登録、テスター集め、申請フォーム）はウェブで行います。ほかの人のアプリをテストする作業のうち、参加の申し込みとひとことコメントはウェブとAndroidのスマホアプリで、インストール確認はAndroidのスマホアプリで行います。</li>
+<li>すでにリリースしたアプリを掲載して、ほかの開発者とフィードバックを送り合うこともできます。フィードバックは送った分だけ受け取ることができ、インストール数には数えません。</li>
+<li>本サービスは無料です。</li>
+<li>本サービスはGoogleとは関係ありません。Google Playのルールと審査は、Googleが定めます。</li>
+</ul>
+
+<h2>2. 登録</h2>
+<ul>
+<li>Googleアカウントでログインすると登録が完了し、本規約と<a href="privacy">プライバシーポリシー</a>に同意したものとみなします。</li>
+<li>満14歳以上の方のみ利用できます。</li>
+<li>テストを続けるには、AndMate、本サービスのGoogleグループ、Playストアで同じGoogleアカウントを使う必要があります。</li>
+</ul>
+
+<h2>3. 相互テストのルール</h2>
+<ul>
+<li>だれかが自分のアプリをインストールし、AndMateアプリがそのインストールを確認すると、自分もその人のアプリを1つ、14日間テストしてお返しする番になります。参加しただけでインストールしていない人に対しては、お返しの番は発生しません。2人が互いにテストした分は相殺します。</li>
+<li>その人が自分のアプリをインストールしたら、2日以内に、その人の募集中のアプリをインストールしてお返しします。2日を過ぎると、お返しするまで自分のアプリの募集が一時的に止まり（募集中のアプリの一覧から外れます）、製品版の申請の回答の下書きと新しいアップデートテストも、お返しした後に利用できるようになります。お返しできるアプリがない場合、2日は数えません。</li>
+<li>お返しの番が残っていて、その人に募集中のアプリがある場合、自分の新しいテスト依頼は保留になります。その人のアプリをインストールし、AndMateアプリがインストールを確認すると開始されます。</li>
+<li>14日間は、「テスターになる」を済ませた時点からちょうど14×24時間です。14日を達成する前にやめると、協力したテストには数えず、再びお返しの番になります。</li>
+<li>14日を達成する前にやめると、途中でやめたテストとなり、約束の記録に残ります。アプリをアンインストールしただけでは、やめたものとはみなさず、再インストールをお願いする通知が届きます。依頼者がアプリを削除したために終わったテストは、やめたものとはみなしません。</li>
+</ul>
+
+<h2>4. 守っていただきたいこと</h2>
+<ul>
+<li>参加したアプリは実際にインストールし、14日間はアンインストールしないでください。</li>
+<li>レビューや評価を交換しないでください。見返りを条件にレビューを依頼したり投稿したりすることは、Google Playのポリシーに違反します。リリース済みアプリのフィードバックの質問や返信でも、評価やレビューを依頼しないでください。</li>
+<li>自分が作成した、または担当しているアプリだけを登録してください。悪意のあるアプリや、Google Playのポリシーに違反するアプリは登録しないでください。</li>
+<li>本サービスで知ったほかの人の情報（名前、アプリ、コメントなど）を、本サービスの外でみだりに使わないでください。</li>
+<li>本サービスやほかの利用者を妨害しないでください（虚偽の参加、自動化された大量のリクエスト、他人のアカウントの使用など）。</li>
+</ul>
+
+<h2>5. 投稿した内容と記録</h2>
+<ul>
+<li>アプリ情報、テスターへのメッセージ、ひとことコメント、リリース済みアプリの質問とフィードバック、お問い合わせの内容については、投稿した人が責任を負います。</li>
+<li>リリース済みアプリに送られたフィードバックは、そのアプリを掲載した人にのみ表示されます。</li>
+<li>ひとことコメントはそのアプリの依頼者に表示され、依頼者はGoogle Playの製品版の申請フォームに転記できます。</li>
+<li>運営者は、本サービスの運営に必要な範囲でのみ、これらの内容と記録を表示し、利用します。</li>
+</ul>
+
+<h2>6. 保証しないこと</h2>
+<ul>
+<li>テスターが集まること、決まった日に申請できること、製品版の審査に通過することは保証しません。</li>
+<li>ほかの利用者のアプリをインストールしたことで生じた問題は、そのアプリの開発者と利用者との間の問題とします。ただし、運営者の故意または重大な過失によって生じた損害は、この限りではありません。</li>
+<li>本サービスは、メンテナンスや障害により一時的に停止することがあります。</li>
+</ul>
+
+<h2>7. 利用の制限</h2>
+<p>4.に違反した場合、警告、利用の制限、アカウントの削除を行うことがあります。事前にメールでお知らせし、緊急の場合は先に制限したうえでお知らせします。</p>
+
+<h2>8. サービスの変更と終了</h2>
+<p>本サービスを変更または終了するときは、本サービスとこのページで30日前にお知らせします。</p>
+
+<h2>9. 規約の変更</h2>
+<p>本規約を変更するときは、7日前にお知らせします。利用者に不利な変更の場合は、30日前にお知らせします。</p>
+
+<h2>10. お問い合わせと準拠法</h2>
+<ul>
+<li>お問い合わせ：<a href="mailto:sky7700sky@naver.com">sky7700sky@naver.com</a> または、ウェブのヘルプの「お問い合わせ」</li>
+<li>本規約は、大韓民国の法律に準拠します。</li>
+</ul>
+
+<nav><a href="./">AndMate</a><a href="privacy">プライバシーポリシー</a><a href="delete-account">アカウント削除のご案内</a></nav>
+<footer>運営 MOONGRAE · お問い合わせ <a href="mailto:sky7700sky@naver.com">sky7700sky@naver.com</a></footer>
 </div>
 </main></body>
 </html>

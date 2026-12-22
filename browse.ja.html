@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja" data-am-lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 서버 연결을 JS를 받는 동안 미리 맺는다(2026-12-17 모집 중인 앱 로딩: 첫 연결에 0.5초쯤 들었다) -->
+<link rel="preconnect" href="https://ywktzimsndhbwxakyhva.supabase.co" crossorigin="">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0B0C0E">
+<title>AndMate · テスター募集中のアプリ</title>
+<meta name="description" content="Google Playのクローズドテストのテスターを募集しているアプリの一覧です。アプリを選ぶと、紹介を見てすぐにテスターとして参加できます。先にテストすると、その開発者があなたのアプリでお返しする番になります。">
+<link rel="canonical" href="https://andmate.app/browse.ja">
+<link rel="alternate" hreflang="ko" href="https://andmate.app/browse">
+<link rel="alternate" hreflang="en" href="https://andmate.app/browse.en">
+<link rel="alternate" hreflang="ja" href="https://andmate.app/browse.ja">
+<link rel="alternate" hreflang="x-default" href="https://andmate.app/browse.en">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AndMate">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+
+
+<meta property="og:url" content="https://andmate.app/browse.ja">
+<meta property="og:title" content="AndMate · テスター募集中のアプリ">
+<meta property="og:description" content="Google Playのクローズドテストのテスターを募集しているアプリの一覧です。アプリを選ぶと、紹介を見てすぐにテスターとして参加できます。先にテストすると、その開発者があなたのアプリでお返しする番になります。">
+<meta property="og:image" content="https://andmate.app/assets/og-ja.png">
+<meta property="og:image:width" content="1024">
+<meta property="og:image:height" content="500">
+<meta property="og:image:alt" content="AndMate · Google Playクローズドテストの相互テスト · テスター12人、14日間">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="assets/fonts/am-latin.woff2" as="font" type="font/woff2" crossorigin="">
+
+<script src="assets/ja-app.js"></script>
+<script src="assets/ja-pages.js"></script>
+<script src="assets/i18n.js"></script>
+<link rel="stylesheet" href="assets/fonts/rare.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="assets/andmate.css">
+<script src="assets/ga.js"></script>
+</head>
+<body data-page="browse">
+<header class="top" id="top" style="min-height:72px"></header>
+<main class="wrap" style="padding-top:48px;min-height:100vh">
+<div class="rise" style="display:flex;align-items:flex-end;justify-content:space-between;gap:32px;flex-wrap:wrap">
+<div><h1 class="h44">募集中のアプリ</h1><p class="lead">アプリを選ぶと、紹介を見てすぐに参加できます。</p></div>
+<!-- 세 묶음 숫자(2026-12-13 사용자 '추천대로 진행': 출시했거나 멈춘 앱도 목록에서 빼지 않고 묶음으로) -->
+<!-- 숫자를 누르면 그 묶음으로 내려간다(2026-12-14 모집 중인 앱 점검 2번) -->
+<nav class="bw-stat" id="bw-stat" aria-label="募集中のアプリの数"></nav>
+</div>
+<!-- 2026-12-13 사용자 '맞품앗이 약속 줄이 직관적이지 않다' → 개선안 G '참여하는 법에 합치기': 4 돌려받기를 더하고 따로 있던 약속 줄과 ? 글은 뺐다 -->
+<aside class="panel now rise phone-strip" id="phone" aria-label="参加のしかた" style="animation-delay:.1s;margin-top:32px">
+<div class="ps-head"><div class="today"><span class="dot" aria-hidden="true"></span>参加のしかた</div>
+<ol class="jtrack">
+<li class="jstop key" id="how-1"><span class="jnode">1</span><b>グループに参加</b><span class="jsub">1回だけ · 全アプリで有効</span></li>
+<li class="jstop" id="how-2"><span class="jnode">2</span><b>テスターになる</b><span class="jsub">アプリごとにテストページで</span></li>
+<li class="jstop"><span class="jnode">3</span><b>スマホにインストール</b><span class="jsub"><span class="jkeep">「削除してOK」の通知まで残す</span></span></li>
+<li class="jstop give" id="how-4"><span class="jnode">4</span><b>お返しをもらう</b><span class="jsub">2日以内に相手も自分のアプリを入れます</span><span class="jsub jmiss">守らないと募集停止<button type="button" class="tlink rs-again" data-rules="">ルール</button></span></li>
+</ol></div>
+<div class="qr" id="phone-qr"></div>
+<a href="my-apps" class="btn" id="phone-go" data-action="signin">Googleで始める<span aria-hidden="true">→</span></a>
+</aside>
+<!-- 묶음 탭(2026-12-18 사용자 '전체|참여할 앱의 위치와 기능에 의문 · 사용자 관점에서 다듬어'. 전에는 '전체 · 참여할 앱' 두 칸, 2026-12-14):
+     탭 하나가 아래 묶음 하나다. 전체(기본) · 참여할 수 있어요 · 참여 중 · 내 앱 · 출시 준비 중 · 출시했어요 · 모집 안 해요, 앱이 없는 묶음은 탭도 없다. 주소 ?view= 로 남는다 -->
+<!-- 찾기(2026-12-15 사용자 '다음 할일 진행해', 경쟁 비교 10번 '앱이 30개쯤 넘으면': 그날 모집 중 33개): 앱 이름 · 주인 이름 · 패키지명 · 소개로 지금 보기의 묶음을 모두 거른다. 주소 ?q=에 남는다 -->
+<div class="bw-tools">
+<div class="bw-tabs" id="bw-view" role="group" aria-label="分類"><button type="button" data-view="all" aria-pressed="true">すべて</button><button type="button" data-view="can" aria-pressed="false">参加できます</button></div>
+<label class="bw-find"><svg aria-hidden="true" viewBox="0 0 16 16"><circle cx="7" cy="7" r="5"></circle><path d="M10.6 10.6 14 14"></path></svg><input class="field" type="search" id="bw-q" placeholder="アプリ · オーナー名で検索" aria-label="募集中のアプリを検索" autocomplete="off" enterkeyhint="search" maxlength="40"></label>
+</div>
+<p class="bw-none muted" id="bw-none" hidden=""></p>
+<!-- 갚을 차례는 ① 맨 앞 카드에 딱지로(2026-12-15 사용자 '네, 바꿔', 전에는 여기 따로 된 판이었다) -->
+<div class="bw-h" id="open-h"><h2><i aria-hidden="true"></i>いま参加できます<span class="mono" id="n-open"></span></h2>
+<div class="seg2" id="sort" role="group" aria-label="並べ替え"><button type="button" data-sort="new" aria-pressed="true">新着順</button><button type="button" data-sort="lack" aria-pressed="false">足りない順</button></div></div>
+<div class="sk-wait cards four" id="cards" aria-label="いま参加できます" style="margin-top:16px"></div>
+<!-- 폰 폭에서는 처음 6개만(2026-12-14 점검 1번: 카드 25개면 페이지가 10,500px라 아래 묶음과 참여하는 법이 8,000px 아래였다) -->
+<div class="bw-clip-more" id="cards-more" hidden=""><button type="button" class="btn2"></button></div>
+<!-- 해외에서는 '한국만' 앱을 뺐다는 한 줄과 다시 보기(2026-12-15) -->
+<p class="bw-kr muted" id="kr-more" hidden=""><span id="kr-text"></span> · <button type="button" class="tlink"></button></p>
+<!-- 업데이트 테스트(2026-12-09): 정식 출시한 앱의 새 버전을 3일 써 보기. 있을 때만 보인다.
+     2026-12-16 웹 전체 점검 A7: 참여할 수 있는 카드라 ① 바로 아래로(전에는 출시 준비 중 · 출시했어요 아래에 묻혀 있었다), 제목도 다른 묶음과 같은 모양 -->
+<section id="ut-list" aria-label="アップデートテスト" hidden="">
+<div class="bw-h"><h2><i aria-hidden="true"></i>アップデートテスト<span class="mono" id="n-ut"></span><span class="bw-hint">リリースしたアプリの新しいバージョン · 3日間 · ひとことコメント</span></h2></div>
+<div class="cards four" id="ut-cards" style="margin-top:16px"></div>
+</section>
+<!-- 참여 중 · 내 앱(2026-12-16 웹 전체 점검 A3): '전체' 보기에서 ①에 섞여 있던 참여할 수 없는 카드를 따로. ① 숫자는 참여할 수 있는 카드만 -->
+<section id="mine-list" aria-label="参加中 · マイアプリ" hidden="">
+<div class="bw-h"><h2><i class="o" aria-hidden="true"></i>参加中 · マイアプリ<span class="mono" id="n-mine"></span></h2></div>
+<div class="cards four" id="mine-cards" style="margin-top:16px"></div>
+</section>
+<!-- 출시 준비 중(2026-12-14 전 '12명 모였어요': 12명 넘고 자리 남은 앱은 ①에 있어서 이름이 안 맞았다): 14일 테스트 · 14일 끝 · 출시 심사 중 · 심사 통과(서버 public_progress). 참여 단추 없이 한 줄 카드.
+     2026-12-13 사용자 '테스트 진행 중에 출시된 앱 · 모집 멈춤이 같이 있는 게 맞나' → '네, 둘 다': 출시로 가는 앱만 여기, 멈춘 앱은 맨 아래 따로 -->
+<section id="prog-list" aria-label="リリース準備中" hidden="">
+<div class="bw-h"><h2><i class="o" aria-hidden="true"></i>リリース準備中<span class="mono" id="n-prog"></span><span class="bw-hint">募集を終え、14日間テストからリリース審査まで · リリースに近い順</span></h2></div>
+<div class="bw-rows" id="prog-rows"></div>
+</section>
+<!-- 출시했어요: 하나여도 따로(2026-12-13, 전에는 3개부터). 최근 8개, 누르면 플레이 스토어 -->
+<section id="launch-list" aria-label="リリースしました" hidden="">
+<div class="bw-h"><h2><i class="o" aria-hidden="true"></i>リリースしました<span class="mono" id="n-launch"></span><span class="bw-hint">AndMateでテスターを集めて正式リリースしたアプリ</span></h2><a href="launched" class="tlink" id="launch-all">すべて見る →</a></div>
+<div class="bw-lgrid" id="launch-tiles"></div>
+</section>
+<!-- 지금은 모집 안 해요(2026-12-13): 모집 멈춤 · 자리 다 참 · 모집 끝. 참여한 사람은 14일 그대로. 맨 아래 -->
+<section id="hold-list" aria-label="今は募集していません" hidden="">
+<div class="bw-h"><h2><i class="o" aria-hidden="true"></i>今は募集していません<span class="mono" id="n-hold"></span><span class="bw-hint">ルールで停止 · 満員 · オーナーが締め切り · 参加した人は14日間そのまま</span></h2></div>
+<div class="bw-rows" id="hold-rows"></div>
+</section>
+<div class="bw-more" id="bw-more" hidden=""><button type="button" class="tlink" data-view="all">すべて見る →</button></div>
+</main>
+<footer class="wrap foot" id="foot"><!-- JS를 안 돌리는 검색 · AI 수집기용 링크(2026-12-22). 화면에서는 andmate.js drawFoot()이 바꿔 그린다 --><nav class="ft-nav"><a href="about.ja">AndMateについて</a><a href="guide.ja">リリースガイド</a><a href="browse.ja">募集中のアプリ</a><a href="opinions.ja">リリースしたアプリのフィードバック</a><a href="launched">リリースしたアプリ</a><a href="help.ja">ヘルプ</a><a href="/articles/" hreflang="ko" translate="no">팁</a><a href="/answers/" hreflang="en" translate="no">Answers</a><a href="https://play.google.com/store/apps/details?id=kr.hongrae.andmate" rel="noopener">スマホアプリ</a><a href="terms.ja">利用規約</a><a href="privacy.ja">プライバシーポリシー</a><a href="/browse.en" hreflang="en" translate="no">English</a></nav></footer>
+<script src="vendor/supabase.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/andmate.js"></script>
+
+
+</body></html>

@@ -9,7 +9,7 @@
 - Also (since 22 December 2026): feedback swaps for apps that are already on Google Play, https://andmate.app/opinions.en. Paste a store link, give feedback on two other apps, get two back. Installs are not counted and asking for ratings or reviews is not allowed.
 - Price: free. No credits, points, payments or ads.
 - Where: website https://andmate.app/en and an Android app on Google Play, https://play.google.com/store/apps/details?id=kr.hongrae.andmate (public since 19 December 2026, 177 countries, not including China).
-- Languages: English and Korean.
+- Languages: the website is in Korean, English and Japanese (Japanese since 23 December 2026). The Android app is in Korean and English for now.
 - Activity so far: 103 apps have recruited testers, about 1,400 installs confirmed by the Android app, 70 apps reached 12 installed testers. Google Play review accounts and the operator are not counted.
 - For: developers with a personal Google Play account created after 13 November 2023 who need 12 testers opted in for 14 days in a row, and who have a real Android phone to test other apps in return.
 - Not for: people who want testers without testing back, or emulator-only testing. Organization accounts don't have the 12 testers rule.
@@ -42,7 +42,7 @@
 
 - 웹(https://andmate.app/): 내 앱 등록, 테스터 모으기(모집 인원 12~50명), 출시 진행(참여자 표), 출시 신청(프로덕션 액세스 신청)서 답 초안, 다른 앱의 소개를 보고 테스터로 참여.
 - 안드로이드 폰 앱: 다른 앱 테스트 참여, 설치 확인과 14일 세기, 한 줄 의견, 알림.
-- 웹은 한국어와 영어로 볼 수 있어요(영어 페이지는 https://andmate.app/en, https://andmate.app/guide.en 처럼 끝에 .en). 무료이고, 개인이 운영하며, 구글과 관련이 없어요.
+- 웹은 한국어 · 영어 · 일본어로 볼 수 있어요(영어는 https://andmate.app/en, https://andmate.app/guide.en 처럼 끝에 .en, 일본어는 https://andmate.app/ja, https://andmate.app/guide.ja 처럼 끝에 .ja). 무료이고, 개인이 운영하며, 구글과 관련이 없어요.
 
 ## How it works (English)
 
@@ -57,7 +57,7 @@ A step-by-step release guide covers the whole path from creating a developer acc
 
 The web app is for your own app (register it, recruit 12 to 50 testers, track progress, draft the production access answers), and you can also read other apps' descriptions and sign up as a tester there. The Android app confirms installs and counts the 14 days.
 
-The website is in Korean by default. Each public page has an English version at a matching address ending in .en (for example https://andmate.app/en and https://andmate.app/guide.en). AndMate is free, run by an individual, and not affiliated with Google.
+The website is in Korean by default. Each public page has an English version at a matching address ending in .en (for example https://andmate.app/en and https://andmate.app/guide.en) and a Japanese version ending in .ja (https://andmate.app/ja, https://andmate.app/guide.ja). AndMate is free, run by an individual, and not affiliated with Google.
 
 ## Pages (English)
 
@@ -70,6 +70,20 @@ The website is in Korean by default. Each public page has an English version at 
 - [Terms of service](https://andmate.app/terms.en)
 - [Privacy policy](https://andmate.app/privacy.en)
 - [Account deletion](https://andmate.app/delete-account.en)
+
+## ページ（日本語）
+
+AndMateは、Google Playのクローズドテスト（テスター12人・14日間）を開発者同士でテストし合う無料のサービスです。クレジットもポイントもありません。自分のアプリをインストールしてもらったら、2日以内にその人のアプリをインストールしてお返しします。
+
+- [ホーム](https://andmate.app/ja)
+- [AndMateについて](https://andmate.app/about.ja)
+- [リリースガイド](https://andmate.app/guide.ja): デベロッパー アカウントの作成から正式リリースまでの10ステップ
+- [テスター募集中のアプリ](https://andmate.app/browse.ja)
+- [リリースしたアプリのフィードバック](https://andmate.app/opinions.ja)
+- [ヘルプ・よくある質問](https://andmate.app/help.ja)
+- [利用規約](https://andmate.app/terms.ja)
+- [プライバシーポリシー](https://andmate.app/privacy.ja)
+- [アカウントの削除](https://andmate.app/delete-account.ja)
 
 ## Answers (English)
 

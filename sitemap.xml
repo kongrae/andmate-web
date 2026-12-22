@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- 페이지마다 한국어 주소(기본)와 정적 영어판 주소(guide.en.html 파일은 주소 guide.en, 첫 화면 en.html은 en)를 따로 적고, xhtml:link로 서로를 잇는다(2026-12-03 다국어, 12-04 정적 영어판, 12-04 주소에서 .html 뺌). -->
+<!-- 페이지마다 한국어 주소(기본)와 정적 영어판 주소(guide.en.html 파일은 주소 guide.en, 첫 화면 en.html은 en, 일본어는 guide.ja · ja)를 따로 적고, xhtml:link로 서로를 잇는다(2026-12-03 다국어, 12-04 정적 영어판, 12-04 주소에서 .html 뺌). -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://andmate.app/</loc>
     <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/ja"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/en"/>
   </url>
   <url>
@@ -13,6 +14,15 @@
     <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/en"/>
+  </url>
+  <url>
+    <loc>https://andmate.app/ja</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/ja"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/en"/>
   </url>
   <url>
@@ -20,6 +30,7 @@
     <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/about"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/about.en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/about.ja"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/about.en"/>
   </url>
   <url>
@@ -27,6 +38,15 @@
     <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/about"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/about.en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/about.ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/about.en"/>
+  </url>
+  <url>
+    <loc>https://andmate.app/about.ja</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/about"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/about.en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/about.ja"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/about.en"/>
   </url>
   <url>
@@ -34,6 +54,7 @@
     <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/guide"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/guide.en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/guide.ja"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/guide.en"/>
   </url>
   <url>
@@ -41,6 +62,15 @@
     <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/guide"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/guide.en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/guide.ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/guide.en"/>
+  </url>
+  <url>
+    <loc>https://andmate.app/guide.ja</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/guide"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/guide.en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/guide.ja"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/guide.en"/>
   </url>
   <url>
@@ -48,6 +78,7 @@
     <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/browse"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/browse.en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/browse.ja"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/browse.en"/>
   </url>
   <url>
@@ -55,6 +86,15 @@
     <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/browse"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/browse.en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/browse.ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/browse.en"/>
+  </url>
+  <url>
+    <loc>https://andmate.app/browse.ja</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/browse"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/browse.en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/browse.ja"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/browse.en"/>
   </url>
   <url>
@@ -62,6 +102,7 @@
     <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/opinions"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/opinions.en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/opinions.ja"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/opinions.en"/>
   </url>
   <url>
@@ -69,6 +110,15 @@
     <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/opinions"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/opinions.en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/opinions.ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/opinions.en"/>
+  </url>
+  <url>
+    <loc>https://andmate.app/opinions.ja</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/opinions"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/opinions.en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/opinions.ja"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/opinions.en"/>
   </url>
   <url>
@@ -80,6 +130,7 @@
     <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/help"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/help.en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/help.ja"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/help.en"/>
   </url>
   <url>
@@ -87,48 +138,87 @@
     <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/help"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/help.en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/help.ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/help.en"/>
+  </url>
+  <url>
+    <loc>https://andmate.app/help.ja</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/help"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/help.en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/help.ja"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/help.en"/>
   </url>
   <url>
     <loc>https://andmate.app/terms</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/terms"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/terms.en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/terms.ja"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/terms.en"/>
   </url>
   <url>
     <loc>https://andmate.app/terms.en</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/terms"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/terms.en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/terms.ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/terms.en"/>
+  </url>
+  <url>
+    <loc>https://andmate.app/terms.ja</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/terms"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/terms.en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/terms.ja"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/terms.en"/>
   </url>
   <url>
     <loc>https://andmate.app/privacy</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/privacy"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/privacy.en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/privacy.ja"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/privacy.en"/>
   </url>
   <url>
     <loc>https://andmate.app/privacy.en</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/privacy"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/privacy.en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/privacy.ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/privacy.en"/>
+  </url>
+  <url>
+    <loc>https://andmate.app/privacy.ja</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/privacy"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/privacy.en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/privacy.ja"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/privacy.en"/>
   </url>
   <url>
     <loc>https://andmate.app/delete-account</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/delete-account"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/delete-account.en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/delete-account.ja"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/delete-account.en"/>
   </url>
   <url>
     <loc>https://andmate.app/delete-account.en</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/delete-account"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/delete-account.en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/delete-account.ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/delete-account.en"/>
+  </url>
+  <url>
+    <loc>https://andmate.app/delete-account.ja</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/delete-account"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/delete-account.en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/delete-account.ja"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/delete-account.en"/>
   </url>
   <!-- 한국어 글(2026-12-06, scripts/build-articles.js가 만든다). 영어 짝은 아래 영어 질문 페이지라 주소를 따로 둔다 -->
