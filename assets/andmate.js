@@ -1788,11 +1788,12 @@
     const aim = (i) => { // 커서 아래 앱이 바뀜: 확대는 바로 따라가고, 나머지는 잠깐 머물면
       if (i === hover) return;
       hover = i;
+      if (i >= 0) free(); // 앱에 대면 짝 비추기는 끝
       clearTimeout(wait);
       wait = setTimeout(() => { act = hover; render(); }, 110);
       kick();
     };
-    // 확대할 자리: 커서(손가락) → 누른 앱 → 없으면 있던 자리에서 기본 배치로. 움직임 줄이기면 커서를 따라다니지 않고 그 앱 자리에서만
+    // 확대할 자리: 커서(손가락) → 손가락으로 고른 앱 → 없으면 있던 자리에서 기본 배치로. 움직임 줄이기면 커서를 따라다니지 않고 그 앱 자리에서만
     const look = () => {
       tm = 1; wl = 34;
       if (over && hover >= 0) { if (FX_OFF) { lx = bx[hover]; ly = by[hover]; } else { lx = Math.min(W, Math.max(0, over.x - off.x.x)); ly = Math.min(H, Math.max(0, over.y - off.y.x)); } }
@@ -1800,7 +1801,7 @@
       else tm = 0;
     };
     const free = () => { stopAuto(); k = -1; }; // 손을 대면 짝 비추기는 멈춘다
-    const pick = (i) => { free(); pin = i; if (over) act = i; render(); };
+    const pick = (i) => { free(); if (over) act = i; else pin = i; render(); }; // 마우스는 나가면 초기화되므로 고정은 손가락만
     const reset = () => { free(); pin = -1; act = -1; render(); };
     const xy = (ev) => { const r = G.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
 
@@ -1854,7 +1855,8 @@
     };
     G.addEventListener('pointerup', drop);
     G.addEventListener('pointercancel', drop);
-    G.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'touch' || drag) return; over = null; aim(-1); kick(); });
+    // 커서가 나가면 바로 기본 배치로(2026-12-22 사용자 '커서 밖으로 빼면 초기화'): 누른 앱도, 짝 비추기도 남지 않는다
+    G.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'touch' || (drag && drag.pan)) return; clearTimeout(wait); drag = over = null; hover = -1; reset(); kick(); });
 
     if ('ResizeObserver' in window) new ResizeObserver(() => { if (measure()) { place(); paint(performance.now()); kick(); } }).observe(G);
     if ('IntersectionObserver' in window) new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; if (seen) kick(); }).observe(G);
