@@ -29,6 +29,7 @@ const MANIFEST = path.join(OUT, 'index.json');
 const PKG = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const ICON = /^[0-9a-f-]{36}\/[A-Za-z0-9._-]{1,80}$/; // apps.icon_path와 같은 모양
+const pngOf = (p) => p.replace(/\.webp$/, '.png'); // 화면용 WebP 옆에 같은 이름의 원본 PNG가 있다(2026-12-22)
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 // 한 줄로 모아(줄바꿈·여러 칸은 한 칸) n글자까지. 글자는 사람이 보는 글자로 센다(이모지 하나 = 1)
@@ -78,6 +79,7 @@ function buildPage(tpl, x, iconBase) {
   const name = String(x.app).trim();
   const intro = String(x.intro || '').trim();
   const icon = x.icon_path && ICON.test(x.icon_path) ? iconBase + x.icon_path : '';
+  const og = pngOf(icon); // 링크 미리보기는 원본 PNG로(WebP를 못 읽는 메신저가 있을 수 있다)
   const title = `${name} 테스터 모집 · 구글 플레이 비공개 테스트 · 안드메이트`;
   const desc = intro
     ? `${cut(intro, 110)} · 구글 플레이 비공개 테스트 테스터 모집`
@@ -99,7 +101,7 @@ function buildPage(tpl, x, iconBase) {
   if (icon) {
     // 아이콘은 192×192(웹 앱 등록에서 줄여 올림). 작은 네모 미리보기로
     h = swap(h, /<meta property="og:image" content="[^"]*">(\n<meta property="og:image:[a-z]+" content="[^"]*">)*/,
-      `<meta property="og:image" content="${esc(icon)}">\n<meta property="og:image:width" content="192">\n<meta property="og:image:height" content="192">\n<meta property="og:image:alt" content="${esc(`${name} 아이콘`)}" translate="no">`);
+      `<meta property="og:image" content="${esc(og)}">\n<meta property="og:image:width" content="192">\n<meta property="og:image:height" content="192">\n<meta property="og:image:alt" content="${esc(`${name} 아이콘`)}" translate="no">`);
     h = swap(h, /<meta name="twitter:card" content="[^"]*">/, '<meta name="twitter:card" content="summary">');
   }
   h = swap(h, /<body data-page="app">/, `<body data-page="app" data-r="${x.request_id}">`);
@@ -159,7 +161,7 @@ async function main() {
     if (seen.has(pkg)) continue; // 서버가 막지만 혹시 겹치면 먼저 시작한 앱 하나만
     seen.add(pkg);
     const y = { ...x, package: pkg };
-    const hash = crypto.createHash('sha1').update([y.request_id, y.app, y.intro || '', y.icon_path || ''].join('\0')).digest('hex').slice(0, 12);
+    const hash = crypto.createHash('sha1').update([y.request_id, y.app, y.intro || '', pngOf(y.icon_path || '')].join('\0')).digest('hex').slice(0, 12);
     const was = before.get(pkg);
     list.push({ r: y.request_id, p: pkg, m: was && was.h === hash && was.r === y.request_id ? was.m : today(), h: hash });
     const file = path.join(OUT, `${pkg}.html`);
