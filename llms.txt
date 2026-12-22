@@ -61,7 +61,8 @@ The website is in Korean by default. Each public page has an English version at 
 
 ## Pages (English)
 
-- [About](https://andmate.app/en): what AndMate is and how it works
+- [Home](https://andmate.app/en): apps being tested right now and how to register yours
+- [About AndMate](https://andmate.app/about.en): why it was made and what it does at each step to launch
 - [Release guide](https://andmate.app/guide.en): from your first Google Play app to production launch in ten steps (developer account, app content, closed testing track, first review, 12 testers, 14 days, applying for production access, review, production launch), with what to do and where people get stuck at each step
 - [Apps recruiting testers now](https://andmate.app/browse.en): apps looking for testers (visible without signing in)
 - [Feedback on launched apps](https://andmate.app/opinions.en): apps already on Google Play that want feedback; 1 minute from the store page or 5 minutes hands-on
@@ -104,7 +105,8 @@ Articles in Korean:
 
 ## 페이지
 
-- [소개](https://andmate.app/): 서비스 소개와 이용 순서
+- [첫 화면](https://andmate.app/): 지금 품앗이 현황과 이용 순서
+- [안드메이트 소개](https://andmate.app/about): 만든 이유와 출시 단계마다 하는 일
 - [출시 가이드](https://andmate.app/guide): 구글 플레이 첫 앱부터 정식 출시까지 열 단계(개발자 계정 · 앱 콘텐츠 · 비공개 테스트 트랙 · 첫 검토 · 테스터 12명 · 14일 · 프로덕션 액세스 신청 · 심사 · 정식 출시), 단계마다 할 일과 막히는 곳
 - [지금 테스터를 모으는 앱](https://andmate.app/browse): 모집 중인 앱 목록(로그인 전에도 볼 수 있음)
 - [도움말 · 자주 묻는 질문](https://andmate.app/help): 계정, 테스터 되기, 설치, 14일 세는 법, 갚기 규칙, 그만두기, 유료 대행과 다른 점

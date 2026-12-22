@@ -94,6 +94,8 @@
  ]
 }
 </script>
+<!-- 소개는 따로 된 쪽(2026-12-23). 예전 자리 /#about으로 오면(폰 앱 1.2.3의 '안드메이트 소개') 그리로 보낸다 -->
+<script>if (location.hash === '#about') location.replace((document.documentElement.getAttribute('data-am-lang') === 'en' ? 'about.en' : 'about') + location.search);</script>
 <link rel="preload" href="assets/fonts/am-latin.woff2" as="font" type="font/woff2" crossorigin="">
 
 <script src="assets/en-app.js"></script>
@@ -115,7 +117,7 @@
 <div class="today"><span class="sq" aria-hidden="true"></span><span><b>Free</b> · Google Play closed testing swap</span></div>
 <h1><span class="lime">12 testers</span>, <span class="lime">14&nbsp;days</span>.<br>Developers<br>swap tests.</h1>
 <p class="deck"><span>What a new Google Play personal account needs before launch.</span> <span>Developers test for each other, with no credits or points.</span> <b>In return, you test back within 2 days.</b></p>
-<div class="hero-go"><a href="my-apps" class="btn" data-action="signin">Continue with Google<span aria-hidden="true">→</span></a><a href="#steps" class="btn2">See how it works<span aria-hidden="true">↓</span></a></div>
+<div class="hero-go"><a href="my-apps" class="btn" data-action="signin">Continue with Google<span aria-hidden="true">→</span></a><a href="#steps" class="btn2">See how it works<span aria-hidden="true">↓</span></a><a href="about.en" class="hero-ab">About AndMate&nbsp;→</a></div>
 </div>
 <!-- 2026-12-18 사용자 '첫 화면만 다른 시안 · 안 예쁜 것 같아' → 시안 넷 가운데 'A로 넣어': 오른쪽은 전광판(제목은 2026-12-21 사용자 '품앗이 현황으로', 전 '지금 안드메이트').
      넓은 화면은 2026-12-21부터 연결 그림(andmate.js drawGraph).
@@ -125,30 +127,6 @@
 <div class="nw-h"><span class="nw-l">Swap activity</span><span class="nw-t mono" id="nw-t"></span></div>
 <div class="nw-rows" id="nw-rows"><div class="nw-r nw-sk"><span class="tile"></span><i></i><i></i></div><div class="nw-r nw-sk"><span class="tile"></span><i></i><i></i></div><div class="nw-r nw-sk"><span class="tile"></span><i></i><i></i></div><div class="nw-r nw-sk"><span class="tile"></span><i></i><i></i></div><div class="nw-r nw-sk"><span class="tile"></span><i></i><i></i></div><div class="nw-r nw-sk"><span class="tile"></span><i></i><i></i></div></div>
 <div class="nw-f" id="nw-f"><a href="browse.en" class="nw-go">Recruiting apps&nbsp;→</a></div>
-</div>
-</section>
-<!-- 2026-12-14 사용자 '안드메이트 소개가 빈약하다 · 강점을 추려 소개 글을' → 캔버스 intro 'B로 만들어'.
-     출시 단계 다섯 칸마다 안드메이트가 하는 일. 걸리는 때는 출시 가이드 단계와 같은 말(05 5분 · 06 며칠 · 07 14일 · 09 보통 7일 안) -->
-<section class="panel rise ivp" id="about" aria-label="What AndMate does" style="animation-delay:.2s">
-<h2 class="iv-t">A test swap that <span class="lime">stays with you</span> until launch</h2>
-<p class="iv-sub">From finding testers to cleaning up after launch, AndMate keeps track for you</p>
-<ol class="iv-route">
-<li><div class="ir-top"><b>Register my app</b><span class="ir-time">5 min</span></div><i class="ir-dot" aria-hidden="true"></i>
-<ul class="ir-do"><li><span>One group, every app</span><small>No sign-up for each app</small></li></ul></li>
-<li><div class="ir-top"><b>Find testers</b><span class="ir-time">A few days</span></div><i class="ir-dot" aria-hidden="true"></i>
-<ul class="ir-do"><li><span>Get testers first, no points</span><small>The operator joins as your first tester</small></li><li><span>Return the favor within 2 days</span><small>Your card shows if you kept it</small></li></ul></li>
-<li><div class="ir-top"><b>14-day test</b><span class="ir-time">14 days</span></div><i class="ir-dot" aria-hidden="true"></i>
-<ul class="ir-do"><li><span>The phone app checks installs</span><small>Emulators don't count</small></li><li><span>Apply date worked out</span><small>When 12 testers each reach 14 days<br>A dropout resets it</small></li></ul></li>
-<li><div class="ir-top"><b>Apply for production</b><span class="ir-time">Usually within 7 days</span></div><i class="ir-dot" aria-hidden="true"></i>
-<ul class="ir-do"><li><span>Answer drafts</span><small>Tester feedback included</small></li><li><span>One-page test record</span><small>Copy · PDF</small></li></ul></li>
-<li class="ir-end"><div class="ir-top"><b>After launch</b></div><i class="ir-dot" aria-hidden="true"></i>
-<ul class="ir-do"><li><span>Spots your store launch</span><small>On its own, within a day</small></li><li><span>Clean up apps you can remove</span><small>Remove them right on your phone</small></li><li><a href="opinions.en" class="ir-a">Swap feedback on launched apps&nbsp;→</a><small>Apps launched elsewhere are fine too</small></li></ul></li>
-</ol>
-<p class="iv-foot"><span>Each step opens only what to do now, with real screens showing where to tap</span><a href="guide.en" class="iv-more">Release guide, 10 steps&nbsp;→</a></p>
-<!-- 만든 이유(2026-12-22 사용자가 말한 계기를 다듬음: 구글 정책 변경 · 12명 모으기와 지인 부탁의 한계 · 유료 대행 · 포기하는 개발자 · 더 많은 앱이 나왔으면). 겪지 않은 일은 지어 넣지 않는다 -->
-<div class="iv-why">
-<div><p class="iv-wl">Why I made AndMate</p><h3 class="iv-wt">So no one gives up<br>for lack of 12 testers</h3></div>
-<div class="iv-wb"><p>When Google changed its policy in November 2023, publishing an app got harder for solo developers. New personal accounts now need 12 testers for 14 days before they can apply to publish.</p><p>I'm a solo developer too, and when I tried it myself, finding 12 testers was harder than it sounds. There's only so much you can ask of friends. It's hard enough that paid services exist just to round up testers.</p><p>I want to see solo developers release more apps of every kind. So it was a real shame to watch people give up on launching because of this rule.</p><p class="iv-wh">AndMate is a place where those developers test for each other. I hope many of you share your apps here and make it all the way to launch.</p><p class="iv-ws">From the developer of AndMate</p></div>
 </div>
 </section>
 <!-- 2026-12-04 캔버스 reg5(사용자 '네, 올려'): 앱 등록이 간단하다는 장점. 세 칸은 실제 등록 화면(register) 세 단계 그대로.
@@ -178,7 +156,7 @@
 </div>
 </section>
 </main>
-<footer class="wrap foot" id="foot"><!-- JS를 안 돌리는 검색 · AI 수집기용 링크(2026-12-22). 화면에서는 andmate.js drawFoot()이 바꿔 그린다 --><nav class="ft-nav"><a href="en#about">About AndMate</a><a href="guide.en">Release guide</a><a href="browse.en">Recruiting apps</a><a href="opinions.en">Feedback on launched apps</a><a href="launched">Launched apps</a><a href="help.en">Help</a><a href="/articles/" hreflang="ko" translate="no">팁</a><a href="/answers/" hreflang="en" translate="no">Answers</a><a href="https://play.google.com/store/apps/details?id=kr.hongrae.andmate" rel="noopener">Phone app</a><a href="terms.en">Terms</a><a href="privacy.en">Privacy</a><a href="/en" hreflang="en" translate="no">English</a></nav></footer>
+<footer class="wrap foot" id="foot"><!-- JS를 안 돌리는 검색 · AI 수집기용 링크(2026-12-22). 화면에서는 andmate.js drawFoot()이 바꿔 그린다 --><nav class="ft-nav"><a href="about.en">About AndMate</a><a href="guide.en">Release guide</a><a href="browse.en">Recruiting apps</a><a href="opinions.en">Feedback on launched apps</a><a href="launched">Launched apps</a><a href="help.en">Help</a><a href="/articles/" hreflang="ko" translate="no">팁</a><a href="/answers/" hreflang="en" translate="no">Answers</a><a href="https://play.google.com/store/apps/details?id=kr.hongrae.andmate" rel="noopener">Phone app</a><a href="terms.en">Terms</a><a href="privacy.en">Privacy</a><a href="/en" hreflang="en" translate="no">English</a></nav></footer>
 <script src="vendor/supabase.js"></script>
 <script src="assets/config.js"></script>
 <script src="assets/data.js"></script>

@@ -95,6 +95,8 @@
  ]
 }
 </script>
+<!-- 소개는 따로 된 쪽(2026-12-23). 예전 자리 /#about으로 오면(폰 앱 1.2.3의 '안드메이트 소개') 그리로 보낸다 -->
+<script>if (location.hash === '#about') location.replace((document.documentElement.getAttribute('data-am-lang') === 'en' ? 'about.en' : 'about') + location.search);</script>
 <link rel="preload" href="assets/fonts/am-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/am-ko1.woff2" as="font" type="font/woff2" crossorigin>
 <script src="assets/i18n.js"></script>
@@ -114,7 +116,7 @@
 <div class="today"><span class="sq" aria-hidden="true"></span><span data-i18n><b>무료</b> · 구글 플레이 비공개 테스트 품앗이</span></div>
 <h1 data-i18n>테스터 <span class="lime">12명</span>, <span class="lime">14일</span>.<br>개발자끼리<br>주고받아요.</h1>
 <p class="deck"><span>구글 플레이 새 개인 계정의 출시 조건이에요.</span> <span>크레딧도 점수도 없이 개발자끼리 서로 해 줘요.</span> <b>대신 받으면 2일 안에 갚아요.</b></p>
-<div class="hero-go"><a href="my-apps" class="btn" data-action="signin">구글로 시작하기<span aria-hidden="true">→</span></a><a href="#steps" class="btn2">이용 순서 보기<span aria-hidden="true">↓</span></a></div>
+<div class="hero-go"><a href="my-apps" class="btn" data-action="signin">구글로 시작하기<span aria-hidden="true">→</span></a><a href="#steps" class="btn2">이용 순서 보기<span aria-hidden="true">↓</span></a><a href="about" class="hero-ab">안드메이트 소개 →</a></div>
 </div>
 <!-- 2026-12-18 사용자 '첫 화면만 다른 시안 · 안 예쁜 것 같아' → 시안 넷 가운데 'A로 넣어': 오른쪽은 전광판(제목은 2026-12-21 사용자 '품앗이 현황으로', 전 '지금 안드메이트').
      넓은 화면은 2026-12-21부터 연결 그림(andmate.js drawGraph).
@@ -124,30 +126,6 @@
 <div class="nw-h"><span class="nw-l" data-i18n>품앗이 현황</span><span class="nw-t mono" id="nw-t"></span></div>
 <div class="nw-rows" id="nw-rows"><div class="nw-r nw-sk"><span class="tile"></span><i></i><i></i></div><div class="nw-r nw-sk"><span class="tile"></span><i></i><i></i></div><div class="nw-r nw-sk"><span class="tile"></span><i></i><i></i></div><div class="nw-r nw-sk"><span class="tile"></span><i></i><i></i></div><div class="nw-r nw-sk"><span class="tile"></span><i></i><i></i></div><div class="nw-r nw-sk"><span class="tile"></span><i></i><i></i></div></div>
 <div class="nw-f" id="nw-f"><a href="browse" class="nw-go" data-i18n>품앗이 모집 →</a></div>
-</div>
-</section>
-<!-- 2026-12-14 사용자 '안드메이트 소개가 빈약하다 · 강점을 추려 소개 글을' → 캔버스 intro 'B로 만들어'.
-     출시 단계 다섯 칸마다 안드메이트가 하는 일. 걸리는 때는 출시 가이드 단계와 같은 말(05 5분 · 06 며칠 · 07 14일 · 09 보통 7일 안) -->
-<section class="panel rise ivp" id="about" aria-label="안드메이트가 하는 일" style="animation-delay:.2s">
-<h2 class="iv-t" data-i18n>출시까지 <span class="lime">같이 가는</span> 테스트 품앗이</h2>
-<p class="iv-sub">테스터 모으기부터 출시 뒤 정리까지 안드메이트가 옆에서 챙겨요</p>
-<ol class="iv-route">
-<li><div class="ir-top"><b>내 앱 등록</b><span class="ir-time">5분</span></div><i class="ir-dot" aria-hidden="true"></i>
-<ul class="ir-do"><li><span>그룹 한 번이면 모든 앱</span><small>앱마다 따로 신청 없음</small></li></ul></li>
-<li><div class="ir-top"><b>테스터 모으기</b><span class="ir-time">며칠</span></div><i class="ir-dot" aria-hidden="true"></i>
-<ul class="ir-do"><li><span>점수 없이 먼저 받기</span><small>운영자가 첫 테스터로 참여</small></li><li><span>2일 안에 받은 만큼 갚기</span><small>지켰는지 카드에 남아요</small></li></ul></li>
-<li><div class="ir-top"><b>14일 테스트</b><span class="ir-time">14일</span></div><i class="ir-dot" aria-hidden="true"></i>
-<ul class="ir-do"><li><span>폰 앱이 설치 확인</span><small>에뮬레이터는 안 세요</small></li><li><span>신청 가능일 계산</span><small data-i18n>12명이 14일씩 채운 날<br>빠지면 다시 셈</small></li></ul></li>
-<li><div class="ir-top"><b>출시 신청</b><span class="ir-time">보통 7일 안</span></div><i class="ir-dot" aria-hidden="true"></i>
-<ul class="ir-do"><li><span>신청서 답 초안</span><small>받은 의견까지 옮겨요</small></li><li><span>테스트 기록 한 장</span><small>복사 · PDF</small></li></ul></li>
-<li class="ir-end"><div class="ir-top"><b>출시 뒤</b></div><i class="ir-dot" aria-hidden="true"></i>
-<ul class="ir-do"><li><span>스토어 출시 알아챔</span><small>하루 안에 저절로</small></li><li><span>지워도 되는 앱 정리</span><small>폰에서 바로 지우기</small></li><li><a href="opinions" class="ir-a">출시한 앱 피드백 주고받기 →</a><small>여기서 출시하지 않은 앱도 돼요</small></li></ul></li>
-</ol>
-<p class="iv-foot"><span>단계마다 지금 할 일만 펼쳐 보여요 · 어디를 누를지는 실제 화면으로</span><a href="guide" class="iv-more">출시 가이드 열 단계 →</a></p>
-<!-- 만든 이유(2026-12-22 사용자가 말한 계기를 다듬음: 구글 정책 변경 · 12명 모으기와 지인 부탁의 한계 · 유료 대행 · 포기하는 개발자 · 더 많은 앱이 나왔으면). 겪지 않은 일은 지어 넣지 않는다 -->
-<div class="iv-why">
-<div><p class="iv-wl">안드메이트를 만든 이유</p><h3 class="iv-wt" data-i18n>테스터 12명 때문에<br>출시를 포기하지 않도록</h3></div>
-<div class="iv-wb"><p>2023년 11월에 구글 정책이 바뀌면서 1인 개발자가 앱을 출시하기가 어려워졌어요. 새로 만든 개인 계정은 테스터 12명이 14일 동안 참여해야 출시를 신청할 수 있어요.</p><p>저도 1인 개발자라 직접 해 보니, 테스터 12명을 모으는 게 말처럼 쉽지 않았어요. 지인에게 부탁하는 것도 한계가 있었어요. 돈을 받고 테스터를 모아 주는 대행 상품이 있을 정도예요.</p><p>저는 1인 개발자들이 다양한 앱을 더 많이 출시했으면 좋겠어요. 그래서 이 조건 때문에 출시를 포기하는 분들을 보면서 아쉬움이 컸어요.</p><p class="iv-wh">안드메이트는 그런 개발자들이 서로 테스트해 주는 곳이에요. 많은 분이 여기서 자기 앱을 소개하고, 출시까지 해냈으면 좋겠어요.</p><p class="iv-ws">안드메이트 개발자 드림</p></div>
 </div>
 </section>
 <!-- 2026-12-04 캔버스 reg5(사용자 '네, 올려'): 앱 등록이 간단하다는 장점. 세 칸은 실제 등록 화면(register) 세 단계 그대로.
@@ -177,7 +155,7 @@
 </div>
 </section>
 </main>
-<footer class="wrap foot" id="foot"><!-- JS를 안 돌리는 검색 · AI 수집기용 링크(2026-12-22). 화면에서는 andmate.js drawFoot()이 바꿔 그린다 --><nav class="ft-nav"><a href="./#about">안드메이트 소개</a><a href="guide">출시 가이드</a><a href="browse">품앗이 모집</a><a href="opinions">출시한 앱 피드백</a><a href="launched">출시한 앱</a><a href="help">도움말</a><a href="/articles/" hreflang="ko" translate="no">팁</a><a href="/answers/" hreflang="en" translate="no">Answers</a><a href="https://play.google.com/store/apps/details?id=kr.hongrae.andmate" rel="noopener">폰 앱</a><a href="terms">이용 약관</a><a href="privacy">개인정보처리방침</a><a href="/en" hreflang="en" translate="no">English</a></nav></footer>
+<footer class="wrap foot" id="foot"><!-- JS를 안 돌리는 검색 · AI 수집기용 링크(2026-12-22). 화면에서는 andmate.js drawFoot()이 바꿔 그린다 --><nav class="ft-nav"><a href="about">안드메이트 소개</a><a href="guide">출시 가이드</a><a href="browse">품앗이 모집</a><a href="opinions">출시한 앱 피드백</a><a href="launched">출시한 앱</a><a href="help">도움말</a><a href="/articles/" hreflang="ko" translate="no">팁</a><a href="/answers/" hreflang="en" translate="no">Answers</a><a href="https://play.google.com/store/apps/details?id=kr.hongrae.andmate" rel="noopener">폰 앱</a><a href="terms">이용 약관</a><a href="privacy">개인정보처리방침</a><a href="/en" hreflang="en" translate="no">English</a></nav></footer>
 <script src="vendor/supabase.js"></script>
 <script src="assets/config.js"></script>
 <script src="assets/data.js"></script>
