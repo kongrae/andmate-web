@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0B0C0E">
+<title>안드메이트 · 그림 점검</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preload" href="assets/fonts/am-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/am-ko1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts/rare.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="assets/andmate.css">
+<style>
+body { min-width: 0; }
+.pf { padding: 24px 32px; width: 100%; max-width: 1304px; margin: 0 auto; box-sizing: border-box; }
+/* 재는 동안은 한 줄만 남겨 그림이 화면 안에 들어오게(가려진 그림은 안 그린다) */
+.pf-run .pf { padding-top: 0; padding-bottom: 0; }
+.pf-run .pf h1, .pf-run .pf > p, .pf-run #pf-start { display: none; }
+.pf-run .pf-go { margin: 0; }
+.pf-run #pf-stage { height: calc(100vh - 45px); }
+.pf h1 { font-size: 24px; font-weight: 780; margin: 0 0 6px; }
+.pf p { margin: 0; font-size: 15px; color: var(--text-2); }
+.pf-go { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 16px; min-height: 44px; }
+.pf table { border-collapse: collapse; margin-top: 18px; font-size: 15px; }
+.pf th { text-align: left; font-weight: 500; color: var(--text-2); padding: 0 28px 8px 0; font-size: 14px; }
+.pf td { padding: 9px 28px 9px 0; border-top: 1px solid var(--line-soft); }
+.pf td.mono { font-variant-numeric: tabular-nums; }
+.pf .bad { color: var(--amber); }
+.pf-pick { position: sticky; top: 0; z-index: 5; background: var(--bg); border-top: 1px solid var(--line-soft); }
+.pf-pick[hidden] { display: none; }
+.pf-pick > div { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; max-width: 1304px; margin: 0 auto; padding: 12px 32px; box-sizing: border-box; font-size: 15px; }
+.pf-pick .btn { font-size: 15px; font-weight: 700; color: var(--bg); background: var(--lime); border: 0; height: 40px; padding: 0 20px; margin-left: auto; }
+.pf-pick button { font: inherit; font-size: 14px; color: var(--text); background: none; border: 1px solid var(--line); padding: 9px 14px; cursor: pointer; }
+.pf-pick button[aria-pressed="true"] { background: var(--text); color: #0B0C0E; border-color: var(--text); }
+.pf-env { margin-top: 14px !important; font-size: 13px !important; }
+#pf-stage { position: relative; height: 760px; border-top: 1px solid var(--line-soft); overflow: hidden; }
+#pf-stage iframe { width: 100%; height: 100%; border: 0; display: block; }
+#pf-box { position: absolute; left: 0; top: 0; width: 220px; height: 220px; background: #F2F3F5; will-change: transform; }
+</style>
+</head>
+<body>
+<!-- 품앗이 현황 그림이 이 컴퓨터에서 얼마나 부드러운지 재는 쪽(2026-12-22 사용자 '윈도우 크롬에서만 버벅인다 · 아직 버벅인다'). 메뉴 · 사이트맵에 없다.
+     첫 화면을 방식마다(?gx=) 열어 커서를 저절로 움직이고 장면 사이 시간을 잰다. 결과는 이 화면에만 보이고 아무 데도 보내지 않는다. 다 재고 나면 지워도 되는 쪽이다 -->
+<main class="pf">
+<h1>그림 점검</h1>
+<p>품앗이 현황 그림이 이 컴퓨터에서 얼마나 부드러운지 재요. 40초쯤 걸리고, 결과는 이 화면에만 보여요.</p>
+<div class="pf-go"><button type="button" class="btn" id="pf-start">시작</button><p id="pf-now" aria-live="polite">재는 동안 이 창을 그대로 두고 마우스는 움직이지 마세요.</p></div>
+<div id="pf-out" hidden></div>
+</main>
+<div class="pf-pick" id="pf-pick" hidden><div><span id="pf-ways" style="display:contents"></span><span id="pf-live" class="dim" aria-live="polite"></span><button type="button" class="btn" id="pf-copy">결과 복사</button></div></div>
+<div id="pf-stage" hidden></div>
+<script src="assets/perf.js"></script>
+</body>
+</html>
