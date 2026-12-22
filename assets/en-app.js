@@ -497,7 +497,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '서로 설치 {a} · 설치해 준 앱 {b}': 'Mutual {a} · Installs {b}',
   '아이콘을 누르면 그 앱과 이어진 앱이 보여요': 'Tap an icon to see the apps it’s linked to',
   // 연결 그림 짝 비추기(2026-12-21)
-  '끌면 움직이고, 굴리면 커지고 작아져요': 'Drag to move, scroll to zoom',
+  '커서를 대면 그 앱과 주위가 커져요': 'Hover an app to bring it into focus',
   '먼저 설치 · {d}': 'Installed first · {d}',
   '1시간 안에 갚음': 'Repaid within 1h',
   '{n}시간 만에 갚음': 'Repaid in {n}h',
