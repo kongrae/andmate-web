@@ -8,7 +8,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '안드메이트 · 구글 플레이 비공개 테스트 품앗이 · 테스터 12명, 14일': 'AndMate · Google Play closed testing swap · 12 testers, 14 days',
 
   // ---------- 소개(index) ----------
-  '안드메이트 · 구글 플레이 비공개 테스트 12명·14일, 개발자끼리 품앗이': 'AndMate · Google Play closed testing: 12 testers, 14 days, swapped between developers',
+  '구글 플레이 비공개 테스트 테스터 12명 구하기 · 무료 품앗이 안드메이트': 'Find 12 testers for Google Play closed testing, free · AndMate',
   '구글 플레이 개인 개발자 계정은 프로덕션 출시 전에 테스터 12명이 14일 동안 비공개 테스트에 참여해야 해요. 안드메이트는 개발자끼리 서로의 앱을 테스트해 주는 무료 품앗이 서비스예요. 크레딧도 점수도 없이, 내 앱을 해 준 사람의 앱을 내가 해 줘요.':
     "New Google Play personal developer accounts need 12 testers in closed testing for 14 days before going to production. AndMate is a free test swap where developers test each other's apps. No credits, no points: you test the app of whoever tested yours.",
   '구글 플레이 비공개 테스트 품앗이': 'Google Play closed testing swap',
@@ -118,7 +118,7 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '국가/지역 · 출시 비율': 'Countries · rollout %',
   '스토어에 뜨면 ‘스토어에 떴어요’': 'Once live, tap ‘It’s live on Play’',
   '구글 플레이 첫 앱부터 정식 출시까지': 'From your first Google Play app to production launch', // 구조화 데이터(HowTo) 이름
-  '안드메이트 · 출시 가이드 · 구글 플레이 첫 앱부터 정식 출시까지': 'AndMate · Release guide · From your first Google Play app to production launch',
+  '구글 플레이 앱 출시 가이드 · 개발자 계정부터 비공개 테스트, 정식 출시까지 · 안드메이트': 'How to publish your first Google Play app: closed testing to production, step by step · AndMate',
   '구글 플레이 개인 개발자 계정으로 첫 앱을 정식 출시하는 길을 열 단계로 정리했어요. 개발자 계정, 앱 콘텐츠, 비공개 테스트 트랙, 테스터 12명과 14일, 출시 신청(프로덕션 액세스 신청), 심사, 정식 출시까지 할 일과 막히는 곳을 알려 드려요.':
     'The path to launching your first app on a Google Play personal developer account, in ten steps. Developer account, app content, closed testing track, 12 testers and 14 days, applying for production access, review and production launch: what to do at each step and where people get stuck.',
   '출시 가이드': 'Release guide',
@@ -380,4 +380,20 @@ window.AM_EN = Object.assign(window.AM_EN || {}, {
   '갚은 걸로 세는 때': 'When a test back counts',
   '안드메이트 폰 앱이 설치를 확인한 때예요. 폰 앱에 로그인하지 않으면 설치해도 세지 않아요.': 'Once the AndMate phone app confirms the install. If you aren\'t signed in to the phone app, an install doesn\'t count.',
   '설치한 앱은 14일을 채워야 하고, 그 전에 그만두면 다시 갚을 차례가 돼요. 다만 그 앱 주인이 나에게 2일 넘게 안 갚으면 14일 전에 그만둬도 \'그만둠\' 기록이 남지 않아요.': 'Keep the app for the full 14 days; quitting earlier makes it your turn again. But if that app\'s owner hasn\'t tested you back within 2 days, you may quit before the 14 days with nothing on your record.',
+  // ---------- 검색 · AI용(2026-12-22): 도움말 질문 셋 · 첫 화면 구조화 데이터 ----------
+  "안드메이트가 뭐예요? 무료인가요?": "What is AndMate? Is it free?",
+  "구글 플레이 비공개 테스트(테스터 12명, 14일)를 개발자끼리 서로 해 주는 무료 품앗이 서비스예요. 누가 내 앱을 테스트해 주면 나도 그 사람 앱을 테스트해요.": "AndMate is a free swap where Android developers test each other's apps to meet Google Play's closed testing rule (12 testers, 14 days). When someone tests your app, you test one of theirs.",
+  "크레딧, 점수, 결제가 없고 모든 기능이 무료예요. 개인 개발자가 운영하고 구글과 관계가 없어요. 웹과 안드로이드 폰 앱이 있어요.": "There are no credits, points or payments, and every feature is free. It's run by an individual developer and isn't affiliated with Google. There's a website and an Android app.",
+  "유료 테스터 대행이나 크레딧 방식과 뭐가 달라요?": "How is it different from paid testers or credit-based exchanges?",
+  "유료 대행은 돈을 내면 테스터를 붙여 주고, 크레딧 방식은 보통 먼저 남의 앱을 테스트해 점수를 모아야 내 앱을 올릴 수 있어요. 안드메이트는 돈도 점수도 없이 먼저 테스터를 받고, 받은 만큼 2일 안에 갚아요.": "Paid services supply testers for money. In a credit-based exchange, you usually test other apps first to earn points before you can list yours. On AndMate there's no money and no points: you get testers first, then test back one app per install within 2 days.",
+  "대신 남의 앱을 실제 폰에 설치해 14일 둬야 해요. 그럴 시간이 없으면 유료 대행이 맞을 수 있어요.": "The trade-off is that you have to install other developers' apps on a real phone and keep them for 14 days. If you don't have time for that, a paid service may suit you better.",
+  "해외에서도 쓸 수 있나요?": "Can I use it outside Korea?",
+  "네. 웹과 폰 앱은 한국어와 영어로 나와요. 폰 앱은 중국을 뺀 177개 나라의 플레이 스토어에서 받을 수 있어요.": "Yes. The website and the Android app are in English and Korean. The Android app is on Google Play in 177 countries, not including China.",
+  "앱마다 받을 수 있는 나라가 달라요. 한국에서만 받을 수 있는 앱은 해외 회원의 목록에서 빠져요.": "Each app chooses which countries can install it. Apps limited to Korea are left out of the list for members abroad.",
+  "구글 플레이 비공개 테스트를 개발자끼리 서로 해 주는 무료 품앗이 서비스. 개인 개발자가 운영하며 구글과 관계가 없다.": "A free swap where Android developers test each other's apps for Google Play closed testing. Run by an individual developer and not affiliated with Google.",
+  "구글 그룹 하나로 모든 앱의 테스터 명단에 등록": "One Google Group puts you on every app's tester list",
+  "안드로이드 폰 앱이 설치를 확인하고 14일을 셈": "An Android app confirms installs and counts the 14 days",
+  "설치를 받으면 2일 안에 갚는 규칙": "You test back within 2 days of getting an install",
+  "12명이 14일씩 채우는 출시 신청 가능일 계산": "Works out the date you can apply, when 12 testers have each done 14 days",
+  "프로덕션 액세스 신청서 답 초안": "Drafts answers for the production access application",
 });

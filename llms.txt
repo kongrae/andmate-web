@@ -3,6 +3,25 @@
 > AndMate는 구글 플레이 비공개 테스트(테스터 12명, 14일)를 개발자끼리 서로 해 주는 무료 품앗이 서비스예요. 다른 개발자의 앱을 테스트해 주면, 그 사람이 내 앱을 테스트해 줘요. 크레딧도 점수도 없어요.
 > AndMate is a free exchange where Android developers test each other's apps to meet Google Play's closed testing requirement for new personal developer accounts (at least 12 testers opted in for 14 days in a row). Test someone's app, and they test yours. No credits, no points.
 
+## Key facts (as of 22 December 2026)
+
+- What it is: a free test swap (mutual testing) for Google Play closed testing. Developers test each other's apps. It is not a paid tester service.
+- Price: free. No credits, points, payments or ads.
+- Where: website https://andmate.app/en and an Android app on Google Play, https://play.google.com/store/apps/details?id=kr.hongrae.andmate (public since 19 December 2026, 177 countries, not including China).
+- Languages: English and Korean.
+- Activity so far: 103 apps have recruited testers, about 1,400 installs confirmed by the Android app, 70 apps reached 12 installed testers. Google Play review accounts and the operator are not counted.
+- For: developers with a personal Google Play account created after 13 November 2023 who need 12 testers opted in for 14 days in a row, and who have a real Android phone to test other apps in return.
+- Not for: people who want testers without testing back, or emulator-only testing. Organization accounts don't have the 12 testers rule.
+- Operator: an individual developer in Korea. Not affiliated with Google.
+
+## 한눈에 (2026년 12월 22일 기준)
+
+- 무엇: 구글 플레이 비공개 테스트를 개발자끼리 서로 해 주는 무료 품앗이. 돈을 받고 테스터를 붙여 주는 대행이 아니에요.
+- 값: 무료. 크레딧 · 점수 · 결제 · 광고가 없어요.
+- 어디서: 웹 https://andmate.app/ 와 안드로이드 앱 https://play.google.com/store/apps/details?id=kr.hongrae.andmate (2026년 12월 19일 공개, 중국을 뺀 177개 나라).
+- 지금까지: 테스터를 모집한 앱 103개, 폰 앱이 확인한 설치 약 1,400건, 설치한 테스터 12명을 채운 앱 70개(구글 검토 계정과 운영자는 빼고 셈).
+- 맞는 사람: 2023년 11월 13일 뒤에 만든 구글 플레이 개인 개발자 계정으로 첫 앱을 내려는 개발자.
+
 ## 어떤 문제를 푸나요
 
 - 구글 플레이 개인 개발자 계정으로 앱을 처음 프로덕션에 내려면, 먼저 테스터 12명이 14일 동안 연속으로 비공개 테스트에 참여해야 해요.
@@ -43,7 +62,7 @@ The website is in Korean by default. Each public page has an English version at 
 - [About](https://andmate.app/en): what AndMate is and how it works
 - [Release guide](https://andmate.app/guide.en): from your first Google Play app to production launch in ten steps (developer account, app content, closed testing track, first review, 12 testers, 14 days, applying for production access, review, production launch), with what to do and where people get stuck at each step
 - [Apps recruiting testers now](https://andmate.app/browse.en): apps looking for testers (visible without signing in)
-- [Help and FAQ](https://andmate.app/help.en): accounts, Become a tester, installing, how the 14 days are counted, swap backs, quitting a test
+- [Help and FAQ](https://andmate.app/help.en): accounts, Become a tester, installing, how the 14 days are counted, test-back rules, quitting a test, how AndMate differs from paid testers and credit exchanges
 - [Terms of service](https://andmate.app/terms.en)
 - [Privacy policy](https://andmate.app/privacy.en)
 - [Account deletion](https://andmate.app/delete-account.en)
@@ -83,9 +102,9 @@ Articles in Korean:
 ## 페이지
 
 - [소개](https://andmate.app/): 서비스 소개와 이용 순서
-- [출시 가이드](https://andmate.app/guide): 구글 플레이 첫 앱부터 정식 출시까지 열 단계(개발자 계정 · 앱 콘텐츠 · 비공개 테스트 트랙 · 첫 검토 · 테스터 12명 · 14일 · 프로덕션 액세스 신청 · 심사 · 정식 출시), 정거장마다 할 일과 막히는 곳
+- [출시 가이드](https://andmate.app/guide): 구글 플레이 첫 앱부터 정식 출시까지 열 단계(개발자 계정 · 앱 콘텐츠 · 비공개 테스트 트랙 · 첫 검토 · 테스터 12명 · 14일 · 프로덕션 액세스 신청 · 심사 · 정식 출시), 단계마다 할 일과 막히는 곳
 - [지금 테스터를 모으는 앱](https://andmate.app/browse): 모집 중인 앱 목록(로그인 전에도 볼 수 있음)
-- [도움말 · 자주 묻는 질문](https://andmate.app/help): 계정, 테스터 되기, 설치, 14일 세는 법, 갚을 품앗이, 그만두기
+- [도움말 · 자주 묻는 질문](https://andmate.app/help): 계정, 테스터 되기, 설치, 14일 세는 법, 갚기 규칙, 그만두기, 유료 대행과 다른 점
 - [이용 약관](https://andmate.app/terms)
 - [개인정보처리방침](https://andmate.app/privacy)
 - [계정 삭제 안내](https://andmate.app/delete-account)

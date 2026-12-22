@@ -37,6 +37,13 @@
   } else if (q && OK[q]) {
     lang = q;
     try { localStorage.setItem(KEY, q); } catch (e) { /* 저장 못 해도 이 페이지는 이 언어 */ }
+    // 공개 페이지의 ?lang=en은 정적 영어판으로 넘긴다(2026-12-22): 구글이 /?lang=en과 /en을 따로 색인해 노출이 갈렸다. 맥 안에는 영어판이 없을 수 있어 실제 사이트에서만
+    if (q === 'en' && EN_PAGES[here] && location.hostname === 'andmate.app') {
+      var to = new URL(location.href);
+      to.searchParams.delete('lang');
+      to.pathname = '/' + bare(EN_PAGES[here]);
+      location.replace(to.href);
+    }
   } else {
     var saved = null;
     try { saved = localStorage.getItem(KEY); } catch (e) { /* 없음 */ }
@@ -182,7 +189,7 @@
     if (!c) return;
     try {
       var cu = new URL(c.href);
-      if (EN_PAGES[here]) { cu.pathname = cu.pathname.replace(/[^/]*$/, EN_PAGES[here]); cu.search = ''; } else cu.searchParams.set('lang', 'en');
+      if (EN_PAGES[here]) { cu.pathname = cu.pathname.replace(/[^/]*$/, bare(EN_PAGES[here])); cu.search = ''; } else cu.searchParams.set('lang', 'en');
       c.href = cu.href;
     } catch (e) { /* 그대로 */ }
   }

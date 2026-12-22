@@ -11,7 +11,7 @@
 <!-- 언어별 주소: 한국어가 기본, 영어는 정적 영어판 help.en.html(scripts/prod/build-en.js가 올릴 때 만든다). ?lang=en으로 열면 i18n.js가 대표 주소를 영어판으로 바꾼다. -->
 <link rel="alternate" hreflang="ko" href="https://andmate.app/help">
 <link rel="alternate" hreflang="en" href="https://andmate.app/help.en">
-<link rel="alternate" hreflang="x-default" href="https://andmate.app/help">
+<link rel="alternate" hreflang="x-default" href="https://andmate.app/help.en">
 <link rel="canonical" href="https://andmate.app/help.en">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AndMate">
@@ -20,7 +20,7 @@
 <meta property="og:url" content="https://andmate.app/help.en">
 <meta property="og:title" content="AndMate · Help · FAQ">
 <meta property="og:description" content="Help for AndMate, the closed testing swap. What to do when your Google accounts don't match, the Become a tester page won't open or there's no install button, plus how the 14 days are counted, swap backs, and what happens if you quit a test.">
-<meta property="og:image" content="https://andmate.app/assets/og.png">
+<meta property="og:image" content="https://andmate.app/assets/og-en.png">
 <meta property="og:image:width" content="1024">
 <meta property="og:image:height" content="500">
 <meta property="og:image:alt" content="AndMate · Google Play closed testing swap · 12 testers, 14 days">
@@ -125,6 +125,30 @@
     "@type": "Answer",
     "text": "If Play asks for more testing, test 14 more days from the review date, then apply again. Tap 'Not approved' on the Apply for production screen, and AndMate starts counting again from that day and asks your testers to keep the app 14 more days. It's a request, not a must, so the swap count doesn't change. If fewer testers than your spots remain, recruiting reopens for new testers."
    }
+  },
+  {
+   "@type": "Question",
+   "name": "What is AndMate? Is it free?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "AndMate is a free swap where Android developers test each other's apps to meet Google Play's closed testing rule (12 testers, 14 days). When someone tests your app, you test one of theirs. There are no credits, points or payments, and every feature is free. It's run by an individual developer and isn't affiliated with Google. There's a website and an Android app."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "How is it different from paid testers or credit-based exchanges?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Paid services supply testers for money. In a credit-based exchange, you usually test other apps first to earn points before you can list yours. On AndMate there's no money and no points: you get testers first, then test back one app per install within 2 days. The trade-off is that you have to install other developers' apps on a real phone and keep them for 14 days. If you don't have time for that, a paid service may suit you better."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Can I use it outside Korea?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Yes. The website and the Android app are in English and Korean. The Android app is on Google Play in 177 countries, not including China. Each app chooses which countries can install it. Apps limited to Korea are left out of the list for members abroad."
+   }
   }
  ]
 }
@@ -156,6 +180,10 @@
 <div class="acc"><h3><button type="button" aria-expanded="false" aria-controls="faq-paid">When a test back counts<i aria-hidden="true">+</i></button></h3><div class="body" id="faq-paid" hidden=""><p>Once the AndMate phone app confirms the install. If you aren't signed in to the phone app, an install doesn't count.</p><p style="margin-top:10px">Keep the app for the full 14 days; quitting earlier makes it your turn again. But if that app's owner hasn't tested you back within 2 days, you may quit before the 14 days with nothing on your record.</p></div></div>
 <div class="acc"><h3><button type="button" aria-expanded="false" aria-controls="faq-5">What happens if I quit a test?<i aria-hidden="true">+</i></button></h3><div class="body" id="faq-5" hidden=""><p>If you tap 'Quit' before 14 days, you've quit. The days you did don't count as a test given, and one 'quit test' stays on your track record. If that person installed your app, you'll owe them a test back again (2 days from when you quit). Just uninstalling the app isn't quitting. AndMate will ask you to reinstall it. If the test ended because the app owner deleted the app, it doesn't count as quitting, and if that was how you paid them back, it still counts as paid.</p><p style="margin-top:10px">Leaving the AndMate group drops you from every test you're in.</p></div></div>
 <div class="acc"><h3><button type="button" aria-expanded="false" aria-controls="faq-6">What if my app isn't approved?<i aria-hidden="true">+</i></button></h3><div class="body" id="faq-6" hidden=""><p>If Play asks for more testing, test 14 more days from the review date, then apply again. Tap 'Not approved' on the Apply for production screen, and AndMate starts counting again from that day and asks your testers to keep the app 14 more days. It's a request, not a must, so the swap count doesn't change. If fewer testers than your spots remain, recruiting reopens for new testers.</p></div></div>
+<!-- 서비스가 무엇인지 묻는 질문 셋(2026-12-22 사용자 'AI에 검색이 잘 되게'): AI가 안드메이트를 설명할 때 읽을 글이 화면에 없었다 -->
+<div class="acc"><h3><button type="button" aria-expanded="false" aria-controls="faq-about">What is AndMate? Is it free?<i aria-hidden="true">+</i></button></h3><div class="body" id="faq-about" hidden=""><p>AndMate is a free swap where Android developers test each other's apps to meet Google Play's closed testing rule (12 testers, 14 days). When someone tests your app, you test one of theirs.</p><p style="margin-top:10px">There are no credits, points or payments, and every feature is free. It's run by an individual developer and isn't affiliated with Google. There's a website and an Android app.</p></div></div>
+<div class="acc"><h3><button type="button" aria-expanded="false" aria-controls="faq-diff">How is it different from paid testers or credit-based exchanges?<i aria-hidden="true">+</i></button></h3><div class="body" id="faq-diff" hidden=""><p>Paid services supply testers for money. In a credit-based exchange, you usually test other apps first to earn points before you can list yours. On AndMate there's no money and no points: you get testers first, then test back one app per install within 2 days.</p><p style="margin-top:10px">The trade-off is that you have to install other developers' apps on a real phone and keep them for 14 days. If you don't have time for that, a paid service may suit you better.</p></div></div>
+<div class="acc"><h3><button type="button" aria-expanded="false" aria-controls="faq-world">Can I use it outside Korea?<i aria-hidden="true">+</i></button></h3><div class="body" id="faq-world" hidden=""><p>Yes. The website and the Android app are in English and Korean. The Android app is on Google Play in 177 countries, not including China.</p><p style="margin-top:10px">Each app chooses which countries can install it. Apps limited to Korea are left out of the list for members abroad.</p></div></div>
 </section>
 <section class="panel rise" id="ask" aria-label="Feedback &amp; contact" style="animation-delay:.12s;padding:26px 28px 28px">
 <h2 class="ptitle">Feedback &amp; contact</h2>
@@ -184,7 +212,7 @@
 </section>
 </div>
 </main>
-<footer class="wrap foot" id="foot"></footer>
+<footer class="wrap foot" id="foot"><!-- JS를 안 돌리는 검색 · AI 수집기용 링크(2026-12-22). 화면에서는 andmate.js drawFoot()이 바꿔 그린다 --><nav class="ft-nav"><a href="guide.en">Release guide</a><a href="browse.en">Recruiting apps</a><a href="launched">Launched apps</a><a href="help.en">Help</a><a href="/articles/" hreflang="ko" translate="no">팁</a><a href="/answers/" hreflang="en" translate="no">Answers</a><a href="https://play.google.com/store/apps/details?id=kr.hongrae.andmate" rel="noopener">Phone app</a><a href="terms.en">Terms</a><a href="privacy.en">Privacy</a><a href="/help.en" hreflang="en" translate="no">English</a></nav></footer>
 <script src="vendor/supabase.js"></script>
 <script src="assets/config.js"></script>
 <script src="assets/data.js"></script>

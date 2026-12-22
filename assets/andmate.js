@@ -763,13 +763,16 @@
     const sep = '&nbsp;&nbsp;·&nbsp;&nbsp;';
     // 영어 화면에는 영어 질문 페이지(answers/, 2026-12-05), 한국어 화면에는 팁(articles/, 2026-12-06) 링크를 더한다(주 메뉴에도 있다)
     // 언어 바꾸기: 지금 언어는 밝게, 다른 쪽을 누르면 그 언어로 다시 연다(i18n.js를 안 부르는 ops.html에는 없다)
+    // 영어판이 따로 있는 공개 쪽은 그 주소(/en · guide.en)로 잇는다: '?lang=en' 링크를 검색엔진이 따로 색인했다(2026-12-22)
+    const enPage = window.AM_I18N && (window.AM_I18N.pages || {})[`${(location.pathname.split('/').pop() || 'index').replace(/\.html$/, '')}.html`];
+    const langHref = (k) => (k === 'en' && enPage ? `/${enPage.replace(/\.html$/, '')}` : `?lang=${k}`);
     const langs = window.AM_I18N
       ? `<span class="langs" translate="no">${[['ko', '한국어'], ['en', 'English']].map(([k, n]) => (k === window.AM_LANG
         ? `<b lang="${k}" aria-current="true">${n}</b>`
-        : `<a href="?lang=${k}" lang="${k}" hreflang="${k}" data-action="setlang" data-to="${k}">${n}</a>`)).join(sep)}</span>`
+        : `<a href="${langHref(k)}" lang="${k}" hreflang="${k}" data-action="setlang" data-to="${k}">${n}</a>`)).join(sep)}</span>`
       : '';
     f.innerHTML = `<div class="ft-top"><a href="./" class="ft-logo" translate="no">${LOGO.replace('width="28" height="28"', 'width="20" height="20"')}<span>AndMate</span></a>`
-      + `<nav class="ft-nav"><a href="guide">출시 가이드</a><a href="launched">출시한 앱</a><a href="help">도움말</a>${EN ? '<a href="/answers/">Answers</a>' : '<a href="/articles/">팁</a>'}<a href="${askHref()}">${tr('의견 · 문의')}</a><a href="terms">이용 약관</a><a href="privacy">개인정보처리방침</a></nav></div>`
+      + `<nav class="ft-nav"><a href="guide">출시 가이드</a><a href="launched">출시한 앱</a><a href="help">도움말</a><a href="${PLAY_APP}" target="_blank" rel="noopener">폰 앱</a>${EN ? '<a href="/answers/">Answers</a>' : '<a href="/articles/">팁</a>'}<a href="${askHref()}">${tr('의견 · 문의')}</a><a href="terms">이용 약관</a><a href="privacy">개인정보처리방침</a></nav></div>`
       + `<div class="ft-bot"><span translate="no">© 2026 AndMate</span>${langs}</div>`;
   }
   // 지금 화면(의견 보내기의 보낸 곳): 파일 이름(.html 없이) + 요청 · 앱 · 업데이트 · 보기 열쇠만(2026-12-21)

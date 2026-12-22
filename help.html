@@ -12,7 +12,7 @@
 <!-- 언어별 주소: 한국어가 기본, 영어는 정적 영어판 help.en.html(scripts/prod/build-en.js가 올릴 때 만든다). ?lang=en으로 열면 i18n.js가 대표 주소를 영어판으로 바꾼다. -->
 <link rel="alternate" hreflang="ko" href="https://andmate.app/help">
 <link rel="alternate" hreflang="en" href="https://andmate.app/help.en">
-<link rel="alternate" hreflang="x-default" href="https://andmate.app/help">
+<link rel="alternate" hreflang="x-default" href="https://andmate.app/help.en">
 <link rel="canonical" href="https://andmate.app/help">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="안드메이트">
@@ -126,6 +126,30 @@
     "@type": "Answer",
     "text": "플레이가 테스트를 더 해 달라고 하면 검토일부터 14일을 더 테스트한 뒤 다시 신청해요. 출시 신청 화면에서 '떨어졌어요'를 누르면 안드메이트가 그날부터 다시 세고, 테스터들에게 14일 더 둬 달라는 부탁 알림을 보내요. 꼭 지켜야 하는 건 아니라서 품앗이 셈은 바뀌지 않아요. 참여한 테스터가 모집 인원보다 적으면 모집이 다시 열려 새 테스터를 받아요."
    }
+  },
+  {
+   "@type": "Question",
+   "name": "안드메이트가 뭐예요? 무료인가요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "구글 플레이 비공개 테스트(테스터 12명, 14일)를 개발자끼리 서로 해 주는 무료 품앗이 서비스예요. 누가 내 앱을 테스트해 주면 나도 그 사람 앱을 테스트해요. 크레딧, 점수, 결제가 없고 모든 기능이 무료예요. 개인 개발자가 운영하고 구글과 관계가 없어요. 웹과 안드로이드 폰 앱이 있어요."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "유료 테스터 대행이나 크레딧 방식과 뭐가 달라요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "유료 대행은 돈을 내면 테스터를 붙여 주고, 크레딧 방식은 보통 먼저 남의 앱을 테스트해 점수를 모아야 내 앱을 올릴 수 있어요. 안드메이트는 돈도 점수도 없이 먼저 테스터를 받고, 받은 만큼 2일 안에 갚아요. 대신 남의 앱을 실제 폰에 설치해 14일 둬야 해요. 그럴 시간이 없으면 유료 대행이 맞을 수 있어요."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "해외에서도 쓸 수 있나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "네. 웹과 폰 앱은 한국어와 영어로 나와요. 폰 앱은 중국을 뺀 177개 나라의 플레이 스토어에서 받을 수 있어요. 앱마다 받을 수 있는 나라가 달라요. 한국에서만 받을 수 있는 앱은 해외 회원의 목록에서 빠져요."
+   }
   }
  ]
 }
@@ -157,6 +181,10 @@
 <div class="acc"><h3><button type="button" aria-expanded="false" aria-controls="faq-paid">갚은 걸로 세는 때<i aria-hidden="true">+</i></button></h3><div class="body" id="faq-paid" hidden><p>안드메이트 폰 앱이 설치를 확인한 때예요. 폰 앱에 로그인하지 않으면 설치해도 세지 않아요.</p><p style="margin-top:10px">설치한 앱은 14일을 채워야 하고, 그 전에 그만두면 다시 갚을 차례가 돼요. 다만 그 앱 주인이 나에게 2일 넘게 안 갚으면 14일 전에 그만둬도 &#39;그만둠&#39; 기록이 남지 않아요.</p></div></div>
 <div class="acc"><h3><button type="button" aria-expanded="false" aria-controls="faq-5">테스트를 그만두면 어떻게 되나요?<i aria-hidden="true">+</i></button></h3><div class="body" id="faq-5" hidden><p>14일을 채우기 전에 &#39;그만두기&#39;를 누르면 그만둔 것이 돼요. 채운 날은 해 준 테스트로 세지 않고, 약속 기록에 &#39;그만둔 테스트&#39; 하나가 남아요. 그 사람이 내 앱을 설치해 줬으면 다시 갚을 차례가 돼요(그만둔 때부터 2일). 앱만 지운 건 그만둔 게 아니에요. 안드메이트가 &#39;다시 설치해 주세요&#39;를 알려 줘요. 앱 주인이 앱을 지워서 끝난 것은 그만둔 것으로 치지 않고, 그 앱으로 갚은 것이었으면 갚은 것으로 그대로 세요.</p><p style="margin-top:10px">안드메이트 그룹에서 나가면 참여 중인 테스트에서 한꺼번에 빠져요.</p></div></div>
 <div class="acc"><h3><button type="button" aria-expanded="false" aria-controls="faq-6">심사에서 떨어지면 어떻게 되나요?<i aria-hidden="true">+</i></button></h3><div class="body" id="faq-6" hidden><p>플레이가 테스트를 더 해 달라고 하면 검토일부터 14일을 더 테스트한 뒤 다시 신청해요. 출시 신청 화면에서 &#39;떨어졌어요&#39;를 누르면 안드메이트가 그날부터 다시 세고, 테스터들에게 14일 더 둬 달라는 부탁 알림을 보내요. 꼭 지켜야 하는 건 아니라서 품앗이 셈은 바뀌지 않아요. 참여한 테스터가 모집 인원보다 적으면 모집이 다시 열려 새 테스터를 받아요.</p></div></div>
+<!-- 서비스가 무엇인지 묻는 질문 셋(2026-12-22 사용자 'AI에 검색이 잘 되게'): AI가 안드메이트를 설명할 때 읽을 글이 화면에 없었다 -->
+<div class="acc"><h3><button type="button" aria-expanded="false" aria-controls="faq-about">안드메이트가 뭐예요? 무료인가요?<i aria-hidden="true">+</i></button></h3><div class="body" id="faq-about" hidden><p>구글 플레이 비공개 테스트(테스터 12명, 14일)를 개발자끼리 서로 해 주는 무료 품앗이 서비스예요. 누가 내 앱을 테스트해 주면 나도 그 사람 앱을 테스트해요.</p><p style="margin-top:10px">크레딧, 점수, 결제가 없고 모든 기능이 무료예요. 개인 개발자가 운영하고 구글과 관계가 없어요. 웹과 안드로이드 폰 앱이 있어요.</p></div></div>
+<div class="acc"><h3><button type="button" aria-expanded="false" aria-controls="faq-diff">유료 테스터 대행이나 크레딧 방식과 뭐가 달라요?<i aria-hidden="true">+</i></button></h3><div class="body" id="faq-diff" hidden><p>유료 대행은 돈을 내면 테스터를 붙여 주고, 크레딧 방식은 보통 먼저 남의 앱을 테스트해 점수를 모아야 내 앱을 올릴 수 있어요. 안드메이트는 돈도 점수도 없이 먼저 테스터를 받고, 받은 만큼 2일 안에 갚아요.</p><p style="margin-top:10px">대신 남의 앱을 실제 폰에 설치해 14일 둬야 해요. 그럴 시간이 없으면 유료 대행이 맞을 수 있어요.</p></div></div>
+<div class="acc"><h3><button type="button" aria-expanded="false" aria-controls="faq-world">해외에서도 쓸 수 있나요?<i aria-hidden="true">+</i></button></h3><div class="body" id="faq-world" hidden><p>네. 웹과 폰 앱은 한국어와 영어로 나와요. 폰 앱은 중국을 뺀 177개 나라의 플레이 스토어에서 받을 수 있어요.</p><p style="margin-top:10px">앱마다 받을 수 있는 나라가 달라요. 한국에서만 받을 수 있는 앱은 해외 회원의 목록에서 빠져요.</p></div></div>
 </section>
 <section class="panel rise" id="ask" aria-label="의견 · 문의" style="animation-delay:.12s;padding:26px 28px 28px">
 <h2 class="ptitle">의견 · 문의</h2>
@@ -185,7 +213,7 @@
 </section>
 </div>
 </main>
-<footer class="wrap foot" id="foot"></footer>
+<footer class="wrap foot" id="foot"><!-- JS를 안 돌리는 검색 · AI 수집기용 링크(2026-12-22). 화면에서는 andmate.js drawFoot()이 바꿔 그린다 --><nav class="ft-nav"><a href="guide">출시 가이드</a><a href="browse">모집 중인 앱</a><a href="launched">출시한 앱</a><a href="help">도움말</a><a href="/articles/" hreflang="ko" translate="no">팁</a><a href="/answers/" hreflang="en" translate="no">Answers</a><a href="https://play.google.com/store/apps/details?id=kr.hongrae.andmate" rel="noopener">폰 앱</a><a href="terms">이용 약관</a><a href="privacy">개인정보처리방침</a><a href="/help.en" hreflang="en" translate="no">English</a></nav></footer>
 <script src="vendor/supabase.js"></script>
 <script src="assets/config.js"></script>
 <script src="assets/data.js"></script>
