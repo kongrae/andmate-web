@@ -1415,6 +1415,7 @@
   // 기본을 모두 같은 크기로 바꿨다가 같은 날 '기본 배치는 이전의 배치로 돌려줘 · 버벅임 최적화'로 볼록한 배치로 되돌렸다.
   // 버벅임을 없앤 것: 기본 자리와 바탕 선은 한 번만 셈해 두고, 확대 자리는 앱에 붙지 않고 커서를 그대로 따라가며, 아래 줄 · 선 · 밝기는 커서가 잠깐(0.11초) 머문
   // 앱에서만 바뀌고(스칠 때마다 글을 새로 쓰면 페이지를 다시 배치했다), 아이콘 그림은 장면마다 조금씩 나눠 만든다.
+  // 짝 비추기는 껐다(같은 날 '기본값으로 특정 앱이 잡혀 있는 것 같다' → '네, 꺼 줘'): 커서를 대기 전에는 늘 기본 배치. 서버는 짝(p)을 그대로 주지만 안 쓴다
   // 마우스로 끌면 살짝 따라왔다가 놓으면 제자리로. 손가락은 옆으로 밀면 커서처럼 그 자리가 커지고, 떼면 그 앱이 커진 채로 있다
   // 벌집 자리: 가운데 칸부터 아이콘 있는 앱 → 글자 칸 앱 → 앱 없는 회원 점. 같은 묶음 안에서 서로 설치한 앱끼리 가까워지게 자리를 맞바꾼다.
   // 같은 데이터면 늘 같은 모양이고, 칸 간격이 1인 자리라 화면 폭이 바뀌어도 가로세로 비가 같으면 그대로 쓴다
@@ -1453,23 +1454,6 @@
   }
   // 폰 폭(760 아래) 웹은 연결 그림 없이 전광판 그대로(2026-12-21 사용자 '모바일 웹에도 해당 그림은 필요없어'). 그림 데이터도 안 읽는다
   const gxWide = () => !window.matchMedia || !matchMedia('(max-width: 760px)').matches;
-  // 비출 짝: 서버 p(서로 설치가 된 때 최근 순, [먼저 설치한 점, 갚은 점, 날, 걸린 시간])에서 둘 다 앱이 있는 짝, 한 앱은 한 번만, 16개.
-  // 아이콘 있는 앱이 낀 짝부터 고르고 모자라면 나머지로 채운다(둘 다 글자 칸이면 무슨 앱인지 알기 어려워서). 순서는 최근 순 그대로
-  const gxPairs = (g) => {
-    const p = Array.isArray(g.p) ? g.p : [];
-    const ok = (q) => q[0] !== q[1] && g.n[q[0]] && g.n[q[1]] && g.n[q[0]][0] && g.n[q[1]][0];
-    const used = new Set(), take = new Set();
-    [true, false].forEach((strict) => p.forEach((q, j) => {
-      if (take.size >= 16 || take.has(j) || !ok(q) || used.has(q[0]) || used.has(q[1])) return;
-      if (strict && !iconUrl(g.n[q[0]][1]) && !iconUrl(g.n[q[1]][1])) return;
-      used.add(q[0]); used.add(q[1]); take.add(j);
-    }));
-    return p.filter((q, j) => take.has(j));
-  };
-  const gxDay = (day) => {
-    const [y, m, d] = String(day || '').split('-').map(Number);
-    return y && m && d ? mdDot(new Date(y, m - 1, d)) : '';
-  };
   // 화면 가까이(위아래 400px) 오면 한 번 부른다. 폰 폭은 그림이 첫 화면 아래라 그때까지 자리 셈 · 아이콘 받기를 미룬다
   const whenNear = (el, fn) => {
     if (!('IntersectionObserver' in window)) { fn(); return; }
@@ -1479,7 +1463,6 @@
   // 고른 것이 없을 때 아래 줄: 커서가 있는 기기와 손가락 기기
   const gxHint = () => `<div class="nw-r gx-hint">${!window.matchMedia || matchMedia('(hover: hover)').matches ? tr('커서를 대면 그 앱과 주위가 커져요') : tr('아이콘을 누르면 그 앱과 이어진 앱이 보여요')}</div>`;
   function drawGraph(box, g, stageOf) {
-    const P = gxPairs(g);
     // 틀부터 그린다: 그림 칸은 정사각형 자리만(contain: size라 안을 채워도 페이지를 다시 배치하지 않음)
     // 2026-12-21 사용자 '왼쪽 소개와 높이를 맞추고 테두리를 빼서 현황만': 범례 줄('— 서로 설치')을 뺌(세로 자리를 그림에).
     // 같은 날 '우측 상단 페이지 영역은 지워도 될 것 같다 · 고급스럽게': 쪽 넘김(02 / 16 ‹ ›)도 빼고 숫자 둘을 크게(천 단위 쉼표)
@@ -1489,12 +1472,12 @@
       + `<div class="gx-sel" aria-live="polite">${gxHint()}</div>`;
     box.querySelectorAll('.gx-pf .cnt').forEach((c) => countUp(c, 900, 300));
     const G = box.querySelector('.gx-g');
-    whenNear(G, () => fillGraph(box, G, g, stageOf, P));
+    whenNear(G, () => fillGraph(box, G, g, stageOf));
   }
   // 기본 배치의 볼록함: 가운데는 M배, 화면 가장자리로 갈수록 눌린다. u가 가운데에서 잰 거리(가장자리가 1)면 자리는 u → Mu / (1 + (M^P - 1)u^P)^(1/P), 크기는 그 기울기
   const GX_M = 1.62, GX_P = 2.6, GX_A = GX_M ** GX_P;
-  function fillGraph(box, G, g, stageOf, P) {
-    const n = g.n.length, len = P.length;
+  function fillGraph(box, G, g, stageOf) {
+    const n = g.n.length;
     const sel = box.querySelector('.gx-sel');
     const cv = document.createElement('canvas');
     const c = cv.getContext('2d');
@@ -1582,9 +1565,9 @@
       if (Math.abs(p.x - to) < eps && Math.abs(p.v) < eps * 20) { p.x = to; p.v = 0; return false; }
       return true;
     };
-    // 앱마다: 커짐(비추는 짝) · 밝기 · 꺾쇠
-    const grow = new Float32Array(n), lum = new Float32Array(n).fill(1), want = new Float32Array(n).fill(1), brk = new Float32Array(n);
-    let lit = null, big = [], marks = []; // lit: 밝게 둘 점(없으면 모두), want: 밝기 목표, big: 제자리에서 커질 앱(짝), marks: 꺾쇠 달 앱
+    // 앱마다: 밝기 · 꺾쇠
+    const lum = new Float32Array(n).fill(1), want = new Float32Array(n).fill(1), brk = new Float32Array(n);
+    let lit = null, marks = []; // lit: 밝게 둘 점(없으면 모두), want: 밝기 목표, marks: 꺾쇠 달 앱
     let hot = [], hotAt = 0, was = [], wasA = 0, web = 0;
     let raf = 0, last = 0, seen = true;
     const ease = (t) => 1 - (1 - t) ** 3;
@@ -1619,15 +1602,9 @@
         }
       }
       for (let i = 0; i < n; i++) {
-        const x = sx[i] + ox, y = sy[i] + oy, g1 = grow[i];
+        const x = sx[i] += ox, y = sy[i] += oy;
         // 화면 끝에 걸리면 그만큼 작게(끝에서 잘리지 않고, 끌려 나가면 사라짐)
-        const d = Math.max(0, Math.min(sd[i], 2 * Math.min(x, W - x, y, H - y) + 1));
-        if (g1 > 0.002) {
-          const z = d + (Math.max(d, top * 0.96) - d) * g1, q = z / 2 + 8;
-          sd[i] = z;
-          sx[i] = x + (Math.min(W - q, Math.max(q, x)) - x) * g1;
-          sy[i] = y + (Math.min(H - q, Math.max(q, y)) - y) * g1;
-        } else { sx[i] = x; sy[i] = y; sd[i] = d; }
+        sd[i] = Math.max(0, Math.min(sd[i], 2 * Math.min(x, W - x, y, H - y) + 1));
       }
     };
     // 두 점을 잇는 휜 선. t까지만 그린다(선이 뻗어 나가는 움직임)
@@ -1661,14 +1638,13 @@
         c.strokeStyle = `rgba(242,243,245,${(0.5 * wasA).toFixed(3)})`; c.lineWidth = 1; c.stroke();
       }
       if (hot.length) {
-        const pair = hot[0].w > 1;
         c.beginPath();
         hot.forEach((h) => {
           const t = FX_OFF ? 1 : Math.min(1, ((now - hotAt) / 1000 - h.d) / 0.55);
           if (t < 1) more = true;
           if (t > 0) curve(h.a, h.b, ease(t), c, sx, sy);
         });
-        c.strokeStyle = pair ? 'rgba(242,243,245,.92)' : 'rgba(242,243,245,.5)'; c.lineWidth = hot[0].w; c.stroke();
+        c.strokeStyle = 'rgba(242,243,245,.5)'; c.lineWidth = 1; c.stroke();
       }
       const age = (now - born) / 1000;
       const node = (i) => {
@@ -1691,8 +1667,7 @@
         c.drawImage(s[px > 0.55 ? 0 : px > 0.28 ? 1 : 2], x, y, d, d);
       };
       for (let i = 0; i < n; i++) if (!(lit && lit.has(i))) node(i);
-      for (let i = 0; i < n; i++) if (lit && lit.has(i) && grow[i] <= 0.002) node(i);
-      for (let i = 0; i < n; i++) if (lit && lit.has(i) && grow[i] > 0.002) node(i);
+      for (let i = 0; i < n; i++) if (lit && lit.has(i)) node(i);
       c.lineWidth = 2; c.strokeStyle = '#F2F3F5';
       for (let i = 0; i < n; i++) {
         if (brk[i] <= 0.01) continue;
@@ -1728,7 +1703,6 @@
       busy = spring(mag, tm, 13, dt, 0.0005) || busy;
       const kg = 1 - Math.exp(-dt * 11), kl = 1 - Math.exp(-dt * 8);
       for (let i = 0; i < n; i++) {
-        busy = soft(grow, i, big.includes(i) ? 1 : 0, kg) || busy;
         busy = soft(lum, i, want[i], kl) || busy;
         busy = soft(brk, i, marks.includes(i) ? 1 : 0, kg) || busy;
       }
@@ -1740,14 +1714,10 @@
     };
     const kick = () => { if (!raf && seen) { last = performance.now() - 8; raf = requestAnimationFrame(frame); } };
 
-    // 아래 한 줄과 무엇을 비출지. key: a 앱(머물거나 누름) · p 짝 · '' 안내. hover는 커서 아래 앱(확대만 바로), act는 0.11초 머문 앱
-    let k = -1, hover = -1, act = -1, pin = -1, wait = 0, shown = null, timer = 0, drag = null, over = null; // over: 그림 위에 있는 커서
-    const stopAuto = () => { clearTimeout(timer); clearInterval(timer); timer = 0; };
+    // 아래 한 줄과 무엇을 비출지. key: a 앱(머물거나 고름) · '' 안내. hover는 커서 아래 앱(확대만 바로), act는 0.11초 머문 앱
+    let hover = -1, act = -1, pin = -1, wait = 0, shown = null, drag = null, over = null; // over: 그림 위에 있는 커서
     // 누르면 가는 곳: 앱 상세, 요청 없이 패키지명만 있는 앱(출시한 앱)은 스토어
     const go = (x) => (x[2] ? `href="${appHref(x[2])}"` : x[3] ? `href="${storeUrl(x[3])}" target="_blank" rel="noopener"` : 'href="browse"');
-    const took = (h) => (h < 1 ? tr('1시간 안에 갚음') : h < 24 ? tr('{n}시간 만에 갚음', { n: h }) : tr('{n}일 만에 갚음', { n: Math.round(h / 24) }));
-    const side = (i, sub) => `<a class="gx-pa" ${go(g.n[i])}><span class="tile" translate="no">${tileOf(g.n[i][0], g.n[i][1])}</span>`
-      + `<span class="gx-pt"><b translate="no">${esc(g.n[i][0])}</b><span>${sub}</span></span></a>`;
     const appRow = (s) => {
       const x = g.n[s];
       return `<a ${go(x)} class="nw-r"><span class="tile" translate="no">${tileOf(x[0], x[1])}</span>`
@@ -1756,27 +1726,20 @@
     };
     const render = () => {
       const app = act >= 0 ? act : pin;
-      const key = app >= 0 ? `a${app}` : k >= 0 ? `p${k}` : '';
+      const key = app >= 0 ? `a${app}` : '';
       if (key === shown) return;
       shown = key;
       if (hot.length) { was = hot; wasA = 1; }
-      hot = []; lit = null; big = []; marks = []; hotAt = performance.now();
+      hot = []; lit = null; marks = []; hotAt = performance.now();
       if (app >= 0) {
         lit = new Set([app, ...L.adj[app]]);
         marks = [app];
-        hot = L.adj[app].map((q) => ({ a: app, b: q, w: 1, r: Math.hypot(L.X[q] - L.X[app], L.Y[q] - L.Y[app]) })).sort((a, b) => a.r - b.r);
+        hot = L.adj[app].map((q) => ({ a: app, b: q, r: Math.hypot(L.X[q] - L.X[app], L.Y[q] - L.Y[app]) })).sort((a, b) => a.r - b.r);
         hot.forEach((h, j) => { h.d = j * 0.018; });
         sel.innerHTML = appRow(app);
-      } else if (k >= 0) {
-        // 짝: 먼저 설치한 쪽 → 상대로 선, 0.7초 뒤 상대 → 먼저 설치한 쪽으로 선(곡선이 반대로 휘어 두 줄이 된다)
-        const [a, b, day, h] = P[k];
-        lit = new Set([a, b]); big = [a, b]; marks = [a, b];
-        hot = [{ a, b, w: 1.6, d: 0.15 }, { a: b, b: a, w: 1.6, d: 0.85 }];
-        sel.innerHTML = `<div class="gx-pr">${side(a, tr('먼저 설치 · {d}', { d: `<span class="mono">${gxDay(day)}</span>` }))}`
-          + `<span class="gx-sw" aria-hidden="true">⇄</span>${side(b, took(Number(h) || 0))}</div>`;
       } else sel.innerHTML = gxHint();
-      // 밝기: 서로 설치한 앱은 그대로, 나머지는 고른 앱에서 멀수록 흐리게(바로 옆은 거의 그대로라 같이 떠오른다). 짝을 비출 때는 둘 말고 모두 흐리게
-      for (let i = 0; i < n; i++) want[i] = !lit || lit.has(i) ? 1 : app < 0 ? 0.34 : Math.min(1, Math.max(0.5, 1.3 - 0.22 * Math.hypot(L.X[i] - L.X[app], L.Y[i] - L.Y[app])));
+      // 밝기: 서로 설치한 앱은 그대로, 나머지는 고른 앱에서 멀수록 흐리게(바로 옆은 거의 그대로라 같이 떠오른다).
+      for (let i = 0; i < n; i++) want[i] = !lit || lit.has(i) ? 1 : Math.min(1, Math.max(0.5, 1.3 - 0.22 * Math.hypot(L.X[i] - L.X[app], L.Y[i] - L.Y[app])));
       kick();
     };
     // 화면 위 한 점의 앱. 부풀기 전 기본 배치에서 찾는다(커지는 동안에도 고른 앱이 흔들리지 않음)
@@ -1788,7 +1751,6 @@
     const aim = (i) => { // 커서 아래 앱이 바뀜: 확대는 바로 따라가고, 나머지는 잠깐 머물면
       if (i === hover) return;
       hover = i;
-      if (i >= 0) free(); // 앱에 대면 짝 비추기는 끝
       clearTimeout(wait);
       wait = setTimeout(() => { act = hover; render(); }, 110);
       kick();
@@ -1800,9 +1762,8 @@
       else if (pin >= 0) { lx = bx[pin]; ly = by[pin]; wl = 10; }
       else tm = 0;
     };
-    const free = () => { stopAuto(); k = -1; }; // 손을 대면 짝 비추기는 멈춘다
-    const pick = (i) => { free(); if (over) act = i; else pin = i; render(); }; // 마우스는 나가면 초기화되므로 고정은 손가락만
-    const reset = () => { free(); pin = -1; act = -1; render(); };
+    const pick = (i) => { if (over) act = i; else pin = i; render(); }; // 마우스는 나가면 초기화되므로 고정은 손가락만
+    const reset = () => { pin = -1; act = -1; render(); };
     const xy = (ev) => { const r = G.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
 
     // 올리기 · 누르기 · 끌기. 폰 · 태블릿에서 위아래로 미는 건 페이지 스크롤(CSS touch-action: pan-y)
@@ -1820,7 +1781,7 @@
           if (Math.hypot(x - drag.x, y - drag.y) < 5) return;
           if (touch && Math.abs(y - drag.y) > Math.abs(x - drag.x)) { drag = null; return; } // 위아래로 미는 건 페이지
           drag.moved = true; drag.x = x; drag.y = y;
-          free(); pin = -1;
+          pin = -1;
           drag.pan = !touch;
           if (drag.pan) G.classList.add('grab');
           try { G.setPointerCapture(ev.pointerId); } catch (err) { /* 이미 놓은 손가락 */ }
@@ -1855,7 +1816,7 @@
     };
     G.addEventListener('pointerup', drop);
     G.addEventListener('pointercancel', drop);
-    // 커서가 나가면 바로 기본 배치로(2026-12-22 사용자 '커서 밖으로 빼면 초기화'): 누른 앱도, 짝 비추기도 남지 않는다
+    // 커서가 나가면 바로 기본 배치로(2026-12-22 사용자 '커서 밖으로 빼면 초기화'): 누른 앱도 남지 않는다
     G.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'touch' || (drag && drag.pan)) return; clearTimeout(wait); drag = over = null; hover = -1; reset(); kick(); });
 
     if ('ResizeObserver' in window) new ResizeObserver(() => { if (measure()) { place(); paint(performance.now()); kick(); } }).observe(G);
@@ -1874,17 +1835,6 @@
       document.fonts.load(`600 24px ${font}`, ch).then(() => { spr.forEach((s, i) => { if (s && !img[i]) todo.push(i); }); kick(); }).catch(() => {});
     }
     render();
-    // 비추기: 2.2초 뒤 첫 짝, 3.6초마다 다음, 16개를 한 바퀴 돌면 멈춤. 두 앱만 제자리에서 커진다. 마우스를 올린 동안 · 다른 탭 · 화면 밖이면 넘기지 않는다
-    if (!len) return;
-    if (FX_OFF) { k = 0; render(); return; }
-    timer = setTimeout(() => {
-      k = 0; render();
-      timer = setInterval(() => {
-        if (hover >= 0 || document.hidden || !seen) return;
-        if (k + 1 >= len) { reset(); return; } // 한 바퀴 돌면 모두 켜진 벌집으로
-        k += 1; render();
-      }, 3600);
-    }, 2200);
   }
   // 첫 화면 전광판 읽기(2026-12-18 사용자 '웹 로딩이 느리다'): 모집 중인 앱 · 오늘처럼 boot가 로그인 확인 바로 뒤에 불러
   // 내 정보(profiles · devices)를 기다리지 않고 먼저 시작한다(로그인했을 때 그만큼 늦게 떴다)
