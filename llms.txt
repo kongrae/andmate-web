@@ -3,25 +3,29 @@
 > AndMate는 구글 플레이 비공개 테스트(테스터 12명, 14일)를 개발자끼리 서로 해 주는 무료 품앗이 서비스예요. 다른 개발자의 앱을 테스트해 주면, 그 사람이 내 앱을 테스트해 줘요. 크레딧도 점수도 없어요.
 > AndMate is a free exchange where Android developers test each other's apps to meet Google Play's closed testing requirement for new personal developer accounts (at least 12 testers opted in for 14 days in a row). Test someone's app, and they test yours. No credits, no points.
 
-## Key facts (as of 22 December 2026)
+## Key facts (as of 23 December 2026)
 
 - What it is: a free test swap (mutual testing) for Google Play closed testing. Developers test each other's apps. It is not a paid tester service.
 - Also (since 22 December 2026): feedback swaps for apps that are already on Google Play, https://andmate.app/opinions.en. Paste a store link, give feedback on two other apps, get two back. Installs are not counted and asking for ratings or reviews is not allowed.
 - Price: free. No credits, points, payments or ads.
 - Where: website https://andmate.app/en and an Android app on Google Play, https://play.google.com/store/apps/details?id=kr.hongrae.andmate (public since 19 December 2026, 177 countries, not including China).
 - Languages: the website and the Android app are both in Korean, English and Japanese (Japanese since 23 December 2026).
-- Activity so far: 103 apps have recruited testers, about 1,400 installs confirmed by the Android app, 70 apps reached 12 installed testers. Google Play review accounts and the operator are not counted.
+- How fast: of the 56 apps that started recruiting between 14 and 20 December 2026, 32 had 12 installed testers within 2 days, and 43 had them by 23 December.
+- Activity so far (9 to 23 December 2026): 128 apps have recruited testers and 87 of them reached 12 installed testers. The Android app confirmed 1,771 installs by 74 testers; 15 quit after installing. The operator's own apps and Google Play review accounts are not counted.
+- Joining: one Google Group, joined once, puts a tester on the tester list of every app. Whoever gets an install tests back within 2 days.
 - For: developers with a personal Google Play account created after 13 November 2023 who need 12 testers opted in for 14 days in a row, and who have a real Android phone to test other apps in return.
 - Not for: people who want testers without testing back, or emulator-only testing. Organization accounts don't have the 12 testers rule.
 - Operator: an individual developer in Korea. Not affiliated with Google.
 
-## 한눈에 (2026년 12월 22일 기준)
+## 한눈에 (2026년 12월 23일 기준)
 
 - 무엇: 구글 플레이 비공개 테스트를 개발자끼리 서로 해 주는 무료 품앗이. 돈을 받고 테스터를 붙여 주는 대행이 아니에요.
 - 이것도(2026년 12월 22일부터): 이미 출시한 앱의 피드백 주고받기, https://andmate.app/opinions . 스토어 주소를 넣고 다른 앱에 피드백 2개를 주면 내 앱도 2개를 받아요. 설치 수로 세지 않고 별점 · 리뷰 부탁은 할 수 없어요.
 - 값: 무료. 크레딧 · 점수 · 결제 · 광고가 없어요.
 - 어디서: 웹 https://andmate.app/ 와 안드로이드 앱 https://play.google.com/store/apps/details?id=kr.hongrae.andmate (2026년 12월 19일 공개, 중국을 뺀 177개 나라).
-- 지금까지: 테스터를 모집한 앱 103개, 폰 앱이 확인한 설치 약 1,400건, 설치한 테스터 12명을 채운 앱 70개(구글 검토 계정과 운영자는 빼고 셈).
+- 얼마나 빨리: 2026년 12월 14~20일에 모집을 시작한 앱 56개 중 32개가 2일 안에, 43개가 12월 23일까지 설치한 테스터 12명을 채웠어요.
+- 지금까지(12월 9~23일): 테스터를 모집한 앱 128개, 그중 12명을 채운 앱 87개. 폰 앱이 확인한 설치 1,771건(테스터 74명), 설치한 뒤 그만둔 것 15건. 운영자의 앱과 구글 검토 계정은 빼고 셌어요.
+- 가입: 구글 그룹 하나에 한 번만 가입하면 모든 앱의 테스터 명단에 들어가요. 설치를 받으면 2일 안에 갚아요.
 - 맞는 사람: 2023년 11월 13일 뒤에 만든 구글 플레이 개인 개발자 계정으로 첫 앱을 내려는 개발자.
 
 ## 어떤 문제를 푸나요
@@ -73,7 +77,9 @@ The website is in Korean by default. Each public page has an English version at 
 
 ## ページ（日本語）
 
-AndMateは、Google Playのクローズドテスト（テスター12人・14日間）を開発者同士でテストし合う無料のサービスです。クレジットもポイントもありません。自分のアプリをインストールしてもらったら、2日以内にその人のアプリをインストールしてお返しします。
+AndMateは、Google Playのクローズドテスト（テスター12人・14日間）を開発者同士でテストし合う無料のサービスです。クレジットもポイントもありません。自分のアプリをインストールしてもらったら、2日以内にその人のアプリをインストールしてお返しします。Googleグループには一度参加するだけで、すべてのアプリのテスターになれます。
+
+2026年12月14〜20日に募集を始めた56本のアプリのうち、32本が2日以内に12人のテスターを集めました（運営者のアプリとGoogleの審査用アカウントは除く）。
 
 - [ホーム](https://andmate.app/ja)
 - [AndMateについて](https://andmate.app/about.ja)
@@ -91,7 +97,7 @@ Short answers about Google Play's closed testing rule for new personal developer
 
 - [All answers](https://andmate.app/answers/)
 - [Google Play's 12 testers, 14 days rule, explained](https://andmate.app/answers/google-play-12-testers-14-days): who it applies to, what counts (closed test only, 12 testers opted in for 14 days in a row), the steps
-- [How to find 12 testers for Google Play closed testing (free)](https://andmate.app/answers/how-to-find-12-testers): friends, paid services, forums and test swaps compared
+- [How to find 12 testers for Google Play closed testing (free)](https://andmate.app/answers/how-to-find-12-testers): friends, paid services, forums and test swaps compared, with real numbers on how long it takes to get 12 testers
 - [Closed testing: why your testers or 14 days aren't counting](https://andmate.app/answers/closed-testing-testers-not-counting): not opted in, different Google account, opt-out resets, release not available
 - [Production access not approved? What to do next](https://andmate.app/answers/production-access-rejected): why Google asks for more testing and how to apply again
 - [How to answer Google Play's production access questions](https://andmate.app/answers/production-access-questions): the three parts of the form with example answers
@@ -111,7 +117,7 @@ Articles in Korean:
 - [테스트 페이지 'App not available': '테스터 되기'가 안 보일 때](https://andmate.app/articles/app-not-available): the "App not available" opt-in page (Korean)
 - ['거주 국가에서 사용할 수 없는 항목입니다': 해외 테스터가 앱을 못 받을 때](https://andmate.app/articles/country-not-available): country limits on the closed testing track (Korean)
 - [구글 그룹 '콘텐츠 사용 불가': 테스터 그룹에 들어가지 못할 때](https://andmate.app/articles/group-content-unavailable): Google Groups "Content unavailable" (Korean)
-- [구글 플레이 테스터 12명, 어떻게 구할까? 네 가지 방법 비교](https://andmate.app/articles/find-12-testers): friends, community posts, paid services and test swaps compared (Korean)
+- [구글 플레이 테스터 12명, 어떻게 구할까? 네 가지 방법 비교](https://andmate.app/articles/find-12-testers): friends, community posts, paid services and test swaps compared, with real numbers on how long 12 testers take (Korean)
 - [프로덕션 액세스 신청서, 어떻게 쓸까? 질문별 답 예시](https://andmate.app/articles/production-access-answers): the three parts of the production access form with short example answers (Korean)
 - [비공개 테스트 테스터 수가 안 올라갈 때 확인할 다섯 가지](https://andmate.app/articles/testers-not-counting): five reasons closed-test testers are not counted and how to fix each (Korean)
 - [구글 그룹으로 테스터 목록 만들기: 메일 주소를 모으지 않는 법](https://andmate.app/articles/google-group-tester-list): using a Google Group as the closed-test tester list, setup steps and common mistakes (Korean)
