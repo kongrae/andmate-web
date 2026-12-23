@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ja" class="lang-ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0B0C0E">
+<title>Googleグループをクローズドテストのテスターリストにする方法 · AndMate</title>
+<meta name="description" content="テスターのメールアドレスを集める代わりに、クローズドテストのトラックにGoogleグループを追加する方法です。作り方、大事な設定、テスターが参加できなくなるよくあるミスをまとめました。">
+<!-- 이 파일은 scripts/build-answers-ja.js가 만든다. 고칠 때는 그 파일을 고치고 다시 돌린다 -->
+<link rel="canonical" href="https://andmate.app/answers/ja/closed-testing-google-group">
+<link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/closed-testing-google-group">
+<link rel="alternate" hreflang="en" href="https://andmate.app/answers/closed-testing-google-group">
+<link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/closed-testing-google-group">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AndMate">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:url" content="https://andmate.app/answers/ja/closed-testing-google-group">
+<meta property="og:title" content="Googleグループをクローズドテストのテスターリストにする方法 · AndMate">
+<meta property="og:description" content="テスターのメールアドレスを集める代わりに、クローズドテストのトラックにGoogleグループを追加する方法です。作り方、大事な設定、テスターが参加できなくなるよくあるミスをまとめました。">
+<meta property="og:image" content="https://andmate.app/assets/og-ja.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "headline": "Googleグループをクローズドテストのテスターリストにする方法",
+   "description": "テスターのメールアドレスを集める代わりに、クローズドテストのトラックにGoogleグループを追加する方法です。作り方、大事な設定、テスターが参加できなくなるよくあるミスをまとめました。",
+   "inLanguage": "ja",
+   "datePublished": "2026-12-23",
+   "dateModified": "2026-12-23",
+   "mainEntityOfPage": "https://andmate.app/answers/ja/closed-testing-google-group",
+   "author": {
+    "@type": "Organization",
+    "@id": "https://andmate.app/#org",
+    "name": "AndMate",
+    "url": "https://andmate.app/ja",
+    "logo": "https://andmate.app/assets/press/logo-240.png"
+   },
+   "publisher": {
+    "@type": "Organization",
+    "@id": "https://andmate.app/#org",
+    "name": "AndMate",
+    "url": "https://andmate.app/ja",
+    "logo": "https://andmate.app/assets/press/logo-240.png"
+   },
+   "image": "https://andmate.app/assets/og-ja.png"
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "グループの人数に上限はありますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "ありません。Googleのヘルプには、テストに使うGoogleグループのサイズに制限はないと書かれています。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "テスターになる前に、グループに参加する必要がありますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "はい。テストに参加できるのは、トラックに追加したグループのメンバーだけです。"
+     }
+    }
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "AndMate",
+     "item": "https://andmate.app/ja"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "リリースガイド",
+     "item": "https://andmate.app/guide.ja"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "ヒント",
+     "item": "https://andmate.app/answers/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 4,
+     "name": "Googleグループでテスターリストを作る",
+     "item": "https://andmate.app/answers/ja/closed-testing-google-group"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<link rel="preload" href="/assets/fonts/am-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/rare.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/assets/andmate.css">
+<link rel="stylesheet" href="/assets/answers.css">
+<script src="/assets/ga.js"></script>
+</head>
+<body class="lang-ja">
+<header class="top"><div class="wrap"><a href="/ja" class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="8.5" width="17" height="17" fill="none" stroke="#F2F3F5" stroke-width="1.6"/><rect x="9" y="2" width="17" height="17" fill="#D4F55A"/></svg><span>AndMate</span></a>
+<nav class="menu" aria-label="メインメニュー"><a href="/browse.ja" class="navi"><span class="nv-g">募集中のアプリ</span></a><a href="/guide.ja" class="navi on" aria-current="true"><span class="nv-g">リリースガイド</span></a></nav>
+<div class="who"><nav class="nv-side" aria-label="ヘルプ"><a href="/help.ja" class="navi">ヘルプ</a></nav><a href="/ja?login=go" class="btn sm" id="who-go">Googleで始める</a></div></div></header>
+<script>try{if(Object.keys(localStorage).some(function(k){return /^sb-.+-auth-token$/.test(k)})){var w=document.getElementById('who-go');w.href='/my-apps?lang=ja';w.textContent='今日を見る';}}catch(e){}</script>
+<main class="wrap">
+<article class="ans">
+<p class="ans-crumb"><a href="/ja">AndMate</a> › <a href="/guide.ja">リリースガイド</a> › <a href="/answers/ja/">ヒント</a></p>
+<div class="today"><span class="sq" aria-hidden="true"></span>Google Playクローズドテスト</div>
+<h1>Googleグループをクローズドテストのテスターリストにする方法</h1>
+<p class="deck">テスターのメールアドレスを集める代わりに、クローズドテストのトラックにGoogleグループを追加する方法です。作り方、大事な設定、テスターが参加できなくなるよくあるミスをまとめました。</p>
+<p class="stamp">更新日 2026年12月23日</p>
+<section class="panel tldr" aria-label="結論"><span class="label">結論</span><p>メールアドレスを一つずつ集める代わりに、Googleグループを作り、そのアドレス（<code>name@googlegroups.com</code>）をクローズドテストのテスターとして追加します。グループに参加した人は、誰でもテスターになれます。グループの人数に上限はありません。</p></section>
+<h2>作り方</h2>
+<ol class="steps">
+<li><b>グループを作る</b>groups.google.comでグループを作成します。アドレスは<code>yourapp-testers@googlegroups.com</code>のような形になります。</li>
+<li><b>参加できる人を選ぶ</b>「ウェブ上の誰でも参加できる」にするのがいちばん簡単です。承認制にするなら、テスターを待たせないように毎日リクエストを確認します。</li>
+<li><b>メンバーの一覧を隠す</b>メンバーを表示できる人をオーナーだけにして、テスターのメールアドレスが見えないようにします。</li>
+<li><b>トラックに追加する</b>Play Console → クローズドテストのトラック → 「テスター」 → Googleグループで、グループのアドレスを入力して保存します。</li>
+<li><b>参加用のリンクを送る</b>テスターは、先にグループに参加してから参加用のリンクを開き、「テスターになる」（英語表示は「Become a tester」）を押します。</li>
+</ol>
+
+<h2>テスターが参加できなくなるミス</h2>
+<ul>
+<li>グループのリンクしか送っていない。グループに入っただけでは、テスターになりません。</li>
+<li>Playストアとは別のアカウントでグループに参加している。</li>
+<li>グループを追加したあと、トラックの保存を忘れている。</li>
+<li>会社や学校のアカウントで参加しようとしている。外部のグループに参加できないことがよくあります。<a href="google-group-content-unavailable">「コンテンツを利用できません」と表示されるとき</a></li>
+</ul>
+<section class="panel cta" aria-label="AndMate">
+<h2>どのアプリもグループは一つ</h2>
+<p>AndMateでは、すべてのアプリが同じAndMateグループを追加します。テスターは一度参加するだけで、どのアプリもテストできます。「グループに参加してください」とお願いする手間がなくなります。</p>
+<div class="cta-row"><a href="/ja" class="btn">AndMateを無料で始める<span aria-hidden="true">→</span></a><a href="/browse.ja" class="btn2">テスター募集中のアプリを見る</a></div>
+</section>
+<h2>よくある質問</h2>
+<dl class="faq">
+<dt>グループの人数に上限はありますか？</dt><dd>ありません。Googleのヘルプには、テストに使うGoogleグループのサイズに制限はないと書かれています。</dd>
+<dt>テスターになる前に、グループに参加する必要がありますか？</dt><dd>はい。テストに参加できるのは、トラックに追加したグループのメンバーだけです。</dd>
+</dl>
+<nav class="ans-more" aria-label="ほかのヒント"><ul>
+<li><a href="google-play-12-testers-14-days">テスター12人 · 14日間のルール<span aria-hidden="true">→</span></a></li>
+<li><a href="how-to-find-12-testers">テスター12人を集める4つの方法<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-testers-not-counting">テスターの人数が増えないとき<span aria-hidden="true">→</span></a></li>
+<li><a href="production-access-rejected">製品版の申請に通らなかったとき<span aria-hidden="true">→</span></a></li>
+<li><a href="production-access-questions">製品版へのアクセス申請の回答例<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-lessons-from-400-installs">400件のインストールでわかったこと<span aria-hidden="true">→</span></a></li>
+<li><a href="play-store-item-not-found">「アイテムは見つかりませんでした」と表示されたとき<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-app-not-available">テストページの「App not available」<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-country-not-available">「お住まいの国でご利用いただけません」<span aria-hidden="true">→</span></a></li>
+<li><a href="google-group-content-unavailable">Googleグループの「コンテンツを利用できません」<span aria-hidden="true">→</span></a></li>
+</ul></nav>
+<p class="ans-src">Play Consoleヘルプの「<a href="https://support.google.com/googleplay/android-developer/answer/14151465?hl=ja" rel="noopener">新しい個人用デベロッパー アカウントのテスト要件</a>」と「<a href="https://support.google.com/googleplay/android-developer/answer/9845334?hl=ja" rel="noopener">オープンテスト、クローズドテスト、内部テストのセットアップ</a>」をもとにしています（2026年12月23日に確認）。ルールは変わることがあるので、申請の前に確認してください。AndMateは個人開発者が運営しており、Googleとは関係ありません。</p>
+</article>
+</main>
+<footer class="wrap foot"><div class="ft-top"><a href="/ja" class="ft-logo" translate="no"><svg width="20" height="20" viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="8.5" width="17" height="17" fill="none" stroke="#F2F3F5" stroke-width="1.6"/><rect x="9" y="2" width="17" height="17" fill="#D4F55A"/></svg><span>AndMate</span></a><nav class="ft-nav"><a href="/about.ja">AndMateについて</a><a href="/guide.ja">リリースガイド</a><a href="/opinions.ja">リリースしたアプリのフィードバック</a><a href="/help.ja">ヘルプ</a><a href="https://play.google.com/store/apps/details?id=kr.hongrae.andmate" rel="noopener">スマホアプリ</a><a href="/terms.ja">利用規約</a><a href="/privacy.ja">プライバシーポリシー</a></nav></div><div class="ft-bot"><span translate="no">© 2026 AndMate</span><span class="langs" translate="no"><a href="/articles/" lang="ko" hreflang="ko">한국어</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="/answers/closed-testing-google-group" lang="en" hreflang="en">English</a></span></div></footer>
+</body>
+</html>

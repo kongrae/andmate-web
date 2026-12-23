@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ja" class="lang-ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0B0C0E">
+<title>クローズドテスト400件のインストールでわかったこと · AndMate</title>
+<meta name="description" content="Google Playの「テスター12人 · 14日間」のために、Android開発者がお互いのアプリをテストした2週間の記録です。テスターがインストールするまでの速さ、インストールできない理由、人数が減る原因を数値で紹介します。">
+<!-- 이 파일은 scripts/build-answers-ja.js가 만든다. 고칠 때는 그 파일을 고치고 다시 돌린다 -->
+<link rel="canonical" href="https://andmate.app/answers/ja/closed-testing-lessons-from-400-installs">
+<link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/closed-testing-lessons-from-400-installs">
+<link rel="alternate" hreflang="en" href="https://andmate.app/answers/closed-testing-lessons-from-400-installs">
+<link rel="alternate" hreflang="ko" href="https://andmate.app/articles/lessons-from-400-installs">
+<link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/closed-testing-lessons-from-400-installs">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AndMate">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:url" content="https://andmate.app/answers/ja/closed-testing-lessons-from-400-installs">
+<meta property="og:title" content="クローズドテスト400件のインストールでわかったこと · AndMate">
+<meta property="og:description" content="Google Playの「テスター12人 · 14日間」のために、Android開発者がお互いのアプリをテストした2週間の記録です。テスターがインストールするまでの速さ、インストールできない理由、人数が減る原因を数値で紹介します。">
+<meta property="og:image" content="https://andmate.app/assets/og-ja.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "headline": "クローズドテスト400件のインストールでわかったこと",
+   "description": "Google Playの「テスター12人 · 14日間」のために、Android開発者がお互いのアプリをテストした2週間の記録です。テスターがインストールするまでの速さ、インストールできない理由、人数が減る原因を数値で紹介します。",
+   "inLanguage": "ja",
+   "datePublished": "2026-12-23",
+   "dateModified": "2026-12-23",
+   "mainEntityOfPage": "https://andmate.app/answers/ja/closed-testing-lessons-from-400-installs",
+   "author": {
+    "@type": "Organization",
+    "@id": "https://andmate.app/#org",
+    "name": "AndMate",
+    "url": "https://andmate.app/ja",
+    "logo": "https://andmate.app/assets/press/logo-240.png"
+   },
+   "publisher": {
+    "@type": "Organization",
+    "@id": "https://andmate.app/#org",
+    "name": "AndMate",
+    "url": "https://andmate.app/ja",
+    "logo": "https://andmate.app/assets/press/logo-240.png"
+   },
+   "image": "https://andmate.app/assets/og-ja.png"
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "クローズドテストなのに「アイテムは見つかりませんでした」と表示されるのはなぜですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "何人ものテスターに表示されるなら、たいていリリースがまだ届いていません。クローズドテストのトラックに公開されていないか、トラックの国に入っていない状態です。報告16件のうち12件は、誰もインストールできなかった3つのアプリからでした。一人だけなら、Playストアが別のGoogleアカウントになっているか、数分前にテスターになったばかりのことが多いです。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "エミュレーターへのインストールは12人に数えられますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Googleは明らかにしていません。申請ではテスターがアプリをどう使ったかを聞かれるので、実機にインストールしてアプリを開いてもらうのが安全です。AndMateは実機へのインストールだけを数えます。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "テスター12人を集めるのに何日かかりますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "2026年12月2日〜15日のAndMateでは、12人のインストールを達成したアプリの中央値は、募集開始から3.2日でした（約7時間〜11日）。14日間はそのあとに続きます。"
+     }
+    }
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "AndMate",
+     "item": "https://andmate.app/ja"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "リリースガイド",
+     "item": "https://andmate.app/guide.ja"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "ヒント",
+     "item": "https://andmate.app/answers/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 4,
+     "name": "400件のインストールでわかったこと",
+     "item": "https://andmate.app/answers/ja/closed-testing-lessons-from-400-installs"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<link rel="preload" href="/assets/fonts/am-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/rare.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/assets/andmate.css">
+<link rel="stylesheet" href="/assets/answers.css">
+<script src="/assets/ga.js"></script>
+</head>
+<body class="lang-ja">
+<header class="top"><div class="wrap"><a href="/ja" class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="8.5" width="17" height="17" fill="none" stroke="#F2F3F5" stroke-width="1.6"/><rect x="9" y="2" width="17" height="17" fill="#D4F55A"/></svg><span>AndMate</span></a>
+<nav class="menu" aria-label="メインメニュー"><a href="/browse.ja" class="navi"><span class="nv-g">募集中のアプリ</span></a><a href="/guide.ja" class="navi on" aria-current="true"><span class="nv-g">リリースガイド</span></a></nav>
+<div class="who"><nav class="nv-side" aria-label="ヘルプ"><a href="/help.ja" class="navi">ヘルプ</a></nav><a href="/ja?login=go" class="btn sm" id="who-go">Googleで始める</a></div></div></header>
+<script>try{if(Object.keys(localStorage).some(function(k){return /^sb-.+-auth-token$/.test(k)})){var w=document.getElementById('who-go');w.href='/my-apps?lang=ja';w.textContent='今日を見る';}}catch(e){}</script>
+<main class="wrap">
+<article class="ans">
+<p class="ans-crumb"><a href="/ja">AndMate</a> › <a href="/guide.ja">リリースガイド</a> › <a href="/answers/ja/">ヒント</a></p>
+<div class="today"><span class="sq" aria-hidden="true"></span>Google Playクローズドテスト</div>
+<h1>クローズドテスト400件のインストールでわかったこと</h1>
+<p class="deck">Google Playの「テスター12人 · 14日間」のために、Android開発者がお互いのアプリをテストした2週間の記録です。テスターがインストールするまでの速さ、インストールできない理由、人数が減る原因を数値で紹介します。</p>
+<p class="stamp">更新日 2026年12月23日</p>
+<section class="panel tldr" aria-label="結論"><span class="label">結論</span><p>協力すると言ってくれたテスターは、ほとんどが<b>1日以内にインストール</b>し（91%）、<b>そのまま残りました</b>（402件のうち途中でやめたのは5件）。インストールを妨げていたのは、テスターよりもアプリ側です。「アイテムは見つかりませんでした」の報告<b>16件のうち12件</b>は、誰もインストールできなかった3つのアプリから、「App not available」の<b>9件のうち5件</b>は、開発者が直すまでの1つのアプリからでした。<b>国の制限</b>では、2人のテスターが19個のアプリで止まりました。ほかに、自己申告のインストールとエミュレーターにも注意が必要でした。</p></section>
+<h2>この数値について</h2>
+<p>AndMateは無料の相互テストです。Android開発者がお互いのアプリをテストして、それぞれが12人 · 14日間を達成します。アプリが本当に入っているかは、テスターのスマホでAndMateアプリが確認します。だから、「テストします」と言ったあとに何が起きるかがわかります。</p>
+<div class="tbl"><table class="ans-kv">
+<tr><td>ほかの人のアプリをテストした開発者</td><td class="mono">34</td></tr>
+<tr><td>テストへの参加</td><td class="mono">475</td></tr>
+<tr><td>スマホで確認したインストール</td><td class="mono">402</td></tr>
+<tr><td>募集を始めたアプリ</td><td class="mono">40</td></tr>
+<tr><td>12人のインストールを達成したアプリ</td><td class="mono">17</td></tr>
+<tr><td>「インストールできない」の報告</td><td class="mono">51</td></tr>
+</table></div>
+
+<h2>1. やると言った人は、すぐにインストールする</h2>
+<p>402件のうち364件（91%）は、参加してから24時間以内のインストールでした。真ん中の人で1時間以内です。時間がかかるのは、やる気ではなく手順のほうです。グループに参加し、参加用のリンクを開き、「テスターになる」を押し、同じアカウントのPlayストアからインストールする。手順が一つ増えるたびに、そこで止まる人が出ます。リンクは2つとも、順番どおりに1通のメッセージで送りましょう。</p>
+<p>12人のインストールを達成したアプリが、募集開始から達成までにかかった日数は、中央値で3.2日でした（最短で約7時間、最長で11日）。14日間はそこから始まります。</p>
+
+<h2>2. インストールできない本当の理由</h2>
+<p>インストールできなかったテスターには、理由を聞きました。報告の件数だけを見ると誤解しやすいので、人数とアプリの数も並べます。</p>
+<div class="tbl"><table>
+<thead><tr><th>テスターが見たもの</th><th>報告</th><th>テスター</th><th>アプリ</th><th>主な原因と対処</th></tr></thead>
+<tbody>
+<tr><td><a href="play-store-item-not-found">「アイテムは見つかりませんでした」</a></td><td data-label="報告"><span class="mono">16</span></td><td data-label="テスター"><span class="mono">8</span></td><td data-label="アプリ"><span class="mono">7</span></td><td>主にアプリ側です。16件のうち12件は、一度もインストールされなかった3つのアプリで、リリースがトラックに届いていませんでした。ほかの人は問題なくインストールできたアプリの4件はテスター側で、Playストアが別のGoogleアカウントだったか、テスターになった直後でした。</td></tr>
+<tr><td><a href="closed-testing-country-not-available">「お住まいの国でご利用いただけません」</a></td><td data-label="報告"><span class="mono">24</span></td><td data-label="テスター"><span class="mono">2</span></td><td data-label="アプリ"><span class="mono">19</span></td><td>テスターは2人だけで、Playストアの国がアプリの対象に入っていませんでした。2人とも、ほかの多くのアプリは問題なくインストールしています。海外のテスターがいるなら、クローズドテストのトラック → 「国 / 地域」でその国を追加します。</td></tr>
+<tr><td><a href="closed-testing-app-not-available">「App not available」</a></td><td data-label="報告"><span class="mono">9</span></td><td data-label="テスター"><span class="mono">8</span></td><td data-label="アプリ"><span class="mono">4</span></td><td>これもアプリ側です。9件のうち5件は1つのアプリで、開発者が直したあとに12人を達成しました。テスト版がまだトラックに公開されていないか、テスターのアカウントがグループに入っていませんでした。</td></tr>
+<tr><td>スマホに対応していない · その他</td><td data-label="報告"><span class="mono">2</span></td><td data-label="テスター"><span class="mono">2</span></td><td data-label="アプリ"><span class="mono">2</span></td><td>アプリの設定にあるデバイスの制限です。</td></tr>
+</tbody>
+</table></div>
+<p>件数だけなら国の制限がいちばんの問題に見えますが、実際は2人でした。「アイテムは見つかりませんでした」と「App not available」はそれぞれ8人が経験し、全員がほかのアプリは問題なくインストールしています。報告の多くは、誰もインストールできない一部のアプリから出たものです。つまり、あなたのアプリで何人もが同じエラーを報告したら、まずリリースを確認します。一人のテスターがたくさんのアプリで報告しているなら、その人のアカウントか国を確認します。</p>
+
+<h2>3. 「インストールしました」をうのみにしない</h2>
+<p>以前は、「インストールしたのに確認されない」というボタンがありました。押された28件のうち24件は、テスターになってから1分以内で、ほとんどが1秒以内でした。直前まで次のボタンがあった場所にこのボタンが出たため、間違って押されていたのです。本当にスマホに入っているアプリは、すべて自動で確認できていました。そこでボタンをなくし、報告も取り消しました。テスターを表で管理しているなら、「できました」は思ったほど当てになりません。インストール後の画面の写真をもらうか、Play Consoleの人数で確認しましょう。</p>
+
+<h2>4. エミュレーターはテスターに見えても、スマホではない</h2>
+<p>受け付けをやめるまでに、44件のインストールがエミュレーター（パソコン上の仮想デバイス）から行われ、すべて3人によるものでした。Googleは、これを数えるかどうかを明らかにしていません。ただし申請では、テスターがアプリをどう使ったかを聞かれます。インストールしただけで一度も開いていないエミュレーターは、根拠としては弱いでしょう。今のAndMateは、実機で確認できたインストールだけを数えます。</p>
+
+<h2>5. 一度インストールした人は残る。注意したいのはアンインストール</h2>
+<p>インストールのあとにテスターが自分からやめたのは、402件のうち2件だけでした。ほかの3件は、アプリの開発者が約束したお返しをしなかったためです。相互テストで人が残るのは、お互いに相手を待っているからです。本当に注意したいのは、もっと目立たないケースです。自分の14日間を終えたテスターが、あなたが申請する前にアプリを消してしまうことです。Googleが見るのは、申請する日に参加している人です。もう消していいと伝えるまで残してもらいましょう。</p>
+
+<h2>6. 感想は、聞かないと集まらない</h2>
+<p>2週間で402件のインストールに対し、書かれたコメントは8件でした。12月14日に、テスト画面へワンタップの質問（「問題なく使えた」「わかりにくいところがあった」「エラーや強制終了があった」と、任意の1行）を置くと、1日で17人が答えました。2週間分のコメントの2倍です。インストールから3日目にもう一度聞く仕組みは始めたばかりで、効果はまだわかりません。申請のために感想がほしいなら、作文ではなくタップで答えられるようにしましょう。</p>
+
+<h2>チェックリスト</h2>
+<ul>
+<li>グループと参加用のリンクを順番どおりに一緒に送り、「Playストアと同じアカウントで」と添える。</li>
+<li>何人もが同じエラーを見たら、テスターを疑う前にリリースと国を確認する。</li>
+<li>12人より多く募集する。やる気があってもインストールできない人はいる。</li>
+<li>「できました」ではなく、確認できるインストールを数える。</li>
+<li>実機を使ってもらう。</li>
+<li>14日間だけでなく、申請が終わるまで残してもらう。</li>
+<li>感想は作文ではなく、ワンタップの質問で聞く。</li>
+</ul>
+<section class="panel cta" aria-label="AndMate">
+<h2>この確認をまとめておまかせ</h2>
+<p>AndMateでは、スマホアプリが実機でのインストールを一つずつ確認し、テスターごとに14日間を数えます。申請の前に、声をかけたほうがいい人もわかります。無料で、ほかの開発者のアプリをテストすると、あなたのアプリもテストしてもらえます。</p>
+<div class="cta-row"><a href="/ja" class="btn">AndMateを無料で始める<span aria-hidden="true">→</span></a><a href="/browse.ja" class="btn2">テスター募集中のアプリを見る</a></div>
+</section>
+<h2>よくある質問</h2>
+<dl class="faq">
+<dt>クローズドテストなのに「アイテムは見つかりませんでした」と表示されるのはなぜですか？</dt><dd>何人ものテスターに表示されるなら、たいていリリースがまだ届いていません。クローズドテストのトラックに公開されていないか、トラックの国に入っていない状態です。報告16件のうち12件は、誰もインストールできなかった3つのアプリからでした。一人だけなら、Playストアが別のGoogleアカウントになっているか、数分前にテスターになったばかりのことが多いです。</dd>
+<dt>エミュレーターへのインストールは12人に数えられますか？</dt><dd>Googleは明らかにしていません。申請ではテスターがアプリをどう使ったかを聞かれるので、実機にインストールしてアプリを開いてもらうのが安全です。AndMateは実機へのインストールだけを数えます。</dd>
+<dt>テスター12人を集めるのに何日かかりますか？</dt><dd>2026年12月2日〜15日のAndMateでは、12人のインストールを達成したアプリの中央値は、募集開始から3.2日でした（約7時間〜11日）。14日間はそのあとに続きます。</dd>
+</dl>
+<nav class="ans-more" aria-label="ほかのヒント"><ul>
+<li><a href="google-play-12-testers-14-days">テスター12人 · 14日間のルール<span aria-hidden="true">→</span></a></li>
+<li><a href="how-to-find-12-testers">テスター12人を集める4つの方法<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-testers-not-counting">テスターの人数が増えないとき<span aria-hidden="true">→</span></a></li>
+<li><a href="production-access-rejected">製品版の申請に通らなかったとき<span aria-hidden="true">→</span></a></li>
+<li><a href="production-access-questions">製品版へのアクセス申請の回答例<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-google-group">Googleグループでテスターリストを作る<span aria-hidden="true">→</span></a></li>
+<li><a href="play-store-item-not-found">「アイテムは見つかりませんでした」と表示されたとき<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-app-not-available">テストページの「App not available」<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-country-not-available">「お住まいの国でご利用いただけません」<span aria-hidden="true">→</span></a></li>
+<li><a href="google-group-content-unavailable">Googleグループの「コンテンツを利用できません」<span aria-hidden="true">→</span></a></li>
+</ul></nav>
+<p class="ans-src">数値はAndMateの記録（2026年12月2日〜15日）です。アプリの審査のときに登録されるGoogle Playの審査用アカウントは除いています。2のインストールできない理由は、12月16日朝（日本時間）までの報告をすべて数えたものです。ルールそのものはPlay Consoleヘルプの「<a href="https://support.google.com/googleplay/android-developer/answer/14151465?hl=ja" rel="noopener">新しい個人用デベロッパー アカウントのテスト要件</a>」にあります。AndMateは個人開発者が運営しており、Googleとは関係ありません。</p>
+</article>
+</main>
+<footer class="wrap foot"><div class="ft-top"><a href="/ja" class="ft-logo" translate="no"><svg width="20" height="20" viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="8.5" width="17" height="17" fill="none" stroke="#F2F3F5" stroke-width="1.6"/><rect x="9" y="2" width="17" height="17" fill="#D4F55A"/></svg><span>AndMate</span></a><nav class="ft-nav"><a href="/about.ja">AndMateについて</a><a href="/guide.ja">リリースガイド</a><a href="/opinions.ja">リリースしたアプリのフィードバック</a><a href="/help.ja">ヘルプ</a><a href="https://play.google.com/store/apps/details?id=kr.hongrae.andmate" rel="noopener">スマホアプリ</a><a href="/terms.ja">利用規約</a><a href="/privacy.ja">プライバシーポリシー</a></nav></div><div class="ft-bot"><span translate="no">© 2026 AndMate</span><span class="langs" translate="no"><a href="/articles/lessons-from-400-installs" lang="ko" hreflang="ko">한국어</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="/answers/closed-testing-lessons-from-400-installs" lang="en" hreflang="en">English</a></span></div></footer>
+</body>
+</html>

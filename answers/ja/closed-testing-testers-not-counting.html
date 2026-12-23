@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ja" class="lang-ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0B0C0E">
+<title>クローズドテストのテスター数や14日間が増えないときの原因と対処 · AndMate</title>
+<meta name="description" content="テスターは参加したはずなのに、Google Playのクローズドテストの人数が思ったより少ない。Googleアカウントの違いや、参加の手順が途中で止まっているケースなど、よくある原因と直し方を順番にまとめました。">
+<!-- 이 파일은 scripts/build-answers-ja.js가 만든다. 고칠 때는 그 파일을 고치고 다시 돌린다 -->
+<link rel="canonical" href="https://andmate.app/answers/ja/closed-testing-testers-not-counting">
+<link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/closed-testing-testers-not-counting">
+<link rel="alternate" hreflang="en" href="https://andmate.app/answers/closed-testing-testers-not-counting">
+<link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/closed-testing-testers-not-counting">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AndMate">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:url" content="https://andmate.app/answers/ja/closed-testing-testers-not-counting">
+<meta property="og:title" content="クローズドテストのテスター数や14日間が増えないときの原因と対処 · AndMate">
+<meta property="og:description" content="テスターは参加したはずなのに、Google Playのクローズドテストの人数が思ったより少ない。Googleアカウントの違いや、参加の手順が途中で止まっているケースなど、よくある原因と直し方を順番にまとめました。">
+<meta property="og:image" content="https://andmate.app/assets/og-ja.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "headline": "クローズドテストのテスター数や14日間が増えないときの原因と対処",
+   "description": "テスターは参加したはずなのに、Google Playのクローズドテストの人数が思ったより少ない。Googleアカウントの違いや、参加の手順が途中で止まっているケースなど、よくある原因と直し方を順番にまとめました。",
+   "inLanguage": "ja",
+   "datePublished": "2026-12-23",
+   "dateModified": "2026-12-23",
+   "mainEntityOfPage": "https://andmate.app/answers/ja/closed-testing-testers-not-counting",
+   "author": {
+    "@type": "Organization",
+    "@id": "https://andmate.app/#org",
+    "name": "AndMate",
+    "url": "https://andmate.app/ja",
+    "logo": "https://andmate.app/assets/press/logo-240.png"
+   },
+   "publisher": {
+    "@type": "Organization",
+    "@id": "https://andmate.app/#org",
+    "name": "AndMate",
+    "url": "https://andmate.app/ja",
+    "logo": "https://andmate.app/assets/press/logo-240.png"
+   },
+   "image": "https://andmate.app/assets/og-ja.png"
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "テスターの14日間はいつから始まりますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "クローズドテストのテスターになったときからです。Googleグループに参加しただけでは始まりません。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "10日で抜けたテスターは数えられますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "数えられません。参加しても、14日になる前に抜けたテスターは対象外です。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "アプリはインストールしたままにする必要がありますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Googleの条件は、14日間テストに参加し続けることです。あわせて、テスターがアプリをどう使ったかも見ます。インストールしたまま使ってもらうのが安全です。"
+     }
+    }
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "AndMate",
+     "item": "https://andmate.app/ja"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "リリースガイド",
+     "item": "https://andmate.app/guide.ja"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "ヒント",
+     "item": "https://andmate.app/answers/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 4,
+     "name": "テスターの人数が増えないとき",
+     "item": "https://andmate.app/answers/ja/closed-testing-testers-not-counting"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<link rel="preload" href="/assets/fonts/am-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/rare.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/assets/andmate.css">
+<link rel="stylesheet" href="/assets/answers.css">
+<script src="/assets/ga.js"></script>
+</head>
+<body class="lang-ja">
+<header class="top"><div class="wrap"><a href="/ja" class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="8.5" width="17" height="17" fill="none" stroke="#F2F3F5" stroke-width="1.6"/><rect x="9" y="2" width="17" height="17" fill="#D4F55A"/></svg><span>AndMate</span></a>
+<nav class="menu" aria-label="メインメニュー"><a href="/browse.ja" class="navi"><span class="nv-g">募集中のアプリ</span></a><a href="/guide.ja" class="navi on" aria-current="true"><span class="nv-g">リリースガイド</span></a></nav>
+<div class="who"><nav class="nv-side" aria-label="ヘルプ"><a href="/help.ja" class="navi">ヘルプ</a></nav><a href="/ja?login=go" class="btn sm" id="who-go">Googleで始める</a></div></div></header>
+<script>try{if(Object.keys(localStorage).some(function(k){return /^sb-.+-auth-token$/.test(k)})){var w=document.getElementById('who-go');w.href='/my-apps?lang=ja';w.textContent='今日を見る';}}catch(e){}</script>
+<main class="wrap">
+<article class="ans">
+<p class="ans-crumb"><a href="/ja">AndMate</a> › <a href="/guide.ja">リリースガイド</a> › <a href="/answers/ja/">ヒント</a></p>
+<div class="today"><span class="sq" aria-hidden="true"></span>Google Playクローズドテスト</div>
+<h1>クローズドテストのテスター数や14日間が増えないときの原因と対処</h1>
+<p class="deck">テスターは参加したはずなのに、Google Playのクローズドテストの人数が思ったより少ない。Googleアカウントの違いや、参加の手順が途中で止まっているケースなど、よくある原因と直し方を順番にまとめました。</p>
+<p class="stamp">更新日 2026年12月23日</p>
+<section class="panel tldr" aria-label="結論"><span class="label">結論</span><p>原因はほとんどが次の4つです。<b>グループに入っただけ</b>でテスターになっていない、<b>別のGoogleアカウント</b>を使っている、<b>一度抜けて入り直した</b>（14日間が最初からになります）、<b>リリースがまだ届かない</b>状態になっている。</p></section>
+<h2>この順番で確認</h2>
+<h3>1. グループに入っただけで、テスターになっていない</h3>
+<p>Googleグループへの参加は、まだ半分です。テスターは、テスト参加用のリンクを開いて「テスターになる」（英語表示は「Become a tester」）も押す必要があります。グループのリンクだけでなく、参加用のリンクももう一度送りましょう。</p>
+
+<h3>2. 別のGoogleアカウントを使っている</h3>
+<p>グループに参加した（またはメーリングリストに入っている）アカウントと、スマホのPlayストアにログインしているアカウントは、同じでなければなりません。Gmailを2つ持っている人によく起こります。Playストアでどのアカウントを使っているか聞いてみてください。</p>
+
+<h3>3. 一度抜けて入り直した</h3>
+<p>テスターは続けて参加している必要があります。テストから抜けて入り直すと、その人の14日間は入り直した日から数え直しです。</p>
+
+<h3>4. グループやリストがトラックに入っていない</h3>
+<p>クローズドテストのトラック → 「テスター」を開き、グループのアドレス（またはメーリングリスト）が選ばれて保存されているかを確認します。グループが承認制なら、リクエストを承認するか、誰でも参加できる設定にします。</p>
+
+<h3>5. リリースがテスターに届いていない</h3>
+<ul>
+<li>参加用のリンクは、そのトラックのリリースが審査を通過して公開されてから使えるようになります。</li>
+<li>トラックの<b>国 / 地域</b>を確認します。選んでいない国のテスターは、アプリを受け取れません。</li>
+<li>アプリの最小Androidバージョンやデバイスの設定で外れているスマホには、インストールできません。このときPlayストアには「お使いのデバイスはこのバージョンに対応していません。」と表示されます。</li>
+</ul>
+<p>決まったメッセージが出ているときは：<a href="play-store-item-not-found">「アイテムは見つかりませんでした」</a> · <a href="closed-testing-app-not-available">「App not available」</a> · <a href="closed-testing-country-not-available">「お住まいの国でご利用いただけません」</a> · <a href="google-group-content-unavailable">Googleグループの「コンテンツを利用できません」</a></p>
+
+<h2>人数を減らさないために</h2>
+<ul>
+<li>12人より2〜3人多く募集します。</li>
+<li>「連絡するまでアンインストールしたり、テストから抜けたりしないでください」と伝えておきます。</li>
+<li>実機で参加してもらいます。エミュレーター（仮想デバイス）へのインストールは、実際のテストとして数えられない可能性があります。AndMateが数えるのは、実機で確認できたインストールだけです。</li>
+<li>誰がいつ参加したかを記録しておくと、14日に近い人がわかります。</li>
+</ul>
+<section class="panel cta" aria-label="AndMate">
+<h2>記録はスマホアプリにおまかせ</h2>
+<p>AndMateでは、Androidアプリがテスターごとにインストールを確認し、14日間を数えます。申請の前に、声をかけたほうがいい人もわかります。</p>
+<div class="cta-row"><a href="/ja" class="btn">AndMateを無料で始める<span aria-hidden="true">→</span></a><a href="/browse.ja" class="btn2">テスター募集中のアプリを見る</a></div>
+</section>
+<h2>よくある質問</h2>
+<dl class="faq">
+<dt>テスターの14日間はいつから始まりますか？</dt><dd>クローズドテストのテスターになったときからです。Googleグループに参加しただけでは始まりません。</dd>
+<dt>10日で抜けたテスターは数えられますか？</dt><dd>数えられません。参加しても、14日になる前に抜けたテスターは対象外です。</dd>
+<dt>アプリはインストールしたままにする必要がありますか？</dt><dd>Googleの条件は、14日間テストに参加し続けることです。あわせて、テスターがアプリをどう使ったかも見ます。インストールしたまま使ってもらうのが安全です。</dd>
+</dl>
+<nav class="ans-more" aria-label="ほかのヒント"><ul>
+<li><a href="google-play-12-testers-14-days">テスター12人 · 14日間のルール<span aria-hidden="true">→</span></a></li>
+<li><a href="how-to-find-12-testers">テスター12人を集める4つの方法<span aria-hidden="true">→</span></a></li>
+<li><a href="production-access-rejected">製品版の申請に通らなかったとき<span aria-hidden="true">→</span></a></li>
+<li><a href="production-access-questions">製品版へのアクセス申請の回答例<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-google-group">Googleグループでテスターリストを作る<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-lessons-from-400-installs">400件のインストールでわかったこと<span aria-hidden="true">→</span></a></li>
+<li><a href="play-store-item-not-found">「アイテムは見つかりませんでした」と表示されたとき<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-app-not-available">テストページの「App not available」<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-country-not-available">「お住まいの国でご利用いただけません」<span aria-hidden="true">→</span></a></li>
+<li><a href="google-group-content-unavailable">Googleグループの「コンテンツを利用できません」<span aria-hidden="true">→</span></a></li>
+</ul></nav>
+<p class="ans-src">Play Consoleヘルプの「<a href="https://support.google.com/googleplay/android-developer/answer/14151465?hl=ja" rel="noopener">新しい個人用デベロッパー アカウントのテスト要件</a>」と「<a href="https://support.google.com/googleplay/android-developer/answer/9845334?hl=ja" rel="noopener">オープンテスト、クローズドテスト、内部テストのセットアップ</a>」をもとにしています（2026年12月23日に確認）。ルールは変わることがあるので、申請の前に確認してください。AndMateは個人開発者が運営しており、Googleとは関係ありません。</p>
+</article>
+</main>
+<footer class="wrap foot"><div class="ft-top"><a href="/ja" class="ft-logo" translate="no"><svg width="20" height="20" viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="8.5" width="17" height="17" fill="none" stroke="#F2F3F5" stroke-width="1.6"/><rect x="9" y="2" width="17" height="17" fill="#D4F55A"/></svg><span>AndMate</span></a><nav class="ft-nav"><a href="/about.ja">AndMateについて</a><a href="/guide.ja">リリースガイド</a><a href="/opinions.ja">リリースしたアプリのフィードバック</a><a href="/help.ja">ヘルプ</a><a href="https://play.google.com/store/apps/details?id=kr.hongrae.andmate" rel="noopener">スマホアプリ</a><a href="/terms.ja">利用規約</a><a href="/privacy.ja">プライバシーポリシー</a></nav></div><div class="ft-bot"><span translate="no">© 2026 AndMate</span><span class="langs" translate="no"><a href="/articles/" lang="ko" hreflang="ko">한국어</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="/answers/closed-testing-testers-not-counting" lang="en" hreflang="en">English</a></span></div></footer>
+</body>
+</html>

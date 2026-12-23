@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ja" class="lang-ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0B0C0E">
+<title>製品版へのアクセスが承認されなかったときにすること · AndMate</title>
+<meta name="description" content="製品版へのアクセスを申請したら、Googleから追加のテストを求められた。その理由と、テストを見直してもう一度申請するまでの手順をまとめました。">
+<!-- 이 파일은 scripts/build-answers-ja.js가 만든다. 고칠 때는 그 파일을 고치고 다시 돌린다 -->
+<link rel="canonical" href="https://andmate.app/answers/ja/production-access-rejected">
+<link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/production-access-rejected">
+<link rel="alternate" hreflang="en" href="https://andmate.app/answers/production-access-rejected">
+<link rel="alternate" hreflang="ko" href="https://andmate.app/articles/production-access-rejected">
+<link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/production-access-rejected">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AndMate">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:url" content="https://andmate.app/answers/ja/production-access-rejected">
+<meta property="og:title" content="製品版へのアクセスが承認されなかったときにすること · AndMate">
+<meta property="og:description" content="製品版へのアクセスを申請したら、Googleから追加のテストを求められた。その理由と、テストを見直してもう一度申請するまでの手順をまとめました。">
+<meta property="og:image" content="https://andmate.app/assets/og-ja.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "headline": "製品版へのアクセスが承認されなかったときにすること",
+   "description": "製品版へのアクセスを申請したら、Googleから追加のテストを求められた。その理由と、テストを見直してもう一度申請するまでの手順をまとめました。",
+   "inLanguage": "ja",
+   "datePublished": "2026-12-23",
+   "dateModified": "2026-12-23",
+   "mainEntityOfPage": "https://andmate.app/answers/ja/production-access-rejected",
+   "author": {
+    "@type": "Organization",
+    "@id": "https://andmate.app/#org",
+    "name": "AndMate",
+    "url": "https://andmate.app/ja",
+    "logo": "https://andmate.app/assets/press/logo-240.png"
+   },
+   "publisher": {
+    "@type": "Organization",
+    "@id": "https://andmate.app/#org",
+    "name": "AndMate",
+    "url": "https://andmate.app/ja",
+    "logo": "https://andmate.app/assets/press/logo-240.png"
+   },
+   "image": "https://andmate.app/assets/og-ja.png"
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "新しいクローズドテストを作り直す必要がありますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "ありません。同じクローズドテストのトラックを続け、テスターにも参加したままでいてもらいます。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "再申請までどのくらい待てばいいですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Googleは待ち期間を示していません。実際に使ってもらい、アップデートも出しながら、さらに14日ほどテストしてから再申請する開発者が多いです。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "次の審査は長くかかりますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Googleによると審査は通常7日以内ですが、それより長くかかることもあります。"
+     }
+    }
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "AndMate",
+     "item": "https://andmate.app/ja"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "リリースガイド",
+     "item": "https://andmate.app/guide.ja"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "ヒント",
+     "item": "https://andmate.app/answers/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 4,
+     "name": "製品版の申請に通らなかったとき",
+     "item": "https://andmate.app/answers/ja/production-access-rejected"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<link rel="preload" href="/assets/fonts/am-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/rare.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/assets/andmate.css">
+<link rel="stylesheet" href="/assets/answers.css">
+<script src="/assets/ga.js"></script>
+</head>
+<body class="lang-ja">
+<header class="top"><div class="wrap"><a href="/ja" class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="8.5" width="17" height="17" fill="none" stroke="#F2F3F5" stroke-width="1.6"/><rect x="9" y="2" width="17" height="17" fill="#D4F55A"/></svg><span>AndMate</span></a>
+<nav class="menu" aria-label="メインメニュー"><a href="/browse.ja" class="navi"><span class="nv-g">募集中のアプリ</span></a><a href="/guide.ja" class="navi on" aria-current="true"><span class="nv-g">リリースガイド</span></a></nav>
+<div class="who"><nav class="nv-side" aria-label="ヘルプ"><a href="/help.ja" class="navi">ヘルプ</a></nav><a href="/ja?login=go" class="btn sm" id="who-go">Googleで始める</a></div></div></header>
+<script>try{if(Object.keys(localStorage).some(function(k){return /^sb-.+-auth-token$/.test(k)})){var w=document.getElementById('who-go');w.href='/my-apps?lang=ja';w.textContent='今日を見る';}}catch(e){}</script>
+<main class="wrap">
+<article class="ans">
+<p class="ans-crumb"><a href="/ja">AndMate</a> › <a href="/guide.ja">リリースガイド</a> › <a href="/answers/ja/">ヒント</a></p>
+<div class="today"><span class="sq" aria-hidden="true"></span>Google Playクローズドテスト</div>
+<h1>製品版へのアクセスが承認されなかったときにすること</h1>
+<p class="deck">製品版へのアクセスを申請したら、Googleから追加のテストを求められた。その理由と、テストを見直してもう一度申請するまでの手順をまとめました。</p>
+<p class="stamp">更新日 2026年12月23日</p>
+<section class="panel tldr" aria-label="結論"><span class="label">結論</span><p>Googleが追加テストを求めるのは、実際にテストされた様子が見えないときです。<b>参加しているテスターが12人未満</b>か、テスト中に<b>あまり使われていない</b>ことがほとんどです。クローズドテストを続けたまま実際に使ってもらい、感想をもとにアップデートを出してから、具体的な回答でもう一度申請しましょう。</p></section>
+<h2>通らない理由</h2>
+<ul>
+<li>申請した時点で<b>参加中のテスターが足りない。</b>14日になる前に抜けた人がいた場合によく起こります。</li>
+<li><b>あまり使われていない。</b>参加はしたものの、アプリがほとんど開かれていないケースです。</li>
+<li><b>回答があいまい。</b>「テスターに好評でした」だけでは、何をテストして何を変えたのかが伝わりません。</li>
+</ul>
+
+<h2>やること</h2>
+<ol class="steps">
+<li><b>クローズドテストを続ける</b>トラックを一時停止したり、テスターを外したりしないでください。続けている人の日数はそのまま伸びます。</li>
+<li><b>12人以上に戻す</b>新しいテスターを何人か足します。新しい人には、その人自身の14日間が必要です。</li>
+<li><b>実際に使ってもらう</b>試してほしいことを2〜3個伝え、感想を送れる方法を用意します。</li>
+<li><b>アップデートを出す</b>テスターから報告のあった点を直し、クローズドテストのトラックに公開します。「何を変えたか」に具体的に答えられるようになります。</li>
+<li><b>もう一度申請する</b>結果が出た日から、さらに14日ほどテストして再申請する開発者が多いです。Googleは決まった待ち期間を公開していません。回答は、数字と例を入れて書き直します。</li>
+</ol>
+
+<h2>再申請の前に</h2>
+<p>Googleは、審査は不具合を見つけるための手順ではないと説明しています。アプリが安定しているか、コンテンツのレーティングとターゲットユーザーが正しいか、渡したテスト用ログイン情報がまだ使えるかを確認しておきましょう。</p>
+<section class="panel cta" aria-label="AndMate">
+<h2>最初からやり直さずに、日数だけ数え直す</h2>
+<p>AndMateで追加テストが必要だったことを記録すると、その日から14日間を数え直します。テスターには、あと14日間アプリを残してほしいというお願いが届き、残りが12人未満なら募集も再開します。</p>
+<div class="cta-row"><a href="/ja" class="btn">AndMateを無料で始める<span aria-hidden="true">→</span></a><a href="/browse.ja" class="btn2">テスター募集中のアプリを見る</a></div>
+</section>
+<h2>よくある質問</h2>
+<dl class="faq">
+<dt>新しいクローズドテストを作り直す必要がありますか？</dt><dd>ありません。同じクローズドテストのトラックを続け、テスターにも参加したままでいてもらいます。</dd>
+<dt>再申請までどのくらい待てばいいですか？</dt><dd>Googleは待ち期間を示していません。実際に使ってもらい、アップデートも出しながら、さらに14日ほどテストしてから再申請する開発者が多いです。</dd>
+<dt>次の審査は長くかかりますか？</dt><dd>Googleによると審査は通常7日以内ですが、それより長くかかることもあります。</dd>
+</dl>
+<nav class="ans-more" aria-label="ほかのヒント"><ul>
+<li><a href="google-play-12-testers-14-days">テスター12人 · 14日間のルール<span aria-hidden="true">→</span></a></li>
+<li><a href="how-to-find-12-testers">テスター12人を集める4つの方法<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-testers-not-counting">テスターの人数が増えないとき<span aria-hidden="true">→</span></a></li>
+<li><a href="production-access-questions">製品版へのアクセス申請の回答例<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-google-group">Googleグループでテスターリストを作る<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-lessons-from-400-installs">400件のインストールでわかったこと<span aria-hidden="true">→</span></a></li>
+<li><a href="play-store-item-not-found">「アイテムは見つかりませんでした」と表示されたとき<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-app-not-available">テストページの「App not available」<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-country-not-available">「お住まいの国でご利用いただけません」<span aria-hidden="true">→</span></a></li>
+<li><a href="google-group-content-unavailable">Googleグループの「コンテンツを利用できません」<span aria-hidden="true">→</span></a></li>
+</ul></nav>
+<p class="ans-src">Play Consoleヘルプの「<a href="https://support.google.com/googleplay/android-developer/answer/14151465?hl=ja" rel="noopener">新しい個人用デベロッパー アカウントのテスト要件</a>」と「<a href="https://support.google.com/googleplay/android-developer/answer/9845334?hl=ja" rel="noopener">オープンテスト、クローズドテスト、内部テストのセットアップ</a>」をもとにしています（2026年12月23日に確認）。ルールは変わることがあるので、申請の前に確認してください。AndMateは個人開発者が運営しており、Googleとは関係ありません。</p>
+</article>
+</main>
+<footer class="wrap foot"><div class="ft-top"><a href="/ja" class="ft-logo" translate="no"><svg width="20" height="20" viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="8.5" width="17" height="17" fill="none" stroke="#F2F3F5" stroke-width="1.6"/><rect x="9" y="2" width="17" height="17" fill="#D4F55A"/></svg><span>AndMate</span></a><nav class="ft-nav"><a href="/about.ja">AndMateについて</a><a href="/guide.ja">リリースガイド</a><a href="/opinions.ja">リリースしたアプリのフィードバック</a><a href="/help.ja">ヘルプ</a><a href="https://play.google.com/store/apps/details?id=kr.hongrae.andmate" rel="noopener">スマホアプリ</a><a href="/terms.ja">利用規約</a><a href="/privacy.ja">プライバシーポリシー</a></nav></div><div class="ft-bot"><span translate="no">© 2026 AndMate</span><span class="langs" translate="no"><a href="/articles/production-access-rejected" lang="ko" hreflang="ko">한국어</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="/answers/production-access-rejected" lang="en" hreflang="en">English</a></span></div></footer>
+</body>
+</html>

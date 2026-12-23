@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ja" class="lang-ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0B0C0E">
+<title>クローズドテストの参加ページに「App not available」と表示されるときの確認ポイント · AndMate</title>
+<meta name="description" content="「テスターになる」ボタンの代わりに「App not available」と表示される。このメッセージの意味と、テスターが確認すること、Play Consoleで開発者が確認することをまとめました。">
+<!-- 이 파일은 scripts/build-answers-ja.js가 만든다. 고칠 때는 그 파일을 고치고 다시 돌린다 -->
+<link rel="canonical" href="https://andmate.app/answers/ja/closed-testing-app-not-available">
+<link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/closed-testing-app-not-available">
+<link rel="alternate" hreflang="en" href="https://andmate.app/answers/closed-testing-app-not-available">
+<link rel="alternate" hreflang="ko" href="https://andmate.app/articles/app-not-available">
+<link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/closed-testing-app-not-available">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AndMate">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:url" content="https://andmate.app/answers/ja/closed-testing-app-not-available">
+<meta property="og:title" content="クローズドテストの参加ページに「App not available」と表示されるときの確認ポイント · AndMate">
+<meta property="og:description" content="「テスターになる」ボタンの代わりに「App not available」と表示される。このメッセージの意味と、テスターが確認すること、Play Consoleで開発者が確認することをまとめました。">
+<meta property="og:image" content="https://andmate.app/assets/og-ja.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "headline": "クローズドテストの参加ページに「App not available」と表示されるときの確認ポイント",
+   "description": "「テスターになる」ボタンの代わりに「App not available」と表示される。このメッセージの意味と、テスターが確認すること、Play Consoleで開発者が確認することをまとめました。",
+   "inLanguage": "ja",
+   "datePublished": "2026-12-23",
+   "dateModified": "2026-12-23",
+   "mainEntityOfPage": "https://andmate.app/answers/ja/closed-testing-app-not-available",
+   "author": {
+    "@type": "Organization",
+    "@id": "https://andmate.app/#org",
+    "name": "AndMate",
+    "url": "https://andmate.app/ja",
+    "logo": "https://andmate.app/assets/press/logo-240.png"
+   },
+   "publisher": {
+    "@type": "Organization",
+    "@id": "https://andmate.app/#org",
+    "name": "AndMate",
+    "url": "https://andmate.app/ja",
+    "logo": "https://andmate.app/assets/press/logo-240.png"
+   },
+   "image": "https://andmate.app/assets/og-ja.png"
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "公開してからどのくらいで、参加用のリンクが使えますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Googleによると、テスト版を初めて公開したあとは数時間かかることがあります。審査そのものは、数時間から7日ほどです。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "テスターは先にGoogleグループに参加する必要がありますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "トラックでGoogleグループを使っているなら、はい。Googleは、テスターになる前にグループへ参加する必要があると説明しています。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "ページが英語です。設定が間違っていますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "いいえ。このページはテスターのGoogleアカウントの言語で表示されます。どの言語でも原因は同じです。"
+     }
+    }
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "AndMate",
+     "item": "https://andmate.app/ja"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "リリースガイド",
+     "item": "https://andmate.app/guide.ja"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "ヒント",
+     "item": "https://andmate.app/answers/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 4,
+     "name": "テストページの「App not available」",
+     "item": "https://andmate.app/answers/ja/closed-testing-app-not-available"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<link rel="preload" href="/assets/fonts/am-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/rare.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/assets/andmate.css">
+<link rel="stylesheet" href="/assets/answers.css">
+<script src="/assets/ga.js"></script>
+</head>
+<body class="lang-ja">
+<header class="top"><div class="wrap"><a href="/ja" class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="8.5" width="17" height="17" fill="none" stroke="#F2F3F5" stroke-width="1.6"/><rect x="9" y="2" width="17" height="17" fill="#D4F55A"/></svg><span>AndMate</span></a>
+<nav class="menu" aria-label="メインメニュー"><a href="/browse.ja" class="navi"><span class="nv-g">募集中のアプリ</span></a><a href="/guide.ja" class="navi on" aria-current="true"><span class="nv-g">リリースガイド</span></a></nav>
+<div class="who"><nav class="nv-side" aria-label="ヘルプ"><a href="/help.ja" class="navi">ヘルプ</a></nav><a href="/ja?login=go" class="btn sm" id="who-go">Googleで始める</a></div></div></header>
+<script>try{if(Object.keys(localStorage).some(function(k){return /^sb-.+-auth-token$/.test(k)})){var w=document.getElementById('who-go');w.href='/my-apps?lang=ja';w.textContent='今日を見る';}}catch(e){}</script>
+<main class="wrap">
+<article class="ans">
+<p class="ans-crumb"><a href="/ja">AndMate</a> › <a href="/guide.ja">リリースガイド</a> › <a href="/answers/ja/">ヒント</a></p>
+<div class="today"><span class="sq" aria-hidden="true"></span>Google Playクローズドテスト</div>
+<h1>クローズドテストの参加ページに「App not available」と表示されるときの確認ポイント</h1>
+<p class="deck">「テスターになる」ボタンの代わりに「App not available」と表示される。このメッセージの意味と、テスターが確認すること、Play Consoleで開発者が確認することをまとめました。</p>
+<p class="stamp">更新日 2026年12月23日</p>
+<section class="panel tldr" aria-label="結論"><span class="label">結論</span><p>意味は次の3つのどれかです。テスターが<b>招待されていないアカウント</b>でログインしている、<b>Googleグループに参加していない</b>、テスト版が<b>まだ公開されていない</b>。全員に表示されるなら、3つ目です。</p></section>
+<h2>ページに書かれていること</h2>
+<p>play.google.com/apps/testing/ のあとにパッケージ名をつけたページには、本来「Become a tester」（テスターになる）が表示されます。その代わりに出る見出しが「App not available」です。その下には、テスト版がまだ公開されていないか、このアカウントでは利用できない、という説明が続きます。招待されたアカウントでログインすること、Googleグループを使うテストなら先にグループへ参加することも案内されています。</p>
+<p>このページは、スマホの言語ではなくGoogleアカウントの言語で表示されます。アカウントが日本語なら文言も変わるはずですが、日本語の文言は確認できていないため、ここでは英語のまま書いています。</p>
+
+<h2>何人に出ているかを数える</h2>
+<ul>
+<li><b>一人だけ：</b>ほとんどがアカウントかグループの問題です。「テスターが確認すること」から始めます。</li>
+<li><b>自分も含めて全員：</b>リリースの問題です。「Play Consoleで確認すること」へ進みます。</li>
+</ul>
+
+<h2>テスターが確認すること</h2>
+<ol class="steps">
+<li><b>ブラウザのアカウント</b>参加ページはブラウザで開くので、Playストアのアプリとは別のアカウントになっていることがあります。play.google.comの右上にあるプロフィール写真 → 「アカウントを切り替え」で、グループに参加したアカウントに変えます。Playストアのアプリでも同じアカウントを使います。</li>
+<li><b>先にグループに参加する</b>Googleによると、テスターになる前にグループへの参加が必要です。グループのページで参加してから、参加ページを読み込み直します。</li>
+<li><b>内部テストに入っていないか</b>同じアプリの内部テストに参加している人は、そこから抜けるまでクローズドテスト版を受け取れません。主に開発者自身のチームに起こります。</li>
+</ol>
+
+<h2>Play Consoleで確認すること</h2>
+<ol class="steps">
+<li><b>リリースが公開されているか</b>Googleによると、参加用のリンクが使えるのは、リリースが公開されてからです。下書きや公開待ちの間は使えません。テスト版を初めて公開したあとは、数時間かかることがあります。審査は数時間から7日ほどです。</li>
+<li><b>変更を審査に送信したか</b>「公開の概要」を開きます。テスターのリストの変更にも審査があります。「管理対象の公開」がオンなら、トラックで使うリストやグループの変更も、自分で公開するまで反映されません。</li>
+<li><b>正しいグループが入っているか</b>クローズドテスト → トラックを管理 → 「テスター」。グループのアドレスが完全に一致し、保存されているかを見ます。</li>
+<li><b>自分で試す</b>自分のアカウントでグループに参加し、参加用のリンクを開きます。「テスターになる」が表示されれば、テスターにも表示されます。</li>
+</ol>
+
+<h2>実際の報告9件からわかったこと</h2>
+<p>2026年12月10日〜16日にAndMateで「App not available」の報告は9件あり、テスターは8人、アプリは4個でした。Google Playの審査用アカウントは除いています。</p>
+<ul>
+<li><b>8人全員が、ほかのアプリは問題なくインストールしています。</b></li>
+<li><b>9件のうち5件は、1つのアプリからでした。</b>そのアプリはのちに12人のインストールを達成しましたが、すべてこの報告のあとです。アプリ側を直すと、全員がインストールできるようになりました。</li>
+<li><b>2つのアプリは、一度もインストールされませんでした。</b>同じアプリで、Playストアに<a href="play-store-item-not-found">「アイテムは見つかりませんでした」</a>と表示されたテスターもいます。</li>
+</ul>
+<p>何人ものテスターが「App not available」と言うなら、原因がテスター側にあることはほとんどありません。</p>
+<section class="panel cta" aria-label="AndMate">
+<h2>テスターが来る前に確認</h2>
+<p>AndMateでは募集を始める前に、自分の参加ページを開いて「テスターになる」が表示されるかを確認します。それでもインストールできないテスターがいれば理由が届き、報告が3件たまると、直すまで募集が止まります。</p>
+<div class="cta-row"><a href="/ja" class="btn">AndMateを無料で始める<span aria-hidden="true">→</span></a><a href="/browse.ja" class="btn2">テスター募集中のアプリを見る</a></div>
+</section>
+<h2>よくある質問</h2>
+<dl class="faq">
+<dt>公開してからどのくらいで、参加用のリンクが使えますか？</dt><dd>Googleによると、テスト版を初めて公開したあとは数時間かかることがあります。審査そのものは、数時間から7日ほどです。</dd>
+<dt>テスターは先にGoogleグループに参加する必要がありますか？</dt><dd>トラックでGoogleグループを使っているなら、はい。Googleは、テスターになる前にグループへ参加する必要があると説明しています。</dd>
+<dt>ページが英語です。設定が間違っていますか？</dt><dd>いいえ。このページはテスターのGoogleアカウントの言語で表示されます。どの言語でも原因は同じです。</dd>
+</dl>
+<nav class="ans-more" aria-label="ほかのヒント"><ul>
+<li><a href="google-play-12-testers-14-days">テスター12人 · 14日間のルール<span aria-hidden="true">→</span></a></li>
+<li><a href="how-to-find-12-testers">テスター12人を集める4つの方法<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-testers-not-counting">テスターの人数が増えないとき<span aria-hidden="true">→</span></a></li>
+<li><a href="production-access-rejected">製品版の申請に通らなかったとき<span aria-hidden="true">→</span></a></li>
+<li><a href="production-access-questions">製品版へのアクセス申請の回答例<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-google-group">Googleグループでテスターリストを作る<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-lessons-from-400-installs">400件のインストールでわかったこと<span aria-hidden="true">→</span></a></li>
+<li><a href="play-store-item-not-found">「アイテムは見つかりませんでした」と表示されたとき<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-country-not-available">「お住まいの国でご利用いただけません」<span aria-hidden="true">→</span></a></li>
+<li><a href="google-group-content-unavailable">Googleグループの「コンテンツを利用できません」<span aria-hidden="true">→</span></a></li>
+</ul></nav>
+<p class="ans-src">2026年12月23日に読んだGoogleのヘルプをもとにしています：<a href="https://support.google.com/googleplay/android-developer/answer/9845334?hl=ja" rel="noopener">オープンテスト、クローズドテスト、内部テストのセットアップ</a>、<a href="https://support.google.com/googleplay/android-developer/answer/7550024?hl=ja" rel="noopener">テストトラックの国と地域</a>、<a href="https://support.google.com/googleplay/android-developer/answer/9859654?hl=ja" rel="noopener">管理対象の公開</a>、<a href="https://support.google.com/googleplay/answer/2521798?hl=ja" rel="noopener">Playストアのアカウントの切り替え</a>、<a href="https://support.google.com/googleplay/answer/7431675?hl=ja" rel="noopener">Google Playの国の変更</a>。数値はAndMateの記録（2026年12月10日〜16日、Google Playの審査用アカウントを除く）です。AndMateは個人開発者が運営しており、Googleとは関係ありません。</p>
+</article>
+</main>
+<footer class="wrap foot"><div class="ft-top"><a href="/ja" class="ft-logo" translate="no"><svg width="20" height="20" viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="8.5" width="17" height="17" fill="none" stroke="#F2F3F5" stroke-width="1.6"/><rect x="9" y="2" width="17" height="17" fill="#D4F55A"/></svg><span>AndMate</span></a><nav class="ft-nav"><a href="/about.ja">AndMateについて</a><a href="/guide.ja">リリースガイド</a><a href="/opinions.ja">リリースしたアプリのフィードバック</a><a href="/help.ja">ヘルプ</a><a href="https://play.google.com/store/apps/details?id=kr.hongrae.andmate" rel="noopener">スマホアプリ</a><a href="/terms.ja">利用規約</a><a href="/privacy.ja">プライバシーポリシー</a></nav></div><div class="ft-bot"><span translate="no">© 2026 AndMate</span><span class="langs" translate="no"><a href="/articles/app-not-available" lang="ko" hreflang="ko">한국어</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="/answers/closed-testing-app-not-available" lang="en" hreflang="en">English</a></span></div></footer>
+</body>
+</html>

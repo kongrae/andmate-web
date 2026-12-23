@@ -108,6 +108,21 @@ Short answers about Google Play's closed testing rule for new personal developer
 - ["This item isn't available in your country" in a closed test](https://andmate.app/answers/closed-testing-country-not-available): the closed track's own country list (Manage track → Countries / regions → Unsync), and why the tester's Google Play country counts, not their location
 - [Google Groups says "Content unavailable" when joining a tester group](https://andmate.app/answers/google-group-content-unavailable): wrong group address, wrong account, work or school accounts blocked from outside groups, child accounts, group settings
 
+日本語のヒント（Answers in Japanese）:
+
+- [ヒントの一覧](https://andmate.app/answers/ja/)
+- [Google Playの「テスター12人 · 14日間」ルールをわかりやすく解説](https://andmate.app/answers/ja/google-play-12-testers-14-days): Google Playの新しい個人用デベロッパー アカウントは、製品版を公開する前に、テスター12人以上が14日間連続で参加するクローズドテストが必要です。何が数えられて何が数えられないのか、最短で進める手順をまとめました。
+- [Google Playクローズドテストのテスター12人を集める4つの方法](https://andmate.app/answers/ja/how-to-find-12-testers): 友人、有料サービス、掲示板での募集、相互テストの4つを、実際の数値で比べます。無料の相互テストでは、56個のアプリのうち32個が2日以内にテスター12人を集めました。
+- [クローズドテストのテスター数や14日間が増えないときの原因と対処](https://andmate.app/answers/ja/closed-testing-testers-not-counting): テスターは参加したはずなのに、Google Playのクローズドテストの人数が思ったより少ない。Googleアカウントの違いや、参加の手順が途中で止まっているケースなど、よくある原因と直し方を順番にまとめました。
+- [製品版へのアクセスが承認されなかったときにすること](https://andmate.app/answers/ja/production-access-rejected): 製品版へのアクセスを申請したら、Googleから追加のテストを求められた。その理由と、テストを見直してもう一度申請するまでの手順をまとめました。
+- [製品版へのアクセス申請の質問にどう答える？ 回答例つき](https://andmate.app/answers/ja/production-access-questions): 製品版へのアクセスの申請フォームでは、クローズドテスト、アプリ、公開の準備について聞かれます。それぞれの質問で見られていることと、短い回答例をまとめました。
+- [Googleグループをクローズドテストのテスターリストにする方法](https://andmate.app/answers/ja/closed-testing-google-group): テスターのメールアドレスを集める代わりに、クローズドテストのトラックにGoogleグループを追加する方法です。作り方、大事な設定、テスターが参加できなくなるよくあるミスをまとめました。
+- [クローズドテスト400件のインストールでわかったこと](https://andmate.app/answers/ja/closed-testing-lessons-from-400-installs): Google Playの「テスター12人 · 14日間」のために、Android開発者がお互いのアプリをテストした2週間の記録です。テスターがインストールするまでの速さ、インストールできない理由、人数が減る原因を数値で紹介します。
+- [クローズドテストのアプリで「アイテムは見つかりませんでした」と表示されるときの原因と対処](https://andmate.app/answers/ja/play-store-item-not-found): 「テスターになる」を押したのに、Playストアに「アイテムは見つかりませんでした」と表示される。一人だけか、何人もかで、確認する場所が変わります。実際の報告16件の数値と一緒に、原因と直し方をまとめました。
+- [クローズドテストの参加ページに「App not available」と表示されるときの確認ポイント](https://andmate.app/answers/ja/closed-testing-app-not-available): 「テスターになる」ボタンの代わりに「App not available」と表示される。このメッセージの意味と、テスターが確認すること、Play Consoleで開発者が確認することをまとめました。
+- [クローズドテストで「このアイテムはお住まいの国でご利用いただけません」と表示されるときの直し方](https://andmate.app/answers/ja/closed-testing-country-not-available): 海外のテスターがクローズドテストのアプリをインストールできない。クローズドテストのトラックには専用の国リストがあり、Googleは今いる場所ではなく、Google Playアカウントの国で判断します。
+- [テスター用のGoogleグループで「コンテンツを利用できません」と表示されるとき](https://andmate.app/answers/ja/google-group-content-unavailable): クローズドテストに参加しようとGoogleグループのリンクを開くと、「コンテンツを利用できません」と表示される。原因は、アドレスの間違い、別のアカウント、外部のグループに参加できない学校や会社のアカウントなどです。
+
 Articles in Korean:
 
 - [구글 플레이 테스터 12명 · 14일 규칙 정리: 무엇이 세지고, 언제 신청할 수 있나](https://andmate.app/articles/12-testers-14-days): who the rule applies to, what counts, and why you can apply only when the 12th tester finishes 14 days (Korean)

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ja" class="lang-ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0B0C0E">
+<title>クローズドテストのアプリで「アイテムは見つかりませんでした」と表示されるときの原因と対処 · AndMate</title>
+<meta name="description" content="「テスターになる」を押したのに、Playストアに「アイテムは見つかりませんでした」と表示される。一人だけか、何人もかで、確認する場所が変わります。実際の報告16件の数値と一緒に、原因と直し方をまとめました。">
+<!-- 이 파일은 scripts/build-answers-ja.js가 만든다. 고칠 때는 그 파일을 고치고 다시 돌린다 -->
+<link rel="canonical" href="https://andmate.app/answers/ja/play-store-item-not-found">
+<link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/play-store-item-not-found">
+<link rel="alternate" hreflang="en" href="https://andmate.app/answers/play-store-item-not-found">
+<link rel="alternate" hreflang="ko" href="https://andmate.app/articles/item-not-found">
+<link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/play-store-item-not-found">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AndMate">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:url" content="https://andmate.app/answers/ja/play-store-item-not-found">
+<meta property="og:title" content="クローズドテストのアプリで「アイテムは見つかりませんでした」と表示されるときの原因と対処 · AndMate">
+<meta property="og:description" content="「テスターになる」を押したのに、Playストアに「アイテムは見つかりませんでした」と表示される。一人だけか、何人もかで、確認する場所が変わります。実際の報告16件の数値と一緒に、原因と直し方をまとめました。">
+<meta property="og:image" content="https://andmate.app/assets/og-ja.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "headline": "クローズドテストのアプリで「アイテムは見つかりませんでした」と表示されるときの原因と対処",
+   "description": "「テスターになる」を押したのに、Playストアに「アイテムは見つかりませんでした」と表示される。一人だけか、何人もかで、確認する場所が変わります。実際の報告16件の数値と一緒に、原因と直し方をまとめました。",
+   "inLanguage": "ja",
+   "datePublished": "2026-12-23",
+   "dateModified": "2026-12-23",
+   "mainEntityOfPage": "https://andmate.app/answers/ja/play-store-item-not-found",
+   "author": {
+    "@type": "Organization",
+    "@id": "https://andmate.app/#org",
+    "name": "AndMate",
+    "url": "https://andmate.app/ja",
+    "logo": "https://andmate.app/assets/press/logo-240.png"
+   },
+   "publisher": {
+    "@type": "Organization",
+    "@id": "https://andmate.app/#org",
+    "name": "AndMate",
+    "url": "https://andmate.app/ja",
+    "logo": "https://andmate.app/assets/press/logo-240.png"
+   },
+   "image": "https://andmate.app/assets/og-ja.png"
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "「アイテムは見つかりませんでした」は、アプリが審査で不承認になったということですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "それだけでは、そうとは言えません。今のアカウントではアプリが見えない、という意味です。Playストアのアカウントが違う、リリースがまだトラックに公開されていない、トラックの国に入っていない、のどれかです。審査の状態は「公開の概要」で確認できます。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "テスターになってから、どのくらいでインストールできますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "たいていは数分以内です。Googleによると、テスト版を初めて公開したあとは、リンクが使えるまで数時間かかることがあります。テスト参加ページにも、アプリを受け取れるまで時間がかかることがあると書かれています。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "クローズドテストのアプリは、Google Playの検索で見つかりますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "見つかりません。クローズドテストのアプリは検索に表示されないので、テスターはテスト参加ページのリンクからインストールします。"
+     }
+    }
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "AndMate",
+     "item": "https://andmate.app/ja"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "リリースガイド",
+     "item": "https://andmate.app/guide.ja"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "ヒント",
+     "item": "https://andmate.app/answers/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 4,
+     "name": "「アイテムは見つかりませんでした」と表示されたとき",
+     "item": "https://andmate.app/answers/ja/play-store-item-not-found"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<link rel="preload" href="/assets/fonts/am-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/rare.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/assets/andmate.css">
+<link rel="stylesheet" href="/assets/answers.css">
+<script src="/assets/ga.js"></script>
+</head>
+<body class="lang-ja">
+<header class="top"><div class="wrap"><a href="/ja" class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="8.5" width="17" height="17" fill="none" stroke="#F2F3F5" stroke-width="1.6"/><rect x="9" y="2" width="17" height="17" fill="#D4F55A"/></svg><span>AndMate</span></a>
+<nav class="menu" aria-label="メインメニュー"><a href="/browse.ja" class="navi"><span class="nv-g">募集中のアプリ</span></a><a href="/guide.ja" class="navi on" aria-current="true"><span class="nv-g">リリースガイド</span></a></nav>
+<div class="who"><nav class="nv-side" aria-label="ヘルプ"><a href="/help.ja" class="navi">ヘルプ</a></nav><a href="/ja?login=go" class="btn sm" id="who-go">Googleで始める</a></div></div></header>
+<script>try{if(Object.keys(localStorage).some(function(k){return /^sb-.+-auth-token$/.test(k)})){var w=document.getElementById('who-go');w.href='/my-apps?lang=ja';w.textContent='今日を見る';}}catch(e){}</script>
+<main class="wrap">
+<article class="ans">
+<p class="ans-crumb"><a href="/ja">AndMate</a> › <a href="/guide.ja">リリースガイド</a> › <a href="/answers/ja/">ヒント</a></p>
+<div class="today"><span class="sq" aria-hidden="true"></span>Google Playクローズドテスト</div>
+<h1>クローズドテストのアプリで「アイテムは見つかりませんでした」と表示されるときの原因と対処</h1>
+<p class="deck">「テスターになる」を押したのに、Playストアに「アイテムは見つかりませんでした」と表示される。一人だけか、何人もかで、確認する場所が変わります。実際の報告16件の数値と一緒に、原因と直し方をまとめました。</p>
+<p class="stamp">更新日 2026年12月23日</p>
+<section class="panel tldr" aria-label="結論"><span class="label">結論</span><p><b>一人だけ</b>に表示されるなら、たいていテスター側です。Playストアが<b>別のGoogleアカウント</b>になっているか、<b>数分前</b>にテスターになったばかりです。<b>何人も</b>に表示されるなら、リリース側です。トラックにまだ<b>公開されていない</b>か、トラックの<b>国 / 地域</b>に入っていません。私たちの記録では、16件のうち12件が、誰もインストールできなかった3つのアプリからでした。</p></section>
+<h2>どこに表示されるか</h2>
+<p>Playストアのアプリで、今のアカウントでは見られないアプリのページを開くと、「アイテムは見つかりませんでした。」と「再試行」ボタンが表示されます。英語では「Item not found.」です。ウェブ版のGoogle Playでは、同じページが404エラーになります。クローズドテストのアプリは検索に出てこないので、テスト参加ページのダウンロードリンクから来て、ここで止まる人がほとんどです。</p>
+
+<h2>まず、何人に出ているかを数える</h2>
+<div class="tbl"><table>
+<thead><tr><th>表示される人</th><th>確認する場所</th></tr></thead>
+<tbody>
+<tr><td>一人だけ。ほかの人はインストールできた</td><td data-label="確認する場所">テスターのアカウントとタイミング（下の1〜3）</td></tr>
+<tr><td>何人も。まだ誰もインストールできていない</td><td data-label="確認する場所">リリースとトラックの設定（下の4〜6）</td></tr>
+</tbody>
+</table></div>
+
+<h2>一人だけのとき</h2>
+<h3>1. Playストアが別のアカウントになっている</h3>
+<p>「テスターになる」を押したアカウントで、Playストアのアプリにもログインしている必要があります。Playストアの右上にあるプロフィール写真 → 下矢印をタップして、そのアカウントを選びます。Gmailを2つ持っている人によく起こります。</p>
+<h3>2. まだ「テスターになる」を押していない</h3>
+<p>Googleグループへの参加は、まだ半分です。同じアカウントで参加用のリンク（play.google.com/apps/testing/ のあとにパッケージ名）も開き、「テスターになる」（英語表示は「Become a tester」）を押します。</p>
+<h3>3. まだ早すぎる</h3>
+<p>テスト参加ページにも、アプリを受け取れるまで時間がかかることがあると書かれています。数分待ってから「再試行」を押してください。1時間たってもだめなら、Playストアのアプリのキャッシュを消すと直ることがあります（Googleの案内ではなく、利用者の間で知られている方法です）。</p>
+<p><b>もう一つ：</b>Googleによると、同じアプリの内部テストに参加している人は、そこから抜けるまでクローズドテスト版を受け取れません。これは主に、開発者自身やチームの人に起こります。</p>
+
+<h2>何人も表示されるとき</h2>
+<h3>4. リリースがトラックに公開されていない</h3>
+<ul>
+<li><b>Play Console → テストとリリース → テスト → クローズドテスト → トラックを管理。</b>リリースが下書きや審査中ではなく、公開済みになっているかを見ます。</li>
+<li><b>公開の概要。</b>「審査にまだ送信されていない変更」が残っていると、送信するまでテスターには届きません。「管理対象の公開」がオンなら、審査のあとに自分で公開する必要もあります。</li>
+<li><b>少し待つ。</b>Googleによると、テスト版を初めて公開したあとは、リンクが使えるようになるまで数時間かかることがあります。審査そのものは、数時間から7日ほどです。</li>
+</ul>
+<h3>5. トラックの国 / 地域に入っていない</h3>
+<p>「トラックを管理」 → 「国 / 地域」を開きます。Google Playの国がそこにないテスターは、アプリを受け取れません。<a href="closed-testing-country-not-available">「お住まいの国でご利用いただけません」の直し方</a></p>
+<h3>6. まれなケース：トラックの一時停止、アプリの限定公開</h3>
+<p>一時停止したトラックからは何も届きません。また、「テストとリリース」 → 「詳細設定」で「managed Google Play」をオンにしていると、アプリは限定公開になっています。Googleによると、限定公開にしたアプリは一般公開に戻せないため、新しいパッケージ名が必要になります。</p>
+
+<h2>実際の報告16件からわかったこと</h2>
+<p>AndMateでは、インストールできなかったテスターが、表示された内容を選んで開発者に知らせます。2026年12月10日〜16日に「アイテムは見つかりませんでした」は16件あり、テスターは8人、アプリは7個でした。Google Playの審査用アカウントは除いています。</p>
+<ul>
+<li><b>16件のうち12件は、誰も一度もインストールできなかった3つのアプリです。</b>そのうち2つでは、同じ時期に別のテスターが、テスト参加ページで<a href="closed-testing-app-not-available">「App not available」</a>を見ています。テスターが何をしても、アプリが届かない状態でした。</li>
+<li><b>残りの4件は、ほかのテスターが問題なくインストールできたアプリです。</b>アカウントとタイミングのケースです。</li>
+<li><b>8人全員が、ほかのアプリは問題なくインストールしています。</b>テスターの不注意ではありません。</li>
+<li>16件のうち15件は、すでに「テスターになる」を押したあとでした。半分は、押してから50分以内の報告です。</li>
+</ul>
+<p>何人ものテスターから報告があったら、もう一度試してもらう前に、まずリリースを確認しましょう。</p>
+<section class="panel cta" aria-label="AndMate">
+<h2>その日のうちにわかる</h2>
+<p>AndMateでは、インストールできなかったテスターが表示されたエラーを選び、すぐにあなたへ届きます。報告が3件たまると、直すまで募集が止まるので、誰もインストールできないアプリにテスターが集まり続けることはありません。直したら、報告してくれた人みんなに「もう一度試してください」と知らせることもできます。</p>
+<div class="cta-row"><a href="/ja" class="btn">AndMateを無料で始める<span aria-hidden="true">→</span></a><a href="/browse.ja" class="btn2">テスター募集中のアプリを見る</a></div>
+</section>
+<h2>よくある質問</h2>
+<dl class="faq">
+<dt>「アイテムは見つかりませんでした」は、アプリが審査で不承認になったということですか？</dt><dd>それだけでは、そうとは言えません。今のアカウントではアプリが見えない、という意味です。Playストアのアカウントが違う、リリースがまだトラックに公開されていない、トラックの国に入っていない、のどれかです。審査の状態は「公開の概要」で確認できます。</dd>
+<dt>テスターになってから、どのくらいでインストールできますか？</dt><dd>たいていは数分以内です。Googleによると、テスト版を初めて公開したあとは、リンクが使えるまで数時間かかることがあります。テスト参加ページにも、アプリを受け取れるまで時間がかかることがあると書かれています。</dd>
+<dt>クローズドテストのアプリは、Google Playの検索で見つかりますか？</dt><dd>見つかりません。クローズドテストのアプリは検索に表示されないので、テスターはテスト参加ページのリンクからインストールします。</dd>
+</dl>
+<nav class="ans-more" aria-label="ほかのヒント"><ul>
+<li><a href="google-play-12-testers-14-days">テスター12人 · 14日間のルール<span aria-hidden="true">→</span></a></li>
+<li><a href="how-to-find-12-testers">テスター12人を集める4つの方法<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-testers-not-counting">テスターの人数が増えないとき<span aria-hidden="true">→</span></a></li>
+<li><a href="production-access-rejected">製品版の申請に通らなかったとき<span aria-hidden="true">→</span></a></li>
+<li><a href="production-access-questions">製品版へのアクセス申請の回答例<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-google-group">Googleグループでテスターリストを作る<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-lessons-from-400-installs">400件のインストールでわかったこと<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-app-not-available">テストページの「App not available」<span aria-hidden="true">→</span></a></li>
+<li><a href="closed-testing-country-not-available">「お住まいの国でご利用いただけません」<span aria-hidden="true">→</span></a></li>
+<li><a href="google-group-content-unavailable">Googleグループの「コンテンツを利用できません」<span aria-hidden="true">→</span></a></li>
+</ul></nav>
+<p class="ans-src">2026年12月23日に読んだGoogleのヘルプをもとにしています：<a href="https://support.google.com/googleplay/android-developer/answer/9845334?hl=ja" rel="noopener">オープンテスト、クローズドテスト、内部テストのセットアップ</a>、<a href="https://support.google.com/googleplay/android-developer/answer/7550024?hl=ja" rel="noopener">テストトラックの国と地域</a>、<a href="https://support.google.com/googleplay/android-developer/answer/9859654?hl=ja" rel="noopener">管理対象の公開</a>、<a href="https://support.google.com/googleplay/answer/2521798?hl=ja" rel="noopener">Playストアのアカウントの切り替え</a>、<a href="https://support.google.com/googleplay/answer/7431675?hl=ja" rel="noopener">Google Playの国の変更</a>。数値はAndMateの記録（2026年12月10日〜16日、Google Playの審査用アカウントを除く）です。AndMateは個人開発者が運営しており、Googleとは関係ありません。</p>
+</article>
+</main>
+<footer class="wrap foot"><div class="ft-top"><a href="/ja" class="ft-logo" translate="no"><svg width="20" height="20" viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="8.5" width="17" height="17" fill="none" stroke="#F2F3F5" stroke-width="1.6"/><rect x="9" y="2" width="17" height="17" fill="#D4F55A"/></svg><span>AndMate</span></a><nav class="ft-nav"><a href="/about.ja">AndMateについて</a><a href="/guide.ja">リリースガイド</a><a href="/opinions.ja">リリースしたアプリのフィードバック</a><a href="/help.ja">ヘルプ</a><a href="https://play.google.com/store/apps/details?id=kr.hongrae.andmate" rel="noopener">スマホアプリ</a><a href="/terms.ja">利用規約</a><a href="/privacy.ja">プライバシーポリシー</a></nav></div><div class="ft-bot"><span translate="no">© 2026 AndMate</span><span class="langs" translate="no"><a href="/articles/item-not-found" lang="ko" hreflang="ko">한국어</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="/answers/play-store-item-not-found" lang="en" hreflang="en">English</a></span></div></footer>
+</body>
+</html>

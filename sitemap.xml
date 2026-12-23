@@ -227,6 +227,7 @@
     <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/"/>
   </url>
   <url>
@@ -249,128 +250,248 @@
     <loc>https://andmate.app/articles/paid-testers-vs-free</loc>
     <lastmod>2026-12-11</lastmod>
   </url>
-  <!-- 영어 질문 페이지(2026-12-05, scripts/build-answers.js가 만든다). 한국어 짝이 없어 영어 주소 하나만 -->
+  <!-- 일본어 질문 페이지(2026-12-23, scripts/build-answers-ja.js가 만든다). 영어 answers/와 주소 끝이 같은 짝 -->
+  <url>
+    <loc>https://andmate.app/answers/ja/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/"/>
+  </url>
+  <url>
+    <loc>https://andmate.app/answers/ja/google-play-12-testers-14-days</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/12-testers-14-days"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/google-play-12-testers-14-days"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/google-play-12-testers-14-days"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/google-play-12-testers-14-days"/>
+  </url>
+  <url>
+    <loc>https://andmate.app/answers/ja/how-to-find-12-testers</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/how-to-find-12-testers"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/how-to-find-12-testers"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/how-to-find-12-testers"/>
+  </url>
+  <url>
+    <loc>https://andmate.app/answers/ja/closed-testing-testers-not-counting</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/closed-testing-testers-not-counting"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/closed-testing-testers-not-counting"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/closed-testing-testers-not-counting"/>
+  </url>
+  <url>
+    <loc>https://andmate.app/answers/ja/production-access-rejected</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/production-access-rejected"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/production-access-rejected"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/production-access-rejected"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/production-access-rejected"/>
+  </url>
+  <url>
+    <loc>https://andmate.app/answers/ja/production-access-questions</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/production-access-questions"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/production-access-questions"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/production-access-questions"/>
+  </url>
+  <url>
+    <loc>https://andmate.app/answers/ja/closed-testing-google-group</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/closed-testing-google-group"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/closed-testing-google-group"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/closed-testing-google-group"/>
+  </url>
+  <url>
+    <loc>https://andmate.app/answers/ja/closed-testing-lessons-from-400-installs</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/lessons-from-400-installs"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/closed-testing-lessons-from-400-installs"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/closed-testing-lessons-from-400-installs"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/closed-testing-lessons-from-400-installs"/>
+  </url>
+  <url>
+    <loc>https://andmate.app/answers/ja/play-store-item-not-found</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/item-not-found"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/play-store-item-not-found"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/play-store-item-not-found"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/play-store-item-not-found"/>
+  </url>
+  <url>
+    <loc>https://andmate.app/answers/ja/closed-testing-app-not-available</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/app-not-available"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/closed-testing-app-not-available"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/closed-testing-app-not-available"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/closed-testing-app-not-available"/>
+  </url>
+  <url>
+    <loc>https://andmate.app/answers/ja/closed-testing-country-not-available</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/country-not-available"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/closed-testing-country-not-available"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/closed-testing-country-not-available"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/closed-testing-country-not-available"/>
+  </url>
+  <url>
+    <loc>https://andmate.app/answers/ja/google-group-content-unavailable</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/group-content-unavailable"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/google-group-content-unavailable"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/google-group-content-unavailable"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/google-group-content-unavailable"/>
+  </url>
+  <!-- 영어 질문 페이지(2026-12-05, scripts/build-answers.js가 만든다). 일본어 짝은 위 answers/ja/ -->
   <url>
     <loc>https://andmate.app/answers/</loc>
     <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/"/>
   </url>
   <url>
     <loc>https://andmate.app/answers/how-to-find-12-testers</loc>
     <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/how-to-find-12-testers"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/how-to-find-12-testers"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/how-to-find-12-testers"/>
   </url>
   <url>
     <loc>https://andmate.app/answers/closed-testing-testers-not-counting</loc>
     <lastmod>2026-12-05</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/closed-testing-testers-not-counting"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/closed-testing-testers-not-counting"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/closed-testing-testers-not-counting"/>
   </url>
   <url>
     <loc>https://andmate.app/answers/production-access-questions</loc>
     <lastmod>2026-12-05</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/production-access-questions"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/production-access-questions"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/production-access-questions"/>
   </url>
   <url>
     <loc>https://andmate.app/answers/closed-testing-google-group</loc>
     <lastmod>2026-12-05</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/closed-testing-google-group"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/closed-testing-google-group"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/closed-testing-google-group"/>
   </url>
   <!-- 설치 막힘 문제 해결 쪽(2026-12-16, 성장 할 일 10번): 영어 answers/와 한국어 articles/가 같은 주제의 짝이라 서로 잇는다 -->
   <url>
     <loc>https://andmate.app/answers/play-store-item-not-found</loc>
     <lastmod>2026-12-16</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/play-store-item-not-found"/>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/item-not-found"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/play-store-item-not-found"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/play-store-item-not-found"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/play-store-item-not-found"/>
   </url>
   <url>
     <loc>https://andmate.app/articles/item-not-found</loc>
     <lastmod>2026-12-16</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/play-store-item-not-found"/>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/item-not-found"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/play-store-item-not-found"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/play-store-item-not-found"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/play-store-item-not-found"/>
   </url>
   <url>
     <loc>https://andmate.app/answers/closed-testing-app-not-available</loc>
     <lastmod>2026-12-16</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/closed-testing-app-not-available"/>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/app-not-available"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/closed-testing-app-not-available"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/closed-testing-app-not-available"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/closed-testing-app-not-available"/>
   </url>
   <url>
     <loc>https://andmate.app/articles/app-not-available</loc>
     <lastmod>2026-12-16</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/closed-testing-app-not-available"/>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/app-not-available"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/closed-testing-app-not-available"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/closed-testing-app-not-available"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/closed-testing-app-not-available"/>
   </url>
   <url>
     <loc>https://andmate.app/answers/closed-testing-country-not-available</loc>
     <lastmod>2026-12-16</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/closed-testing-country-not-available"/>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/country-not-available"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/closed-testing-country-not-available"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/closed-testing-country-not-available"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/closed-testing-country-not-available"/>
   </url>
   <url>
     <loc>https://andmate.app/articles/country-not-available</loc>
     <lastmod>2026-12-16</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/closed-testing-country-not-available"/>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/country-not-available"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/closed-testing-country-not-available"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/closed-testing-country-not-available"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/closed-testing-country-not-available"/>
   </url>
   <url>
     <loc>https://andmate.app/answers/google-group-content-unavailable</loc>
     <lastmod>2026-12-16</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/google-group-content-unavailable"/>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/group-content-unavailable"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/google-group-content-unavailable"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/google-group-content-unavailable"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/google-group-content-unavailable"/>
   </url>
   <url>
     <loc>https://andmate.app/articles/group-content-unavailable</loc>
     <lastmod>2026-12-16</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/google-group-content-unavailable"/>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/group-content-unavailable"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/google-group-content-unavailable"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/google-group-content-unavailable"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/google-group-content-unavailable"/>
   </url>
   <!-- 영어 질문 쪽의 한국어 짝 셋(2026-12-17, 성장 할 일 11번): 12명 · 14일 규칙, 출시 신청에서 떨어졌을 때, 설치 400건 -->
   <url>
     <loc>https://andmate.app/answers/google-play-12-testers-14-days</loc>
     <lastmod>2026-12-05</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/google-play-12-testers-14-days"/>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/12-testers-14-days"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/google-play-12-testers-14-days"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/google-play-12-testers-14-days"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/google-play-12-testers-14-days"/>
   </url>
   <url>
     <loc>https://andmate.app/articles/12-testers-14-days</loc>
     <lastmod>2026-12-17</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/google-play-12-testers-14-days"/>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/12-testers-14-days"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/google-play-12-testers-14-days"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/google-play-12-testers-14-days"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/google-play-12-testers-14-days"/>
   </url>
   <url>
     <loc>https://andmate.app/answers/production-access-rejected</loc>
     <lastmod>2026-12-05</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/production-access-rejected"/>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/production-access-rejected"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/production-access-rejected"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/production-access-rejected"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/production-access-rejected"/>
   </url>
   <url>
     <loc>https://andmate.app/articles/production-access-rejected</loc>
     <lastmod>2026-12-17</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/production-access-rejected"/>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/production-access-rejected"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/production-access-rejected"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/production-access-rejected"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/production-access-rejected"/>
   </url>
   <url>
     <loc>https://andmate.app/answers/closed-testing-lessons-from-400-installs</loc>
     <lastmod>2026-12-16</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/closed-testing-lessons-from-400-installs"/>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/lessons-from-400-installs"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/closed-testing-lessons-from-400-installs"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/closed-testing-lessons-from-400-installs"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/closed-testing-lessons-from-400-installs"/>
   </url>
   <url>
     <loc>https://andmate.app/articles/lessons-from-400-installs</loc>
     <lastmod>2026-12-17</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/closed-testing-lessons-from-400-installs"/>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/lessons-from-400-installs"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/closed-testing-lessons-from-400-installs"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/closed-testing-lessons-from-400-installs"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/closed-testing-lessons-from-400-installs"/>
   </url>
   <!-- 앱마다 공개 쪽(scripts/prod/build-app-pages.js가 넣는다) -->
