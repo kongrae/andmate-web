@@ -19,15 +19,15 @@
      숫자는 서버 ops_overview()가 센다(운영자 표 operators에 있는 계정만 부를 수 있다). -->
 <header class="top" id="top" style="min-height:72px"></header>
 <main class="wrap" style="padding-top:44px">
-<p class="dim" id="ops-wait" style="font-size:15px">불러오는 중…</p>
+<p class="dim" id="ops-wait" style="font-size:var(--f15)">불러오는 중…</p>
 <div id="ops" hidden>
 <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px 24px;flex-wrap:wrap">
-<div style="display:flex;align-items:baseline;gap:8px 16px;flex-wrap:wrap"><h1 class="ttl">운영 현황</h1><span class="chip">운영자만</span><span class="mono dim" id="ops-time" style="font-size:14px"></span></div>
-<a href="https://analytics.google.com/analytics/web/#/p566696240/reports/intelligenthome" target="_blank" rel="noopener" style="font-size:15px;font-weight:600;color:var(--text-2)">방문 수는 구글 애널리틱스 ↗</a>
+<div style="display:flex;align-items:baseline;gap:8px 16px;flex-wrap:wrap"><h1 class="ttl">운영 현황</h1><span class="chip">운영자만</span><span class="mono dim" id="ops-time" style="font-size:var(--f15)"></span></div>
+<a href="https://analytics.google.com/analytics/web/#/p566696240/reports/intelligenthome" target="_blank" rel="noopener" style="font-size:var(--f15);font-weight:600;color:var(--text-2)">방문 수는 구글 애널리틱스 ↗</a>
 </div>
 <!-- 현황 · 최근 활동 · 문의 세 탭(문의는 2026-12-21, 최근 활동은 2026-12-22 사용자 '한눈에 보기 좋게 재구성'으로 뺌). 주소 ops?tab=act · ops?tab=ask -->
 <nav class="bw-tabs od-tabs" id="ops-tabs" aria-label="운영 보기"><button type="button" data-tab="" aria-pressed="true">현황</button><button type="button" data-tab="act" aria-pressed="false">최근 활동</button><button type="button" data-tab="ask" aria-pressed="false">문의<span class="mono" id="ops-tab-n"></span></button></nav>
-<p class="dim" id="ops-dash-wait" style="font-size:15px">불러오는 중…</p>
+<p class="dim" id="ops-dash-wait" style="font-size:var(--f15)">불러오는 중…</p>
 <div id="ops-dash" hidden>
 <!-- 현황(2026-12-22 다시 짬): 지금 챙길 것 → 오늘(어제 이맘때와) → 앱 | 회원 → 규모 30일 → 품앗이 · 서버. 숫자는 서버 ops_overview()의 dash · more -->
 <section class="panel od-todo" aria-label="지금 챙길 것"><p class="od-al" id="ops-alert" hidden></p><div class="od-cs" id="ops-todo"></div><div class="od-pick" id="ops-pick" hidden></div></section>

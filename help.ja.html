@@ -204,7 +204,7 @@
 <h2 class="ptitle">ご意見 · お問い合わせ</h2>
 <p class="pdesc">ほしい機能、バグ、つまずいたところ、何でもどうぞ。運営だけが見ます。</p>
 <div id="ask-login" hidden="">
-<div class="kv" style="margin-top:22px;border-top:1px solid var(--line-soft)"><span class="label">運営のメール</span><span class="mono" translate="no" style="font-size:14px">sky7700sky@naver.com</span></div>
+<div class="kv" style="margin-top:22px;border-top:1px solid var(--line-soft)"><span class="label">運営のメール</span><span class="mono" translate="no" style="font-size:var(--f15)">sky7700sky@naver.com</span></div>
 <a href="mailto:sky7700sky@naver.com?subject=AndMate" class="btn" style="margin-top:18px;width:100%">メールで問い合わせる<span aria-hidden="true">→</span></a>
 <a href="my-apps" class="btn2" data-action="signin" data-after="help#ask" style="margin-top:12px;width:100%">ログインしてここに書く</a>
 </div>
@@ -214,7 +214,7 @@
 <div class="seg2" id="topic" role="group" aria-labelledby="topic-label" style="margin-top:10px"><button type="button" data-topic="idea" aria-pressed="false">機能の提案</button><button type="button" data-topic="bug" aria-pressed="false">バグ</button><button type="button" data-topic="join" aria-pressed="true">参加・インストール</button><button type="button" data-topic="poomasi" aria-pressed="false">相互テストの計算</button><button type="button" data-topic="apps" aria-pressed="false">マイアプリ・申請フォーム</button><button type="button" data-topic="other" aria-pressed="false">その他</button></div>
 <label class="label" for="ask-body" id="ask-body-label" style="display:block;margin-top:20px">何が起きましたか</label>
 <textarea class="area" id="ask-body" maxlength="2000" style="margin-top:10px;min-height:132px" placeholder="例：「テスターになる」を押したのに「アプリが見つかりません」と表示されます"></textarea>
-<div class="attach"><button type="button" class="plus" id="shot-add" aria-label="スクリーンショットを添付">+</button><span id="shot-name">スクリーンショットを添付 <span style="color:var(--faint)">（任意）</span></span><button type="button" id="shot-del" hidden="" style="margin-left:auto;padding:0;border:0;background:none;font-size:13px;color:var(--muted);border-bottom:1px solid var(--faint)">外す</button></div>
+<div class="attach"><button type="button" class="plus" id="shot-add" aria-label="スクリーンショットを添付">+</button><span id="shot-name">スクリーンショットを添付 <span style="color:var(--faint)">（任意）</span></span><button type="button" id="shot-del" hidden="" style="margin-left:auto;padding:0;border:0;background:none;font-size:var(--f13);color:var(--muted);border-bottom:1px solid var(--faint)">外す</button></div>
 <input type="file" id="shot" accept="image/png,image/jpeg,image/webp" hidden="">
 <!-- 같이 가는 것(2026-12-21): 어느 화면에서 왔는지, 버그면 브라우저 · 화면 폭. 보내기 전에 보이고 끌 수 있다(12월 28일부터, 처리방침) -->
 <label class="ask-ctx" id="ask-ctx" hidden=""><input type="checkbox" id="ask-ctx-on" checked=""><span><b id="ask-ctx-what">一緒に送る</b><span class="ask-ctx-v" id="ask-ctx-v" translate="no"></span></span></label>

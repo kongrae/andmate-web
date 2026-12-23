@@ -201,7 +201,7 @@
 <h2 class="ptitle">의견 · 문의</h2>
 <p class="pdesc">있었으면 하는 기능, 버그, 막힌 곳 모두 좋아요. 운영자만 봐요.</p>
 <div id="ask-login" hidden>
-<div class="kv" style="margin-top:22px;border-top:1px solid var(--line-soft)"><span class="label">운영자 메일</span><span class="mono" translate="no" style="font-size:14px">sky7700sky@naver.com</span></div>
+<div class="kv" style="margin-top:22px;border-top:1px solid var(--line-soft)"><span class="label">운영자 메일</span><span class="mono" translate="no" style="font-size:var(--f15)">sky7700sky@naver.com</span></div>
 <a href="mailto:sky7700sky@naver.com?subject=AndMate" class="btn" style="margin-top:18px;width:100%">메일로 문의하기<span aria-hidden="true">→</span></a>
 <a href="my-apps" class="btn2" data-action="signin" data-after="help#ask" style="margin-top:12px;width:100%">로그인하고 여기서 쓰기</a>
 </div>
@@ -211,7 +211,7 @@
 <div class="seg2" id="topic" role="group" aria-labelledby="topic-label" style="margin-top:10px"><button type="button" data-topic="idea" aria-pressed="false">기능 제안</button><button type="button" data-topic="bug" aria-pressed="false">버그</button><button type="button" data-topic="join" aria-pressed="true">참여·설치</button><button type="button" data-topic="poomasi" aria-pressed="false">품앗이 계산</button><button type="button" data-topic="apps" aria-pressed="false">내 앱·신청서</button><button type="button" data-topic="other" aria-pressed="false">그 밖에</button></div>
 <label class="label" for="ask-body" id="ask-body-label" style="display:block;margin-top:20px">어떤 일이 있었나요</label>
 <textarea class="area" id="ask-body" maxlength="2000" style="margin-top:10px;min-height:132px" placeholder="예: 테스터 되기를 눌렀는데 '앱을 찾을 수 없음'이 떠요"></textarea>
-<div class="attach"><button type="button" class="plus" id="shot-add" aria-label="화면 사진 붙이기">+</button><span id="shot-name">화면 사진 붙이기 <span style="color:var(--faint)">(선택)</span></span><button type="button" id="shot-del" hidden style="margin-left:auto;padding:0;border:0;background:none;font-size:13px;color:var(--muted);border-bottom:1px solid var(--faint)">빼기</button></div>
+<div class="attach"><button type="button" class="plus" id="shot-add" aria-label="화면 사진 붙이기">+</button><span id="shot-name">화면 사진 붙이기 <span style="color:var(--faint)">(선택)</span></span><button type="button" id="shot-del" hidden style="margin-left:auto;padding:0;border:0;background:none;font-size:var(--f13);color:var(--muted);border-bottom:1px solid var(--faint)">빼기</button></div>
 <input type="file" id="shot" accept="image/png,image/jpeg,image/webp" hidden>
 <!-- 같이 가는 것(2026-12-21): 어느 화면에서 왔는지, 버그면 브라우저 · 화면 폭. 보내기 전에 보이고 끌 수 있다(12월 28일부터, 처리방침) -->
 <label class="ask-ctx" id="ask-ctx" hidden><input type="checkbox" id="ask-ctx-on" checked><span><b id="ask-ctx-what">같이 보내기</b><span class="ask-ctx-v" id="ask-ctx-v" translate="no"></span></span></label>

@@ -35,16 +35,16 @@
 <label class="grow"><span class="flabel">앱 이름</span><input class="field" id="app-name" autocomplete="off" maxlength="40"></label></div>
 <input type="file" id="ico-file" accept="image/png,image/jpeg,image/webp" hidden>
 <button type="button" class="rg-icodel" id="ico-del" hidden>아이콘 빼기</button>
-<label style="display:block;margin-top:18px"><span class="flabel">패키지명</span><input class="field mono" id="app-pkg" autocomplete="off" spellcheck="false" maxlength="400" placeholder="예: kr.sample.app" style="font-size:15px"><span class="hint" id="pkg-hint" style="display:block"></span></label>
+<label style="display:block;margin-top:18px"><span class="flabel">패키지명</span><input class="field mono" id="app-pkg" autocomplete="off" spellcheck="false" maxlength="400" placeholder="예: kr.sample.app" style="font-size:var(--f15)"><span class="hint" id="pkg-hint" style="display:block"></span></label>
 <div class="rg-region"><span class="flabel">받을 수 있는 나라 <span class="dim">(선택)</span></span><div class="seg" id="region" role="group" aria-label="받을 수 있는 나라"><button type="button" data-v="world" aria-pressed="false">전 세계</button><button type="button" data-v="kr" aria-pressed="false">한국만</button></div><span class="hint" id="region-hint" style="display:block"></span></div>
 <details class="rg-more" id="intro-box"><summary><span aria-hidden="true">+</span>앱 소개 <span class="dim">(선택)</span></summary>
 <textarea class="area" id="app-intro" maxlength="300" aria-label="앱 소개" placeholder="어떤 앱인지 한두 줄로 써 주세요" style="margin-top:10px"></textarea>
-<div style="margin-top:6px;text-align:right;font-size:13px;line-height:20px;color:var(--dim)"><span class="mono" id="intro-count">0/300</span></div>
+<div style="margin-top:6px;text-align:right;font-size:var(--f13);line-height:20px;color:var(--dim)"><span class="mono" id="intro-count">0/300</span></div>
 </details>
 <a href="#" class="btn rg-next" id="next1">다음<span aria-hidden="true">→</span></a>
 <div id="del-row" hidden style="margin-top:24px;padding-top:20px;border-top:1px solid var(--line-soft);display:flex;align-items:center;justify-content:space-between;gap:16px">
-<div><b style="font-size:15px">앱 지우기</b><p class="dim" style="margin-top:4px;font-size:13px">요청과 신청서 초안도 함께 지워져요</p></div>
-<button type="button" class="btn2" id="del-open" style="height:44px;font-size:14px;color:var(--muted)">앱 지우기</button></div>
+<div><b style="font-size:var(--f15)">앱 지우기</b><p class="dim" style="margin-top:4px;font-size:var(--f13)">요청과 신청서 초안도 함께 지워져요</p></div>
+<button type="button" class="btn2" id="del-open" style="height:44px;font-size:var(--f15);color:var(--muted)">앱 지우기</button></div>
 </div>
 </section>
 <section class="panel rg-step rise" id="s2" aria-label="그룹 주소 넣기" style="animation-delay:.05s">
@@ -77,7 +77,7 @@
 <!-- 2026-12-04 사용자 '04에 넣어': 모집 인원·할 말·갚을 품앗이까지 여기서 정하고, 한 번에 등록하고 요청을 올린다 -->
 <div class="rg-sub"><span class="flabel">모집 인원</span><button type="button" class="qi" aria-expanded="false" aria-controls="seat-help" aria-label="모집 인원 자세히">?</button></div>
 <p class="qpop" id="seat-help" hidden>다 차면 품앗이 모집에서 빠지고, 누가 그만두면 자리가 다시 열려요. 내 앱을 설치한 사람마다 갚을 차례가 하나씩 생겨요(갚으러 온 사람은 빼고).</p>
-<div class="rg-seats"><div style="display:flex;align-items:center"><button type="button" class="stp" id="dec" aria-label="한 명 줄이기">−</button><input class="count" id="count" type="number" inputmode="numeric" min="12" max="50" step="1" aria-label="모집 인원(12~50명)"><button type="button" class="stp" id="inc" aria-label="한 명 늘리기">+</button></div><span class="mono dim" style="font-size:13px" aria-hidden="true">12–50</span></div>
+<div class="rg-seats"><div style="display:flex;align-items:center"><button type="button" class="stp" id="dec" aria-label="한 명 줄이기">−</button><input class="count" id="count" type="number" inputmode="numeric" min="12" max="50" step="1" aria-label="모집 인원(12~50명)"><button type="button" class="stp" id="inc" aria-label="한 명 늘리기">+</button></div><span class="mono dim" style="font-size:var(--f13)" aria-hidden="true">12–50</span></div>
 <div class="seg2" id="picks" role="group" aria-label="모집 인원 빠르게 고르기" style="margin-top:14px"><button type="button" data-n="15">15명</button><button type="button" data-n="20">20명 · 추천</button><button type="button" data-n="25">25명</button><button type="button" data-n="30">30명</button></div>
 <!-- 2026-12-14 사용자 '한 번에 출시하려면 모집 인원을 넉넉하게' -->
 <p class="seat-tip"><b>넉넉하게 잡아요</b><span>12명에 딱 맞추면 한 명만 빠져도 출시 신청이 밀려요</span></p>
@@ -116,9 +116,9 @@
 <div class="rg-pic-h"><span class="label" id="pic-title">테스터에게 이렇게 보여요</span><a href="https://play.google.com/console" target="_blank" rel="noopener" class="lime" id="pic-link" hidden>플레이 콘솔 열기<span aria-hidden="true"> ↗</span></a></div>
 <!-- 01·04: 테스터에게 보일 카드(04에서는 고른 모집 인원으로) -->
 <div class="pv rg-pv" id="pic1">
-<div style="display:flex;align-items:center;gap:14px"><span id="pv-ico" style="display:contents"><svg width="52" height="52" viewBox="0 0 48 48" aria-hidden="true" style="flex-shrink:0"><rect width="48" height="48" rx="12" fill="#3D7BFF"/><path d="M12 15h4l3.2 13.5h13.6L36 19H17.4" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="21" cy="33.5" r="2.2" fill="#FFFFFF"/><circle cx="31" cy="33.5" r="2.2" fill="#FFFFFF"/></svg></span><div><div id="pv-name" translate="no" style="font-size:18px;line-height:26px;font-weight:700"></div><div class="muted" id="pv-owner" style="font-size:14px;line-height:20px">하늘님 앱</div></div></div>
-<p id="pv-intro" hidden translate="no" style="margin-top:16px;font-size:15px;line-height:24px;color:var(--text-2);white-space:pre-line;overflow-wrap:anywhere"></p>
-<div class="pv-foot"><div style="display:flex;align-items:baseline;justify-content:space-between"><span class="label">테스터</span><span class="mono" style="font-size:15px">0<span class="dim">/<span id="pv-seats">20</span></span></span></div>
+<div style="display:flex;align-items:center;gap:14px"><span id="pv-ico" style="display:contents"><svg width="52" height="52" viewBox="0 0 48 48" aria-hidden="true" style="flex-shrink:0"><rect width="48" height="48" rx="12" fill="#3D7BFF"/><path d="M12 15h4l3.2 13.5h13.6L36 19H17.4" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="21" cy="33.5" r="2.2" fill="#FFFFFF"/><circle cx="31" cy="33.5" r="2.2" fill="#FFFFFF"/></svg></span><div><div id="pv-name" translate="no" style="font-size:var(--f17);line-height:24px;font-weight:700"></div><div class="muted" id="pv-owner" style="font-size:var(--f15);line-height:22px">하늘님 앱</div></div></div>
+<p id="pv-intro" hidden translate="no" style="margin-top:16px;font-size:var(--f15);line-height:24px;color:var(--text-2);white-space:pre-line;overflow-wrap:anywhere"></p>
+<div class="pv-foot"><div style="display:flex;align-items:baseline;justify-content:space-between"><span class="label">테스터</span><span class="mono" style="font-size:var(--f15)">0<span class="dim">/<span id="pv-seats">20</span></span></span></div>
 <div id="pv-bar" style="margin-top:8px"></div><div class="pv-pick" aria-hidden="true">자세히 보기 →</div></div>
 </div>
 <!-- 01: 패키지명 찾는 곳(2026-12-18 사용자 '앱 등록할 때 오른쪽이 휑하다'): 콘솔 대시보드 실제 캡처에 적은 앱 이름 · 패키지명을 얹는다 -->
@@ -128,10 +128,10 @@
 </div>
 <!-- 04: 언제 시작되는지(갚을 품앗이 → 내 테스트 페이지 확인 → 오늘 바로) -->
 <div class="sum-when rg-when" id="pic-when" hidden>
-<div class="dim" id="start-label" style="font-size:13px;line-height:18px">시작 예상</div>
-<div id="start-word" hidden style="margin-top:6px;font-size:28px;line-height:50px;font-weight:700;letter-spacing:-0.02em"></div>
-<div id="start-date" style="margin-top:6px;display:flex;align-items:baseline;gap:4px"><span class="mono" id="start-month" style="font-size:44px;line-height:50px;font-weight:600;letter-spacing:-0.03em"></span><span class="muted" style="margin-right:10px;font-size:18px" data-lang="ko">월</span><span class="muted" style="margin-right:10px;font-size:18px" data-lang="ja">月</span><span class="mono" id="start-day" style="font-size:44px;line-height:50px;font-weight:600;letter-spacing:-0.03em"></span><span class="muted" style="font-size:18px" data-lang="ko">일</span><span class="muted" style="font-size:18px" data-lang="ja">日</span></div>
-<div class="muted" id="start-note" style="margin-top:8px;font-size:14px;line-height:20px"></div>
+<div class="dim" id="start-label" style="font-size:var(--f13);line-height:18px">시작 예상</div>
+<div id="start-word" hidden style="margin-top:6px;font-size:var(--f28);line-height:50px;font-weight:700;letter-spacing:-0.02em"></div>
+<div id="start-date" style="margin-top:6px;display:flex;align-items:baseline;gap:4px"><span class="mono" id="start-month" style="font-size:var(--f44);line-height:50px;font-weight:600;letter-spacing:-0.03em"></span><span class="muted" style="margin-right:10px;font-size:var(--f17)" data-lang="ko">월</span><span class="muted" style="margin-right:10px;font-size:var(--f17)" data-lang="ja">月</span><span class="mono" id="start-day" style="font-size:var(--f44);line-height:50px;font-weight:600;letter-spacing:-0.03em"></span><span class="muted" style="font-size:var(--f17)" data-lang="ko">일</span><span class="muted" style="font-size:var(--f17)" data-lang="ja">日</span></div>
+<div class="muted" id="start-note" style="margin-top:8px;font-size:var(--f15);line-height:22px"></div>
 </div>
 <!-- 04: 시작하기 전에 알 갚기 규칙 두 가지(2026-12-18, 전에는 단추 아래 작은 글 두 줄). 좁은 화면에서도 그림은 지금 단계 판 바로 아래다 -->
 <div class="rg-rules" id="pic-rules" hidden>

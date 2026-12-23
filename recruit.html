@@ -20,7 +20,7 @@
 <header class="top" id="top" style="min-height:72px"></header>
 <main class="wrap" style="padding-top:36px">
 <nav class="crumb rise" aria-label="위치"><a href="my-apps">오늘</a><i aria-hidden="true">›</i><span id="crumb-app" translate="no">알뜰 장보기</span><i aria-hidden="true">›</i><b>테스터 모으기</b></nav>
-<div class="rise" style="margin-top:14px;display:flex;align-items:baseline;gap:18px;flex-wrap:wrap"><h1 class="ttl">테스터 모으기</h1><span id="app-name" translate="no" style="font-size:16px;font-weight:600"></span><span class="mono dim" id="app-pkg" translate="no" style="font-size:14px"></span></div>
+<div class="rise" style="margin-top:14px;display:flex;align-items:baseline;gap:18px;flex-wrap:wrap"><h1 class="ttl">테스터 모으기</h1><span id="app-name" translate="no" style="font-size:var(--f17);font-weight:600"></span><span class="mono dim" id="app-pkg" translate="no" style="font-size:var(--f15)"></span></div>
 <div class="two stretch" style="margin-top:28px">
 <div class="stack">
 <section class="panel rise" aria-label="모집 인원" style="padding:26px 32px 28px">
@@ -28,23 +28,23 @@
 <p class="qpop" id="seat-help" hidden>다 차면 품앗이 모집에서 빠지고, 누가 그만두면 자리가 다시 열려요. 내 앱을 설치한 사람마다 갚을 차례가 하나씩 생겨요(갚으러 온 사람은 빼고).</p>
 <div style="margin-top:20px;display:flex;align-items:center;gap:16px 24px;flex-wrap:wrap">
 <div style="display:flex;align-items:center"><button type="button" class="stp" id="dec" aria-label="한 명 줄이기">−</button><input class="count" id="count" type="number" inputmode="numeric" min="12" max="50" step="1" aria-label="모집 인원(12~50명)"><button type="button" class="stp" id="inc" aria-label="한 명 늘리기">+</button></div>
-<div class="seg2" id="picks" role="group" aria-label="모집 인원 빠르게 고르기"><button type="button" data-n="15">15명</button><button type="button" data-n="20">20명 · 추천</button><button type="button" data-n="25">25명</button><button type="button" data-n="30">30명</button></div><span class="mono dim" style="font-size:13px" aria-hidden="true">12–50</span>
+<div class="seg2" id="picks" role="group" aria-label="모집 인원 빠르게 고르기"><button type="button" data-n="15">15명</button><button type="button" data-n="20">20명 · 추천</button><button type="button" data-n="25">25명</button><button type="button" data-n="30">30명</button></div><span class="mono dim" style="font-size:var(--f13)" aria-hidden="true">12–50</span>
 </div>
 <!-- 2026-12-14 사용자 '한 번에 출시하려면 모집 인원을 넉넉하게' -->
 <p class="seat-tip"><b>넉넉하게 잡아요</b><span>12명에 딱 맞추면 한 명만 빠져도 출시 신청이 밀려요</span></p>
 <div id="gauge" style="margin-top:28px"></div>
-<div id="fill" style="margin-top:14px;display:flex;justify-content:space-between;gap:12px;font-size:15px;line-height:22px" hidden></div>
+<div id="fill" style="margin-top:14px;display:flex;justify-content:space-between;gap:12px;font-size:var(--f15);line-height:22px" hidden></div>
 </section>
 <section class="panel rise" aria-label="테스터에게 할 말" style="animation-delay:.08s;padding:26px 32px 24px">
-<div class="phead"><h2 class="ptitle">테스터에게 할 말 <span style="font-size:15px;font-weight:500;color:var(--dim)">(선택)</span></h2></div>
+<div class="phead"><h2 class="ptitle">테스터에게 할 말 <span style="font-size:var(--f15);font-weight:500;color:var(--dim)">(선택)</span></h2></div>
 <textarea class="area" id="note" maxlength="200" aria-label="테스터에게 할 말" placeholder="참여한 사람에게 부탁하고 싶은 것을 한두 줄로 써 주세요" style="margin-top:18px"></textarea>
-<div style="margin-top:10px;display:flex;justify-content:space-between;gap:16px;font-size:13px;line-height:20px;color:var(--dim)"><span>앱 화면에 누구나 보이게 올라가요</span><span class="mono" id="note-count"></span></div>
+<div style="margin-top:10px;display:flex;justify-content:space-between;gap:16px;font-size:var(--f13);line-height:20px;color:var(--dim)"><span>앱 화면에 누구나 보이게 올라가요</span><span class="mono" id="note-count"></span></div>
 <div style="margin-top:14px;display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap"><span class="label" id="ex-label">예시</span><div class="exchips" id="examples" role="group" aria-labelledby="ex-label"></div></div>
 </section>
 <section class="panel rise" aria-label="테스터에게 물을 것" style="animation-delay:.09s;padding:26px 32px 24px">
-<div class="phead"><h2 class="ptitle">테스터에게 물을 것 <span style="font-size:15px;font-weight:500;color:var(--dim)">(선택)</span></h2></div>
+<div class="phead"><h2 class="ptitle">테스터에게 물을 것 <span style="font-size:var(--f15);font-weight:500;color:var(--dim)">(선택)</span></h2></div>
 <input class="field" id="ask" maxlength="120" aria-label="테스터에게 물을 것" placeholder="써 본 뒤 답해 줬으면 하는 질문 하나" style="margin-top:18px">
-<div style="margin-top:10px;display:flex;justify-content:space-between;gap:16px;font-size:13px;line-height:20px;color:var(--dim)"><span>설치 3일째부터 테스터에게 물어요 · 비우면 &#39;써 보니 어땠나요?&#39;</span><span class="mono" id="ask-count"></span></div>
+<div style="margin-top:10px;display:flex;justify-content:space-between;gap:16px;font-size:var(--f13);line-height:20px;color:var(--dim)"><span>설치 3일째부터 테스터에게 물어요 · 비우면 &#39;써 보니 어땠나요?&#39;</span><span class="mono" id="ask-count"></span></div>
 <div style="margin-top:14px;display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap"><span class="label" id="ask-ex-label">예시</span><div class="exchips" id="ask-ex" role="group" aria-labelledby="ask-ex-label"></div></div>
 </section>
 </div>
@@ -52,10 +52,10 @@
 <div class="label">테스터에게 이렇게 보여요</div>
 <div class="pv rc-card" id="rc-card" aria-hidden="true"></div>
 <div class="sum-when">
-<div class="dim" id="start-label" style="font-size:13px;line-height:18px">시작 예상</div>
-<div id="start-word" hidden style="margin-top:6px;font-size:28px;line-height:50px;font-weight:700;letter-spacing:-0.02em"></div>
-<div id="start-date" style="margin-top:6px;display:flex;align-items:baseline;gap:4px"><span class="mono" id="start-month" style="font-size:44px;line-height:50px;font-weight:600;letter-spacing:-0.03em"></span><span class="muted" style="margin-right:10px;font-size:18px" data-lang="ko">월</span><span class="muted" style="margin-right:10px;font-size:18px" data-lang="ja">月</span><span class="mono" id="start-day" style="font-size:44px;line-height:50px;font-weight:600;letter-spacing:-0.03em"></span><span class="muted" style="font-size:18px" data-lang="ko">일</span><span class="muted" style="font-size:18px" data-lang="ja">日</span></div>
-<div class="muted" id="start-note" style="margin-top:8px;font-size:14px;line-height:20px"></div>
+<div class="dim" id="start-label" style="font-size:var(--f13);line-height:18px">시작 예상</div>
+<div id="start-word" hidden style="margin-top:6px;font-size:var(--f28);line-height:50px;font-weight:700;letter-spacing:-0.02em"></div>
+<div id="start-date" style="margin-top:6px;display:flex;align-items:baseline;gap:4px"><span class="mono" id="start-month" style="font-size:var(--f44);line-height:50px;font-weight:600;letter-spacing:-0.03em"></span><span class="muted" style="margin-right:10px;font-size:var(--f17)" data-lang="ko">월</span><span class="muted" style="margin-right:10px;font-size:var(--f17)" data-lang="ja">月</span><span class="mono" id="start-day" style="font-size:var(--f44);line-height:50px;font-weight:600;letter-spacing:-0.03em"></span><span class="muted" style="font-size:var(--f17)" data-lang="ko">일</span><span class="muted" style="font-size:var(--f17)" data-lang="ja">日</span></div>
+<div class="muted" id="start-note" style="margin-top:8px;font-size:var(--f15);line-height:22px"></div>
 </div>
 </aside>
 </div>
@@ -67,7 +67,7 @@
 <section class="panel now rise" id="owe-panel" aria-label="먼저 갚을 차례" style="animation-delay:.16s;padding:26px 32px 26px">
 <div class="phead"><h2 class="ptitle">먼저 갚을 차례</h2><span class="st now" id="owe-st"><span class="sq blink" aria-hidden="true"></span>할 차례</span></div>
 <div style="margin-top:16px;display:flex;align-items:center;gap:24px;flex-wrap:wrap">
-<div style="flex:1;min-width:260px"><p id="owe-text" style="font-size:17px;line-height:26px;font-weight:600"></p><div id="owe-bar" style="margin-top:12px;display:flex;align-items:center;gap:14px"></div></div>
+<div style="flex:1;min-width:260px"><p id="owe-text" style="font-size:var(--f17);line-height:26px;font-weight:600"></p><div id="owe-bar" style="margin-top:12px;display:flex;align-items:center;gap:14px"></div></div>
 <a href="https://play.google.com/store/apps/details?id=kr.hongrae.andmate" target="_blank" rel="noopener" class="btn2" id="phone">폰 앱에서 참여하기<span aria-hidden="true">↗</span></a>
 </div>
 </section>
