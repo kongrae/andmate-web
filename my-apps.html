@@ -38,10 +38,11 @@
      오른쪽은 그 단계에서 볼 화면 그림(왼쪽과 같은 번호)과 모으는 앱, 폰 앱 받기 -->
 <section id="start" aria-label="시작하기" hidden>
 <div class="rg-head rise">
-<div><div class="today"><span class="sq blink" aria-hidden="true"></span><span><span>오늘 할 일</span> · <span id="st-date"></span></span></div><h1 class="ttl" id="st-title" style="margin-top:10px"></h1></div>
+<div><div class="today"><span class="sq blink" aria-hidden="true"></span><span><span>오늘 할 일</span> · <span id="st-date"></span></span></div><h1 class="ttl" id="st-title" style="margin-top:10px"></h1><p class="qs-my" id="st-my" hidden></p></div>
 <div class="rg-prog" aria-label="출시까지 진행"><span class="mono rg-no" id="st-no">1</span><span class="mono dim rg-of">/4</span><div class="rg-segs" id="st-segs" aria-hidden="true"></div></div>
 </div>
-<div class="rg-grid">
+<div class="qs" id="st-ask" role="group" aria-labelledby="st-title" hidden></div>
+<div class="rg-grid" id="st-grid">
 <div class="rg-rail" id="st-rail"></div>
 <section class="panel rg-pic rise" id="st-pic" aria-label="단계 그림" style="animation-delay:.1s"></section>
 </div>
