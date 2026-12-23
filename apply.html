@@ -55,7 +55,8 @@
 <a href="my-apps" class="rg-cancel">오늘로</a>
 </div>
 <section class="panel rg-pic rise" aria-label="단계 그림" style="animation-delay:.1s">
-<div class="rg-pic-h"><span class="label" id="pic-title">플레이 콘솔 신청서 1/3쪽</span><a href="https://play.google.com/console" target="_blank" rel="noopener" class="lime" id="pic-link">플레이 콘솔 열기<span aria-hidden="true"> ↗</span></a></div>
+<!-- 두 보기(2026-12-23 사용자 '네, 넣어 줘'): 콘솔 신청서 그림 / 실제로 통과한 신청서 답(assets/passed.js). 04에서는 제목만 -->
+<div class="rg-pic-h"><div class="ap-vt" id="pic-tabs"><button type="button" data-view="form" aria-pressed="true" id="pic-title">신청서 1/3쪽</button><button type="button" data-view="pass" aria-pressed="false" id="pass-tab" hidden>통과한 답</button></div><a href="https://play.google.com/console" target="_blank" rel="noopener" class="lime" id="pic-link">플레이 콘솔 열기<span aria-hidden="true"> ↗</span></a></div>
 <!-- 01~03: 콘솔 신청서 그림(실제 화면을 줄인 그림). 칸마다 왼쪽 질문과 같은 번호 -->
 <div class="pc ap-form" id="pic-form" aria-hidden="true">
 <div class="pc-bar"><span class="pc-dot"></span>Play Console<span class="pc-app"><span class="pc-ic"></span><span id="pc-app" translate="no"></span></span></div>
@@ -69,6 +70,8 @@
 </div>
 </div>
 </div>
+<!-- 01~03: 통과한 답. 번호는 왼쪽 질문과 같다 -->
+<div class="ap-pass" id="pic-pass" hidden></div>
 <!-- 04: 신청 뒤에 일어나는 일 -->
 <ol class="rg-ol ap-after" id="pic-after" hidden>
 <li><span class="mk mono">1</span><div class="grow"><div class="t">콘솔에서 ‘신청’ → 여기서 ‘신청했어요’</div><div class="s">테스터에게 알림이 가요</div></div></li>
@@ -83,6 +86,7 @@
 <script src="vendor/supabase.js"></script>
 <script src="assets/config.js"></script>
 <script src="assets/data.js"></script>
+<script src="assets/passed.js"></script>
 <script src="assets/andmate.js"></script>
 </body>
 </html>
