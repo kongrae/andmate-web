@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0B0C0E">
+<title>안드메이트 · 통과 기록</title>
+<meta name="description" content="안드메이트에서 비공개 테스트를 마치고 구글 플레이 출시 심사를 통과한 앱의 기록이에요.">
+<meta name="robots" content="noindex">
+<link rel="preload" href="assets/fonts/am-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/am-ko1.woff2" as="font" type="font/woff2" crossorigin>
+<script src="assets/i18n.js"></script>
+<link rel="stylesheet" href="assets/fonts/rare.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="assets/andmate.css">
+<script src="assets/ga.js"></script>
+</head>
+<!-- 통과 기록(2026-12-23 사용자 '통과 기록 만들기'): 서버 public_pass_record()로 그린다. 앱 주인 이름은 보이지 않는다.
+     글은 앱 주인이 출시 진행(progress#pn)에서 남긴 것만. 예시 passed?r=n2 · &demo=none(글 없음) · retest · own · loading -->
+<body data-page="passed">
+<header class="top" id="top" style="min-height:72px"></header>
+<main class="wrap" style="padding-top:44px">
+<div class="rise" id="pz-head"><div class="crumb"><a href="launched">출시한 앱</a></div><div class="app-head"><span class="tile"></span><div class="sk-lines" style="flex:1"><i></i><i class="s"></i></div></div></div>
+<div id="pz-main" class="sk-on">
+<div class="pz-grid">
+<section class="panel pz rise" id="pz-say" aria-label="앱 주인이 남긴 말" style="animation-delay:.05s"></section>
+<section class="panel pz rise" id="pz-way" aria-label="통과까지" style="animation-delay:.1s"></section>
+</div>
+<section class="panel pz rise" id="pz-others" aria-label="다른 통과 기록" style="animation-delay:.15s;margin-top:16px" hidden></section>
+</div>
+</main>
+<footer class="wrap foot" id="foot"></footer>
+<script src="vendor/supabase.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/andmate.js"></script>
+</body>
+</html>
