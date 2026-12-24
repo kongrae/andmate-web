@@ -233,18 +233,34 @@
   <url>
     <loc>https://andmate.app/articles/find-12-testers</loc>
     <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/find-12-testers"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/how-to-find-12-testers"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/how-to-find-12-testers"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/how-to-find-12-testers"/>
   </url>
   <url>
     <loc>https://andmate.app/articles/production-access-answers</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/production-access-answers"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/production-access-questions"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/production-access-questions"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/production-access-questions"/>
   </url>
   <url>
     <loc>https://andmate.app/articles/testers-not-counting</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/testers-not-counting"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/closed-testing-testers-not-counting"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/closed-testing-testers-not-counting"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/closed-testing-testers-not-counting"/>
   </url>
   <url>
     <loc>https://andmate.app/articles/google-group-tester-list</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/google-group-tester-list"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/closed-testing-google-group"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/closed-testing-google-group"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/closed-testing-google-group"/>
   </url>
   <url>
     <loc>https://andmate.app/articles/paid-testers-vs-free</loc>
@@ -270,6 +286,7 @@
   <url>
     <loc>https://andmate.app/answers/ja/how-to-find-12-testers</loc>
     <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/find-12-testers"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/how-to-find-12-testers"/>
     <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/how-to-find-12-testers"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/how-to-find-12-testers"/>
@@ -277,6 +294,7 @@
   <url>
     <loc>https://andmate.app/answers/ja/closed-testing-testers-not-counting</loc>
     <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/testers-not-counting"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/closed-testing-testers-not-counting"/>
     <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/closed-testing-testers-not-counting"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/closed-testing-testers-not-counting"/>
@@ -292,6 +310,7 @@
   <url>
     <loc>https://andmate.app/answers/ja/production-access-questions</loc>
     <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/production-access-answers"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/production-access-questions"/>
     <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/production-access-questions"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/production-access-questions"/>
@@ -299,6 +318,7 @@
   <url>
     <loc>https://andmate.app/answers/ja/closed-testing-google-group</loc>
     <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/google-group-tester-list"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/closed-testing-google-group"/>
     <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/closed-testing-google-group"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/closed-testing-google-group"/>
@@ -355,6 +375,7 @@
   <url>
     <loc>https://andmate.app/answers/how-to-find-12-testers</loc>
     <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/find-12-testers"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/how-to-find-12-testers"/>
     <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/how-to-find-12-testers"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/how-to-find-12-testers"/>
@@ -362,6 +383,7 @@
   <url>
     <loc>https://andmate.app/answers/closed-testing-testers-not-counting</loc>
     <lastmod>2026-12-05</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/testers-not-counting"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/closed-testing-testers-not-counting"/>
     <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/closed-testing-testers-not-counting"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/closed-testing-testers-not-counting"/>
@@ -369,6 +391,7 @@
   <url>
     <loc>https://andmate.app/answers/production-access-questions</loc>
     <lastmod>2026-12-05</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/production-access-answers"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/production-access-questions"/>
     <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/production-access-questions"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/production-access-questions"/>
@@ -376,6 +399,7 @@
   <url>
     <loc>https://andmate.app/answers/closed-testing-google-group</loc>
     <lastmod>2026-12-05</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/articles/google-group-tester-list"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/answers/closed-testing-google-group"/>
     <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/answers/ja/closed-testing-google-group"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andmate.app/answers/closed-testing-google-group"/>
