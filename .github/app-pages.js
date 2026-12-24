@@ -7,12 +7,14 @@
 // - apps/index.json: 쪽이 있는 앱의 요청 id → 패키지명. andmate.js가 링크와 공유 주소를 이 주소로 바꾼다. 사이트맵 날짜도 여기 둔다.
 // - sitemap.xml의 apps/ 줄을 맞춘다. 날짜는 이름·소개·아이콘이 바뀐 날(틀만 바뀐 날은 그대로).
 // - 지운 앱(목록에서 빠진 앱)의 쪽은 지운다.
+// - 품앗이 모집(browse.html과 정적 영어판 · 일본어판)의 <!--apps:s--> ~ <!--apps:e--> 사이에 앱 이름 링크를 채운다(2026-12-24, 아래 writeNames).
 // 목록은 서버 public_app_pages()(모집을 시작했고 지우지 않은 앱)이고, 서버 주소와 publishable 키는 <사이트 폴더>/assets/config.js에서 읽는다.
 // 서버를 못 읽으면 쪽은 그대로 두고 사이트맵만 지난 목록(apps/index.json)으로 맞춘다.
 // 쓰는 곳: scripts/prod/deploy-web.sh(웹을 올릴 때), 웹 저장소 GitHub Actions(.github/workflows/app-pages.yml, 30분마다).
 //   웹 저장소에는 deploy-web.sh가 이 파일을 .github/app-pages.js로 복사해 둔다. 고칠 때는 이 파일을 고치고 웹을 올린다.
 // 쓰기: node scripts/prod/build-app-pages.js <사이트 폴더> [--no-sitemap]
-//   맥 안 확인: node scripts/prod/build-app-pages.js web --no-sitemap  (web/apps/는 깃에 넣지 않고, 올릴 때도 빼고 새로 만든다)
+//   맥 안 확인: node scripts/prod/build-app-pages.js web --no-sitemap  (web/apps/는 깃에 넣지 않고, 올릴 때도 빼고 새로 만든다.
+//   이때는 사이트맵도 품앗이 모집의 이름 목록도 안 건드린다: 원본 web/browse.html에 앱 이름이 적히지 않게)
 'use strict';
 const crypto = require('crypto');
 const fs = require('fs');
@@ -129,6 +131,34 @@ function writeSitemap(list) {
   fs.writeFileSync(f, s);
 }
 
+// 품앗이 모집의 올라온 앱 이름 목록(2026-12-24 서치 콘솔 점검): 모집 카드는 JS가 그려서 정적 HTML에는 앱 쪽으로 가는 링크가 없었다
+// (앱 쪽 155개 가운데 48개가 '발견됨 - 색인 안 됨'). 이름과 링크만 적는다: 주인 이름 · 참여 수는 넣지 않는다.
+// 화면에서는 숨겨 두고(data-static) 서버 읽기에 실패했을 때만 andmate.js가 보인다. 같은 목록이면 파일을 다시 쓰지 않는다(30분마다 도는 작업이 빈 커밋을 만들지 않게).
+// names: [{ p 패키지명, n 이름(이미 HTML로 바꾼 글) }]. onlyEmpty면 비어 있는 자리만 채운다(서버를 못 읽었을 때 지난 목록으로)
+const NAME_FILES = ['browse.html', 'browse.en.html', 'browse.ja.html'];
+const NAME_SPOT = /<!--apps:s-->[\s\S]*?<!--apps:e-->/;
+function writeNames(names, onlyEmpty) {
+  const rows = names.map((x) => `<li><a href="apps/${x.p}" translate="no">${x.n}</a></li>`).join('\n');
+  for (const f of NAME_FILES) {
+    const file = path.join(dir, f);
+    let s;
+    try { s = fs.readFileSync(file, 'utf8'); } catch (e) { continue; } // 맥 안에는 영어판 · 일본어판이 없다
+    if (!NAME_SPOT.test(s)) { console.warn(`앱 쪽: ${f}에 앱 이름 자리(apps:s ~ apps:e)가 없어요`); continue; }
+    if (onlyEmpty && !/<!--apps:s-->\s*<!--apps:e-->/.test(s)) continue;
+    const next = s.replace(NAME_SPOT, () => `<!--apps:s-->${rows ? `\n${rows}\n` : ''}<!--apps:e-->`);
+    if (next !== s) fs.writeFileSync(file, next);
+  }
+}
+// 이미 만든 쪽에서 앱 이름을 읽는다(서버를 못 읽었을 때). 쪽에 적힌 글 그대로라 다시 바꾸지 않는다
+function nameInPage(pkg) {
+  try {
+    const m = /<b id="crumb-app"><bdi translate="no">([^<]*)<\/bdi><\/b>/.exec(fs.readFileSync(path.join(OUT, `${pkg}.html`), 'utf8'));
+    return m ? m[1] : '';
+  } catch (e) {
+    return '';
+  }
+}
+
 async function main() {
   const cfg = readConfig();
   if (!cfg.supabaseUrl || !cfg.supabaseKey) {
@@ -141,7 +171,11 @@ async function main() {
     rows = await loadRows(cfg);
   } catch (err) {
     console.warn(`앱 쪽: 서버 목록을 못 읽었어요(${err.message}). 쪽은 그대로 두고 사이트맵만 지난 목록으로 맞춰요`);
-    if (!noSitemap) writeSitemap(old);
+    if (!noSitemap) {
+      writeSitemap(old);
+      // 올릴 때는 browse.html을 원본으로 덮어써 이름 자리가 비어 있다: 지난 쪽에 적힌 이름으로 채운다(이미 채워진 파일은 그대로)
+      writeNames(old.map((x) => ({ p: x.p, n: nameInPage(x.p) })).filter((x) => x.n), true);
+    }
     return;
   }
   const tpl = fs.readFileSync(path.join(dir, 'app.html'), 'utf8');
@@ -149,6 +183,7 @@ async function main() {
   const before = new Map(old.map((x) => [x.p, x]));
   const seen = new Set();
   const list = [];
+  const names = [];
   let added = 0;
   let changed = 0;
   fs.mkdirSync(OUT, { recursive: true });
@@ -164,6 +199,7 @@ async function main() {
     const hash = crypto.createHash('sha1').update([y.request_id, y.app, y.intro || '', pngOf(y.icon_path || '')].join('\0')).digest('hex').slice(0, 12);
     const was = before.get(pkg);
     list.push({ r: y.request_id, p: pkg, m: was && was.h === hash && was.r === y.request_id ? was.m : today(), h: hash });
+    names.push({ p: pkg, n: esc(String(y.app).trim()) });
     const file = path.join(OUT, `${pkg}.html`);
     const html = buildPage(tpl, y, iconBase);
     let prev = null;
@@ -181,7 +217,10 @@ async function main() {
   }
   list.sort((a, b) => (a.p < b.p ? -1 : a.p > b.p ? 1 : 0));
   fs.writeFileSync(MANIFEST, list.length ? `[\n${list.map((x) => JSON.stringify(x)).join(',\n')}\n]\n` : '[]\n');
-  if (!noSitemap) writeSitemap(list);
+  if (!noSitemap) {
+    writeSitemap(list);
+    writeNames(names.reverse()); // 서버는 먼저 시작한 순서로 준다: 새로 올라온 앱이 앞에 오게
+  }
   console.log(`앱 쪽 ${list.length}개 (새로 ${added} · 바뀜 ${changed} · 지움 ${removed})`);
 }
 
