@@ -4,6 +4,7 @@
 //   머리: 앱 이름·소개·아이콘과 대표 주소. 검색 결과와 카톡 같은 링크 미리보기는 JS를 돌리지 않아서 HTML에 바로 적는다.
 //   몸: 이름과 소개(data-static). JS 없이 읽는 수집기용이고, JS가 도는 브라우저에서는 숨긴 채 andmate.js가 늘 그리던 대로 그린다.
 //   body data-r: 요청 id. andmate.js가 이걸로 public_app()을 읽어 참여·모집 현황을 그린다.
+// - 공유 주소 s/<패키지명>.html(2026-12-26, 아래 buildShare): 모집 글에 넣는 링크. 폰 앱이 있으면 폰 앱이 열리고(앱 링크), 없으면 apps/<패키지명>으로 넘긴다.
 // - apps/index.json: 쪽이 있는 앱의 요청 id → 패키지명. andmate.js가 링크와 공유 주소를 이 주소로 바꾼다. 사이트맵 날짜도 여기 둔다.
 // - sitemap.xml의 apps/ 줄을 맞춘다. 날짜는 이름·소개·아이콘이 바뀐 날(틀만 바뀐 날은 그대로).
 // - 지운 앱(목록에서 빠진 앱)의 쪽은 지운다.
@@ -26,6 +27,7 @@ const args = process.argv.slice(2);
 const dir = path.resolve(args.find((a) => !a.startsWith('--')) || '.');
 const noSitemap = args.includes('--no-sitemap');
 const OUT = path.join(dir, 'apps');
+const SHARE = path.join(dir, 's');
 const MANIFEST = path.join(OUT, 'index.json');
 // 패키지명은 서버가 소문자로 준다. 파일 이름이 되니 여기서 한 번 더 모양을 본다(서버 apps 표와 같은 모양, 소문자만)
 const PKG = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/;
@@ -119,6 +121,24 @@ function buildPage(tpl, x, iconBase) {
   return h;
 }
 
+// 공유 주소 쪽(2026-12-26): 링크 미리보기(메신저는 JS를 안 돌린다)에 쓰는 머리는 공개 쪽 것을 그대로 옮기고, 열면 바로 공개 쪽으로 넘긴다.
+// 폰 앱은 s/만 앱 링크로 받는다: apps/를 받으면 폰 크롬으로 품앗이 모집을 보다가 카드를 누를 때마다 폰 앱으로 튕긴다.
+// 대표 주소가 apps/라 검색에는 공개 쪽만 나온다(사이트맵에도 안 넣는다)
+function buildShare(page, pkg) {
+  const head = page.slice(0, page.indexOf('</head>')).split('\n')
+    .filter((l) => /^<(title>|meta name="(description|viewport|theme-color|twitter:[a-z]+)"|meta property="og:|link rel="canonical")/.test(l));
+  if (!head.some((l) => l.startsWith('<title>')) || !head.some((l) => l.includes('og:title')) || !head.some((l) => l.includes('rel="canonical"'))) {
+    throw new Error(`공유 주소에 옮길 머리를 못 찾았어요: ${pkg}`);
+  }
+  return '<!doctype html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n'
+    + '<!-- 이 파일은 scripts/prod/build-app-pages.js가 만든다. 여기서 고치지 않는다 -->\n'
+    + head.join('\n')
+    + `\n<script>location.replace('/apps/${pkg}' + location.search + location.hash)</script>\n`
+    + `<noscript><meta http-equiv="refresh" content="0;url=/apps/${pkg}"></noscript>\n`
+    + '<style>body{background:#0B0C0E}a{color:#F4F5F7}</style>\n</head>\n'
+    + `<body><noscript><a href="/apps/${pkg}">andmate.app/apps/${pkg}</a></noscript></body>\n</html>\n`;
+}
+
 // 사이트맵의 apps/ 줄을 목록대로 다시 적는다(다른 줄은 그대로)
 function writeSitemap(list) {
   const f = path.join(dir, 'sitemap.xml');
@@ -187,6 +207,7 @@ async function main() {
   let added = 0;
   let changed = 0;
   fs.mkdirSync(OUT, { recursive: true });
+  fs.mkdirSync(SHARE, { recursive: true });
   for (const x of rows) {
     const pkg = String(x.package || '').toLowerCase();
     if (!PKG.test(pkg) || !UUID.test(String(x.request_id || '')) || !String(x.app || '').trim()) {
@@ -202,6 +223,11 @@ async function main() {
     names.push({ p: pkg, n: esc(String(y.app).trim()) });
     const file = path.join(OUT, `${pkg}.html`);
     const html = buildPage(tpl, y, iconBase);
+    const share = path.join(SHARE, `${pkg}.html`);
+    const stub = buildShare(html, pkg);
+    let had = null;
+    try { had = fs.readFileSync(share, 'utf8'); } catch (e) { /* 새 쪽 */ }
+    if (had !== stub) fs.writeFileSync(share, stub);
     let prev = null;
     try { prev = fs.readFileSync(file, 'utf8'); } catch (e) { /* 새 쪽 */ }
     if (prev === html) continue;
@@ -214,6 +240,9 @@ async function main() {
       fs.unlinkSync(path.join(OUT, f));
       removed += 1;
     }
+  }
+  for (const f of fs.readdirSync(SHARE)) {
+    if (f.endsWith('.html') && !seen.has(f.slice(0, -5))) fs.unlinkSync(path.join(SHARE, f));
   }
   list.sort((a, b) => (a.p < b.p ? -1 : a.p > b.p ? 1 : 0));
   fs.writeFileSync(MANIFEST, list.length ? `[\n${list.map((x) => JSON.stringify(x)).join(',\n')}\n]\n` : '[]\n');
