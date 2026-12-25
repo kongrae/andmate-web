@@ -53,7 +53,7 @@
 1. Sign in with Google, using the same account as your Play Store.
 2. Join the service's Google Group once. Every listed app adds that group as its closed-test testers, so you never request access app by app.
 3. Pick an app that still needs testers, opt in as a tester, and install it.
-4. Keep it installed until AndMate tells you it is OK to delete, which is when that app's 14-day test and Google's review are done. AndMate counts the days and checks the install on your phone.
+4. Keep it installed until AndMate sends you the ‘You can uninstall’ alert, which comes when that app's 14-day test and Google's review are done. AndMate counts the days and checks the install on your phone.
 5. When someone installs your app, you install one of their apps within 2 days in return.
 6. Testing happens on a real Android phone. Installs on an emulator (virtual phone) don't count, and until you sign in on the phone app you can have up to 3 joins waiting to install.
 
