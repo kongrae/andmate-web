@@ -3,7 +3,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://andmate.app/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/en"/>
     <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/ja"/>
@@ -11,7 +11,7 @@
   </url>
   <url>
     <loc>https://andmate.app/en</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/en"/>
     <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/ja"/>
@@ -19,7 +19,7 @@
   </url>
   <url>
     <loc>https://andmate.app/ja</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/en"/>
     <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/ja"/>
@@ -75,7 +75,7 @@
   </url>
   <url>
     <loc>https://andmate.app/browse</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/browse"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/browse.en"/>
     <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/browse.ja"/>
@@ -83,7 +83,7 @@
   </url>
   <url>
     <loc>https://andmate.app/browse.en</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/browse"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/browse.en"/>
     <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/browse.ja"/>
@@ -91,7 +91,7 @@
   </url>
   <url>
     <loc>https://andmate.app/browse.ja</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <xhtml:link rel="alternate" hreflang="ko" href="https://andmate.app/browse"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://andmate.app/browse.en"/>
     <xhtml:link rel="alternate" hreflang="ja" href="https://andmate.app/browse.ja"/>
