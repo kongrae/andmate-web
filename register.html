@@ -59,6 +59,7 @@
 <li><span class="mk mono">3</span><div class="grow"><div class="t">저장 → ‘검토를 위해 변경사항 전송’</div><div class="s">검토 보통 하루 · 길면 7일</div></div></li>
 </ol>
 <details class="warn1"><summary>이미 이메일 목록으로 테스트 중이면 먼저 확인하세요<b>자세히 ›</b></summary><p>플레이 콘솔은 이메일 목록과 구글 그룹 중 하나만 고를 수 있어요. 그룹으로 바꾸는 순간 지금 테스터가 빠지고, 채우던 14일이 끊길 수 있어요.</p></details>
+<details class="warn1" id="ctry-tip"><summary>해외 테스터도 받으려면 국가를 모두 열어요<b>자세히 ›</b></summary><p>비공개 테스트 ‘국가/지역’에서 모두 골라요. 안 연 나라의 테스터는 설치 버튼이 안 떠요. 칸이 회색이면 프로덕션과 동기화를 먼저 풀어요.</p></details>
 <label class="check rg-check"><input type="checkbox" id="saved">셋 다 했어요</label>
 <a href="#" class="btn rg-next" id="next2">다음<span aria-hidden="true">→</span></a>
 </div>
@@ -85,7 +86,7 @@
 <p class="seat-tip"><b>넉넉하게 잡아요</b><span>12명에 딱 맞추면 한 명만 빠져도 출시 신청이 밀려요</span></p>
 <details class="rg-more" id="note-box" style="margin-top:20px"><summary><span aria-hidden="true">+</span>테스터에게 할 말 <span class="dim">(선택)</span></summary>
 <textarea class="area" id="note" maxlength="200" aria-label="테스터에게 할 말" placeholder="참여한 사람에게 부탁하고 싶은 것을 한두 줄로 써 주세요" style="margin-top:10px"></textarea>
-<div class="rg-cnt"><span>앱 화면에 누구나 보이게 올라가요</span><span class="mono" id="note-count"></span></div>
+<div class="rg-cnt"><span>로그인하지 않은 사람에게도 보여요 · 비밀번호는 적지 마세요</span><span class="mono" id="note-count"></span></div>
 <div class="exchips" id="examples" role="group" aria-label="예시" style="margin-top:12px"></div>
 </details>
 <details class="rg-more" id="ask-box" style="margin-top:12px"><summary><span aria-hidden="true">+</span>테스터에게 물을 것 <span class="dim">(선택)</span></summary>
@@ -102,6 +103,7 @@
 <div class="rg-held" id="held-t" hidden><b>등록해도 모집은 아직 시작 전이에요</b><span id="held-left"></span><button type="button" class="tlink" id="held-go" hidden>테스트 페이지 확인하기</button></div>
 <!-- 폰 앱 로그인 전이면 그 자리에 폰 앱 받기(2026-12-17 등록 절차 점검 뒤 사용자 '1·3번 만들어': 시작 못 한 주인 5명 모두 폰 앱이 없었고, 받는 길은 등록 뒤 '오늘'에만 있었다) -->
 <div class="rg-phone" id="held-phone" hidden></div>
+<div class="rg-dup" id="reg-dup" role="alert" hidden></div>
 <a href="#" class="btn rg-next" id="finish">등록하고 모집 시작<span aria-hidden="true">→</span></a>
 <p class="first-t" id="first-t">등록하면 운영자가 첫 테스터로 참여해요</p>
 <!-- 갚을 시계(2026-12-10)와 안 갚은 사람 3명(2026-12-12): 갚을 차례가 있어 왼쪽 판이 길 때는 오른쪽 그림 판 '갚기 규칙'(#pic-rules)으로 옮기고
