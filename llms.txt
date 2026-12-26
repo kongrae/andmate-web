@@ -6,7 +6,6 @@
 ## Key facts (as of 23 December 2026)
 
 - What it is: a free test swap (mutual testing) for Google Play closed testing. Developers test each other's apps. It is not a paid tester service.
-- Also (since 22 December 2026): feedback swaps for apps that are already on Google Play, https://andmate.app/opinions.en. Paste a store link, give feedback on two other apps, get two back. Installs are not counted and asking for ratings or reviews is not allowed.
 - Price: free. No credits, points, payments or ads.
 - Where: website https://andmate.app/en and an Android app on Google Play, https://play.google.com/store/apps/details?id=kr.hongrae.andmate (public since 19 December 2026, 177 countries, not including China).
 - Languages: the website and the Android app are both in Korean, English and Japanese (Japanese since 23 December 2026).
@@ -20,7 +19,6 @@
 ## 한눈에 (2026년 12월 23일 기준)
 
 - 무엇: 구글 플레이 비공개 테스트를 개발자끼리 서로 해 주는 무료 품앗이. 돈을 받고 테스터를 붙여 주는 대행이 아니에요.
-- 이것도(2026년 12월 22일부터): 이미 출시한 앱의 피드백 주고받기, https://andmate.app/opinions . 스토어 주소를 넣고 다른 앱에 피드백 2개를 주면 내 앱도 2개를 받아요. 설치 수로 세지 않고 별점 · 리뷰 부탁은 할 수 없어요.
 - 값: 무료. 크레딧 · 점수 · 결제 · 광고가 없어요.
 - 어디서: 웹 https://andmate.app/ 와 안드로이드 앱 https://play.google.com/store/apps/details?id=kr.hongrae.andmate (2026년 12월 19일 공개, 중국을 뺀 177개 나라).
 - 얼마나 빨리: 2026년 12월 14~20일에 모집을 시작한 앱 56개 중 32개가 2일 안에, 43개가 12월 23일까지 설치한 테스터 12명을 채웠어요.
@@ -69,7 +67,6 @@ The website is in Korean by default. Each public page has an English version at 
 - [About AndMate](https://andmate.app/about.en): why it was made and what it does at each step to launch
 - [Release guide](https://andmate.app/guide.en): from your first Google Play app to production launch in ten steps (developer account, app content, closed testing track, first review, 12 testers, 14 days, applying for production access, review, production launch), with what to do and where people get stuck at each step
 - [Apps recruiting testers now](https://andmate.app/browse.en): apps looking for testers (visible without signing in)
-- [Feedback on launched apps](https://andmate.app/opinions.en): apps already on Google Play that want feedback; 1 minute from the store page or 5 minutes hands-on
 - [Help and FAQ](https://andmate.app/help.en): accounts, Become a tester, installing, how the 14 days are counted, test-back rules, quitting a test, how AndMate differs from paid testers and credit exchanges
 - [Terms of service](https://andmate.app/terms.en)
 - [Privacy policy](https://andmate.app/privacy.en)
@@ -85,7 +82,6 @@ AndMateは、Google Playのクローズドテスト（テスター12人・14日�
 - [AndMateについて](https://andmate.app/about.ja)
 - [リリースガイド](https://andmate.app/guide.ja): デベロッパー アカウントの作成から正式リリースまでの10ステップ
 - [テスター募集中のアプリ](https://andmate.app/browse.ja)
-- [リリースしたアプリのフィードバック](https://andmate.app/opinions.ja)
 - [ヘルプ・よくある質問](https://andmate.app/help.ja)
 - [利用規約](https://andmate.app/terms.ja)
 - [プライバシーポリシー](https://andmate.app/privacy.ja)
