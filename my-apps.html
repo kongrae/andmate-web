@@ -20,7 +20,8 @@
 <header class="top" id="top" style="min-height:72px"></header>
 <main class="wrap" style="padding-top:40px">
 <!-- 오늘(2026-12-04 사용자 '오늘 첫 화면도 C로 만들어'): 할 일을 급한 순으로 세우고(andmate.js todayLists) 하나만 펼친다.
-     펼친 할 일은 번호 1·2·3, 오른쪽은 같은 번호가 달린 밖의 화면 그림. 아래는 기다리기만 하면 되는 것 -->
+     펼친 할 일은 번호 1·2·3, 오른쪽은 같은 번호가 달린 밖의 화면 그림.
+     그 아래 순서는 폰 홈과 같다(2026-12-26 사용자 '웹도 폰처럼 내 앱을 위로 올려 줘'): 내 앱 · 출시 준비 · 내 앱 소식 → 기다리기 → 의견 → 소식 · 품앗이 -->
 <section id="td" aria-label="오늘 할 일" hidden>
 <div class="rg-head rise">
 <div><div class="today"><span class="sq blink" aria-hidden="true"></span><span id="td-date"></span></div><h1 class="ttl" id="td-title" style="margin-top:10px"></h1></div>
@@ -32,9 +33,6 @@
 </div>
 <!-- 출시 신청한 날 막힌 곳 묻기(2026-12-26): 할 일이 아니라 라임 없이 한 칸. 물을 사람에게만(web_badges의 stuck), 심사 중 7일 안 -->
 <section class="panel vo rise" id="vo" aria-label="어디서 가장 막혔나요?" style="animation-delay:.12s" hidden></section>
-<section class="panel td-wait rise" id="td-wait" aria-label="기다리기만 하면 돼요" style="animation-delay:.15s" hidden></section>
-<!-- 의견 안 남긴 앱(2026-12-23): 선택이라 할 일(라임)이 아니라 한 줄로만. 남길 앱이 있을 때 comments로 -->
-<section class="panel fa-strip rise" id="td-fb" aria-label="의견 남기기" hidden></section>
 </section>
 <!-- 앱이 하나도 없을 때(2026-12-03 캔버스 '처음 온 사람' C → 2026-12-04 사용자 '내 앱도 바꿔'): 앱 등록처럼 출시까지 네 단계 중 지금 단계만 펼치고,
      오른쪽은 그 단계에서 볼 화면 그림(왼쪽과 같은 번호)과 모으는 앱, 폰 앱 받기 -->
@@ -63,6 +61,10 @@
 <section class="panel pq rise" id="pq" aria-label="출시 준비" style="animation-delay:.22s" hidden></section>
 <!-- 출시 뒤 내 앱 소식(2026-12-23): 출시한 앱이 있는 사람만 -->
 <section class="panel sn rise" id="sn" aria-label="내 앱 소식" style="animation-delay:.24s" hidden></section>
+<!-- 기다리기만 하면 돼요: 할 것이 없는 목록이라 내 앱에 관한 판 아래(2026-12-26, 전에는 할 일 바로 아래라 25개면 휴대폰 폭에서 내 앱이 네 번째 화면에 있었다) -->
+<section class="panel td-wait rise" id="td-wait" aria-label="기다리기만 하면 돼요" style="animation-delay:.24s" hidden></section>
+<!-- 의견 안 남긴 앱(2026-12-23): 선택이라 할 일(라임)이 아니라 한 줄로만. 남길 앱이 있을 때 comments로 -->
+<section class="panel fa-strip rise" id="td-fb" aria-label="의견 남기기" hidden></section>
 <!-- 출시 신청 소식(2026-12-23): 앞으로 신청할 앱 · 심사 중 · 통과. 기다리는 동안 볼 것이라 내 앱 아래(2026-12-23 사용자 '네, 고쳐 줘': 전에는 내 앱 위라 내 앱이 1.7화면 아래였다) -->
 <section class="panel nx rise" id="nx" aria-label="출시 신청 소식" style="animation-delay:.25s" hidden></section>
 <aside class="panel rise" id="poomasi" aria-label="품앗이" style="animation-delay:.3s;padding:26px 28px"></aside>
