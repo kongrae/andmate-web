@@ -52,11 +52,12 @@
 <button type="button" class="btn2 sm oa-more" id="ops-more" hidden>더 보기</button>
 </section>
 </div>
-<!-- 문의 탭: 묶음 셋(답할 문의 · 앱 신고 · 답한 문의)과 주제 거르기, 30개씩 이어 보기. 서버 ops_inquiries() -->
+<!-- 문의 탭: 묶음 넷(답할 문의 · 앱 신고 · 사용성(안드메이트에서 불편한 곳) · 답한 문의)과 주제 거르기, 30개씩 이어 보기. 서버 ops_inquiries() -->
 <div id="ops-inq" hidden>
 <section class="panel" id="ops-ask" style="padding:24px 28px 22px" aria-label="문의">
-<div class="oa-head oq-top"><div class="seg" id="ops-box" role="group" aria-label="문의 묶음"><button type="button" data-box="open" aria-pressed="true">답할 문의<span class="mono" data-c="open"></span></button><button type="button" data-box="report" aria-pressed="false">앱 신고<span class="mono" data-c="report"></span></button><button type="button" data-box="done" aria-pressed="false">답한 문의<span class="mono" data-c="done"></span></button></div>
+<div class="oa-head oq-top"><div class="seg" id="ops-box" role="group" aria-label="문의 묶음"><button type="button" data-box="open" aria-pressed="true">답할<span class="ob-w"> 문의</span><span class="mono" data-c="open"></span></button><button type="button" data-box="report" aria-pressed="false">앱 신고<span class="mono" data-c="report"></span></button><button type="button" data-box="voice" aria-pressed="false">사용성<span class="mono" data-c="voice"></span></button><button type="button" data-box="done" aria-pressed="false">답한<span class="ob-w"> 문의</span><span class="mono" data-c="done"></span></button></div>
 <div class="seg oa-seg" id="ops-topic" role="group" aria-label="주제"><button type="button" data-t="" aria-pressed="true">전체</button><button type="button" data-t="idea" aria-pressed="false">기능 제안</button><button type="button" data-t="bug" aria-pressed="false">버그</button><button type="button" data-t="etc" aria-pressed="false">그 밖</button><button type="button" data-t="report" aria-pressed="false" hidden>앱 신고</button></div></div>
+<div id="ops-voice" class="oq-vo" hidden></div>
 <div id="ops-asks"></div>
 <button type="button" class="btn2 sm oa-more" id="ops-ask-more" hidden>더 보기</button>
 </section>
