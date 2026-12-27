@@ -1,1 +1,6 @@
 # 이제 어느 쪽도 부르지 않는 파일과 그렇게 된 날(scripts/prod/hash-assets.js)
+assets/andmate.39af1f4c.css 2026-12-27
+assets/andmate.a1bcd17d.js 2026-12-27
+assets/en-app.5c1f60cf.js 2026-12-27
+assets/i18n.2baea295.js 2026-12-27
+assets/ja-app.6a02ceaf.js 2026-12-27
