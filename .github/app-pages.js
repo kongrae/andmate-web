@@ -9,13 +9,14 @@
 // - sitemap.xml의 apps/ 줄을 맞춘다. 날짜는 이름·소개·아이콘이 바뀐 날(틀만 바뀐 날은 그대로).
 // - 지운 앱(목록에서 빠진 앱)의 쪽은 지운다.
 // - 품앗이 모집(browse.html과 정적 영어판 · 일본어판)의 <!--apps:s--> ~ <!--apps:e--> 사이에 앱 이름 링크를 채운다(2026-12-24, 아래 writeNames).
+// - 첫 화면(index.html · en.html · ja.html)의 굵은 줄 '첫 앱을 올린 n명 중 m명이 2일 안에 12명을 모았어요'를 서버 public_first12()로 새로 적는다(2026-12-27, 아래 writeFirst12).
 // 목록은 서버 public_app_pages()(모집을 시작했고 지우지 않은 앱)이고, 서버 주소와 publishable 키는 <사이트 폴더>/assets/config.js에서 읽는다.
 // 서버를 못 읽으면 쪽은 그대로 두고 사이트맵만 지난 목록(apps/index.json)으로 맞춘다.
 // 쓰는 곳: scripts/prod/deploy-web.sh(웹을 올릴 때), 웹 저장소 GitHub Actions(.github/workflows/app-pages.yml, 30분마다).
 //   웹 저장소에는 deploy-web.sh가 이 파일을 .github/app-pages.js로 복사해 둔다. 고칠 때는 이 파일을 고치고 웹을 올린다.
 // 쓰기: node scripts/prod/build-app-pages.js <사이트 폴더> [--no-sitemap]
 //   맥 안 확인: node scripts/prod/build-app-pages.js web --no-sitemap  (web/apps/는 깃에 넣지 않고, 올릴 때도 빼고 새로 만든다.
-//   이때는 사이트맵도 품앗이 모집의 이름 목록도 안 건드린다: 원본 web/browse.html에 앱 이름이 적히지 않게)
+//   이때는 사이트맵도 품앗이 모집의 이름 목록도 첫 화면 숫자도 안 건드린다: 원본 web/에 앱 이름이나 그날 숫자가 적히지 않게)
 'use strict';
 const crypto = require('crypto');
 const fs = require('fs');
@@ -49,15 +50,19 @@ function readConfig() {
   return box.window.ANDMATE_CONFIG || {};
 }
 
-async function loadRows(cfg) {
-  const res = await fetch(`${cfg.supabaseUrl}/rest/v1/rpc/public_app_pages`, {
+async function rpc(cfg, name) {
+  const res = await fetch(`${cfg.supabaseUrl}/rest/v1/rpc/${name}`, {
     method: 'POST',
     headers: { apikey: cfg.supabaseKey, 'Content-Type': 'application/json' },
     body: '{}',
     signal: AbortSignal.timeout(20000),
   });
-  if (!res.ok) throw new Error(`public_app_pages ${res.status} ${(await res.text()).slice(0, 200)}`);
-  const rows = await res.json();
+  if (!res.ok) throw new Error(`${name} ${res.status} ${(await res.text()).slice(0, 200)}`);
+  return res.json();
+}
+
+async function loadRows(cfg) {
+  const rows = await rpc(cfg, 'public_app_pages');
   if (!Array.isArray(rows)) throw new Error('public_app_pages가 목록을 주지 않았어요');
   return rows;
 }
@@ -179,11 +184,59 @@ function nameInPage(pkg) {
   }
 }
 
+// 첫 화면 굵은 줄(2026-12-27): 처음 온 사람이 가장 궁금한 '정말 12명이 모이나'에 실제 숫자로 답한다. 화면을 연 뒤 숫자가 바뀌어 보이지 않고
+// 검색 · AI 수집기도 읽게 HTML에 바로 적는다. 센 날짜를 늘 같이 적는다. 하루에 한 번쯤 바뀌고, 같으면 파일을 다시 쓰지 않는다.
+// 20명이 안 되거나 열에 여섯이 안 되면 줄을 숨긴다(날짜가 지난 좋은 숫자를 남겨 두지 않는다). 서버를 못 읽으면 적힌 것을 그대로 둔다
+const HERO_SPOT = /<b id="h12"[^>]*>[\s\S]*?<\/b>/;
+const HERO_FILES = { 'index.html': 'ko', 'en.html': 'en', 'ja.html': 'ja' };
+const FIRST12 = {
+  ko: (n, ok) => `첫 앱을 올린 ${n}명 중 ${ok}명이 2일 안에 12명을 모았어요.`,
+  en: (n, ok) => `${ok} of ${n} first apps got 12 testers within 2 days.`,
+  ja: (n, ok) => `初アプリ${n}個中${ok}個が、2日以内に12人を集めました。`,
+};
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+// 12.18~24 · 12.28~1.03 / Dec 18–24 · Dec 28–Jan 3 / 12/18〜24 · 12/28〜1/3
+function dayRange(from, to, lang) {
+  const [m1, d1] = from.slice(5).split('-').map(Number);
+  const [m2, d2] = to.slice(5).split('-').map(Number);
+  const two = (x) => String(x).padStart(2, '0');
+  if (lang === 'en') return `${MON[m1 - 1]} ${d1}–${m1 === m2 ? '' : `${MON[m2 - 1]} `}${d2}`;
+  if (lang === 'ja') return `${m1}/${d1}〜${m1 === m2 ? '' : `${m2}/`}${d2}`;
+  return `${m1}.${two(d1)}~${m1 === m2 ? '' : `${m2}.`}${two(d2)}`;
+}
+function heroHtml(x, lang) {
+  if (x.n < 20 || x.ok / x.n < 0.6) return '<b id="h12" hidden></b>';
+  const say = (l) => FIRST12[l](x.n, x.ok);
+  const days = (l) => dayRange(x.from, x.to, l);
+  // 한국어 쪽을 영어 · 일본어로 보는 사람에게는 andmate.js heroLine()이 이 글로 바꾼다
+  const other = lang === 'ko' ? ` data-en="${say('en')}|${days('en')}" data-ja="${say('ja')}|${days('ja')}"` : '';
+  return `<b id="h12"${other}>${say(lang)} <i class="mono">${days(lang)}</i></b>`;
+}
+function writeFirst12(x) {
+  const day = /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+  if (!x || !day.test(x.from) || !day.test(x.to) || !Number.isInteger(x.n) || !Number.isInteger(x.ok) || x.n < 0 || x.ok < 0 || x.ok > x.n) {
+    console.warn(`첫 화면: 모양이 이상한 숫자라 그대로 둬요(${String(JSON.stringify(x)).slice(0, 120)})`);
+    return;
+  }
+  for (const [f, lang] of Object.entries(HERO_FILES)) {
+    const file = path.join(dir, f);
+    let s;
+    try { s = fs.readFileSync(file, 'utf8'); } catch (e) { continue; } // 맥 안에는 영어판 · 일본어판이 없다
+    if (!HERO_SPOT.test(s)) { console.warn(`첫 화면: ${f}에 굵은 줄 자리(#h12)가 없어요`); continue; }
+    const next = s.replace(HERO_SPOT, () => heroHtml(x, lang));
+    if (next !== s) fs.writeFileSync(file, next);
+  }
+  console.log(`첫 화면: 첫 앱을 올린 ${x.n}명 중 ${x.ok}명(${x.from} ~ ${x.to})`);
+}
+
 async function main() {
   const cfg = readConfig();
   if (!cfg.supabaseUrl || !cfg.supabaseKey) {
     console.log('앱 쪽: config.js가 비어 있어요(예시 모드). 만들지 않아요');
     return;
+  }
+  if (!noSitemap) {
+    try { writeFirst12(await rpc(cfg, 'public_first12')); } catch (err) { console.warn(`첫 화면: 숫자를 못 읽었어요(${err.message}). 적힌 것을 그대로 둬요`); }
   }
   const old = readManifest();
   let rows;

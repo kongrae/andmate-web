@@ -14,7 +14,7 @@
 3. When someone installs your app, install one of theirs within 2 days.
 4. The Android app confirms installs and counts the 14 days for each tester.
 
-Of the 56 apps that started recruiting between December 14 and 20, 2026, 32 had 12 installed testers within 2 days.
+Of the 60 developers who listed a first app between December 19 and 25, 2026, 49 had 12 installed testers within 2 days.
 
 ## Guides
 

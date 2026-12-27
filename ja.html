@@ -102,11 +102,11 @@
 <script>if (location.hash === '#about') location.replace((document.documentElement.getAttribute('data-am-lang') === 'en' ? 'about.en' : 'about') + location.search);</script>
 <link rel="preload" href="assets/fonts/am-latin.woff2" as="font" type="font/woff2" crossorigin="">
 
-<script src="assets/ja-app.5e6ce73d.js"></script>
-<script src="assets/ja-pages.87575e60.js"></script>
-<script src="assets/i18n.1c0e9f30.js"></script>
+<script src="assets/ja-app.93b84b20.js"></script>
+<script src="assets/ja-pages.34a77e21.js"></script>
+<script src="assets/i18n.8be5d0f7.js"></script>
 <link rel="stylesheet" href="assets/fonts/rare.aa0ae1e5.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="assets/andmate.07d0d3c0.css">
+<link rel="stylesheet" href="assets/andmate.1711082f.css">
 <script src="assets/ga.612f7373.js"></script>
 </head>
 <body data-page="start">
@@ -116,11 +116,13 @@
      폰 폭(760 아래)에서는 CSS가 gx-on을 안 보고, 그림이 없으면 drawNow가 떼어 전광판 판으로 되돌린다 -->
 <section class="hero gx-on" aria-label="AndMateとは">
 <div class="rise">
-<!-- 2026-12-18 사용자 '무료인 점 어필' → '네, 둘 다': 한 단어만. 바로 아래 글의 '대신 받으면 2일 안에 갚아요'와 함께 읽히게.
-     2026-12-21 사용자 '왼쪽 소개 영역도 고급스럽게': 머리 줄은 오른쪽 '품앗이 현황'과 같은 줄 높이 · 깜빡임 없이, 소개 글은 한 문장 한 줄(제목의 12명 · 14일을 다시 풀지 않음)과 흰 약속 줄 -->
+<!-- 2026-12-18 사용자 '무료인 점 어필' → '네, 둘 다': 한 단어만. 바로 아래 글의 '받으면 2일 안에 갚아요'와 함께 읽히게.
+     2026-12-21 사용자 '왼쪽 소개 영역도 고급스럽게': 머리 줄은 오른쪽 '품앗이 현황'과 같은 줄 높이 · 깜빡임 없이, 소개 글은 한 문장 한 줄(제목의 12명 · 14일을 다시 풀지 않음)
+     2026-12-27 굵은 줄 #h12: 처음 온 사람이 가장 궁금한 '정말 12명이 모이나'에 실제 숫자로. 약속(2일 안에 갚아요)은 가운데 줄로 합쳐 세 줄 그대로다(한 줄 늘면 오른쪽 그림이 촘촘해진다).
+     여기 적힌 숫자는 서버를 못 읽었을 때만 쓰이고, 올릴 때와 30분마다 scripts/prod/build-app-pages.js가 세 언어로 새로 적는다(writeFirst12). data-en · data-ja는 한국어 쪽을 다른 언어로 볼 때 -->
 <div class="today"><span class="sq" aria-hidden="true"></span><span><b>無料</b> · Google Playクローズドテストの相互テスト</span></div>
 <h1>テスター<span class="lime">12人</span>、<br><span class="lime">14日間</span>を<br>開発者同士で。</h1>
-<p class="deck"><span>Google Playの新しい個人用アカウントのリリース条件です。</span> <span>クレジットもポイントもなく、開発者同士でテストし合います。</span> <b>その代わり、テストしてもらったら2日以内にお返しします。</b></p>
+<p class="deck"><span>Google Playの新しい個人用アカウントのリリース条件です。</span> <span>クレジットもポイントもなし。もらったら2日以内にお返しします。</span> <b id="h12">初アプリ60個中49個が、2日以内に12人を集めました。 <i class="mono">12/19〜25</i></b></p>
 <div class="hero-go"><a href="my-apps" class="btn" data-action="signin">Googleで始める<span aria-hidden="true">→</span></a><a href="#steps" class="btn2">使い方を見る<span aria-hidden="true">↓</span></a><a href="about.ja" class="hero-ab">AndMateについて →</a></div>
 <!-- 폰 앱 시작 화면과 같은 말(2026-12-25 전체 점검 10번). 로그인했으면 숨긴다 -->
 <p class="hero-ok">始めると、<a href="terms.ja">利用規約</a>と<a href="privacy.ja">プライバシーポリシー</a>への同意となります · 14歳から</p>
@@ -166,7 +168,7 @@
 <script src="vendor/supabase.d6a5c441.js"></script>
 <script src="assets/config.d48f86e8.js"></script>
 <script src="assets/data.a75fc2b6.js"></script>
-<script src="assets/andmate.861909df.js"></script>
+<script src="assets/andmate.af8d2a46.js"></script>
 
 
 </body></html>

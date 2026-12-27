@@ -3,26 +3,26 @@
 > AndMate는 구글 플레이 비공개 테스트(테스터 12명, 14일)를 개발자끼리 서로 해 주는 무료 품앗이 서비스예요. 다른 개발자의 앱을 테스트해 주면, 그 사람이 내 앱을 테스트해 줘요. 크레딧도 점수도 없어요.
 > AndMate is a free exchange where Android developers test each other's apps to meet Google Play's closed testing requirement for new personal developer accounts (at least 12 testers opted in for 14 days in a row). Test someone's app, and they test yours. No credits, no points.
 
-## Key facts (as of 23 December 2026)
+## Key facts (as of 27 December 2026)
 
 - What it is: a free test swap (mutual testing) for Google Play closed testing. Developers test each other's apps. It is not a paid tester service.
 - Price: free. No credits, points, payments or ads.
 - Where: website https://andmate.app/en and an Android app on Google Play, https://play.google.com/store/apps/details?id=kr.hongrae.andmate (public since 19 December 2026, 177 countries, not including China).
 - Languages: the website and the Android app are both in Korean, English and Japanese (Japanese since 23 December 2026).
-- How fast: of the 56 apps that started recruiting between 14 and 20 December 2026, 32 had 12 installed testers within 2 days, and 43 had them by 23 December.
-- Activity so far (9 to 23 December 2026): 128 apps have recruited testers and 87 of them reached 12 installed testers. The Android app confirmed 1,771 installs by 74 testers; 15 quit after installing. The operator's own apps and Google Play review accounts are not counted.
+- How fast: of the 60 developers who listed a first app between 19 and 25 December 2026, 49 had 12 installed testers within 2 days. All 34 who installed 12 or more other apps first did; of the other 26, 15 did. When a developer installs someone's app first, that person usually installs theirs within 2 days (647 of 694 times in the same week).
+- Activity so far (9 to 27 December 2026): 248 apps have recruited testers and 175 of them reached 12 installed testers. The Android app confirmed 3,421 installs by 124 testers; 16 quit after installing. The operator's own apps and Google Play review accounts are not counted.
 - Joining: one Google Group, joined once, puts a tester on the tester list of every app. Whoever gets an install tests back within 2 days.
 - For: developers with a personal Google Play account created after 13 November 2023 who need 12 testers opted in for 14 days in a row, and who have a real Android phone to test other apps in return.
 - Not for: people who want testers without testing back, or emulator-only testing. Organization accounts don't have the 12 testers rule.
 - Operator: an individual developer in Korea. Not affiliated with Google.
 
-## 한눈에 (2026년 12월 23일 기준)
+## 한눈에 (2026년 12월 27일 기준)
 
 - 무엇: 구글 플레이 비공개 테스트를 개발자끼리 서로 해 주는 무료 품앗이. 돈을 받고 테스터를 붙여 주는 대행이 아니에요.
 - 값: 무료. 크레딧 · 점수 · 결제 · 광고가 없어요.
 - 어디서: 웹 https://andmate.app/ 와 안드로이드 앱 https://play.google.com/store/apps/details?id=kr.hongrae.andmate (2026년 12월 19일 공개, 중국을 뺀 177개 나라).
-- 얼마나 빨리: 2026년 12월 14~20일에 모집을 시작한 앱 56개 중 32개가 2일 안에, 43개가 12월 23일까지 설치한 테스터 12명을 채웠어요.
-- 지금까지(12월 9~23일): 테스터를 모집한 앱 128개, 그중 12명을 채운 앱 87개. 폰 앱이 확인한 설치 1,771건(테스터 74명), 설치한 뒤 그만둔 것 15건. 운영자의 앱과 구글 검토 계정은 빼고 셌어요.
+- 얼마나 빨리: 2026년 12월 19~25일에 첫 앱을 올린 개발자 60명 중 49명이 2일 안에 설치한 테스터 12명을 모았어요. 다른 앱을 12개 이상 먼저 설치해 준 34명은 모두 모았고, 그보다 적게 해 준 26명은 15명이 모았어요. 먼저 설치해 준 694번 가운데 647번은 상대가 2일 안에 갚았어요.
+- 지금까지(12월 9~27일): 테스터를 모집한 앱 248개, 그중 12명을 채운 앱 175개. 폰 앱이 확인한 설치 3,421건(테스터 124명), 설치한 뒤 그만둔 것 16건. 운영자의 앱과 구글 검토 계정은 빼고 셌어요.
 - 가입: 구글 그룹 하나에 한 번만 가입하면 모든 앱의 테스터 명단에 들어가요. 설치를 받으면 2일 안에 갚아요.
 - 맞는 사람: 2023년 11월 13일 뒤에 만든 구글 플레이 개인 개발자 계정으로 첫 앱을 내려는 개발자.
 
@@ -108,7 +108,7 @@ Short answers about Google Play's closed testing rule for new personal developer
 
 - [ヒントの一覧](https://andmate.app/answers/ja/)
 - [Google Playの「テスター12人 · 14日間」ルールをわかりやすく解説](https://andmate.app/answers/ja/google-play-12-testers-14-days): Google Playの新しい個人用デベロッパー アカウントは、製品版を公開する前に、テスター12人以上が14日間連続で参加するクローズドテストが必要です。何が数えられて何が数えられないのか、最短で進める手順をまとめました。
-- [Google Playクローズドテストのテスター12人を集める4つの方法](https://andmate.app/answers/ja/how-to-find-12-testers): 友人、有料サービス、掲示板での募集、相互テストの4つを、実際の数値で比べます。無料の相互テストでは、56個のアプリのうち32個が2日以内にテスター12人を集めました。
+- [Google Playクローズドテストのテスター12人を集める4つの方法](https://andmate.app/answers/ja/how-to-find-12-testers): 友人、有料サービス、掲示板での募集、相互テストの4つを、実際の数値で比べます。無料の相互テストでは、初めてアプリを登録した60人のうち49人が2日以内にテスター12人を集めました。
 - [クローズドテストのテスター数や14日間が増えないときの原因と対処](https://andmate.app/answers/ja/closed-testing-testers-not-counting): テスターは参加したはずなのに、Google Playのクローズドテストの人数が思ったより少ない。Googleアカウントの違いや、参加の手順が途中で止まっているケースなど、よくある原因と直し方を順番にまとめました。
 - [製品版へのアクセスが承認されなかったときにすること](https://andmate.app/answers/ja/production-access-rejected): 製品版へのアクセスを申請したら、Googleから追加のテストを求められた。その理由と、テストを見直してもう一度申請するまでの手順をまとめました。
 - [製品版へのアクセス申請の質問にどう答える？ 回答例つき](https://andmate.app/answers/ja/production-access-questions): 製品版へのアクセスの申請フォームでは、クローズドテスト、アプリ、公開の準備について聞かれます。それぞれの質問で見られていることと、短い回答例をまとめました。
