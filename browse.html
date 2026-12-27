@@ -40,8 +40,8 @@
 <header class="top" id="top" style="min-height:72px"></header>
 <main class="wrap" style="padding-top:48px;min-height:100vh">
 <div class="rise" style="display:flex;align-items:flex-end;justify-content:space-between;gap:32px;flex-wrap:wrap">
-<!-- 내 앱 등록(2026-12-23 사용자 '넣어줘'): 이름만 보고 테스터를 구하러 들어온 사람에게는 등록이 앱 33개 아래 맨 끝에만 있었다. 로그인했으면 andmate.js가 register로 바꾼다 -->
-<div class="bw-top"><div class="bw-tt"><h1 class="h44">품앗이 모집</h1><a href="my-apps" class="btn2 sm" id="bw-reg" data-action="signin" data-after="register"><span aria-hidden="true">+</span>내 앱 등록</a></div><p class="lead">앱을 누르면 소개를 보고 바로 참여해요.</p></div>
+<!-- 제목 옆 '+ 내 앱 등록' 버튼(2026-12-23)은 뺐다: 2026-12-27부터 등록 카드가 아래 목록 맨 앞에 있어서 한 화면에 같은 것이 둘이 된다 -->
+<div><h1 class="h44">품앗이 모집</h1><p class="lead">앱을 누르면 소개를 보고 바로 참여해요.</p></div>
 <!-- 세 묶음 숫자(2026-12-13 사용자 '추천대로 진행': 출시했거나 멈춘 앱도 목록에서 빼지 않고 묶음으로) -->
 <!-- 숫자를 누르면 그 묶음으로 내려간다(2026-12-14 모집 중인 앱 점검 2번) -->
 <nav class="bw-stat" id="bw-stat" aria-label="모집 중인 앱 숫자"></nav>
@@ -59,10 +59,10 @@
 <a href="my-apps" class="btn" id="phone-go" data-action="signin">구글로 시작하기<span aria-hidden="true">→</span></a>
 </aside>
 <!-- 묶음 탭(2026-12-18 사용자 '전체|참여할 앱의 위치와 기능에 의문 · 사용자 관점에서 다듬어'. 전에는 '전체 · 참여할 앱' 두 칸, 2026-12-14):
-     탭 하나가 아래 묶음 하나다. 전체(기본) · 참여할 수 있어요 · 참여 중 · 내 앱 · 출시 준비 중 · 출시했어요 · 모집 안 해요, 앱이 없는 묶음은 탭도 없다. 주소 ?view= 로 남는다 -->
+     탭 하나가 아래 묶음 하나다. 참여할 수 있어요(기본, 2026-12-27 전에는 전체) · 전체 · 참여 중 · 내 앱 · 출시 준비 중 · 출시했어요 · 모집 안 해요, 앱이 없는 묶음은 탭도 없다. 기본이 아닌 탭은 주소 ?view= 로 남는다 -->
 <!-- 찾기(2026-12-15 사용자 '다음 할일 진행해', 경쟁 비교 10번 '앱이 30개쯤 넘으면': 그날 모집 중 33개): 앱 이름 · 주인 이름 · 패키지명 · 소개로 지금 보기의 묶음을 모두 거른다. 주소 ?q=에 남는다 -->
 <div class="bw-tools">
-<div class="bw-tabs" id="bw-view" role="group" aria-label="묶음"><button type="button" data-view="all" aria-pressed="true">전체</button><button type="button" data-view="can" aria-pressed="false">참여할 수 있어요</button></div>
+<div class="bw-tabs" id="bw-view" role="group" aria-label="묶음"><button type="button" data-view="can" aria-pressed="true">참여할 수 있어요</button><button type="button" data-view="all" aria-pressed="false">전체</button></div>
 <label class="bw-find"><svg aria-hidden="true" viewBox="0 0 16 16"><circle cx="7" cy="7" r="5"/><path d="M10.6 10.6 14 14"/></svg><input class="field" type="search" id="bw-q" placeholder="앱 · 주인 이름으로 찾기" aria-label="모집 중인 앱 찾기" autocomplete="off" enterkeyhint="search" maxlength="40"></label>
 </div>
 <p class="bw-none muted" id="bw-none" hidden></p>
@@ -70,7 +70,7 @@
 <div class="bw-h" id="open-h"><h2><i aria-hidden="true"></i>지금 참여할 수 있어요<span class="mono" id="n-open"></span></h2>
 <div class="seg2" id="sort" role="group" aria-label="정렬"><button type="button" data-sort="new" aria-pressed="true">새로 올라온 순</button><button type="button" data-sort="lack" aria-pressed="false">모자란 순</button></div><p class="bw-sn" id="sort-note" hidden>같은 개발자의 앱은 띄엄띄엄 보여요</p></div>
 <div class="sk-wait cards four" id="cards" aria-label="지금 참여할 수 있어요" style="margin-top:16px"></div>
-<!-- 폰 폭에서는 처음 6개만(2026-12-14 점검 1번: 카드 25개면 페이지가 10,500px라 아래 묶음과 참여하는 법이 8,000px 아래였다) -->
+<!-- 폰 폭에서는 처음 12개만(2026-12-21 한 줄 목록 전에는 6개, 2026-12-14 점검 1번: 카드 25개면 페이지가 10,500px라 아래 묶음과 참여하는 법이 8,000px 아래였다) -->
 <div class="bw-clip-more" id="cards-more" hidden><button type="button" class="btn2"></button></div>
 <!-- 해외에서는 '한국만' 앱을 뺐다는 한 줄과 다시 보기(2026-12-15) -->
 <p class="bw-kr muted" id="kr-more" hidden><span id="kr-text"></span> · <button type="button" class="tlink"></button></p>
