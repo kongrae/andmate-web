@@ -10,6 +10,7 @@
 // - 지운 앱(목록에서 빠진 앱)의 쪽은 지운다.
 // - 품앗이 모집(browse.html과 정적 영어판 · 일본어판)의 <!--apps:s--> ~ <!--apps:e--> 사이에 앱 이름 링크를 채운다(2026-12-24, 아래 writeNames).
 // - 첫 화면(index.html · en.html · ja.html)의 굵은 줄 '첫 앱을 올린 n명 중 m명이 2일 안에 12명을 모았어요'를 서버 public_first12()로 새로 적는다(2026-12-27, 아래 writeFirst12).
+//   그 아래 '자주 묻는 것'의 #hq12(같은 셈) · #hqapps(지금까지 모집한 앱 수)도 날짜와 함께 적는다(2026-12-29, 아래 writeHome).
 // 목록은 서버 public_app_pages()(모집을 시작했고 지우지 않은 앱)이고, 서버 주소와 publishable 키는 <사이트 폴더>/assets/config.js에서 읽는다.
 // 서버를 못 읽으면 쪽은 그대로 두고 사이트맵만 지난 목록(apps/index.json)으로 맞춘다.
 // 쓰는 곳: scripts/prod/deploy-web.sh(웹을 올릴 때), 웹 저장소 GitHub Actions(.github/workflows/app-pages.yml, 30분마다).
