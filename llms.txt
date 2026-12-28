@@ -38,7 +38,7 @@
 3. 테스터가 모자란 앱을 골라 앱 소개를 보고 참여하고, '테스터 되기'와 설치를 마쳐요. 참여는 웹에서도 돼요.
 4. ‘지워도 돼요’ 알림이 올 때까지 지우지 않고 둬요. 그 앱의 14일 테스트와 출시 심사가 끝나면 알림이 가요. 며칠째인지는 AndMate가 세어 줘요.
 5. 누가 내 앱을 설치하면, 나도 2일 안에 그 사람 앱 하나를 설치해서 갚아요.
-6. 테스트는 실제 안드로이드 폰에서 해요. 에뮬레이터(가상 폰) 설치는 세지 않고, 폰 앱에 로그인하기 전에는 설치 전 참여를 3개까지 할 수 있어요.
+6. 테스트는 실제 안드로이드 폰에서 해요. 에뮬레이터(가상 폰) 설치는 세지 않고, 폰 앱에 로그인하기 전에는 설치 전 참여를 3개까지 할 수 있어요. AI 에이전트로 테스트할 때도 실제 폰을 쓰고, 의견에 AI로 테스트했다고 적어 주세요.
 
 ## 웹과 폰 앱
 
@@ -53,7 +53,7 @@
 3. Pick an app that still needs testers, opt in as a tester, and install it.
 4. Keep it installed until AndMate sends you the ‘You can uninstall’ alert, which comes when that app's 14-day test and Google's review are done. AndMate counts the days and checks the install on your phone.
 5. When someone installs your app, you install one of their apps within 2 days in return.
-6. Testing happens on a real Android phone. Installs on an emulator (virtual phone) don't count, and until you sign in on the phone app you can have up to 3 joins waiting to install.
+6. Testing happens on a real Android phone. Installs on an emulator (virtual phone) don't count, and until you sign in on the phone app you can have up to 3 joins waiting to install. If an AI agent does the testing, use a real phone too, and say in your feedback that you tested with AI.
 
 A step-by-step release guide covers the whole path from creating a developer account to the production release, in ten steps: https://andmate.app/guide.en
 
