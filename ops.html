@@ -12,7 +12,7 @@
 <link rel="preload" href="assets/fonts/am-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/am-ko1.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/fonts/rare.aa0ae1e5.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="assets/andmate.fb53106a.css">
+<link rel="stylesheet" href="assets/andmate.b67d559a.css">
 </head>
 <body data-page="ops">
 <!-- 운영자만 보는 화면(2026-12-02 캔버스 '운영 현황'). 운영자에게만 머리 메뉴 '운영'이 보인다(2026-12-10). 운영자가 아니면 내 앱으로 돌려보낸다.
@@ -38,6 +38,8 @@
 </div>
 <!-- 규모(2026-12-12 사용자 '회원수, 모집 중인 앱 수 등 시각화'): 최근 30일 날마다 수(검토 계정 뺌), 서버 ops_overview()의 dash.scale -->
 <section class="panel od-p" id="ops-scale-p" aria-labelledby="ops-scale-h" hidden><div class="od-ph"><h2 class="ptitle" id="ops-scale-h">규모</h2><span class="od-sub mono" id="ops-scale-d"></span></div><div class="od-sg" id="ops-scale"></div></section>
+<!-- 나라별 회원(2026-12-28 사용자 '운영 현황에 나라별 칸도 만들어줘'): 처리방침에 적은 대로 1월 5일부터, 기기 시간대로 나라마다 몇 명인지 수만. 서버 ops_countries() -->
+<section class="panel od-p od-gap" id="ops-cc-p" aria-labelledby="ops-cc-h" hidden><div class="od-ph"><h2 class="ptitle" id="ops-cc-h">나라별 회원</h2><span class="od-sub">기기 시간대 기준</span></div><div id="ops-cc"></div></section>
 <section class="panel od-p od-gap" aria-labelledby="ops-swap-h"><div class="od-ph"><h2 class="ptitle" id="ops-swap-h">품앗이</h2><span class="od-sub mono" id="ops-swap-d"></span></div><div class="od-wg" id="ops-swap"></div><div class="od-pick od-slow" id="ops-slow" hidden></div></section>
 <p class="od-srv" id="ops-srv" hidden></p>
 </div>
@@ -67,7 +69,7 @@
 <footer class="wrap foot" id="foot"></footer>
 <script src="vendor/supabase.d6a5c441.js"></script>
 <script src="assets/config.d48f86e8.js"></script>
-<script src="assets/data.90efb89e.js"></script>
-<script src="assets/andmate.5b2e08bd.js"></script>
+<script src="assets/data.e61838fe.js"></script>
+<script src="assets/andmate.e10b2ae5.js"></script>
 </body>
 </html>
