@@ -33,7 +33,7 @@
    "description": "비공개 테스트 페이지에 '테스터 되기' 대신 'App not available'이 떠요. 구글 안내가 뜻하는 것, 테스터가 볼 것, 앱 주인이 플레이 콘솔에서 볼 것을 정리했어요.",
    "inLanguage": "ko",
    "datePublished": "2026-12-16",
-   "dateModified": "2026-12-16",
+   "dateModified": "2026-12-29",
    "mainEntityOfPage": "https://andmate.app/articles/app-not-available",
    "author": {
     "@type": "Organization",
@@ -59,23 +59,15 @@
      "name": "게시하고 얼마 뒤에 테스트 링크가 되나요?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "구글은 테스트에 처음 게시한 뒤 테스트 링크가 되기까지 몇 시간 걸릴 수 있다고 해요. 검토는 몇 시간에서 7일까지예요."
+      "text": "구글은 처음 게시하면 몇 시간 걸릴 수 있다고 해요. 검토는 몇 시간에서 7일까지예요."
      }
     },
     {
      "@type": "Question",
-     "name": "테스터가 구글 그룹에 먼저 가입해야 하나요?",
+     "name": "왜 영어로 뜨나요?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "트랙에 구글 그룹을 쓴다면 네. 구글은 테스트에 참여하기 전에 그룹에 가입해야 한다고 해요."
-     }
-    },
-    {
-     "@type": "Question",
-     "name": "영어로 떠요. 한국어 화면과 같은 뜻인가요?",
-     "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "네. 테스트 페이지는 구글 계정 언어로 보여요. 원인은 같아요."
+      "text": "테스트 페이지는 구글 계정 언어로 보여요. 원인은 같아요."
      }
     }
    ]
@@ -116,7 +108,7 @@
 <link rel="preload" href="/assets/fonts/am-ko1.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/rare.aa0ae1e5.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/assets/andmate.b67d559a.css">
-<link rel="stylesheet" href="/assets/answers.41cee3ab.css">
+<link rel="stylesheet" href="/assets/answers.a31ac255.css">
 <script src="/assets/ga.612f7373.js"></script>
 </head>
 <body>
@@ -129,68 +121,51 @@
 <p class="ans-crumb"><a href="/">안드메이트</a> › <a href="/guide">출시 가이드</a> › <a href="/articles/">팁</a></p>
 <div class="today"><span class="sq" aria-hidden="true"></span>구글 플레이 비공개 테스트</div>
 <h1>테스트 페이지 'App not available': '테스터 되기'가 안 보일 때</h1>
-<p class="stamp">2026년 12월 16일</p>
-<section class="panel tldr" aria-label="짧게 말하면"><span class="label">짧게 말하면</span><p>셋 중 하나예요. <b>초대받지 않은 계정</b>으로 열었거나, <b>구글 그룹에 아직 가입하지 않았거나</b>, 테스트 버전이 <b>아직 게시되지 않았어요</b>. 모든 테스터에게 뜨면 마지막이에요.</p></section>
-<h2>무슨 뜻인가요</h2>
-<p>play.google.com/apps/testing/ 뒤에 패키지 이름을 붙인 테스트 페이지에는 원래 '테스터 되기'(Become a tester) 단추가 있어요. 그 자리에 <i>App not available</i>이 뜨면, 테스트 버전이 아직 게시되지 않았거나 이 계정에서는 쓸 수 없다는 구글 안내예요. 아래에 초대받은 계정으로 로그인하고, 그룹으로 초대됐다면 그룹에 가입하라고 적혀 있어요. 페이지는 구글 계정 언어로 보여요.</p>
-
-<h2>몇 명에게 뜨는지 봐요</h2>
-<ul>
-<li><b>한 명:</b> 거의 늘 그 사람 계정이나 그룹이에요. 테스터가 볼 것부터.</li>
-<li><b>나를 포함해 모두:</b> 버전 문제예요. 앱 주인이 볼 것으로.</li>
-</ul>
-
-<h2>테스터가 볼 것</h2>
+<p class="stamp">2026년 12월 29일 고침</p>
+<section class="panel tldr" aria-label="짧게 말하면"><span class="label">짧게 말하면</span><p>셋 중 하나예요. <b>초대받지 않은 계정</b>으로 열었거나, <b>구글 그룹에 아직 가입하지 않았거나</b>, 테스트 버전이 <b>아직 게시되지 않았어요</b>. 모두에게 뜨면 마지막이에요.</p></section>
+<h2>한 명에게만 뜰 때: 테스터가 볼 것</h2>
 <ol class="steps">
-<li><b>브라우저 계정</b>테스트 페이지는 브라우저에서 열려서, 플레이 스토어 앱과 다른 계정일 수 있어요. play.google.com 오른쪽 위 프로필 사진 → '계정 전환'에서 그룹에 가입한 계정으로 바꿔요. 플레이 스토어 앱도 같은 계정이어야 해요.</li>
-<li><b>그룹 가입 먼저</b>구글은 테스트에 참여하기 전에 그룹에 가입해야 한다고 해요. 그룹 페이지에서 가입한 뒤 테스트 페이지를 다시 열어요.</li>
-<li><b>내부 테스트에 들어가 있지 않은지</b>내부 테스트에 참여한 사람은 거기서 나가야 비공개 테스트를 받아요. 주로 개발자 본인과 팀이에요.</li>
+<li><b>브라우저 계정</b>테스트 페이지는 브라우저에서 열려요. play.google.com 오른쪽 위 프로필 사진에서 그룹에 가입한 계정으로 바꿔요.</li>
+<li><b>그룹 가입</b>그룹에 먼저 가입한 뒤 테스트 페이지를 다시 열어요.</li>
+<li><b>내부 테스트에 들어 있는지</b>거기서 나가야 비공개 테스트를 받아요. 주로 개발자 본인과 팀이에요.</li>
 </ol>
 
-<h2>앱 주인이 플레이 콘솔에서 볼 것</h2>
+<h2>모두에게 뜰 때: 앱 주인이 볼 것</h2>
 <ol class="steps">
-<li><b>버전이 게시됐는지</b>테스트 링크는 버전이 게시된 뒤에만 돼요. 임시보관이나 게시 대기 중에는 안 돼요. 처음 게시한 뒤 몇 시간 걸릴 수 있고, 검토는 몇 시간에서 7일까지예요.</li>
-<li><b>변경사항을 검토에 보냈는지</b>게시 개요를 열어요. 테스터 목록 변경도 검토를 거쳐요. 관리형 게시를 켰다면 트랙에 쓰는 목록이나 그룹을 바꾼 것은 게시해야 나가요.</li>
-<li><b>트랙에 맞는 그룹이 있는지</b>비공개 테스트 → 트랙 관리 → '테스터' 탭에서 그룹 주소가 내 그룹과 똑같고 저장됐는지 봐요.</li>
-<li><b>직접 열어 보기</b>내 계정으로 그룹에 가입하고 테스트 페이지를 열어요. 나에게 '테스터 되기'가 보이면 테스터에게도 보여요.</li>
+<li><b>버전이 게시됐는지</b>임시보관이나 검토 중이면 안 열려요. 처음 게시한 뒤에도 몇 시간 걸릴 수 있어요.</li>
+<li><b>검토에 보냈는지</b>게시 개요에서 봐요. 테스터 목록을 바꾼 것도 보내야 해요. 관리형 게시를 켰다면 게시도 해요.</li>
+<li><b>트랙에 그룹이 있는지</b>트랙 관리 → '테스터' 탭에서 그룹 주소가 맞고 저장됐는지 봐요.</li>
+<li><b>직접 열어 보기</b>내 계정으로 그룹에 가입하고 열어요. '테스터 되기'가 보이면 테스터에게도 보여요.</li>
 </ol>
 
-<h2>실제 보고 9건에서 본 것</h2>
-<p>2026년 12월 10~16일 안드메이트에서 'App not available' 보고는 9건, 테스터 8명 · 앱 4개였어요(구글 플레이 검토 계정은 뺌).</p>
-<ul>
-<li><b>테스터 8명 모두 다른 앱은 문제없이 설치했어요.</b></li>
-<li><b>9건 중 5건은 한 앱에서 나왔어요.</b> 그 앱은 나중에 설치 12명을 채웠는데, 모두 그 보고 뒤였어요. 앱 쪽을 고치자 모두에게 됐어요.</li>
-<li><b>두 앱은 끝내 한 명도 설치하지 못했고,</b> 같은 앱에서 다른 테스터는 플레이 스토어 <a href="item-not-found">'항목을 찾을 수 없습니다'</a>를 봤어요.</li>
-</ul>
-<p>여러 테스터가 'App not available'을 알리면 테스터 탓인 경우는 거의 없어요.</p>
+<h2>실제 보고 9건</h2>
+<p>2026년 12월 10~16일 안드메이트에 9건을 알린 테스터 8명은 <b>모두 다른 앱은 잘 설치했어요</b>. 여러 명이 알리면 테스터 탓인 경우는 거의 없어요.</p>
 
 <section class="panel cta" aria-label="안드메이트">
-<h2>안드메이트는 테스터가 오기 전에 확인해요</h2>
-<ul>
-<li><b>모집을 시작하기 전에</b> 내 계정으로 테스트 페이지를 열어 '테스터 되기'가 보이는지 확인해요.</li>
-<li><b>그래도 설치가 안 되면</b> 테스터가 까닭을 골라 알리고, 보고가 3건(모집을 시작하거나 다시 연 뒤로 설치한 사람이 없으면 2건) 쌓이면 고칠 때까지 모집이 멈춰요.</li>
-</ul>
+<h2>모집 전에 먼저 확인해요</h2>
+<p>안드메이트는 앱 주인이 '테스터 되기'가 보이는지 확인한 뒤에 모집을 시작해요. 그래도 설치가 안 된다는 보고가 쌓이면 고칠 때까지 모집을 멈춰요.</p>
 <div class="cta-row"><a href="/register" class="btn">내 앱 등록<span aria-hidden="true">→</span></a><a href="/guide" class="btn2">출시 가이드 열 단계</a></div>
 </section>
 <h2>자주 묻는 것</h2>
 <dl class="faq">
-<dt>게시하고 얼마 뒤에 테스트 링크가 되나요?</dt><dd>구글은 테스트에 처음 게시한 뒤 테스트 링크가 되기까지 몇 시간 걸릴 수 있다고 해요. 검토는 몇 시간에서 7일까지예요.</dd>
-<dt>테스터가 구글 그룹에 먼저 가입해야 하나요?</dt><dd>트랙에 구글 그룹을 쓴다면 네. 구글은 테스트에 참여하기 전에 그룹에 가입해야 한다고 해요.</dd>
-<dt>영어로 떠요. 한국어 화면과 같은 뜻인가요?</dt><dd>네. 테스트 페이지는 구글 계정 언어로 보여요. 원인은 같아요.</dd>
+<dt>게시하고 얼마 뒤에 테스트 링크가 되나요?</dt><dd>구글은 처음 게시하면 몇 시간 걸릴 수 있다고 해요. 검토는 몇 시간에서 7일까지예요.</dd>
+<dt>왜 영어로 뜨나요?</dt><dd>테스트 페이지는 구글 계정 언어로 보여요. 원인은 같아요.</dd>
 </dl>
 <nav class="ans-more" aria-label="다른 팁"><ul>
+<li><a href="item-not-found">'항목을 찾을 수 없습니다'가 뜰 때<span aria-hidden="true">→</span></a></li>
+<li><a href="country-not-available">'거주 국가에서 사용할 수 없는 항목'<span aria-hidden="true">→</span></a></li>
+<li><a href="google-group-tester-list">구글 그룹으로 테스터 목록 만들기<span aria-hidden="true">→</span></a></li>
+</ul>
+<details class="ans-rest"><summary>다른 팁 8개 더 보기</summary><ul>
 <li><a href="12-testers-14-days">테스터 12명 · 14일 규칙<span aria-hidden="true">→</span></a></li>
 <li><a href="production-access-rejected">출시 신청에서 떨어졌을 때<span aria-hidden="true">→</span></a></li>
 <li><a href="lessons-from-400-installs">설치 3,400건으로 본 것<span aria-hidden="true">→</span></a></li>
-<li><a href="item-not-found">'항목을 찾을 수 없습니다'가 뜰 때<span aria-hidden="true">→</span></a></li>
-<li><a href="country-not-available">'거주 국가에서 사용할 수 없는 항목'<span aria-hidden="true">→</span></a></li>
 <li><a href="group-content-unavailable">구글 그룹 '콘텐츠 사용 불가'<span aria-hidden="true">→</span></a></li>
 <li><a href="paid-testers-vs-free">대행 맡기기 전에 볼 것<span aria-hidden="true">→</span></a></li>
-<li><a href="google-group-tester-list">구글 그룹으로 테스터 목록 만들기<span aria-hidden="true">→</span></a></li>
 <li><a href="testers-not-counting">테스터 수가 안 올라갈 때<span aria-hidden="true">→</span></a></li>
 <li><a href="production-access-answers">프로덕션 액세스 신청서 답 예시<span aria-hidden="true">→</span></a></li>
 <li><a href="find-12-testers">테스터 12명 구하는 네 가지 방법<span aria-hidden="true">→</span></a></li>
-</ul></nav>
+</ul></details></nav>
 <p class="ans-src">구글 도움말을 2026년 12월 16일에 보고 썼어요: <a href="https://support.google.com/googleplay/android-developer/answer/9845334?hl=ko" rel="noopener">테스트 설정</a>, <a href="https://support.google.com/googleplay/android-developer/answer/7550024?hl=ko" rel="noopener">테스트 트랙 국가</a>, <a href="https://support.google.com/googleplay/android-developer/answer/9859654?hl=ko" rel="noopener">관리형 게시</a>, <a href="https://support.google.com/googleplay/answer/2521798?hl=ko" rel="noopener">플레이 스토어 계정 전환</a>, <a href="https://support.google.com/googleplay/answer/7431675?hl=ko" rel="noopener">구글 플레이 국가 변경</a>. 숫자는 안드메이트 기록(2026년 12월 10~16일, 구글 플레이 검토 계정 뺌)이에요. 안드메이트는 개인 개발자가 운영하고 구글과 관계가 없어요.</p>
 </article>
 </main>

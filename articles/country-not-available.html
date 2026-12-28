@@ -33,7 +33,7 @@
    "description": "해외 테스터가 비공개 테스트 앱을 설치하지 못해요. 비공개 테스트 트랙에는 따로 국가 목록이 있고, 구글은 테스터가 있는 곳이 아니라 구글 플레이 계정의 국가를 봐요.",
    "inLanguage": "ko",
    "datePublished": "2026-12-16",
-   "dateModified": "2026-12-16",
+   "dateModified": "2026-12-29",
    "mainEntityOfPage": "https://andmate.app/articles/country-not-available",
    "author": {
     "@type": "Organization",
@@ -56,18 +56,10 @@
    "mainEntity": [
     {
      "@type": "Question",
-     "name": "VPN을 쓰면 되나요?",
-     "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "아니요. 구글은 테스터가 있는 곳이 아니라 구글 플레이 계정의 국가를 봐요."
-     }
-    },
-    {
-     "@type": "Question",
      "name": "테스트한 나라에 모두 출시해야 하나요?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "아니요. 비공개 테스트 트랙을 프로덕션과 동기화 해제하면 국가를 따로 정할 수 있어요. 프로덕션 국가는 따로예요."
+      "text": "아니요. 동기화를 해제하면 테스트 국가와 프로덕션 국가를 따로 정해요."
      }
     },
     {
@@ -76,6 +68,14 @@
      "acceptedAnswer": {
       "@type": "Answer",
       "text": "아니요. 구글은 내부 테스트는 국가를 보지 않는다고 해요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "화면 글이 조금 달라요. 같은 문제인가요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "네. '거주 국가 또는 이용 중인 이동통신사에서…'로 뜨기도 하고, 영어 폰은 'This item isn't available in your country.'예요."
      }
     }
    ]
@@ -116,7 +116,7 @@
 <link rel="preload" href="/assets/fonts/am-ko1.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/rare.aa0ae1e5.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/assets/andmate.b67d559a.css">
-<link rel="stylesheet" href="/assets/answers.41cee3ab.css">
+<link rel="stylesheet" href="/assets/answers.a31ac255.css">
 <script src="/assets/ga.612f7373.js"></script>
 </head>
 <body>
@@ -129,60 +129,51 @@
 <p class="ans-crumb"><a href="/">안드메이트</a> › <a href="/guide">출시 가이드</a> › <a href="/articles/">팁</a></p>
 <div class="today"><span class="sq" aria-hidden="true"></span>구글 플레이 비공개 테스트</div>
 <h1>'거주 국가에서 사용할 수 없는 항목입니다': 해외 테스터가 앱을 못 받을 때</h1>
-<p class="stamp">2026년 12월 16일</p>
-<section class="panel tldr" aria-label="짧게 말하면"><span class="label">짧게 말하면</span><p>비공개 테스트 트랙에는 <b>따로 국가 목록</b>이 있고, 구글은 있는 곳이 아니라 <b>구글 플레이 계정의 국가</b>를 봐요. 비공개 테스트 → 트랙 관리 → <b>국가/지역</b>에 그 나라를 넣고 검토에 보내면 설치할 수 있어요.</p></section>
-<h2>이렇게 떠요</h2>
-<p>플레이 스토어에 <i>거주 국가에서 사용할 수 없는 항목입니다.</i>가 떠요. '거주 국가 또는 이용 중인 이동통신사에서…'로 뜨기도 해요. 영어 폰은 <i>This item isn't available in your country.</i>예요. <a href="item-not-found">'항목을 찾을 수 없습니다'</a>가 떴다는 사람도 있어요(커뮤니티).</p>
-
+<p class="stamp">2026년 12월 29일 고침</p>
+<section class="panel tldr" aria-label="짧게 말하면"><span class="label">짧게 말하면</span><p>앱 주인이 고쳐야 해요. 비공개 테스트 트랙의 <b>국가/지역</b>에 테스터 나라를 넣고 검토에 보내세요. 구글은 있는 곳이 아니라 <b>구글 플레이 계정의 국가</b>를 봐요.</p></section>
 <h2>플레이 콘솔에서 고치기</h2>
 <ol class="steps">
-<li><b>트랙 열기</b>테스트 및 출시 → 테스트 → 비공개 테스트 → 트랙 관리.</li>
-<li><b>국가/지역 탭</b>비공개 테스트 트랙은 처음에 프로덕션 국가를 그대로 따라가요. '동기화 해제'를 눌러야 따로 정할 수 있어요.</li>
-<li><b>나라 넣기</b>'국가/지역 수정'에서 테스터 나라를 넣고 저장해요. 어느 나라에서 올지 모르면 모두 골라도 돼요. 프로덕션 국가는 그대로예요.</li>
-<li><b>검토에 보내기</b>국가 변경은 게시 개요에 올라가고 검토를 거쳐요. 관리형 게시를 켰다면 검토 뒤 게시도 해요.</li>
+<li><b>트랙 열기</b>테스트 및 출시 → 테스트 → 비공개 테스트 → 트랙 관리</li>
+<li><b>'국가/지역' 탭에서 '동기화 해제'</b>처음에는 프로덕션 국가를 그대로 따라가요.</li>
+<li><b>나라 넣기</b>'국가/지역 수정'에서 골라 저장해요. 어디서 올지 모르면 모두 골라도 돼요.</li>
+<li><b>검토에 보내기</b>게시 개요에서 보내요. 관리형 게시를 켰다면 검토 뒤에 게시도 해요.</li>
 </ol>
-<p>내부 테스트는 국가를 보지 않아서 이 문제가 없어요.</p>
 
 <h2>테스터가 할 수 있는 건 거의 없어요</h2>
 <ul>
-<li><b>있는 곳은 상관없어요.</b> 구글은 구글 플레이 계정이 등록된 나라를 봐요. VPN이나 여행으로는 안 바뀌어요.</li>
-<li><b>플레이 국가 바꾸기는 까다로워요.</b> 90일에 한 번만 되고, 그 나라에 있으면서 그 나라 결제 수단이 있어야 하고, 가족 그룹 구성원은 못 바꿔요. 플레이 스토어 → 설정 → 일반 → 계정 및 기기 환경설정 → 국가 및 프로필에 있어요.</li>
-<li>테스트 하나 때문이라면 앱 주인이 나라를 넣는 게 훨씬 쉬워요.</li>
+<li>VPN이나 여행으로는 안 바뀌어요.</li>
+<li>구글 플레이 국가는 90일에 한 번만 바꿀 수 있어요. 그 나라에 있고, 그 나라 결제 수단도 있어야 해요.</li>
 </ul>
 
-<h2>실제 보고 24건에서 본 것</h2>
-<p>2026년 12월 10~16일 안드메이트에서 이 보고는 24건, 앱 19개였어요(구글 플레이 검토 계정은 뺌).</p>
-<ul>
-<li><b>테스터는 2명뿐이었어요.</b> 둘 다 다른 앱은 많이 설치했어요.</li>
-<li><b>앱 19개는 모두 다른 테스터가 설치했어요.</b> 앱은 멀쩡했고 한 나라로만 열려 있었어요.</li>
-<li>20건 중 19건은 '테스터 되기'를 누르고 10분 안에 알렸어요. 바로 보여요.</li>
-</ul>
-<p>보고 수로는 가장 흔한 설치 문제였지만, 사람으로는 두 명이었어요. 해외 테스터도 받고 싶다면 설정 하나예요.</p>
+<h2>실제 보고 24건</h2>
+<p>2026년 12월 10~16일 안드메이트에 온 24건은 <b>테스터 2명</b>이 앱 19개에서 알린 거였어요. 19개 모두 다른 테스터는 설치했어요. 앱은 멀쩡했고 국가 설정이 문제였어요.</p>
 
 <section class="panel cta" aria-label="안드메이트">
-<h2>받을 수 있는 곳에만 보여요</h2>
-<p>안드메이트에 앱을 등록할 때 모든 나라에 열지, 한국만 열지 골라요. 해외 회원에게는 '한국만' 앱이 안 보여서, 참여했다가 막히는 일이 없어요.</p>
+<h2>못 받는 앱은 빼고 보여 줘요</h2>
+<p>안드메이트에 앱을 등록할 때 모든 나라인지 한국만인지 골라요. 해외 회원에게는 '한국만' 앱을 빼고 보여 줘요.</p>
 <div class="cta-row"><a href="/register" class="btn">내 앱 등록<span aria-hidden="true">→</span></a><a href="/guide" class="btn2">출시 가이드 열 단계</a></div>
 </section>
 <h2>자주 묻는 것</h2>
 <dl class="faq">
-<dt>VPN을 쓰면 되나요?</dt><dd>아니요. 구글은 테스터가 있는 곳이 아니라 구글 플레이 계정의 국가를 봐요.</dd>
-<dt>테스트한 나라에 모두 출시해야 하나요?</dt><dd>아니요. 비공개 테스트 트랙을 프로덕션과 동기화 해제하면 국가를 따로 정할 수 있어요. 프로덕션 국가는 따로예요.</dd>
+<dt>테스트한 나라에 모두 출시해야 하나요?</dt><dd>아니요. 동기화를 해제하면 테스트 국가와 프로덕션 국가를 따로 정해요.</dd>
 <dt>내부 테스트도 국가 제한이 있나요?</dt><dd>아니요. 구글은 내부 테스트는 국가를 보지 않는다고 해요.</dd>
+<dt>화면 글이 조금 달라요. 같은 문제인가요?</dt><dd>네. '거주 국가 또는 이용 중인 이동통신사에서…'로 뜨기도 하고, 영어 폰은 'This item isn't available in your country.'예요.</dd>
 </dl>
 <nav class="ans-more" aria-label="다른 팁"><ul>
+<li><a href="item-not-found">'항목을 찾을 수 없습니다'가 뜰 때<span aria-hidden="true">→</span></a></li>
+<li><a href="app-not-available">테스트 페이지 'App not available'<span aria-hidden="true">→</span></a></li>
+<li><a href="testers-not-counting">테스터 수가 안 올라갈 때<span aria-hidden="true">→</span></a></li>
+</ul>
+<details class="ans-rest"><summary>다른 팁 8개 더 보기</summary><ul>
 <li><a href="12-testers-14-days">테스터 12명 · 14일 규칙<span aria-hidden="true">→</span></a></li>
 <li><a href="production-access-rejected">출시 신청에서 떨어졌을 때<span aria-hidden="true">→</span></a></li>
 <li><a href="lessons-from-400-installs">설치 3,400건으로 본 것<span aria-hidden="true">→</span></a></li>
-<li><a href="item-not-found">'항목을 찾을 수 없습니다'가 뜰 때<span aria-hidden="true">→</span></a></li>
-<li><a href="app-not-available">테스트 페이지 'App not available'<span aria-hidden="true">→</span></a></li>
 <li><a href="group-content-unavailable">구글 그룹 '콘텐츠 사용 불가'<span aria-hidden="true">→</span></a></li>
 <li><a href="paid-testers-vs-free">대행 맡기기 전에 볼 것<span aria-hidden="true">→</span></a></li>
 <li><a href="google-group-tester-list">구글 그룹으로 테스터 목록 만들기<span aria-hidden="true">→</span></a></li>
-<li><a href="testers-not-counting">테스터 수가 안 올라갈 때<span aria-hidden="true">→</span></a></li>
 <li><a href="production-access-answers">프로덕션 액세스 신청서 답 예시<span aria-hidden="true">→</span></a></li>
 <li><a href="find-12-testers">테스터 12명 구하는 네 가지 방법<span aria-hidden="true">→</span></a></li>
-</ul></nav>
+</ul></details></nav>
 <p class="ans-src">구글 도움말을 2026년 12월 16일에 보고 썼어요: <a href="https://support.google.com/googleplay/android-developer/answer/9845334?hl=ko" rel="noopener">테스트 설정</a>, <a href="https://support.google.com/googleplay/android-developer/answer/7550024?hl=ko" rel="noopener">테스트 트랙 국가</a>, <a href="https://support.google.com/googleplay/android-developer/answer/9859654?hl=ko" rel="noopener">관리형 게시</a>, <a href="https://support.google.com/googleplay/answer/2521798?hl=ko" rel="noopener">플레이 스토어 계정 전환</a>, <a href="https://support.google.com/googleplay/answer/7431675?hl=ko" rel="noopener">구글 플레이 국가 변경</a>. 숫자는 안드메이트 기록(2026년 12월 10~16일, 구글 플레이 검토 계정 뺌)이에요. 안드메이트는 개인 개발자가 운영하고 구글과 관계가 없어요.</p>
 </article>
 </main>
