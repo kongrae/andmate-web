@@ -56,6 +56,14 @@
    "mainEntity": [
     {
      "@type": "Question",
+     "name": "회사나 학교 구글 계정으로 테스트할 수 있나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "안 되는 일이 많아요. 구글 워크스페이스 관리자가 바깥 그룹을 막을 수 있고, 초 · 중 · 고등학교 계정은 처음부터 막혀 있어요. 만 18세 미만으로 표시된 학교 계정은 @googlegroups.com으로 끝나는 공개 그룹에 가입할 수 없어요. 개인 지메일 계정을 쓰면 돼요."
+     }
+    },
+    {
+     "@type": "Question",
      "name": "그룹에 글을 써야 하나요?",
      "acceptedAnswer": {
       "@type": "Answer",
@@ -64,10 +72,18 @@
     },
     {
      "@type": "Question",
-     "name": "한 사람만 이메일로 넣을 수 있나요?",
+     "name": "그룹은 두고 한 사람만 이메일로 넣을 수 있나요?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "같은 트랙에서는 안 돼요. 이메일 목록으로 바꾸면 그룹으로 들어온 테스터가 빠질 수 있어요."
+      "text": "같은 트랙에서는 안 돼요. '테스터' 탭에서 트랙마다 이메일 목록과 구글 그룹 가운데 하나를 골라요. 이메일 목록으로 바꾸면 그룹으로 들어온 테스터가 빠질 수 있어요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "영어로는 어떻게 뜨나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Content unavailable이에요. 없는 그룹 주소를 열면 로그인 여부와 상관없이 이 화면이 떴어요. 구글은 까닭마다 어떤 화면이 뜨는지 적어 두지 않아서, 위에서부터 하나씩 보는 게 빨라요."
      }
     }
    ]
@@ -107,8 +123,8 @@
 <link rel="preload" href="/assets/fonts/am-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/am-ko1.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/rare.aa0ae1e5.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/assets/andmate.b67d559a.css">
-<link rel="stylesheet" href="/assets/answers.a31ac255.css">
+<link rel="stylesheet" href="/assets/andmate.ec81c998.css">
+<link rel="stylesheet" href="/assets/answers.404b4880.css">
 <script src="/assets/ga.612f7373.js"></script>
 </head>
 <body>
@@ -139,10 +155,12 @@
 <div class="cta-row"><a href="/register" class="btn">내 앱 등록<span aria-hidden="true">→</span></a><a href="/guide" class="btn2">출시 가이드 열 단계</a></div>
 </section>
 <h2>자주 묻는 것</h2>
-<dl class="faq">
-<dt>그룹에 글을 써야 하나요?</dt><dd>아니요. 가입만 하면 돼요. 그다음 같은 계정으로 테스트 페이지에서 '테스터 되기'를 눌러요.</dd>
-<dt>한 사람만 이메일로 넣을 수 있나요?</dt><dd>같은 트랙에서는 안 돼요. 이메일 목록으로 바꾸면 그룹으로 들어온 테스터가 빠질 수 있어요.</dd>
-</dl>
+<div class="ans-qs">
+<details class="ans-q"><summary>회사나 학교 구글 계정으로 테스트할 수 있나요?</summary><p>안 되는 일이 많아요. 구글 워크스페이스 관리자가 바깥 그룹을 막을 수 있고, 초 · 중 · 고등학교 계정은 처음부터 막혀 있어요. 만 18세 미만으로 표시된 학교 계정은 @googlegroups.com으로 끝나는 공개 그룹에 가입할 수 없어요. 개인 지메일 계정을 쓰면 돼요.</p></details>
+<details class="ans-q"><summary>그룹에 글을 써야 하나요?</summary><p>아니요. 가입만 하면 돼요. 그다음 같은 계정으로 테스트 페이지에서 '테스터 되기'를 눌러요.</p></details>
+<details class="ans-q"><summary>그룹은 두고 한 사람만 이메일로 넣을 수 있나요?</summary><p>같은 트랙에서는 안 돼요. '테스터' 탭에서 트랙마다 이메일 목록과 구글 그룹 가운데 하나를 골라요. 이메일 목록으로 바꾸면 그룹으로 들어온 테스터가 빠질 수 있어요.</p></details>
+<details class="ans-q"><summary>영어로는 어떻게 뜨나요?</summary><p>Content unavailable이에요. 없는 그룹 주소를 열면 로그인 여부와 상관없이 이 화면이 떴어요. 구글은 까닭마다 어떤 화면이 뜨는지 적어 두지 않아서, 위에서부터 하나씩 보는 게 빨라요.</p></details>
+</div>
 <nav class="ans-more" aria-label="다른 팁"><ul>
 <li><a href="google-group-tester-list">구글 그룹으로 테스터 목록 만들기<span aria-hidden="true">→</span></a></li>
 <li><a href="app-not-available">테스트 페이지 'App not available'<span aria-hidden="true">→</span></a></li>

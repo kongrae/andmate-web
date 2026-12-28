@@ -56,6 +56,22 @@
    "mainEntity": [
     {
      "@type": "Question",
+     "name": "비공개 테스트 앱에 '항목을 찾을 수 없습니다'가 떠요. 왜 그런가요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "여러 테스터에게 뜨면 대개 버전을 아직 받을 수 없는 상태예요. 비공개 트랙에 게시되지 않았거나, 트랙 국가에 그 사람 나라가 없어요. 저희가 본 39건 중 22건이 아직 아무도 설치하지 못한 앱 10개에서 나왔어요. 한 명에게만 뜨면 대개 플레이 스토어가 다른 구글 계정이거나, '테스터 되기'를 누른 지 몇 분 안 됐거나, 그 사람 나라가 목록에 없는 거예요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "에뮬레이터 설치도 테스터 12명에 들어가나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "구글은 말하지 않아요. 출시 신청서는 테스터가 앱을 어떻게 썼는지 묻기 때문에, 실제 폰에서 앱을 열어 본 사람이 안전해요. 안드메이트는 실제 폰 설치만 세요."
+     }
+    },
+    {
+     "@type": "Question",
      "name": "테스터 12명을 모으는 데 얼마나 걸리나요?",
      "acceptedAnswer": {
       "@type": "Answer",
@@ -64,10 +80,34 @@
     },
     {
      "@type": "Question",
-     "name": "에뮬레이터 설치도 테스터 12명에 들어가나요?",
+     "name": "하겠다고 한 테스터는 얼마나 빨리 설치하나요?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "구글은 말하지 않아요. 실제 폰에서 앱을 열어 본 사람이 안전해요. 안드메이트는 실제 폰 설치만 세요."
+      "text": "설치 3,421건 가운데 3,117건(91%)이 참여하고 한 시간 안에, 3,386건(99%)이 하루 안에 깔렸어요. 가장 느린 단계인 구글 그룹 가입을 이미 마친 사람들이라서예요. 처음 해 보는 사람에게는 그룹 링크와 테스트 페이지 링크를 순서대로 한 번에 보내세요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "테스터가 중간에 그만두는 일이 많나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "드물었어요. 설치 3,421건 가운데 14일 전에 끝난 건 16건이에요. 5건은 앱 주인이 앱을 지운 것, 6건은 앱 주인이 갚지 않아서 테스터가 나간 것, 5건은 테스터 두 사람이 스스로 그만둔 거예요. 이미 14일이 지난 설치 273건 중에서는 268건이 그대로 남았어요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "해외 테스터는 왜 설치가 안 되나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "플레이 스토어 국가가 그 앱의 목록에 없어서예요. 나라 때문에 막힌 47건은 테스터 다섯 명이 앱 40개에서 알린 거였고, 다섯 명 모두 다른 앱은 12개 이상 설치했어요. 해외 테스터도 받으려면 비공개 테스트 트랙의 '국가/지역'에 그 나라를 넣어요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "테스터가 문제도 찾아 주나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "네. 앱 59개에서 문제 75건이 나왔어요. 헷갈린 곳 38건, 오류나 멈춤 34건, 느림 3건이에요."
      }
     }
    ]
@@ -107,8 +147,8 @@
 <link rel="preload" href="/assets/fonts/am-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/am-ko1.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/rare.aa0ae1e5.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/assets/andmate.b67d559a.css">
-<link rel="stylesheet" href="/assets/answers.a31ac255.css">
+<link rel="stylesheet" href="/assets/andmate.ec81c998.css">
+<link rel="stylesheet" href="/assets/answers.404b4880.css">
 <script src="/assets/ga.612f7373.js"></script>
 </head>
 <body>
@@ -179,10 +219,15 @@
 <div class="cta-row"><a href="/register" class="btn">내 앱 등록<span aria-hidden="true">→</span></a><a href="/guide" class="btn2">출시 가이드 열 단계</a></div>
 </section>
 <h2>자주 묻는 것</h2>
-<dl class="faq">
-<dt>테스터 12명을 모으는 데 얼마나 걸리나요?</dt><dd>안드메이트에서 2026년 12월 19~25일에 첫 앱을 올린 60명 중 35명이 하루, 49명이 이틀 안에 모았어요. 14일은 그다음부터예요.</dd>
-<dt>에뮬레이터 설치도 테스터 12명에 들어가나요?</dt><dd>구글은 말하지 않아요. 실제 폰에서 앱을 열어 본 사람이 안전해요. 안드메이트는 실제 폰 설치만 세요.</dd>
-</dl>
+<div class="ans-qs">
+<details class="ans-q"><summary>비공개 테스트 앱에 '항목을 찾을 수 없습니다'가 떠요. 왜 그런가요?</summary><p>여러 테스터에게 뜨면 대개 버전을 아직 받을 수 없는 상태예요. 비공개 트랙에 게시되지 않았거나, 트랙 국가에 그 사람 나라가 없어요. 저희가 본 39건 중 22건이 아직 아무도 설치하지 못한 앱 10개에서 나왔어요. 한 명에게만 뜨면 대개 플레이 스토어가 다른 구글 계정이거나, '테스터 되기'를 누른 지 몇 분 안 됐거나, 그 사람 나라가 목록에 없는 거예요.</p></details>
+<details class="ans-q"><summary>에뮬레이터 설치도 테스터 12명에 들어가나요?</summary><p>구글은 말하지 않아요. 출시 신청서는 테스터가 앱을 어떻게 썼는지 묻기 때문에, 실제 폰에서 앱을 열어 본 사람이 안전해요. 안드메이트는 실제 폰 설치만 세요.</p></details>
+<details class="ans-q"><summary>테스터 12명을 모으는 데 얼마나 걸리나요?</summary><p>안드메이트에서 2026년 12월 19~25일에 첫 앱을 올린 60명 중 35명이 하루, 49명이 이틀 안에 모았어요. 14일은 그다음부터예요.</p></details>
+<details class="ans-q"><summary>하겠다고 한 테스터는 얼마나 빨리 설치하나요?</summary><p>설치 3,421건 가운데 3,117건(91%)이 참여하고 한 시간 안에, 3,386건(99%)이 하루 안에 깔렸어요. 가장 느린 단계인 구글 그룹 가입을 이미 마친 사람들이라서예요. 처음 해 보는 사람에게는 그룹 링크와 테스트 페이지 링크를 순서대로 한 번에 보내세요.</p></details>
+<details class="ans-q"><summary>테스터가 중간에 그만두는 일이 많나요?</summary><p>드물었어요. 설치 3,421건 가운데 14일 전에 끝난 건 16건이에요. 5건은 앱 주인이 앱을 지운 것, 6건은 앱 주인이 갚지 않아서 테스터가 나간 것, 5건은 테스터 두 사람이 스스로 그만둔 거예요. 이미 14일이 지난 설치 273건 중에서는 268건이 그대로 남았어요.</p></details>
+<details class="ans-q"><summary>해외 테스터는 왜 설치가 안 되나요?</summary><p>플레이 스토어 국가가 그 앱의 목록에 없어서예요. 나라 때문에 막힌 47건은 테스터 다섯 명이 앱 40개에서 알린 거였고, 다섯 명 모두 다른 앱은 12개 이상 설치했어요. 해외 테스터도 받으려면 비공개 테스트 트랙의 '국가/지역'에 그 나라를 넣어요.</p></details>
+<details class="ans-q"><summary>테스터가 문제도 찾아 주나요?</summary><p>네. 앱 59개에서 문제 75건이 나왔어요. 헷갈린 곳 38건, 오류나 멈춤 34건, 느림 3건이에요.</p></details>
+</div>
 <nav class="ans-more" aria-label="다른 팁"><ul>
 <li><a href="find-12-testers">테스터 12명 구하는 네 가지 방법<span aria-hidden="true">→</span></a></li>
 <li><a href="item-not-found">'항목을 찾을 수 없습니다'가 뜰 때<span aria-hidden="true">→</span></a></li>

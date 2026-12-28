@@ -67,7 +67,15 @@
      "name": "테스터 12명은 며칠이면 모이나요?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "안드메이트에서 2026년 12월 19~25일에 첫 앱을 올린 60명 중 35명이 하루, 49명이 이틀 안에 모았어요. 그 뒤로 14일을 이어서 참여해야 해요."
+      "text": "안드메이트에서 2026년 12월 19~25일에 첫 앱을 올린 60명 중 35명이 하루, 49명이 이틀 안에 모았어요. 다른 앱을 12개 이상 먼저 설치해 준 34명은 모두 이틀 안에 모았어요. 그 뒤로 12명이 14일 동안 이어서 참여해야 출시를 신청할 수 있어요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "14일을 못 채우고 나간 테스터도 세나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "아니요. 14일을 채우기 전에 나간 사람은 세지 않아요."
      }
     },
     {
@@ -75,7 +83,31 @@
      "name": "테스터가 12명보다 적어지면 어떻게 되나요?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "출시 신청 때 테스트를 더 하라는 답이 올 수 있어요. 그래서 두세 명 더 모으는 게 안전해요."
+      "text": "출시 신청 때 테스트를 더 하라는 답이 올 수 있어요. 그래서 두세 명을 더 모으는 게 안전해요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "품앗이 테스터는 끝까지 남나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "대부분 남아요. 안드메이트에서는 2026년 12월 9~27일 설치 3,421건 가운데 14일 전에 끝난 것이 16건이에요. 아직 14일이 안 지난 테스터가 많아서 더 늘 수 있어요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "유료 대행을 고른다면 무엇을 물어보나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "14일 동안 남아 있는지, 써 본 의견을 주는지, 안 되면 돌려주는지예요. 값은 앱마다 2만~7만 원쯤이고, 해외 프리랜서 장터는 20~50달러쯤이에요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "출시 신청 심사는 얼마나 걸리나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "구글은 보통 7일 안에 끝난다고 해요. 더 걸릴 때도 있어요."
      }
     }
    ]
@@ -115,8 +147,8 @@
 <link rel="preload" href="/assets/fonts/am-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/am-ko1.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/rare.aa0ae1e5.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/assets/andmate.b67d559a.css">
-<link rel="stylesheet" href="/assets/answers.a31ac255.css">
+<link rel="stylesheet" href="/assets/andmate.ec81c998.css">
+<link rel="stylesheet" href="/assets/answers.404b4880.css">
 <script src="/assets/ga.612f7373.js"></script>
 </head>
 <body>
@@ -164,11 +196,15 @@
 <div class="cta-row"><a href="/register" class="btn">내 앱 등록<span aria-hidden="true">→</span></a><a href="/guide" class="btn2">출시 가이드 열 단계</a></div>
 </section>
 <h2>자주 묻는 것</h2>
-<dl class="faq">
-<dt>나도 테스터 12명이 필요한가요?</dt><dd>2023년 11월 13일 뒤에 만든 개인 계정이면 필요해요. 조직 계정은 이 조건이 없어요.</dd>
-<dt>테스터 12명은 며칠이면 모이나요?</dt><dd>안드메이트에서 2026년 12월 19~25일에 첫 앱을 올린 60명 중 35명이 하루, 49명이 이틀 안에 모았어요. 그 뒤로 14일을 이어서 참여해야 해요.</dd>
-<dt>테스터가 12명보다 적어지면 어떻게 되나요?</dt><dd>출시 신청 때 테스트를 더 하라는 답이 올 수 있어요. 그래서 두세 명 더 모으는 게 안전해요.</dd>
-</dl>
+<div class="ans-qs">
+<details class="ans-q"><summary>나도 테스터 12명이 필요한가요?</summary><p>2023년 11월 13일 뒤에 만든 개인 계정이면 필요해요. 조직 계정은 이 조건이 없어요.</p></details>
+<details class="ans-q"><summary>테스터 12명은 며칠이면 모이나요?</summary><p>안드메이트에서 2026년 12월 19~25일에 첫 앱을 올린 60명 중 35명이 하루, 49명이 이틀 안에 모았어요. 다른 앱을 12개 이상 먼저 설치해 준 34명은 모두 이틀 안에 모았어요. 그 뒤로 12명이 14일 동안 이어서 참여해야 출시를 신청할 수 있어요.</p></details>
+<details class="ans-q"><summary>14일을 못 채우고 나간 테스터도 세나요?</summary><p>아니요. 14일을 채우기 전에 나간 사람은 세지 않아요.</p></details>
+<details class="ans-q"><summary>테스터가 12명보다 적어지면 어떻게 되나요?</summary><p>출시 신청 때 테스트를 더 하라는 답이 올 수 있어요. 그래서 두세 명을 더 모으는 게 안전해요.</p></details>
+<details class="ans-q"><summary>품앗이 테스터는 끝까지 남나요?</summary><p>대부분 남아요. 안드메이트에서는 2026년 12월 9~27일 설치 3,421건 가운데 14일 전에 끝난 것이 16건이에요. 아직 14일이 안 지난 테스터가 많아서 더 늘 수 있어요.</p></details>
+<details class="ans-q"><summary>유료 대행을 고른다면 무엇을 물어보나요?</summary><p>14일 동안 남아 있는지, 써 본 의견을 주는지, 안 되면 돌려주는지예요. 값은 앱마다 2만~7만 원쯤이고, 해외 프리랜서 장터는 20~50달러쯤이에요.</p></details>
+<details class="ans-q"><summary>출시 신청 심사는 얼마나 걸리나요?</summary><p>구글은 보통 7일 안에 끝난다고 해요. 더 걸릴 때도 있어요.</p></details>
+</div>
 <nav class="ans-more" aria-label="다른 팁"><ul>
 <li><a href="12-testers-14-days">테스터 12명 · 14일 규칙<span aria-hidden="true">→</span></a></li>
 <li><a href="paid-testers-vs-free">대행 맡기기 전에 볼 것<span aria-hidden="true">→</span></a></li>

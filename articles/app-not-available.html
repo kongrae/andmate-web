@@ -56,18 +56,42 @@
    "mainEntity": [
     {
      "@type": "Question",
-     "name": "게시하고 얼마 뒤에 테스트 링크가 되나요?",
+     "name": "'App not available'은 무슨 뜻인가요?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "구글은 처음 게시하면 몇 시간 걸릴 수 있다고 해요. 검토는 몇 시간에서 7일까지예요."
+      "text": "테스트 버전이 아직 게시되지 않았거나, 지금 계정에서는 쓸 수 없다는 구글 안내예요. 원래는 그 자리에 '테스터 되기'(Become a tester) 단추가 있어요."
      }
     },
     {
      "@type": "Question",
-     "name": "왜 영어로 뜨나요?",
+     "name": "게시하고 얼마 뒤에 테스트 링크가 되나요?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "테스트 페이지는 구글 계정 언어로 보여요. 원인은 같아요."
+      "text": "구글은 테스트에 처음 게시한 뒤 테스트 링크가 되기까지 몇 시간 걸릴 수 있다고 해요. 검토는 몇 시간에서 7일까지예요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "테스터가 구글 그룹에 먼저 가입해야 하나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "트랙에 구글 그룹을 쓴다면 네. 구글은 테스트에 참여하기 전에 그룹에 가입해야 한다고 해요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "영어로 떠요. 한국어 화면과 같은 뜻인가요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "네. 테스트 페이지는 구글 계정 언어로 보여요. 원인은 같아요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "앱 주인이 고치면 바로 되나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "저희가 본 9건 중 5건은 한 앱에서 나왔어요. 앱 쪽을 고치자 모두에게 됐고, 그 앱은 나중에 설치 12명을 채웠어요."
      }
     }
    ]
@@ -107,8 +131,8 @@
 <link rel="preload" href="/assets/fonts/am-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/am-ko1.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/rare.aa0ae1e5.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/assets/andmate.b67d559a.css">
-<link rel="stylesheet" href="/assets/answers.a31ac255.css">
+<link rel="stylesheet" href="/assets/andmate.ec81c998.css">
+<link rel="stylesheet" href="/assets/answers.404b4880.css">
 <script src="/assets/ga.612f7373.js"></script>
 </head>
 <body>
@@ -147,10 +171,13 @@
 <div class="cta-row"><a href="/register" class="btn">내 앱 등록<span aria-hidden="true">→</span></a><a href="/guide" class="btn2">출시 가이드 열 단계</a></div>
 </section>
 <h2>자주 묻는 것</h2>
-<dl class="faq">
-<dt>게시하고 얼마 뒤에 테스트 링크가 되나요?</dt><dd>구글은 처음 게시하면 몇 시간 걸릴 수 있다고 해요. 검토는 몇 시간에서 7일까지예요.</dd>
-<dt>왜 영어로 뜨나요?</dt><dd>테스트 페이지는 구글 계정 언어로 보여요. 원인은 같아요.</dd>
-</dl>
+<div class="ans-qs">
+<details class="ans-q"><summary>'App not available'은 무슨 뜻인가요?</summary><p>테스트 버전이 아직 게시되지 않았거나, 지금 계정에서는 쓸 수 없다는 구글 안내예요. 원래는 그 자리에 '테스터 되기'(Become a tester) 단추가 있어요.</p></details>
+<details class="ans-q"><summary>게시하고 얼마 뒤에 테스트 링크가 되나요?</summary><p>구글은 테스트에 처음 게시한 뒤 테스트 링크가 되기까지 몇 시간 걸릴 수 있다고 해요. 검토는 몇 시간에서 7일까지예요.</p></details>
+<details class="ans-q"><summary>테스터가 구글 그룹에 먼저 가입해야 하나요?</summary><p>트랙에 구글 그룹을 쓴다면 네. 구글은 테스트에 참여하기 전에 그룹에 가입해야 한다고 해요.</p></details>
+<details class="ans-q"><summary>영어로 떠요. 한국어 화면과 같은 뜻인가요?</summary><p>네. 테스트 페이지는 구글 계정 언어로 보여요. 원인은 같아요.</p></details>
+<details class="ans-q"><summary>앱 주인이 고치면 바로 되나요?</summary><p>저희가 본 9건 중 5건은 한 앱에서 나왔어요. 앱 쪽을 고치자 모두에게 됐고, 그 앱은 나중에 설치 12명을 채웠어요.</p></details>
+</div>
 <nav class="ans-more" aria-label="다른 팁"><ul>
 <li><a href="item-not-found">'항목을 찾을 수 없습니다'가 뜰 때<span aria-hidden="true">→</span></a></li>
 <li><a href="country-not-available">'거주 국가에서 사용할 수 없는 항목'<span aria-hidden="true">→</span></a></li>

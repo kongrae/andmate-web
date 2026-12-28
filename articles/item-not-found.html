@@ -56,10 +56,18 @@
    "mainEntity": [
     {
      "@type": "Question",
-     "name": "앱이 거절된 건가요?",
+     "name": "'항목을 찾을 수 없습니다'면 앱이 거절된 건가요?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "그것만으로는 아니에요. 지금 이 계정이 앱을 볼 수 없다는 뜻이에요. 검토 상태는 게시 개요에서 봐요."
+      "text": "그것만으로는 아니에요. 지금 이 계정이 앱을 볼 수 없다는 뜻이에요. 다른 플레이 스토어 계정이거나, 버전이 트랙에 아직 게시되지 않았거나, 트랙 국가에 없는 나라예요. 게시 개요에서 검토 상태를 봐요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "'테스터 되기'를 누르고 얼마 뒤에 설치할 수 있나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "보통 몇 분이에요. 구글은 테스트에 처음 게시한 뒤에는 테스트 링크가 되기까지 몇 시간 걸릴 수 있다고 해요. 한 시간이 지나도 안 되면 플레이 스토어 앱 캐시를 지우면 풀리기도 해요(구글이 아니라 커뮤니티에서 나온 방법이에요)."
      }
     },
     {
@@ -67,7 +75,15 @@
      "name": "비공개 테스트 앱을 플레이 스토어에서 검색할 수 있나요?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "아니요. 테스트 페이지에 있는 링크로 설치해요."
+      "text": "아니요. 비공개 테스트는 검색에 안 나와요. 테스트 페이지의 링크로 설치해요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "웹 플레이 스토어에서는 어떻게 보이나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "빈 404 쪽이 떠요. 지금 계정으로 볼 수 없는 앱이라는 뜻으로, 폰의 '항목을 찾을 수 없습니다'와 같아요."
      }
     }
    ]
@@ -107,8 +123,8 @@
 <link rel="preload" href="/assets/fonts/am-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/am-ko1.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/rare.aa0ae1e5.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/assets/andmate.b67d559a.css">
-<link rel="stylesheet" href="/assets/answers.a31ac255.css">
+<link rel="stylesheet" href="/assets/andmate.ec81c998.css">
+<link rel="stylesheet" href="/assets/answers.404b4880.css">
 <script src="/assets/ga.612f7373.js"></script>
 </head>
 <body>
@@ -148,10 +164,12 @@
 <div class="cta-row"><a href="/register" class="btn">내 앱 등록<span aria-hidden="true">→</span></a><a href="/guide" class="btn2">출시 가이드 열 단계</a></div>
 </section>
 <h2>자주 묻는 것</h2>
-<dl class="faq">
-<dt>앱이 거절된 건가요?</dt><dd>그것만으로는 아니에요. 지금 이 계정이 앱을 볼 수 없다는 뜻이에요. 검토 상태는 게시 개요에서 봐요.</dd>
-<dt>비공개 테스트 앱을 플레이 스토어에서 검색할 수 있나요?</dt><dd>아니요. 테스트 페이지에 있는 링크로 설치해요.</dd>
-</dl>
+<div class="ans-qs">
+<details class="ans-q"><summary>'항목을 찾을 수 없습니다'면 앱이 거절된 건가요?</summary><p>그것만으로는 아니에요. 지금 이 계정이 앱을 볼 수 없다는 뜻이에요. 다른 플레이 스토어 계정이거나, 버전이 트랙에 아직 게시되지 않았거나, 트랙 국가에 없는 나라예요. 게시 개요에서 검토 상태를 봐요.</p></details>
+<details class="ans-q"><summary>'테스터 되기'를 누르고 얼마 뒤에 설치할 수 있나요?</summary><p>보통 몇 분이에요. 구글은 테스트에 처음 게시한 뒤에는 테스트 링크가 되기까지 몇 시간 걸릴 수 있다고 해요. 한 시간이 지나도 안 되면 플레이 스토어 앱 캐시를 지우면 풀리기도 해요(구글이 아니라 커뮤니티에서 나온 방법이에요).</p></details>
+<details class="ans-q"><summary>비공개 테스트 앱을 플레이 스토어에서 검색할 수 있나요?</summary><p>아니요. 비공개 테스트는 검색에 안 나와요. 테스트 페이지의 링크로 설치해요.</p></details>
+<details class="ans-q"><summary>웹 플레이 스토어에서는 어떻게 보이나요?</summary><p>빈 404 쪽이 떠요. 지금 계정으로 볼 수 없는 앱이라는 뜻으로, 폰의 '항목을 찾을 수 없습니다'와 같아요.</p></details>
+</div>
 <nav class="ans-more" aria-label="다른 팁"><ul>
 <li><a href="app-not-available">테스트 페이지 'App not available'<span aria-hidden="true">→</span></a></li>
 <li><a href="country-not-available">'거주 국가에서 사용할 수 없는 항목'<span aria-hidden="true">→</span></a></li>

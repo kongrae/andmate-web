@@ -56,6 +56,14 @@
    "mainEntity": [
     {
      "@type": "Question",
+     "name": "구글 그룹 인원에 제한이 있나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "구글 고객센터는 테스트에 쓰는 구글 그룹의 사용자 수에 제한이 없다고 안내해요."
+     }
+    },
+    {
+     "@type": "Question",
      "name": "테스터가 그룹에 먼저 가입해야 하나요?",
      "acceptedAnswer": {
       "@type": "Answer",
@@ -67,7 +75,15 @@
      "name": "이메일 목록과 구글 그룹을 같이 쓸 수 있나요?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "한 트랙에서는 하나만 골라요. 같이 쓰려면 비공개 트랙을 하나 더 만들어요."
+      "text": "한 트랙에서는 둘 중 하나를 골라요. 같이 쓰려면 비공개 트랙을 하나 더 만들어요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "그룹을 여러 개 넣을 수 있나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "네. 모은 곳마다 그룹을 나누면 어디서 온 사람인지 알 수 있어요."
      }
     }
    ]
@@ -107,8 +123,8 @@
 <link rel="preload" href="/assets/fonts/am-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/am-ko1.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/rare.aa0ae1e5.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/assets/andmate.b67d559a.css">
-<link rel="stylesheet" href="/assets/answers.a31ac255.css">
+<link rel="stylesheet" href="/assets/andmate.ec81c998.css">
+<link rel="stylesheet" href="/assets/answers.404b4880.css">
 <script src="/assets/ga.612f7373.js"></script>
 </head>
 <body>
@@ -154,10 +170,12 @@
 <div class="cta-row"><a href="/register" class="btn">내 앱 등록<span aria-hidden="true">→</span></a><a href="/guide" class="btn2">출시 가이드 열 단계</a></div>
 </section>
 <h2>자주 묻는 것</h2>
-<dl class="faq">
-<dt>테스터가 그룹에 먼저 가입해야 하나요?</dt><dd>네. 트랙에 넣은 그룹의 회원만 테스트에 참여할 수 있어요.</dd>
-<dt>이메일 목록과 구글 그룹을 같이 쓸 수 있나요?</dt><dd>한 트랙에서는 하나만 골라요. 같이 쓰려면 비공개 트랙을 하나 더 만들어요.</dd>
-</dl>
+<div class="ans-qs">
+<details class="ans-q"><summary>구글 그룹 인원에 제한이 있나요?</summary><p>구글 고객센터는 테스트에 쓰는 구글 그룹의 사용자 수에 제한이 없다고 안내해요.</p></details>
+<details class="ans-q"><summary>테스터가 그룹에 먼저 가입해야 하나요?</summary><p>네. 트랙에 넣은 그룹의 회원만 테스트에 참여할 수 있어요.</p></details>
+<details class="ans-q"><summary>이메일 목록과 구글 그룹을 같이 쓸 수 있나요?</summary><p>한 트랙에서는 둘 중 하나를 골라요. 같이 쓰려면 비공개 트랙을 하나 더 만들어요.</p></details>
+<details class="ans-q"><summary>그룹을 여러 개 넣을 수 있나요?</summary><p>네. 모은 곳마다 그룹을 나누면 어디서 온 사람인지 알 수 있어요.</p></details>
+</div>
 <nav class="ans-more" aria-label="다른 팁"><ul>
 <li><a href="testers-not-counting">테스터 수가 안 올라갈 때<span aria-hidden="true">→</span></a></li>
 <li><a href="group-content-unavailable">구글 그룹 '콘텐츠 사용 불가'<span aria-hidden="true">→</span></a></li>

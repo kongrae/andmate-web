@@ -59,7 +59,7 @@
      "name": "신청서 답이 스토어에 보이나요?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "아니요. 구글은 앱에 관한 답이 구글 플레이에 표시되지 않는다고 안내해요."
+      "text": "아니요. 구글은 앱에 관한 답이 구글 플레이에 표시되지 않는다고 안내해요. 꾸미지 말고 있는 그대로 쓰면 돼요."
      }
     },
     {
@@ -68,6 +68,22 @@
      "acceptedAnswer": {
       "@type": "Answer",
       "text": "구글은 보통 7일 안에 끝난다고 해요. 더 걸릴 때도 있어요. 결과는 메일로 와요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "어떤 답이 돌아오나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "\"테스터들이 좋아했어요\" 같은 한 줄 답, 숫자도 예도 없는 답, 테스트 동안 바뀐 게 없다는 답이에요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "테스트를 더 하라는 답이 오면 처음부터 다시 하나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "아니요. 하던 비공개 테스트를 이어 가면 돼요. 테스터가 12명 이상 남아 있어야 해요. 그동안 받은 의견으로 업데이트를 한 번 내면 다음 신청서에 쓸 말이 생겨요."
      }
     }
    ]
@@ -107,8 +123,8 @@
 <link rel="preload" href="/assets/fonts/am-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/am-ko1.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/rare.aa0ae1e5.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/assets/andmate.b67d559a.css">
-<link rel="stylesheet" href="/assets/answers.a31ac255.css">
+<link rel="stylesheet" href="/assets/andmate.ec81c998.css">
+<link rel="stylesheet" href="/assets/answers.404b4880.css">
 <script src="/assets/ga.612f7373.js"></script>
 </head>
 <body>
@@ -168,10 +184,12 @@
 <div class="cta-row"><a href="/register" class="btn">내 앱 등록<span aria-hidden="true">→</span></a><a href="/guide" class="btn2">출시 가이드 열 단계</a></div>
 </section>
 <h2>자주 묻는 것</h2>
-<dl class="faq">
-<dt>신청서 답이 스토어에 보이나요?</dt><dd>아니요. 구글은 앱에 관한 답이 구글 플레이에 표시되지 않는다고 안내해요.</dd>
-<dt>심사는 얼마나 걸리나요?</dt><dd>구글은 보통 7일 안에 끝난다고 해요. 더 걸릴 때도 있어요. 결과는 메일로 와요.</dd>
-</dl>
+<div class="ans-qs">
+<details class="ans-q"><summary>신청서 답이 스토어에 보이나요?</summary><p>아니요. 구글은 앱에 관한 답이 구글 플레이에 표시되지 않는다고 안내해요. 꾸미지 말고 있는 그대로 쓰면 돼요.</p></details>
+<details class="ans-q"><summary>심사는 얼마나 걸리나요?</summary><p>구글은 보통 7일 안에 끝난다고 해요. 더 걸릴 때도 있어요. 결과는 메일로 와요.</p></details>
+<details class="ans-q"><summary>어떤 답이 돌아오나요?</summary><p>"테스터들이 좋아했어요" 같은 한 줄 답, 숫자도 예도 없는 답, 테스트 동안 바뀐 게 없다는 답이에요.</p></details>
+<details class="ans-q"><summary>테스트를 더 하라는 답이 오면 처음부터 다시 하나요?</summary><p>아니요. 하던 비공개 테스트를 이어 가면 돼요. 테스터가 12명 이상 남아 있어야 해요. 그동안 받은 의견으로 업데이트를 한 번 내면 다음 신청서에 쓸 말이 생겨요.</p></details>
+</div>
 <nav class="ans-more" aria-label="다른 팁"><ul>
 <li><a href="production-access-rejected">출시 신청에서 떨어졌을 때<span aria-hidden="true">→</span></a></li>
 <li><a href="testers-not-counting">테스터 수가 안 올라갈 때<span aria-hidden="true">→</span></a></li>

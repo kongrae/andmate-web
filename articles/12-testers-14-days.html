@@ -59,7 +59,7 @@
      "name": "12명인가요, 20명인가요?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "12명이에요. 처음에는 20명이었다가 줄었어요."
+      "text": "12명이에요. 예전 글에는 20명이라고 나와요. 지금 구글 안내는 12명 이상이 14일 넘게 이어서 참여하는 거예요."
      }
     },
     {
@@ -67,7 +67,7 @@
      "name": "내부 테스트도 14일에 들어가나요?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "아니요. 비공개 테스트만 세요."
+      "text": "아니요. 비공개 테스트만 세요. 내부 테스트는 빌드를 먼저 확인해 보는 곳으로 쓰면 좋아요."
      }
     },
     {
@@ -76,6 +76,30 @@
      "acceptedAnswer": {
       "@type": "Answer",
       "text": "테스트 페이지에서 '테스터 되기'를 누른 날부터예요. 구글 그룹 가입만으로는 시작되지 않아요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "14일이 끝나자마자 신청해도 되나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "네. 신청하는 날 12명 이상이 참여 중이고, 그 사람들이 모두 14일을 이어서 채웠으면 돼요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "테스터가 앱을 안 열어도 되나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "구글은 얼마나 써 봤는지도 봐요. 출시 신청서에서 테스터가 앱을 어떻게 썼는지, 어떤 의견을 받았는지 물어요. 아무도 앱을 열지 않은 테스트는 테스트를 더 하라는 답을 받기 쉬워요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "출시 신청 심사는 얼마나 걸리나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "구글은 보통 7일 안에 끝난다고 해요. 더 걸릴 때도 있어요."
      }
     }
    ]
@@ -115,8 +139,8 @@
 <link rel="preload" href="/assets/fonts/am-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/am-ko1.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/rare.aa0ae1e5.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/assets/andmate.b67d559a.css">
-<link rel="stylesheet" href="/assets/answers.a31ac255.css">
+<link rel="stylesheet" href="/assets/andmate.ec81c998.css">
+<link rel="stylesheet" href="/assets/answers.404b4880.css">
 <script src="/assets/ga.612f7373.js"></script>
 </head>
 <body>
@@ -167,11 +191,14 @@
 <div class="cta-row"><a href="/register" class="btn">내 앱 등록<span aria-hidden="true">→</span></a><a href="/guide" class="btn2">출시 가이드 열 단계</a></div>
 </section>
 <h2>자주 묻는 것</h2>
-<dl class="faq">
-<dt>12명인가요, 20명인가요?</dt><dd>12명이에요. 처음에는 20명이었다가 줄었어요.</dd>
-<dt>내부 테스트도 14일에 들어가나요?</dt><dd>아니요. 비공개 테스트만 세요.</dd>
-<dt>14일은 언제부터 세나요?</dt><dd>테스트 페이지에서 '테스터 되기'를 누른 날부터예요. 구글 그룹 가입만으로는 시작되지 않아요.</dd>
-</dl>
+<div class="ans-qs">
+<details class="ans-q"><summary>12명인가요, 20명인가요?</summary><p>12명이에요. 예전 글에는 20명이라고 나와요. 지금 구글 안내는 12명 이상이 14일 넘게 이어서 참여하는 거예요.</p></details>
+<details class="ans-q"><summary>내부 테스트도 14일에 들어가나요?</summary><p>아니요. 비공개 테스트만 세요. 내부 테스트는 빌드를 먼저 확인해 보는 곳으로 쓰면 좋아요.</p></details>
+<details class="ans-q"><summary>14일은 언제부터 세나요?</summary><p>테스트 페이지에서 '테스터 되기'를 누른 날부터예요. 구글 그룹 가입만으로는 시작되지 않아요.</p></details>
+<details class="ans-q"><summary>14일이 끝나자마자 신청해도 되나요?</summary><p>네. 신청하는 날 12명 이상이 참여 중이고, 그 사람들이 모두 14일을 이어서 채웠으면 돼요.</p></details>
+<details class="ans-q"><summary>테스터가 앱을 안 열어도 되나요?</summary><p>구글은 얼마나 써 봤는지도 봐요. 출시 신청서에서 테스터가 앱을 어떻게 썼는지, 어떤 의견을 받았는지 물어요. 아무도 앱을 열지 않은 테스트는 테스트를 더 하라는 답을 받기 쉬워요.</p></details>
+<details class="ans-q"><summary>출시 신청 심사는 얼마나 걸리나요?</summary><p>구글은 보통 7일 안에 끝난다고 해요. 더 걸릴 때도 있어요.</p></details>
+</div>
 <nav class="ans-more" aria-label="다른 팁"><ul>
 <li><a href="testers-not-counting">테스터 수가 안 올라갈 때<span aria-hidden="true">→</span></a></li>
 <li><a href="item-not-found">'항목을 찾을 수 없습니다'가 뜰 때<span aria-hidden="true">→</span></a></li>

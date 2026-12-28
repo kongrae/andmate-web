@@ -56,10 +56,18 @@
    "mainEntity": [
     {
      "@type": "Question",
+     "name": "VPN을 쓰면 되나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "아니요. 구글은 테스터가 있는 곳이 아니라 구글 플레이 계정의 국가를 봐요."
+     }
+    },
+    {
+     "@type": "Question",
      "name": "테스트한 나라에 모두 출시해야 하나요?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "아니요. 동기화를 해제하면 테스트 국가와 프로덕션 국가를 따로 정해요."
+      "text": "아니요. 비공개 테스트 트랙을 프로덕션과 동기화 해제하면 국가를 따로 정할 수 있어요. 프로덕션 국가는 따로예요."
      }
     },
     {
@@ -68,6 +76,14 @@
      "acceptedAnswer": {
       "@type": "Answer",
       "text": "아니요. 구글은 내부 테스트는 국가를 보지 않는다고 해요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "구글 플레이 국가는 어디서 바꾸나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "플레이 스토어 → 설정 → 일반 → 계정 및 기기 환경설정 → 국가 및 프로필에 있어요. 90일에 한 번만 되고, 그 나라에 있으면서 그 나라 결제 수단이 있어야 해요. 가족 그룹 구성원은 못 바꿔요. 테스트 하나 때문이라면 앱 주인이 나라를 넣는 게 훨씬 쉬워요."
      }
     },
     {
@@ -115,8 +131,8 @@
 <link rel="preload" href="/assets/fonts/am-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/am-ko1.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/rare.aa0ae1e5.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/assets/andmate.b67d559a.css">
-<link rel="stylesheet" href="/assets/answers.a31ac255.css">
+<link rel="stylesheet" href="/assets/andmate.ec81c998.css">
+<link rel="stylesheet" href="/assets/answers.404b4880.css">
 <script src="/assets/ga.612f7373.js"></script>
 </head>
 <body>
@@ -154,11 +170,13 @@
 <div class="cta-row"><a href="/register" class="btn">내 앱 등록<span aria-hidden="true">→</span></a><a href="/guide" class="btn2">출시 가이드 열 단계</a></div>
 </section>
 <h2>자주 묻는 것</h2>
-<dl class="faq">
-<dt>테스트한 나라에 모두 출시해야 하나요?</dt><dd>아니요. 동기화를 해제하면 테스트 국가와 프로덕션 국가를 따로 정해요.</dd>
-<dt>내부 테스트도 국가 제한이 있나요?</dt><dd>아니요. 구글은 내부 테스트는 국가를 보지 않는다고 해요.</dd>
-<dt>화면 글이 조금 달라요. 같은 문제인가요?</dt><dd>네. '거주 국가 또는 이용 중인 이동통신사에서…'로 뜨기도 하고, 영어 폰은 'This item isn't available in your country.'예요.</dd>
-</dl>
+<div class="ans-qs">
+<details class="ans-q"><summary>VPN을 쓰면 되나요?</summary><p>아니요. 구글은 테스터가 있는 곳이 아니라 구글 플레이 계정의 국가를 봐요.</p></details>
+<details class="ans-q"><summary>테스트한 나라에 모두 출시해야 하나요?</summary><p>아니요. 비공개 테스트 트랙을 프로덕션과 동기화 해제하면 국가를 따로 정할 수 있어요. 프로덕션 국가는 따로예요.</p></details>
+<details class="ans-q"><summary>내부 테스트도 국가 제한이 있나요?</summary><p>아니요. 구글은 내부 테스트는 국가를 보지 않는다고 해요.</p></details>
+<details class="ans-q"><summary>구글 플레이 국가는 어디서 바꾸나요?</summary><p>플레이 스토어 → 설정 → 일반 → 계정 및 기기 환경설정 → 국가 및 프로필에 있어요. 90일에 한 번만 되고, 그 나라에 있으면서 그 나라 결제 수단이 있어야 해요. 가족 그룹 구성원은 못 바꿔요. 테스트 하나 때문이라면 앱 주인이 나라를 넣는 게 훨씬 쉬워요.</p></details>
+<details class="ans-q"><summary>화면 글이 조금 달라요. 같은 문제인가요?</summary><p>네. '거주 국가 또는 이용 중인 이동통신사에서…'로 뜨기도 하고, 영어 폰은 'This item isn't available in your country.'예요.</p></details>
+</div>
 <nav class="ans-more" aria-label="다른 팁"><ul>
 <li><a href="item-not-found">'항목을 찾을 수 없습니다'가 뜰 때<span aria-hidden="true">→</span></a></li>
 <li><a href="app-not-available">테스트 페이지 'App not available'<span aria-hidden="true">→</span></a></li>

@@ -52,18 +52,18 @@
    "mainEntity": [
     {
      "@type": "Question",
-     "name": "'통과 보장'이면 꼭 통과하나요?",
+     "name": "대행의 '통과 보장'이면 꼭 통과하나요?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "아니요. 허락은 구글이 해요. 떨어지면 환불하거나 다시 해 준다는 약속이에요."
+      "text": "아니요. 출시를 허락하는 건 구글이에요. 떨어졌을 때 돈을 돌려주거나 다시 해 준다는 약속이에요. 어느 쪽인지 결제 전에 물어보세요."
      }
     },
     {
      "@type": "Question",
-     "name": "떨어지면 테스터를 새로 모아야 하나요?",
+     "name": "출시 신청에서 떨어지면 테스터를 새로 모아야 하나요?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "남은 테스터가 12명 이상이면 안 모아도 돼요. 검토받은 날부터 14일을 더 채우고 다시 신청해요."
+      "text": "하던 비공개 테스트를 이어 가요. 남아 있는 테스터가 12명 이상이면 새로 모으지 않아도 돼요. 검토받은 날부터 14일을 더 채우면 다시 신청할 수 있어요."
      }
     },
     {
@@ -71,7 +71,15 @@
      "name": "안드메이트는 정말 무료인가요?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "네. 점수나 크레딧도 없어요. 내 앱을 깔아 준 사람의 앱을 깔아 주면 돼요."
+      "text": "네. 돈 대신 내 앱을 깔아 준 사람의 앱을 깔아 주면 돼요. 점수나 크레딧도 없어요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "대행은 무엇을 해 주나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "테스터를 12명보다 넉넉히 넣어 주고, 14일 동안 앱을 지우지 않고 테스트에 남아 있어요. 값은 앱 하나에 2만~7만 원쯤이고 판매 글마다 달라요."
      }
     }
    ]
@@ -111,8 +119,8 @@
 <link rel="preload" href="/assets/fonts/am-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/am-ko1.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/rare.aa0ae1e5.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/assets/andmate.b67d559a.css">
-<link rel="stylesheet" href="/assets/answers.a31ac255.css">
+<link rel="stylesheet" href="/assets/andmate.ec81c998.css">
+<link rel="stylesheet" href="/assets/answers.404b4880.css">
 <script src="/assets/ga.612f7373.js"></script>
 </head>
 <body>
@@ -157,11 +165,12 @@
 <div class="cta-row"><a href="/register" class="btn">내 앱 등록<span aria-hidden="true">→</span></a><a href="/guide" class="btn2">출시 가이드 열 단계</a></div>
 </section>
 <h2>자주 묻는 것</h2>
-<dl class="faq">
-<dt>'통과 보장'이면 꼭 통과하나요?</dt><dd>아니요. 허락은 구글이 해요. 떨어지면 환불하거나 다시 해 준다는 약속이에요.</dd>
-<dt>떨어지면 테스터를 새로 모아야 하나요?</dt><dd>남은 테스터가 12명 이상이면 안 모아도 돼요. 검토받은 날부터 14일을 더 채우고 다시 신청해요.</dd>
-<dt>안드메이트는 정말 무료인가요?</dt><dd>네. 점수나 크레딧도 없어요. 내 앱을 깔아 준 사람의 앱을 깔아 주면 돼요.</dd>
-</dl>
+<div class="ans-qs">
+<details class="ans-q"><summary>대행의 '통과 보장'이면 꼭 통과하나요?</summary><p>아니요. 출시를 허락하는 건 구글이에요. 떨어졌을 때 돈을 돌려주거나 다시 해 준다는 약속이에요. 어느 쪽인지 결제 전에 물어보세요.</p></details>
+<details class="ans-q"><summary>출시 신청에서 떨어지면 테스터를 새로 모아야 하나요?</summary><p>하던 비공개 테스트를 이어 가요. 남아 있는 테스터가 12명 이상이면 새로 모으지 않아도 돼요. 검토받은 날부터 14일을 더 채우면 다시 신청할 수 있어요.</p></details>
+<details class="ans-q"><summary>안드메이트는 정말 무료인가요?</summary><p>네. 돈 대신 내 앱을 깔아 준 사람의 앱을 깔아 주면 돼요. 점수나 크레딧도 없어요.</p></details>
+<details class="ans-q"><summary>대행은 무엇을 해 주나요?</summary><p>테스터를 12명보다 넉넉히 넣어 주고, 14일 동안 앱을 지우지 않고 테스트에 남아 있어요. 값은 앱 하나에 2만~7만 원쯤이고 판매 글마다 달라요.</p></details>
+</div>
 <nav class="ans-more" aria-label="다른 팁"><ul>
 <li><a href="find-12-testers">테스터 12명 구하는 네 가지 방법<span aria-hidden="true">→</span></a></li>
 <li><a href="production-access-answers">프로덕션 액세스 신청서 답 예시<span aria-hidden="true">→</span></a></li>
