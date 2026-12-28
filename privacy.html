@@ -28,7 +28,7 @@
 <meta property="og:image:height" content="500">
 <meta property="og:image:alt" content="안드메이트 · 구글 플레이 비공개 테스트 품앗이 · 테스터 12명, 14일">
 <meta name="twitter:card" content="summary_large_image">
-<script src="assets/i18n.cedb93d1.js"></script>
+<script src="assets/i18n.9dc63d33.js"></script>
 <link rel="stylesheet" href="assets/doc.cc8f5db2.css">
 <script src="assets/ga.612f7373.js"></script>
 </head>
@@ -65,6 +65,7 @@
 <tr><td>웹이나 폰 앱을 열 때(2026년 12월 22일부터)</td><td>기기의 시간대(예: Asia/Seoul)</td></tr>
 <tr><td>웹으로 가입할 때(2026년 12월 22일부터)</td><td>처음 들어온 곳(링크에 붙은 홍보 채널 이름, 없으면 들어오기 전 사이트의 도메인. 예: reddit)</td></tr>
 <tr><td>웹 첫 화면의 '앱이 어디까지 됐나요?'에 답할 때(선택)</td><td>고른 답(비공개 테스트에 올렸어요 · 아직 만드는 중이에요 · 아직 앱이 없어요)과 고른 때</td></tr>
+<tr><td>앱을 등록하다가 '저장하고 다음'을 누를 때</td><td>등록을 마치기 전에 적은 것(앱 이름, 패키지명, 아이콘, 앱 소개, 받을 수 있는 나라, 모집 인원, 할 말, 물을 것), 어느 단계까지 했는지, 저장한 때. 그 뒤로는 고칠 때마다 저절로 저장합니다. 본인에게만 보입니다</td></tr>
 <tr><td>출시 신청 뒤 '어디서 가장 막혔나요?'에 답할 때(선택)</td><td>고른 단계와 까닭, 어느 앱인지, 답한 때, 웹인지 폰 앱인지. 글을 적으면 아래 의견 · 문의와 같이 받습니다. '안 할래요'를 누르면 누른 때만 적습니다.</td></tr>
 <tr><td>의견 · 문의를 남길 때</td><td>주제(기능 제안 · 버그 · 막힌 곳 등), 글, 화면 사진(붙인 사람만), 로그인한 계정의 이메일 주소, 운영자의 답. 2026년 12월 28일부터 어느 화면에서 보냈는지와, 버그를 보낼 때는 웹이면 브라우저 · 운영체제 종류 · 화면 폭, 폰 앱이면 폰의 나라(유심 기준) · 모델 이름 · 안드로이드 버전 · 안드메이트 앱 버전(보내기 전에 보이고 끌 수 있음)</td></tr>
 <tr><td>웹을 볼 때(자동 수집)</td><td>방문한 페이지와 머문 시간, 들어온 경로, 기기·브라우저 종류, 대략적인 지역(나라·도시), 구글 애널리틱스 쿠키 식별자. 이름과 이메일은 보내지 않습니다.</td></tr>
@@ -76,6 +77,7 @@
 <li>시간대는 아침 메일을 그 회원의 아침에 보내고, 한국 밖 시간대 회원에게 그곳 밤(22시~8시)에는 폰 알림을 미뤘다가 아침에 보내고, 알림 글 속 시각을 그 시간대로 쓰는 데 씁니다. 화면 언어와 함께 한국 밖에 있는 회원인지 알아보는 데도 씁니다. 그런 회원에게는 한국 밖에서 받을 수 없는 앱을 목록과 갚을 차례에서 빼고, 요청자와 운영자에게는 그런 회원이 몇 명인지 숫자로만 보여 줍니다. 그 밖에는 쓰지 않습니다.</li>
 <li>처음 들어온 곳은 운영자가 홍보 채널마다 가입한 사람이 서비스를 쓰기 시작했는지(가입 48시간 안에 남의 앱에 참여했는지) 묶음 숫자로 보는 데만 씁니다. 가입 전까지는 그 브라우저 안 저장소에만 30일 두고, 가입한 날 한 번만 계정에 적습니다. 다른 회원에게는 보이지 않습니다.</li>
 <li>앱이 어디까지 됐는지 고른 답은 첫 화면에서 답에 맞는 순서를 보여 주고, 등록할 앱이 아직 없는 사람에게 앱 등록 안내를 보내지 않고, 운영자가 답마다 몇 명인지 묶음 숫자로 보는 데만 씁니다. 언제든 바꿀 수 있고, 다른 회원에게는 보이지 않습니다.</li>
+<li>쓰던 앱 등록은 다른 기기에서 이어서 쓰게 하고, 마치지 않은 등록을 본인에게 알리는 데만 씁니다. 다른 회원에게는 보이지 않습니다.</li>
 <li>'어디서 가장 막혔나요?'의 답은 서비스를 고치는 데만 쓰고 운영자만 봅니다. 다른 회원에게는 보이지 않습니다.</li>
 <li>전화번호, 위치, 연락처, 프로필 사진은 받지 않습니다.</li>
 </ul>
@@ -100,6 +102,7 @@
 <table>
 <tr><th>항목</th><th>기간</th></tr>
 <tr><td>계정 정보(구글 계정 식별자, 이름, 이메일, 마지막으로 연 때, 가입할 때 들어온 곳, 앱이 어디까지 됐는지 고른 답, 출시까지 가장 막혔다고 고른 단계와 까닭)</td><td>계정을 지울 때까지</td></tr>
+<tr><td>등록을 마치지 않은 앱 등록(쓰던 것)</td><td>등록을 마치거나, '지우고 새로 쓰기'를 누르거나, 계정을 지울 때까지. 30일 동안 손대지 않으면 저절로 지웁니다.</td></tr>
 <tr><td>앱, 테스트 요청, 참여 기록, 한 줄 의견과 '써 보니 어땠나요' 답(화면 사진 포함), 의견에 단 답장, 갚을 기한을 넘긴 기록, 알림 기록</td><td>계정을 지울 때까지. 앱을 지워도 다른 테스터의 14일 기록과 품앗이를 지키려고 그 앱의 이름과 참여 기록은 남겨 두고, 다른 사람에게는 보이지 않게 합니다. 이때 할 말과 신청서 답은 지웁니다. 답장은 테스터가 그 의견을 지우면 함께 지웁니다. 갚을 기한을 넘긴 기록은 상대가 계정을 지워도 남지만, 상대가 누구인지는 알 수 없게 됩니다.</td></tr>
 <tr><td>출시한 앱 피드백(올린 앱, 질문, 준 피드백, 답장)</td><td>계정을 지울 때까지. 올린 사람이 피드백 받기를 멈추면 목록에서 바로 빠지고, 이미 받은 피드백은 남습니다.</td></tr>
 <tr><td>푸시 토큰과 폰 정보(나라, 모델 이름, 안드로이드 버전, CPU 종류)</td><td>로그아웃하거나, 계정을 지우거나, 토큰이 무효가 될 때까지. '설치가 안 돼요'와 함께 남은 폰 정보는 그 참여 기록과 같이 둡니다.</td></tr>
@@ -208,6 +211,7 @@
 <p>바뀐 내용: 2026년 12월 27일, 남의 앱에 참여할 때 그 요청자에게 부탁할 내 앱을 고르고, 고른 앱을 참여 기록에 적습니다. 참여한 앱의 요청자에게 보입니다.</p>
 <p>바뀐 내용: 2026년 12월 27일, 폰 앱 홈에서 깔아 둔 앱 가운데 하루 세 개까지 한 번 더 써 보기를 권하고, 지금까지 얼마나 써 봤는지 고르면 그 답과 답한 때를 적습니다(선택). 답은 전처럼 그 앱의 요청자에게 보입니다. 어느 앱을 권했고 열었는지는 폰에만 남고 보내지 않습니다.</p>
 <p>바뀐 내용: 2026년 12월 27일, 마지막으로 웹이나 폰 앱을 연 때에 더해, 웹과 폰 앱을 각각 마지막으로 연 날을 적습니다. 운영자가 하루에 웹과 폰 앱으로 몇 명이 들어왔는지 수로만 보고, 다른 회원에게는 보이지 않습니다.</p>
+<p>바뀐 내용: 2026년 12월 28일, 앱을 등록하다가 '저장하고 다음'을 누르면 그때까지 적은 것을 계정에 저장해 다른 기기에서도 이어서 쓸 수 있게 하고, 마치지 않은 등록을 본인에게 알립니다. 본인에게만 보이고, 30일 동안 손대지 않으면 지웁니다.</p>
 <p>바로잡은 내용: 2026년 12월 13일, 설치 확인 때 폰의 표시를 보낸다는 것을 바로잡았습니다. 폰 앱은 12월 9일부터 이 값을 보내고 있었는데, 이 페이지에는 '기기 번호는 보내지 않습니다'로 잘못 적혀 있었습니다. 같은 날부터 에뮬레이터(가상 폰) 설치는 테스터로 세지 않고, 에뮬레이터로 확인된 폰의 표시를 남겨 둡니다.</p>
 <p>바로잡은 내용: 2026년 12월 23일, 이 페이지가 실제와 다르게 적혀 있던 곳을 바로잡았습니다. 정보를 받거나 쓰는 방식이 이날 바뀐 것은 아닙니다. 폰 정보는 '설치가 안 돼요'를 눌렀을 때만 쓴다고 적혀 있었지만 '써 보니 어땠나요'에서 문제를 골랐을 때도 요청자에게 보이고, 시간대는 알림과 메일에만 쓴다고 적혀 있었지만 한국 밖에 있는 회원인지 알아보는 데도 쓰며, 문의에는 이메일로 답한다고 적혀 있었지만 안드메이트 알림으로 답합니다. 빠져 있던 것도 넣었습니다: 약속 기록의 설치해 준 수와 갚을 기한을 넘긴 수, 모집이 멈춘 까닭, 의견에 단 답장, 요청자에게 보이는 깔린 버전과 에뮬레이터 여부, 화면 언어와 알림 설정.</p>
 <p>바로잡은 내용: 2026년 12월 28일, 데이터베이스 사본에 대해 바로잡았습니다. 서버를 맡은 Supabase가 고장에 대비해 사본을 하루 한 번 만들고 7일 뒤 지우는데, 이 페이지와 계정 삭제 안내에는 '따로 백업을 두지 않습니다'로 잘못 적혀 있었습니다. 지운 데이터도 이 사본에는 7일까지 남습니다.</p>
@@ -247,6 +251,7 @@
 <tr><td>When you open the web or the phone app (from December 22, 2026)</td><td>Your device's time zone (for example, Asia/Seoul)</td></tr>
 <tr><td>When you sign up on the web (from December 22, 2026)</td><td>Where you first came from (the channel name in the link, or else the domain of the site you came from; for example, reddit)</td></tr>
 <tr><td>When you answer "How far along is your app?" on the web start screen (optional)</td><td>The answer you pick (it's in closed testing, still building it, or no app yet) and when you picked it</td></tr>
+<tr><td>When you press "Save and continue" while registering an app</td><td>What you have entered before finishing (app name, package name, icon, description, countries, number of testers, note, question), which step you are on, and when it was saved. After that, your changes are saved automatically. Only you can see it</td></tr>
 <tr><td>When you answer "Where did you get stuck the most?" after applying for production (optional)</td><td>The step and reasons you pick, which app it was for, when you answered, and whether it was on the web or in the phone app. If you write something, it is received like feedback and inquiries below. If you choose "No thanks", only when you chose it is recorded.</td></tr>
 <tr><td>When you send feedback or contact us</td><td>Topic (feature idea, bug, where you got stuck, etc.), your message, screenshot (only if you attach one), email address of the signed-in account, the operator's reply. From December 28, 2026: which screen you sent it from, and for bug reports, your browser, operating system and screen width on the web, or your phone's country (from the SIM), model name, Android version and AndMate app version in the phone app (shown before sending, and you can turn it off)</td></tr>
 <tr><td>When you view the web (collected automatically)</td><td>Pages visited and time spent, how you arrived, device and browser type, approximate region (country and city), Google Analytics cookie identifier. Names and email addresses are not sent.</td></tr>
@@ -258,6 +263,7 @@
 <li>The time zone is used to send the morning email in your morning, to hold phone notifications during the night (10 p.m. to 8 a.m.) for members in a time zone outside Korea and send them in the morning, and to write times in notifications in your time zone. Together with your display language, it is also used to tell whether you are outside Korea. For members outside Korea, we leave apps that can't be installed outside Korea out of the list and out of the apps to test back, and we show requesters and the operator only the number of such members. It is not used for anything else.</li>
 <li>Where you first came from is used only so the operator can see, as totals per promotion channel, whether people who signed up started using the service (joined someone else's app within 48 hours of signing up). Before you sign up it stays only in your browser's storage for 30 days, and it is written to your account once, on the day you sign up. Other members cannot see it.</li>
 <li>We use the answer you pick about how far along your app is only to show the steps that fit it on the start screen, to skip the app registration reminder if you have no app to register yet, and to let the operator see how many people picked each answer, as totals. You can change it anytime, and other members cannot see it.</li>
+<li>We use an unfinished app registration only to let you continue on another device and to remind you that it is not finished. Other members cannot see it.</li>
 <li>Your answer to "Where did you get stuck the most?" is used only to improve the service. Only the operator sees it; other members do not.</li>
 <li>We do not collect phone numbers, location, contacts, or profile photos.</li>
 </ul>
@@ -282,6 +288,7 @@
 <table>
 <tr><th>Item</th><th>Period</th></tr>
 <tr><td>Account information (Google account identifier, name, email, when you last opened the service, where you came from when signing up, the answer you picked about how far along your app is, the step and reasons you picked for where you got stuck the most before launch)</td><td>Until the account is deleted</td></tr>
+<tr><td>App registrations you have not finished (drafts)</td><td>Until you finish registering, press "Erase and start over", or delete your account. If untouched for 30 days, they are deleted automatically.</td></tr>
 <tr><td>Apps, test requests, participation records, one-line feedback and "How was it?" answers (including screenshots), replies to feedback, records of missing the deadline to test back, notification records</td><td>Until the account is deleted. Even if an app is deleted, its name and participation records are kept to protect other testers' 14-day records and test swaps, and are hidden from other people. In that case, the message and application answers are deleted. When a tester deletes their feedback, the reply to it is deleted too. A record of missing the deadline to test back stays even if the other member deletes their account, but it no longer shows who that was.</td></tr>
 <tr><td>Feedback on launched apps (posted apps, questions, feedback given, replies)</td><td>Until the account is deleted. If the poster pauses, the app leaves the list right away and feedback already received stays.</td></tr>
 <tr><td>Push token and phone information (country, model name, Android version, CPU type)</td><td>Until you sign out, delete your account, or the token becomes invalid. Phone information left with "Can't install" is kept with that participation record.</td></tr>
@@ -390,6 +397,7 @@
 <p>Changes: On December 27, 2026, when you join someone's app, you pick which of your apps you want that requester to install in return, and the app you picked is kept in the participation record. It is shown to the requester of the app you joined.</p>
 <p>Changes: On December 27, 2026, the phone app's home screen began suggesting up to three installed apps a day to try once more. If you pick how much you have used an app so far, we record that answer and when you gave it (optional). As before, the answer is shown to that app's requester. Which apps were suggested and whether you opened them stays on your phone and is not sent to us.</p>
 <p>Changes: On December 27, 2026, in addition to when you last opened the web or the phone app, we began recording the last day you opened each of them. The operator only sees how many members came in by web and by phone app in a day, and other members do not see it.</p>
+<p>Changes: On December 28, 2026, when you press "Save and continue" while registering an app, what you have entered so far is saved to your account so that you can continue on another device, and we remind you if it is not finished. Only you can see it, and it is deleted if untouched for 30 days.</p>
 <p>Correction: On December 13, 2026, we corrected this page to say that a phone mark is sent with the install check. The phone app has sent this value since December 9, but this page wrongly said "We do not send … any device ID." From the same day, installs on an emulator (virtual phone) are not counted as testers, and marks for phones found to be emulators are kept.</p>
 <p>Correction (English version): On December 23, 2026, we added the parts about "How was it?" answers to this English version (sections 2, 3, 4, 9, 11 and 15). The Korean version has had them since December 15, but they were missing here.</p>
 <p>Correction: On December 23, 2026, we corrected parts of this page that did not match what we actually do. How we collect and use information did not change on that day. This page said phone information is used only when you press "Can't install", but it is also shown to the requester when you pick a problem in "How was it?". It said the time zone is used only for notifications and emails, but it is also used to tell whether a member is outside Korea. It said we reply to inquiries by email, but we reply with an AndMate notification. We also added what was missing: the number of apps installed and of missed deadlines in the track record, the reason recruiting paused, replies to feedback, the installed version and whether it is an emulator as shown to the requester, and display language and notification settings.</p>
@@ -430,6 +438,7 @@
 <tr><td>ウェブまたはスマホアプリを開くとき（2026年12月22日から）</td><td>端末のタイムゾーン（例：Asia/Seoul）</td></tr>
 <tr><td>ウェブで登録するとき（2026年12月22日から）</td><td>最初にどこから来たか（リンクに付いた宣伝チャネル名。ない場合は、直前に見ていたサイトのドメイン。例：reddit）</td></tr>
 <tr><td>ウェブの最初の画面で「アプリはどこまでできましたか？」に答えるとき（任意）</td><td>選んだ回答（クローズドテストに公開済み · まだ作っている途中です · まだアプリはありません）と選んだ日時</td></tr>
+<tr><td>アプリの登録中に「保存して次へ」を押すとき</td><td>登録が終わる前に入力した内容（アプリ名、パッケージ名、アイコン、アプリの紹介、利用できる国、募集人数、ひとこと、聞きたいこと）、どの段階まで進んだか、保存した日時。その後は変更するたびに自動で保存します。本人にだけ表示されます</td></tr>
 <tr><td>製品版の申請後に「いちばんつまずいたのはどこですか？」に答えるとき（任意）</td><td>選んだ段階と理由、どのアプリか、回答した日時、ウェブかスマホアプリか。文章を書いた場合は、下のご意見 · お問い合わせと同じように受け取ります。「回答しない」を押した場合は、押した日時だけを記録します。</td></tr>
 <tr><td>ご意見 · お問い合わせを送るとき</td><td>種類（機能の提案 · バグ · 困ったことなど）、本文、スクリーンショット（添付した人のみ）、ログインしたアカウントのメールアドレス、運営者の返信。2026年12月28日から、どの画面から送ったか。また、バグを送るときは、ウェブではブラウザ · OSの種類 · 画面の幅、スマホアプリではスマホの国（SIM基準） · モデル名 · Androidのバージョン · AndMateアプリのバージョン（送信前に表示され、オフにできます）</td></tr>
 <tr><td>ウェブを見るとき（自動収集）</td><td>訪れたページと滞在時間、流入経路、端末・ブラウザの種類、おおよその地域（国・都市）、GoogleアナリティクスのCookie識別子。名前とメールアドレスは送信しません。</td></tr>
@@ -441,6 +450,7 @@
 <li>タイムゾーンは、朝のメールをそのメンバーの朝に送ること、韓国以外のタイムゾーンのメンバーには現地の夜（22時〜8時）のスマホ通知を保留して朝に送ること、通知の文中の時刻をそのタイムゾーンで書くことに使います。表示言語とあわせて、韓国の外にいるメンバーかどうかを見分けることにも使います。韓国の外にいるメンバーには、韓国の外ではインストールできないアプリを一覧とお返しの番から外し、依頼者と運営者には、そのようなメンバーの人数だけを表示します。それ以外には使いません。</li>
 <li>最初にどこから来たかは、宣伝チャネルごとに、登録した人が本サービスを使い始めたか（登録から48時間以内にほかの人のアプリに参加したか）を、運営者が集計値で見るためだけに使います。登録するまでは、そのブラウザ内のストレージにのみ30日間保存し、登録した日に1回だけアカウントに記録します。ほかのメンバーには表示されません。</li>
 <li>アプリがどこまでできたかの回答は、最初の画面で回答に合った手順を表示すること、登録するアプリがまだない人にアプリ登録の案内を送らないこと、運営者が回答ごとの人数を合計の数字で見ることだけに使います。いつでも変更でき、ほかのメンバーには表示されません。</li>
+<li>入力途中のアプリ登録は、別の端末で続きを入力できるようにすることと、登録が終わっていないことを本人にお知らせすることだけに使います。ほかのメンバーには表示されません。</li>
 <li>「いちばんつまずいたのはどこですか？」の回答は、サービスの改善だけに使い、運営者だけが見ます。ほかのメンバーには表示されません。</li>
 <li>電話番号、位置情報、連絡先、プロフィール写真は収集しません。</li>
 </ul>
@@ -465,6 +475,7 @@
 <table>
 <tr><th>項目</th><th>期間</th></tr>
 <tr><td>アカウント情報（Googleアカウントの識別子、名前、メールアドレス、最後に開いた日時、登録時にどこから来たか、アプリがどこまでできたかの回答、リリースまでにいちばんつまずいたところとして選んだ段階と理由）</td><td>アカウントを削除するまで</td></tr>
+<tr><td>登録が終わっていないアプリ登録（入力途中のもの）</td><td>登録が終わるか、「消して最初から入力」を押すか、アカウントを削除するまで。30日間変更がなければ、自動で削除します。</td></tr>
 <tr><td>アプリ、テスト依頼、参加の記録、ひとことコメントと「使ってみてどうでしたか？」の回答（スクリーンショットを含む）、コメントへの返信、お返しの期限を過ぎた記録、通知の記録</td><td>アカウントを削除するまで。アプリを削除しても、ほかのテスターの14日間の記録と相互テストを守るため、そのアプリの名前と参加の記録は残し、ほかの人には表示されないようにします。このとき、テスターへのメッセージと申請フォームの回答は削除します。テスターがコメントを削除すると、そのコメントへの返信も一緒に削除します。お返しの期限を過ぎた記録は、相手がアカウントを削除しても残りますが、相手がだれだったかはわからなくなります。</td></tr>
 <tr><td>リリース済みアプリのフィードバック（掲載したアプリ、質問、送ったフィードバック、返信）</td><td>アカウントを削除するまで。掲載した人がフィードバックの受け取りを停止すると、一覧からすぐに外れ、すでに受け取ったフィードバックは残ります。</td></tr>
 <tr><td>プッシュトークンとスマホの情報（国、モデル名、Androidのバージョン、CPUの種類）</td><td>ログアウトするか、アカウントを削除するか、トークンが無効になるまで。「インストールできない」と一緒に残ったスマホの情報は、その参加の記録と一緒に保存します。</td></tr>
@@ -573,6 +584,7 @@
 <p>変更内容：2026年12月27日、ほかの人のアプリに参加するときに、その依頼者にインストールしてもらいたい自分のアプリを選び、選んだアプリを参加の記録に残します。参加したアプリの依頼者に表示されます。</p>
 <p>変更内容：2026年12月27日、スマホアプリのホームで、インストール済みのアプリのうち1日3つまで、もう一度使ってみることをおすすめします。これまでにどのくらい使ったかを選ぶと、その回答と回答した日時を記録します（任意）。回答はこれまでどおり、そのアプリの依頼者に表示されます。どのアプリをおすすめしたか、開いたかどうかはスマホにだけ残り、送信しません。</p>
 <p>変更内容：2026年12月27日、最後にウェブまたはスマホアプリを開いた日時に加えて、ウェブとスマホアプリのそれぞれを最後に開いた日を記録します。運営者が1日にウェブとスマホアプリから何人が利用したかを人数だけで見るもので、ほかのメンバーには表示しません。</p>
+<p>変更内容：2026年12月28日、アプリの登録中に「保存して次へ」を押すと、それまでに入力した内容をアカウントに保存して別の端末でも続きを入力できるようにし、登録が終わっていない場合は本人にお知らせします。本人にだけ表示され、30日間変更がなければ削除します。</p>
 <p>訂正内容：2026年12月13日、インストール確認のときにスマホの識別値を送信していることについて、記載を訂正しました。スマホアプリは12月9日からこの値を送信していましたが、このページには「端末番号は送信しません」と誤って記載されていました。同じ日から、エミュレーター（仮想のスマホ）へのインストールはテスターとして数えず、エミュレーターと確認されたスマホの識別値を残します。</p>
 <p>訂正内容：2026年12月23日、このページの記載のうち、実際と異なっていた部分を訂正しました。情報の受け取り方や使い方がこの日に変わったわけではありません。スマホの情報は「インストールできない」を押したときだけ使うと記載していましたが、「使ってみてどうでしたか？」で問題を選んだときにも依頼者に表示されます。タイムゾーンは通知とメールにだけ使うと記載していましたが、韓国の外にいるメンバーかどうかを見分けることにも使います。お問い合わせにはメールで返信すると記載していましたが、AndMateの通知で返信します。抜けていた項目も追加しました：約束の記録のインストールした数とお返しの期限を過ぎた数、募集が止まった理由、コメントへの返信、依頼者に表示されるインストール済みのバージョンとエミュレーターかどうか、表示言語と通知の設定。</p>
 <p>訂正内容：2026年12月28日、データベースのコピー（バックアップ）について、記載を訂正しました。サーバーの運用を委託しているSupabaseが、障害に備えてコピーを1日1回作成し、7日後に削除しますが、このページとアカウント削除のご案内には「別途バックアップは保管していません」と誤って記載されていました。削除したデータも、このコピーには最大7日間残ります。</p>

@@ -11,9 +11,9 @@
 <meta name="robots" content="noindex">
 <link rel="preload" href="assets/fonts/am-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/am-ko1.woff2" as="font" type="font/woff2" crossorigin>
-<script src="assets/i18n.cedb93d1.js"></script>
+<script src="assets/i18n.9dc63d33.js"></script>
 <link rel="stylesheet" href="assets/fonts/rare.aa0ae1e5.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="assets/andmate.c4af8121.css">
+<link rel="stylesheet" href="assets/andmate.ffa08c4c.css">
 <script src="assets/ga.612f7373.js"></script>
 </head>
 <body data-page="register">
@@ -30,7 +30,8 @@
 <p class="rg-cond rise" id="rg-cond" hidden><b>등록은 바로 돼요 · 모집은 셋 다 되면 시작돼요</b><span class="rgc" id="rgc-page"></span><span class="rgc" id="rgc-phone"></span><span class="rgc" id="rgc-gate"></span></p>
 <div class="rg-grid rg-pair">
 <div class="rg-rail">
-<section class="panel rg-step rise" id="s1" aria-label="앱 정보">
+<!-- 읽는 동안에도 첫 단계만 펼쳐져 있게 처음부터 now · 나머지는 hidden(2026-12-28, 전에는 네 단계가 한꺼번에 보였다) -->
+<section class="panel rg-step now rise" id="s1" aria-label="앱 정보">
 <button type="button" class="rg-row" data-go="1"><span class="stepmk ahead" id="no1" aria-hidden="true"></span><b class="rg-t">앱 정보</b><span class="rg-sum" id="sum1"></span></button>
 <div class="rg-body">
 <div class="rg-namerow"><div><span class="flabel">아이콘</span><button type="button" class="tile rg-ico" id="ico-pick" aria-label="아이콘 올리기 (선택)" title="아이콘 올리기 (선택)"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button></div>
@@ -43,7 +44,10 @@
 <textarea class="area" id="app-intro" maxlength="300" aria-label="앱 소개" placeholder="어떤 앱인지 한두 줄로 써 주세요" style="margin-top:10px"></textarea>
 <div style="margin-top:6px;text-align:right;font-size:var(--f13);line-height:20px;color:var(--dim)"><span class="mono" id="intro-count">0/300</span></div>
 </details>
-<a href="#" class="btn rg-next" id="next1">다음<span aria-hidden="true">→</span></a>
+<div class="rg-dup" id="reg-dup1" role="alert" hidden></div>
+<!-- 여기서 계정에 저장한다(2026-12-28): 02부터는 플레이 콘솔이라 휴대폰에서 시작한 사람은 PC에서 이어서 한다 -->
+<a href="#" class="btn rg-next" id="next1">저장하고 다음<span aria-hidden="true">→</span></a>
+<p class="hint" id="save-hint">내 계정에 저장돼요 · 다른 기기에서도 이어서 할 수 있어요</p>
 <div id="del-row" hidden style="margin-top:24px;padding-top:20px;border-top:1px solid var(--line-soft);display:flex;align-items:center;justify-content:space-between;gap:16px">
 <div><b style="font-size:var(--f15)">앱 지우기</b><p class="dim" style="margin-top:4px;font-size:var(--f13)">요청과 신청서 초안도 함께 지워져요</p></div>
 <button type="button" class="btn2" id="del-open" style="height:44px;font-size:var(--f15);color:var(--muted)">앱 지우기</button></div>
@@ -51,10 +55,12 @@
 </section>
 <section class="panel rg-step rise" id="s2" aria-label="그룹 주소 넣기" style="animation-delay:.05s">
 <button type="button" class="rg-row" data-go="2"><span class="stepmk ahead" id="no2" aria-hidden="true"></span><b class="rg-t">플레이 콘솔에 그룹 주소 넣기</b><span class="rg-sum" id="sum2"></span></button>
-<div class="rg-body">
+<div class="rg-body" hidden>
+<!-- 휴대폰 폭에서만(2026-12-28): 콘솔은 PC라 여기서 많이 멈췄다. 저장됐으니 PC에서 이어서 해도 된다는 것과 그 사이 폰에서 할 일. 글은 andmate.js가 넣는다 -->
+<div class="rg-pc only-ph" id="pc-note" hidden></div>
 <ol class="rg-ol">
 <li><span class="mk mono">1</span><div class="grow"><div class="t">‘테스터’ 탭 › Google 그룹스</div><div class="s">내부 테스트 말고 비공개 테스트 안에 있어요</div></div></li>
-<li><span class="mk mono">2</span><div class="grow"><div class="t">이 주소 붙여 넣기</div>
+<li><span class="mk mono">2</span><div class="grow"><div class="t">이 주소 붙여 넣기</div><div class="s">안드메이트 테스터들이 모인 그룹이에요 · 한 번만 넣으면 돼요</div>
 <div class="rg-addr"><div class="field mono" id="group-email" translate="no"></div><button type="button" class="btn2" id="copy-group" aria-label="복사" title="복사"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 2H2v9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>복사</span></button></div></div></li>
 <li><span class="mk mono">3</span><div class="grow"><div class="t">저장 → ‘검토를 위해 변경사항 전송’</div><div class="s">검토 보통 하루 · 길면 7일</div></div></li>
 </ol>
@@ -66,7 +72,7 @@
 </section>
 <section class="panel rg-step verify rise" id="s3" aria-label="내 테스트 페이지 확인" style="animation-delay:.1s">
 <button type="button" class="rg-row" data-go="3"><span class="stepmk ahead" id="no3" aria-hidden="true"></span><b class="rg-t">내 테스트 페이지 확인</b><span class="rg-sum" id="sum3"></span></button>
-<div class="rg-body">
+<div class="rg-body" hidden>
 <ol class="steps4" id="verify"></ol>
 <details class="warn1" id="verify-hint"><summary>'테스터 되기'가 안 보이면<b>자세히 ›</b></summary><p>플레이 검토 중이면 보통 하루, 길면 7일 걸려요 · 나중에 확인해도 돼요. 오래 안 보이면 플레이 콘솔 비공개 테스트 ‘테스터’에 안드메이트 그룹이 있는지, 그룹에 가입한 계정으로 열었는지 봐요.</p></details>
 <a href="#" class="btn rg-next" id="next3">다음<span aria-hidden="true">→</span></a>
@@ -76,7 +82,7 @@
 </section>
 <section class="panel rg-step rise" id="s4" aria-label="모집 시작" style="animation-delay:.15s">
 <button type="button" class="rg-row" data-go="4"><span class="stepmk ahead" id="no4" aria-hidden="true"></span><b class="rg-t">모집 시작</b><span class="rg-sum" id="sum4"></span></button>
-<div class="rg-body">
+<div class="rg-body" hidden>
 <!-- 2026-12-04 사용자 '04에 넣어': 모집 인원·할 말·갚을 품앗이까지 여기서 정하고, 한 번에 등록하고 요청을 올린다 -->
 <div class="rg-sub"><span class="flabel">모집 인원</span><button type="button" class="qi" aria-expanded="false" aria-controls="seat-help" aria-label="모집 인원 자세히">?</button></div>
 <p class="qpop" id="seat-help" hidden>다 차면 품앗이 모집에서 빠지고, 누가 그만두면 자리가 다시 열려요. 내 앱을 설치한 사람마다 갚을 차례가 하나씩 생겨요(갚으러 온 사람은 빼고).</p>
@@ -156,6 +162,6 @@
 <script src="vendor/supabase.d6a5c441.js"></script>
 <script src="assets/config.d48f86e8.js"></script>
 <script src="assets/data.5169e925.js"></script>
-<script src="assets/andmate.60503a8b.js"></script>
+<script src="assets/andmate.1c01d8e1.js"></script>
 </body>
 </html>
