@@ -43,7 +43,7 @@
 ## 웹과 폰 앱
 
 - 웹(https://andmate.app/): 내 앱 등록, 테스터 모으기(모집 인원 12~50명), 출시 진행(참여자 표), 출시 신청(프로덕션 액세스 신청)서 답 초안, 다른 앱의 소개를 보고 테스터로 참여.
-- 안드로이드 폰 앱: 다른 앱 테스트 참여, 설치 확인과 14일 세기, 한 줄 의견, 알림.
+- 안드로이드 폰 앱: 다른 앱 테스트 참여, 설치 확인과 14일 세기, 한 줄 의견, 알림. 1.18부터는 내 앱 등록과 고치기도 해요(폰에 깔린 앱을 고르면 이름 · 패키지명 · 아이콘이 채워짐).
 - 웹은 한국어 · 영어 · 일본어로 볼 수 있어요(영어는 https://andmate.app/en, https://andmate.app/guide.en 처럼 끝에 .en, 일본어는 https://andmate.app/ja, https://andmate.app/guide.ja 처럼 끝에 .ja). 무료이고, 개인이 운영하며, 구글과 관련이 없어요.
 
 ## How it works (English)
@@ -57,7 +57,7 @@
 
 A step-by-step release guide covers the whole path from creating a developer account to the production release, in ten steps: https://andmate.app/guide.en
 
-The web app is for your own app (register it, recruit 12 to 50 testers, track progress, draft the production access answers), and you can also read other apps' descriptions and sign up as a tester there. The Android app confirms installs and counts the 14 days.
+The web app is for your own app (register it, recruit 12 to 50 testers, track progress, draft the production access answers), and you can also read other apps' descriptions and sign up as a tester there. The Android app confirms installs and counts the 14 days. From version 1.18 you can also register and edit your app there (pick an app installed on your phone and its name, package name and icon are filled in).
 
 The website is in Korean by default. Each public page has an English version at a matching address ending in .en (for example https://andmate.app/en and https://andmate.app/guide.en) and a Japanese version ending in .ja (https://andmate.app/ja, https://andmate.app/guide.ja). AndMate is free, run by an individual, and not affiliated with Google.
 
