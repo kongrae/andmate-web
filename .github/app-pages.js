@@ -212,6 +212,50 @@ function heroHtml(x, lang) {
   const other = lang === 'ko' ? ` data-en="${say('en')}|${days('en')}" data-ja="${say('ja')}|${days('ja')}"` : '';
   return `<b id="h12"${other}>${say(lang)} <i class="mono">${days(lang)}</i></b>`;
 }
+// 첫 화면 '자주 묻는 것'의 두 숫자(2026-12-29): AI가 옛 글의 숫자를 인용하지 않게 날짜와 함께 새로 적는다.
+// #hq12는 굵은 줄과 같은 셈(날짜를 풀어 씀), #hqapps는 지금까지 테스터를 모집한 앱 수(public_app_pages 줄 수, 지운 앱은 빠짐)
+const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function longDay(day, lang, year = true) {
+  const [y, m, d] = day.split('-').map(Number);
+  if (lang === 'en') return `${MONTH[m - 1]} ${d}${year ? `, ${y}` : ''}`;
+  return lang === 'ja' ? `${year ? `${y}年` : ''}${m}月${d}日` : `${year ? `${y}년 ` : ''}${m}월 ${d}일`;
+}
+function longRange(from, to, lang) {
+  const oneYear = from.slice(0, 4) === to.slice(0, 4);
+  const dash = { en: '–', ja: '〜' }[lang] || '~';
+  if (from.slice(0, 7) === to.slice(0, 7)) {
+    const end = Number(to.slice(8));
+    if (lang === 'en') return `${longDay(from, lang, false)}–${end}, ${to.slice(0, 4)}`;
+    return `${longDay(from, lang).slice(0, -1)}${dash}${end}${lang === 'ja' ? '日' : '일'}`;
+  }
+  return lang === 'en' ? `${longDay(from, lang, !oneYear)} – ${longDay(to, lang)}` : `${longDay(from, lang)}${dash}${longDay(to, lang, !oneYear)}`;
+}
+const HOME_SAY = {
+  hq12: {
+    ko: (x) => `첫 앱을 올린 ${x.n}명 중 ${x.ok}명이 2일 안에 12명을 모았어요(${longRange(x.from, x.to, 'ko')}).`,
+    en: (x) => `${x.ok} of ${x.n} first apps got 12 testers within 2 days (${longRange(x.from, x.to, 'en')}).`,
+    ja: (x) => `初アプリ${x.n}個中${x.ok}個が、2日以内に12人を集めました（${longRange(x.from, x.to, 'ja')}）。`,
+  },
+  hqapps: {
+    ko: (x) => `${longDay(x.day, 'ko')}까지 앱 ${x.n}개가 여기서 테스터를 모집했어요.`,
+    en: (x) => `As of ${longDay(x.day, 'en')}, ${x.n} apps have recruited testers here.`,
+    ja: (x) => `${longDay(x.day, 'ja')}までに、${x.n}個のアプリがここでテスターを募集しました。`,
+  },
+};
+// x가 null이면 자리를 숨긴다(적힌 옛 숫자를 남겨 두지 않는다)
+function writeHome(id, x) {
+  const spot = new RegExp(`<span id="${id}"[^>]*>[\\s\\S]*?</span>`);
+  for (const [f, lang] of Object.entries(HERO_FILES)) {
+    const file = path.join(dir, f);
+    let s;
+    try { s = fs.readFileSync(file, 'utf8'); } catch (e) { continue; }
+    if (!spot.test(s)) { console.warn(`첫 화면: ${f}에 숫자 자리(#${id})가 없어요`); continue; }
+    const say = HOME_SAY[id];
+    const other = lang === 'ko' && x ? ` data-en="${say.en(x)}" data-ja="${say.ja(x)}"` : '';
+    const next = s.replace(spot, () => (x ? `<span id="${id}"${other}>${say[lang](x)}</span>` : `<span id="${id}" hidden></span>`));
+    if (next !== s) fs.writeFileSync(file, next);
+  }
+}
 function writeFirst12(x) {
   const day = /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
   if (!x || !day.test(x.from) || !day.test(x.to) || !Number.isInteger(x.n) || !Number.isInteger(x.ok) || x.n < 0 || x.ok < 0 || x.ok > x.n) {
@@ -226,6 +270,7 @@ function writeFirst12(x) {
     const next = s.replace(HERO_SPOT, () => heroHtml(x, lang));
     if (next !== s) fs.writeFileSync(file, next);
   }
+  writeHome('hq12', x.n < 20 || x.ok / x.n < 0.6 ? null : x);
   console.log(`첫 화면: 첫 앱을 올린 ${x.n}명 중 ${x.ok}명(${x.from} ~ ${x.to})`);
 }
 
@@ -300,6 +345,7 @@ async function main() {
   list.sort((a, b) => (a.p < b.p ? -1 : a.p > b.p ? 1 : 0));
   fs.writeFileSync(MANIFEST, list.length ? `[\n${list.map((x) => JSON.stringify(x)).join(',\n')}\n]\n` : '[]\n');
   if (!noSitemap) {
+    writeHome('hqapps', list.length < 20 ? null : { n: list.length, day: today() });
     writeSitemap(list);
     writeNames(names.reverse()); // 서버는 먼저 시작한 순서로 준다: 새로 올라온 앱이 앞에 오게
   }
