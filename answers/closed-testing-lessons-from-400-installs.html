@@ -7,8 +7,8 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#0B0C0E">
-<title>What 400 closed testing installs taught us about the 12 testers rule · AndMate</title>
-<meta name="description" content="Real numbers from two weeks of Android developers testing each other's apps for Google Play's 12 testers, 14 days rule: how fast testers install, why installs fail, and what makes the count slip.">
+<title>What 3,400 closed testing installs taught us about the 12 testers rule · AndMate</title>
+<meta name="description" content="Real numbers from Android developers testing each other's apps for Google Play's 12 testers, 14 days rule: how fast testers install, why installs fail, who fills up first, and when feedback comes in.">
 <!-- 이 파일은 scripts/build-answers.js가 만든다. 고칠 때는 그 파일을 고치고 다시 돌린다 -->
 <link rel="canonical" href="https://andmate.app/answers/closed-testing-lessons-from-400-installs">
 <link rel="alternate" hreflang="en" href="https://andmate.app/answers/closed-testing-lessons-from-400-installs">
@@ -19,8 +19,8 @@
 <meta property="og:site_name" content="AndMate">
 <meta property="og:locale" content="en_US">
 <meta property="og:url" content="https://andmate.app/answers/closed-testing-lessons-from-400-installs">
-<meta property="og:title" content="What 400 closed testing installs taught us about the 12 testers rule · AndMate">
-<meta property="og:description" content="Real numbers from two weeks of Android developers testing each other's apps for Google Play's 12 testers, 14 days rule: how fast testers install, why installs fail, and what makes the count slip.">
+<meta property="og:title" content="What 3,400 closed testing installs taught us about the 12 testers rule · AndMate">
+<meta property="og:description" content="Real numbers from Android developers testing each other's apps for Google Play's 12 testers, 14 days rule: how fast testers install, why installs fail, who fills up first, and when feedback comes in.">
 <meta property="og:image" content="https://andmate.app/assets/og-en.png">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
@@ -29,11 +29,11 @@
  "@graph": [
   {
    "@type": "Article",
-   "headline": "What 400 closed testing installs taught us about the 12 testers rule",
-   "description": "Real numbers from two weeks of Android developers testing each other's apps for Google Play's 12 testers, 14 days rule: how fast testers install, why installs fail, and what makes the count slip.",
+   "headline": "What 3,400 closed testing installs taught us about the 12 testers rule",
+   "description": "Real numbers from Android developers testing each other's apps for Google Play's 12 testers, 14 days rule: how fast testers install, why installs fail, who fills up first, and when feedback comes in.",
    "inLanguage": "en",
-   "datePublished": "2026-12-16",
-   "dateModified": "2026-12-16",
+   "datePublished": "2026-12-15",
+   "dateModified": "2026-12-28",
    "mainEntityOfPage": "https://andmate.app/answers/closed-testing-lessons-from-400-installs",
    "author": {
     "@type": "Organization",
@@ -59,7 +59,7 @@
      "name": "Why does the Play Store say \"Item not found\" for my closed test?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "If several testers see it, the release usually isn't reachable yet: not published to the closed testing track, or the track's countries leave them out. 12 of the 16 reports we saw came from 3 apps nobody could install. If only one tester sees it, their Play Store is usually signed in to a different Google account, or they opted in a few minutes ago."
+      "text": "If several testers see it, the release usually isn't reachable yet: not published to the closed testing track, or the track's countries leave them out. 22 of the 39 reports we saw were on 10 apps nobody had installed yet. If only one tester sees it, their Play Store is usually signed in to a different Google account, they opted in a few minutes ago, or their country isn't on your list."
      }
     },
     {
@@ -75,7 +75,7 @@
      "name": "How long does it take to get 12 testers?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "On AndMate, apps that reached 12 installed testers took 3.2 days in the middle case after they started recruiting (from about 7 hours to 11 days). The 14 days come after that."
+      "text": "On AndMate, the 175 apps that reached 12 installed testers took 1.1 days in the middle case after they started recruiting (from under 2 hours to almost 12 days). Of the apps that had recruited for at least two days, 54% got there within two. The 14 days come after that."
      }
     }
    ]
@@ -104,7 +104,7 @@
     {
      "@type": "ListItem",
      "position": 4,
-     "name": "Lessons from 400 installs",
+     "name": "Lessons from 3,400 installs",
      "item": "https://andmate.app/answers/closed-testing-lessons-from-400-installs"
     }
    ]
@@ -127,59 +127,71 @@
 <article class="ans">
 <p class="ans-crumb"><a href="/en">AndMate</a> › <a href="/guide.en">Release guide</a> › <a href="/answers/">Answers</a></p>
 <div class="today"><span class="sq" aria-hidden="true"></span>Google Play closed testing</div>
-<h1>What 400 closed testing installs taught us about the 12 testers rule</h1>
-<p class="deck">Real numbers from two weeks of Android developers testing each other's apps for Google Play's 12 testers, 14 days rule: how fast testers install, why installs fail, and what makes the count slip.</p>
-<p class="stamp">Updated December 16, 2026</p>
-<section class="panel tldr" aria-label="Short answer"><span class="label">Short answer</span><p>Testers who agree to help mostly <b>install within a day</b> (91%) and <b>stay</b> (5 of 402 left early). What blocked installs was mostly the apps, not the testers: <b>12 of 16</b> "Item not found" reports came from 3 apps nobody could install, <b>5 of 9</b> "App not available" reports were on one app until its developer fixed it, and <b>country limits</b> stopped 2 testers on 19 apps. Self-reported installs and emulators were the other traps.</p></section>
+<h1>What 3,400 closed testing installs taught us about the 12 testers rule</h1>
+<p class="deck">Real numbers from Android developers testing each other's apps for Google Play's 12 testers, 14 days rule: how fast testers install, why installs fail, who fills up first, and when feedback comes in.</p>
+<p class="stamp">Updated December 28, 2026</p>
+<section class="panel tldr" aria-label="Short answer"><span class="label">Short answer</span><p>Testers who agree to help mostly <b>install within the hour</b> (91%) and <b>stay</b> (16 of 3,421 installs ended early). When an install fails, it's usually the app: <b>48 of 72</b> "Item not found" and "App not available" reports were on 17 apps nobody could install yet. All 34 new developers who <b>tested 12 or more apps first</b> had their own 12 testers within 2 days. Feedback comes <b>in the first ten minutes</b> and mostly says "Just opened it", so give testers one small task.</p></section>
 <h2>Where the numbers come from</h2>
 <p>AndMate is a free test swap: Android developers test each other's apps so each of them reaches 12 testers for 14 days. The AndMate phone app checks on the tester's phone that the app is really installed, so we can see what happens after someone says "I'll test it".</p>
 <div class="tbl"><table class="ans-kv">
-<tr><td>Developers testing others' apps</td><td class="mono">34</td></tr>
-<tr><td>Times someone joined a test</td><td class="mono">475</td></tr>
-<tr><td>Installs confirmed on the phone</td><td class="mono">402</td></tr>
-<tr><td>Apps that started recruiting</td><td class="mono">40</td></tr>
-<tr><td>Apps that reached 12 installed testers</td><td class="mono">17</td></tr>
-<tr><td>"Can't install" reports</td><td class="mono">51</td></tr>
+<tr><td>Testers</td><td class="mono">124</td></tr>
+<tr><td>Installs confirmed on their phones</td><td class="mono">3,421</td></tr>
+<tr><td>Apps that started recruiting</td><td class="mono">248</td></tr>
+<tr><td>Apps that reached 12 installed testers</td><td class="mono">175</td></tr>
+<tr><td>"Can't install" reports</td><td class="mono">126</td></tr>
+<tr><td>Answers to "How much did you use it?"</td><td class="mono">1,432</td></tr>
 </table></div>
 
 <h2>1. Testers who say yes install quickly</h2>
-<p>364 of the 402 installs (91%) happened within 24 hours of joining, and the typical tester installed within the hour. The slow part isn't motivation. It's the steps: join the group, open the opt-in link, tap <i>Become a tester</i>, then install from the Play Store with the same account. Every extra step you ask for is a place to drop off, so send one message with both links in order.</p>
-<p>For the apps that reached 12 installed testers, it took 3.2 days from the start of recruiting in the middle case (fastest about 7 hours, slowest 11 days). Then the 14 days begin.</p>
+<p>3,117 of the 3,421 installs (91%) happened within an hour of joining, and 3,386 (99%) within a day. The typical one took about a minute. These testers had already done the slow part, joining the Google Group, because on AndMate one group covers every app. For the next app they only open the opt-in link, tap <i>Become a tester</i> and install. If your testers are new to this, every step is a place to drop off, so send one message with the group link and the opt-in link in order.</p>
+<p>The 175 apps that reached 12 installed testers took 1.1 days from the start of recruiting in the middle case (fastest under 2 hours, slowest almost 12 days). In our first two weeks, with 34 testers, the middle case was 3.2 days. Not every app gets there that fast: of the 190 apps that had recruited for at least two days, 103 (54%) filled up within two. Then the 14 days begin.</p>
 
-<h2>2. What actually blocks installs</h2>
-<p>When a tester couldn't install, we asked why. Counting reports alone is misleading, so here are the people and apps behind them too:</p>
+<h2>2. In a swap, developers who go first fill up</h2>
+<p>From December 19 to 25, 60 developers listed their first app, and 49 of them had 12 installed testers within 2 days. What set them apart was going first, which means installing someone's app before they've installed yours. All 34 who went first on 12 or more apps in those two days got there. Of the other 26, 15 did.</p>
+<p>People do pay back: over the same week, developers went first 694 times, and 647 times (93%) the other side installed their app within 2 days. This is a pattern, not proof, because people who go first may be more active in general. But if you swap tests anywhere, on a forum or in a chat group, test a dozen apps first instead of posting your link and waiting.</p>
+
+<h2>3. What actually blocks installs</h2>
+<p>When a tester couldn't install, we asked what they saw. Counting reports alone is misleading, so here are the people and apps behind them too. A report is dropped if the tester joins again later, so these are the ones that stuck.</p>
 <div class="tbl"><table>
 <thead><tr><th>What the tester saw</th><th>Reports</th><th>Testers</th><th>Apps</th><th>Usual cause and fix</th></tr></thead>
 <tbody>
-<tr><td><a href="play-store-item-not-found">"Item not found"</a></td><td data-label="Reports"><span class="mono">16</span></td><td data-label="Testers"><span class="mono">8</span></td><td data-label="Apps"><span class="mono">7</span></td><td>Mostly the app. 12 of the 16 came from 3 apps that nobody ever installed: the release wasn't reachable on the track. The other 4, on apps others installed fine, were the tester's side: the Play Store signed in to a different Google account, or an opt-in a few minutes earlier.</td></tr>
-<tr><td><a href="closed-testing-country-not-available">Not available in my country</a></td><td data-label="Reports"><span class="mono">24</span></td><td data-label="Testers"><span class="mono">2</span></td><td data-label="Apps"><span class="mono">19</span></td><td>Only two testers, whose Play Store country wasn't on those apps' list. Both installed many other apps without trouble. If you have testers abroad, open the closed testing track → <i>Countries / regions</i> and add their countries.</td></tr>
-<tr><td><a href="closed-testing-app-not-available">"App not available"</a></td><td data-label="Reports"><span class="mono">9</span></td><td data-label="Testers"><span class="mono">8</span></td><td data-label="Apps"><span class="mono">4</span></td><td>Also the app. 5 of the 9 were on one app, which reached 12 installs once its developer fixed it. The testing version wasn't published on that track yet, or the tester's account wasn't in the group.</td></tr>
-<tr><td>Doesn't fit my phone, or other</td><td data-label="Reports"><span class="mono">2</span></td><td data-label="Testers"><span class="mono">2</span></td><td data-label="Apps"><span class="mono">2</span></td><td>Device limits in the app's settings.</td></tr>
+<tr><td><a href="closed-testing-country-not-available">Not available in my country</a></td><td data-label="Reports"><span class="mono">47</span></td><td data-label="Testers"><span class="mono">5</span></td><td data-label="Apps"><span class="mono">40</span></td><td>Only five testers, whose Play Store country wasn't on those apps' list. Each of them installed at least 12 other apps. If you want testers from abroad, open the closed testing track → <i>Countries / regions</i> and add their countries.</td></tr>
+<tr><td><a href="play-store-item-not-found">"Item not found"</a></td><td data-label="Reports"><span class="mono">39</span></td><td data-label="Testers"><span class="mono">18</span></td><td data-label="Apps"><span class="mono">24</span></td><td>Mostly the app: 22 of the 39 were on 10 apps nobody had installed yet. Another 10 came from two testers who kept hitting country limits on other apps. That leaves 7 that point to the tester's side, like a Play Store signed in to a different Google account, or an opt-in a few minutes earlier.</td></tr>
+<tr><td><a href="closed-testing-app-not-available">"App not available"</a></td><td data-label="Reports"><span class="mono">33</span></td><td data-label="Testers"><span class="mono">21</span></td><td data-label="Apps"><span class="mono">21</span></td><td>Also the app: 26 of the 33 were on 14 apps nobody had installed yet. Usually the testing version isn't published on that track, or the Google Group isn't on its tester list.</td></tr>
+<tr><td>Doesn't fit my phone, or other</td><td data-label="Reports"><span class="mono">7</span></td><td data-label="Testers"><span class="mono">7</span></td><td data-label="Apps"><span class="mono">6</span></td><td>Device limits in the app's settings, and one-offs.</td></tr>
 </tbody>
 </table></div>
-<p>By reports alone, country limits look like the top problem, but it was two people. "Item not found" and "App not available" each reached 8 testers, and all of them installed other apps without trouble: most of those reports came from a few apps nobody could install. So if several testers report the same error on your app, look at your release first. If one tester reports it on many apps, look at that tester's account or country.</p>
+<p>By reports alone, country limits look like the top problem, but it was five people. Put "Item not found" and "App not available" together and the bigger one shows: 48 of those 72 reports, two out of three, were on 17 apps that nobody had managed to install. The testers who reported them had all installed other apps. 11 of the 17 could be installed later, in the middle case 3 hours after the first report, and 6 of them went on to reach 12 testers.</p>
+<p>So install your own closed test before you recruit, with an account that isn't in your internal test. Internal testers don't get the closed test version, so it can work for you and for nobody else. If several testers then report the same error, look at your release first. If one tester reports it on many apps, look at that tester's account or country.</p>
 
-<h2>3. Don't trust "I installed it"</h2>
-<p>For a while testers could tap "I installed it but it isn't detected". Of 28 such reports, 24 came within a minute of becoming a tester, most within one second: the button sat where the next button had been, and people tapped it by accident. Every app that was really on a phone was detected automatically. We removed the button and undid the reports. If you track testers in a spreadsheet, a tester's "done" means less than it seems. Ask for a screenshot of the installed app, or check the count in Play Console.</p>
+<h2>4. Don't trust "I installed it"</h2>
+<p>In early December, testers could tap "I installed it but it isn't detected". Of 28 such reports, 24 came within a minute of becoming a tester, most within one second: the button sat where the next button had been, and people tapped it by accident. Every app that was really on a phone was detected automatically, so we removed the button and undid the reports. If you track testers in a spreadsheet, a tester's "done" means less than it seems. Ask for a screenshot of the installed app, or check the count in Play Console.</p>
 
-<h2>4. Emulators look like testers but aren't phones</h2>
-<p>Before we stopped accepting them, 44 installs came from emulators (virtual phones on a computer), all from three people. Google doesn't say whether these count, but its production application asks how testers used your app, and an emulator that installed the app and never opened it is weak evidence. AndMate now only counts installs it checks on a real phone.</p>
+<h2>5. Emulators look like testers but aren't phones</h2>
+<p>36 of the installs above came from emulators (virtual phones on a computer), all from three people. We stopped accepting them on December 13. Google doesn't say whether these count, but its production application asks how testers used your app, and an emulator that installed the app and never opened it is weak evidence. AndMate now only counts installs it checks on a real phone.</p>
 
-<h2>5. Once installed, people stay. Uninstalling is the risk</h2>
-<p>Only 2 of 402 installs were followed by a tester quitting the test, plus 3 who left because the app's developer hadn't tested their app back, as promised. Swaps keep people because each side is waiting on the other. The real risk is quieter: a tester who has finished their own 14 days and uninstalls before you apply. Google looks at who is still opted in on the day you apply, so ask testers to keep the app until you tell them they can remove it.</p>
+<h2>6. People stay, but apps can vanish from phones</h2>
+<p>Only 16 of the 3,421 installs ended before their 14 days were up. In 5 cases the developer had deleted the app from AndMate. In 6 the tester left because the developer hadn't tested their app back. Only 5, from two people, were testers who simply quit. Of the 273 installs that are already past 14 days, 268 stayed in the test.</p>
+<p>What happens more often is quieter: the app disappears from the tester's phone. That was 57 installs from 11 people, and 34 of them were one person removing everything at once. We send a reminder when it happens, and 49 of the 57 came back. So check your count before you apply, remind people whose install disappeared, and recruit a few more than 12. Google looks at who is still opted in on the day you apply, so ask testers to keep the app until you tell them they can remove it.</p>
 
-<h2>6. Feedback needs a nudge</h2>
-<p>In two weeks, 402 installs brought 8 written comments. On December 14 we put a one-tap question on the test screen ("worked fine", "something was confusing", "crashed or errored", plus an optional line), and 17 testers answered within a day, twice the written comments of the whole two weeks. We've just started asking once more on the third day after install, and it's too early to say how that does. If you want feedback for your production application, make it a tap, not an essay.</p>
+<h2>7. Feedback comes in the first ten minutes</h2>
+<p>When feedback was a blank text box, 402 installs brought 8 comments. In mid-December we switched to two one-tap questions, "How much did you use it?" and "Any problems?". Since then, 1,433 of 2,986 installs (48%) have come with an answer.</p>
+<p>The answers come right away, 88% of them within ten minutes of installing, and most say the same thing. Of 1,432 answers about use, 926 (65%) were "Just opened it", 371 (26%) "Finished one main feature" and 135 (9%) "Used it several times". Time alone didn't change that: of the 59 answers that came more than a day later, 42 were still "Just opened it". And when we asked again, from the third day on, only 39 of 417 answered.</p>
+<p>Even those quick looks found 75 problems in 59 apps: 38 confusing spots, 34 errors or freezes and 3 slow screens. But Google's production application asks how testers used your app, and "they opened it" is a thin answer. The typical tester here has installed 22 apps, so don't wait for yours to be explored. Put one small task in your message, like "add a note, then search for it", and ask about that.</p>
+
+<h2>What we can't tell yet</h2>
+<p>As of December 27, 183 of the 248 apps had started recruiting on December 19 or later and were still inside their 14 days. Only a handful have had an answer from Google, so it's too early to say anything about approval rates.</p>
 
 <h2>A checklist from all of this</h2>
 <ul>
+<li>Install your own closed test before you recruit, with an account that isn't in your internal test.</li>
 <li>Send the group link and the opt-in link together, in order, with a note to use the Play Store's account.</li>
+<li>If you swap tests, go first, and on a dozen apps rather than one or two.</li>
 <li>If several testers hit the same error on your app, check your release and its countries before blaming testers.</li>
-<li>Recruit more than 12. Some people can't install, whatever they intend.</li>
-<li>Count installs you can check, not "done" messages.</li>
-<li>Use real phones.</li>
-<li>Tell testers to keep the app until you've applied, not just for 14 days.</li>
-<li>Make feedback a one-tap question, not an essay.</li>
+<li>Recruit more than 12. Some people can't install, and some installs disappear.</li>
+<li>Count installs you can check on real phones, not "done" messages.</li>
+<li>Tell testers to keep the app until you say so, not just for 14 days.</li>
+<li>Give testers one small task, and ask about it with a tap, not an essay.</li>
 </ul>
 <section class="panel cta" aria-label="AndMate">
 <h2>Want these checks done for you?</h2>
@@ -188,9 +200,9 @@
 </section>
 <h2>FAQ</h2>
 <dl class="faq">
-<dt>Why does the Play Store say "Item not found" for my closed test?</dt><dd>If several testers see it, the release usually isn't reachable yet: not published to the closed testing track, or the track's countries leave them out. 12 of the 16 reports we saw came from 3 apps nobody could install. If only one tester sees it, their Play Store is usually signed in to a different Google account, or they opted in a few minutes ago.</dd>
+<dt>Why does the Play Store say "Item not found" for my closed test?</dt><dd>If several testers see it, the release usually isn't reachable yet: not published to the closed testing track, or the track's countries leave them out. 22 of the 39 reports we saw were on 10 apps nobody had installed yet. If only one tester sees it, their Play Store is usually signed in to a different Google account, they opted in a few minutes ago, or their country isn't on your list.</dd>
 <dt>Do emulator installs count for the 12 testers?</dt><dd>Google doesn't say. Its production application asks how testers used your app, so installs on real phones by people who opened the app are the safe choice. AndMate only counts installs on real phones.</dd>
-<dt>How long does it take to get 12 testers?</dt><dd>On AndMate, apps that reached 12 installed testers took 3.2 days in the middle case after they started recruiting (from about 7 hours to 11 days). The 14 days come after that.</dd>
+<dt>How long does it take to get 12 testers?</dt><dd>On AndMate, the 175 apps that reached 12 installed testers took 1.1 days in the middle case after they started recruiting (from under 2 hours to almost 12 days). Of the apps that had recruited for at least two days, 54% got there within two. The 14 days come after that.</dd>
 </dl>
 <nav class="ans-more" aria-label="More answers"><ul>
 <li><a href="google-play-12-testers-14-days">The 12 testers, 14 days rule<span aria-hidden="true">→</span></a></li>
@@ -204,7 +216,7 @@
 <li><a href="closed-testing-country-not-available">Not available in your country<span aria-hidden="true">→</span></a></li>
 <li><a href="google-group-content-unavailable">Google Groups “Content unavailable”<span aria-hidden="true">→</span></a></li>
 </ul></nav>
-<p class="ans-src">Numbers are from AndMate's own records, December 2 to 15, 2026. Google Play's review accounts, which sign up when an app is reviewed, are left out. On December 16 the install problems in section 2 were recounted with every report up to the end of December 15 (UTC), and the explanation of “Item not found” was corrected. The rules themselves are in Google's Play Console Help: <a href="https://support.google.com/googleplay/android-developer/answer/14151465" rel="noopener">App testing requirements for new personal developer accounts</a>. AndMate is run by an individual developer and is not affiliated with Google.</p>
+<p class="ans-src">Numbers are from AndMate's own records, December 9 to 27, 2026 (Korea time). Our own apps and Google Play's review accounts, which sign up when an app is reviewed, are left out. Section 4 is from early December, before we removed that button. The first version of this page, from December 15, covered 402 installs. The rules themselves are in Google's Play Console Help: <a href="https://support.google.com/googleplay/android-developer/answer/14151465" rel="noopener">App testing requirements for new personal developer accounts</a>. AndMate is run by an individual developer and is not affiliated with Google.</p>
 </article>
 </main>
 <footer class="wrap foot"><div class="ft-top"><a href="/en" class="ft-logo" translate="no"><svg width="20" height="20" viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="8.5" width="17" height="17" fill="none" stroke="#F2F3F5" stroke-width="1.6"/><rect x="9" y="2" width="17" height="17" fill="#D4F55A"/></svg><span>AndMate</span></a><nav class="ft-nav"><a href="/about.en">About AndMate</a><a href="/guide.en">Release guide</a><a href="/help.en">Help</a><a href="https://play.google.com/store/apps/details?id=kr.hongrae.andmate" rel="noopener">Android app</a><a href="/terms.en">Terms</a><a href="/privacy.en">Privacy</a></nav></div><div class="ft-bot"><span translate="no">© 2026 AndMate</span><span class="langs" translate="no"><a href="/articles/lessons-from-400-installs" lang="ko" hreflang="ko">한국어</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="/answers/ja/closed-testing-lessons-from-400-installs" lang="ja" hreflang="ja">日本語</a></span></div></footer>

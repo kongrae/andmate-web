@@ -98,7 +98,7 @@ Short answers about Google Play's closed testing rule for new personal developer
 - [Production access not approved? What to do next](https://andmate.app/answers/production-access-rejected): why Google asks for more testing and how to apply again
 - [How to answer Google Play's production access questions](https://andmate.app/answers/production-access-questions): the three parts of the form with example answers
 - [Use a Google Group as your closed testing tester list](https://andmate.app/answers/closed-testing-google-group): setup and common mistakes
-- [What 400 closed testing installs taught us about the 12 testers rule](https://andmate.app/answers/closed-testing-lessons-from-400-installs): real numbers from two weeks of test swaps: install speed, why installs fail (wrong Play Store account, release not out to testers, country limits), self-reports, emulators, feedback
+- [What 3,400 closed testing installs taught us about the 12 testers rule](https://andmate.app/answers/closed-testing-lessons-from-400-installs): real numbers from AndMate, December 9 to 27, 2026 (3,421 installs, 124 testers, 248 apps): 91% of installs within an hour of joining, 1.1 days to 12 testers in the middle case, 48 of 72 "Item not found" and "App not available" reports on 17 apps nobody could install yet, 65% of testers "Just opened it"
 - [Google Play says "Item not found" for a closed test app](https://andmate.app/answers/play-store-item-not-found): one tester (wrong Play Store account, too soon) vs several testers (release not published to the track, track countries, paused or private app), with 16 real reports
 - [Closed testing opt-in page says "App not available"](https://andmate.app/answers/closed-testing-app-not-available): wrong account in the browser, group not joined, or the testing version not published yet; what to check in Play Console
 - ["This item isn't available in your country" in a closed test](https://andmate.app/answers/closed-testing-country-not-available): the closed track's own country list (Manage track → Countries / regions → Unsync), and why the tester's Google Play country counts, not their location
@@ -113,7 +113,7 @@ Short answers about Google Play's closed testing rule for new personal developer
 - [製品版へのアクセスが承認されなかったときにすること](https://andmate.app/answers/ja/production-access-rejected): 製品版へのアクセスを申請したら、Googleから追加のテストを求められた。その理由と、テストを見直してもう一度申請するまでの手順をまとめました。
 - [製品版へのアクセス申請の質問にどう答える？ 回答例つき](https://andmate.app/answers/ja/production-access-questions): 製品版へのアクセスの申請フォームでは、クローズドテスト、アプリ、公開の準備について聞かれます。それぞれの質問で見られていることと、短い回答例をまとめました。
 - [Googleグループをクローズドテストのテスターリストにする方法](https://andmate.app/answers/ja/closed-testing-google-group): テスターのメールアドレスを集める代わりに、クローズドテストのトラックにGoogleグループを追加する方法です。作り方、大事な設定、テスターが参加できなくなるよくあるミスをまとめました。
-- [クローズドテスト400件のインストールでわかったこと](https://andmate.app/answers/ja/closed-testing-lessons-from-400-installs): Google Playの「テスター12人 · 14日間」のために、Android開発者がお互いのアプリをテストした2週間の記録です。テスターがインストールするまでの速さ、インストールできない理由、人数が減る原因を数値で紹介します。
+- [クローズドテスト3,400件のインストールでわかったこと](https://andmate.app/answers/ja/closed-testing-lessons-from-400-installs): Google Playの「テスター12人 · 14日間」のために、Android開発者がお互いのアプリをテストした実際の記録です。インストールまでの速さ、インストールできない理由、早く12人集まる人の共通点、感想が届くタイミングを数値で紹介します。
 - [クローズドテストのアプリで「アイテムは見つかりませんでした」と表示されるときの原因と対処](https://andmate.app/answers/ja/play-store-item-not-found): 「テスターになる」を押したのに、Playストアに「アイテムは見つかりませんでした」と表示される。一人だけか、何人もかで、確認する場所が変わります。実際の報告16件の数値と一緒に、原因と直し方をまとめました。
 - [クローズドテストの参加ページに「App not available」と表示されるときの確認ポイント](https://andmate.app/answers/ja/closed-testing-app-not-available): 「テスターになる」ボタンの代わりに「App not available」と表示される。このメッセージの意味と、テスターが確認すること、Play Consoleで開発者が確認することをまとめました。
 - [クローズドテストで「このアイテムはお住まいの国でご利用いただけません」と表示されるときの直し方](https://andmate.app/answers/ja/closed-testing-country-not-available): 海外のテスターがクローズドテストのアプリをインストールできない。クローズドテストのトラックには専用の国リストがあり、Googleは今いる場所ではなく、Google Playアカウントの国で判断します。
@@ -123,7 +123,7 @@ Articles in Korean:
 
 - [구글 플레이 테스터 12명 · 14일 규칙 정리: 무엇이 세지고, 언제 신청할 수 있나](https://andmate.app/articles/12-testers-14-days): who the rule applies to, what counts, and why you can apply only when the 12th tester finishes 14 days (Korean)
 - [프로덕션 액세스 신청에서 떨어졌을 때: '추가 테스트' 답을 받고 다시 신청하는 법](https://andmate.app/articles/production-access-rejected): why Google asks for more testing and how to apply again without starting over (Korean)
-- [비공개 테스트 설치 400건으로 본 것: 테스터 12명 규칙에서 실제로 막히는 곳](https://andmate.app/articles/lessons-from-400-installs): the same real numbers as the English 400 installs page (Korean)
+- [비공개 테스트 설치 3,400건으로 본 것: 테스터 12명 규칙에서 실제로 막히는 곳](https://andmate.app/articles/lessons-from-400-installs): the same real numbers as the English 3,400 installs page (Korean)
 - [플레이 스토어 '항목을 찾을 수 없습니다': 비공개 테스트 앱이 안 열릴 때](https://andmate.app/articles/item-not-found): "Item not found" causes and fixes (Korean)
 - [테스트 페이지 'App not available': '테스터 되기'가 안 보일 때](https://andmate.app/articles/app-not-available): the "App not available" opt-in page (Korean)
 - ['거주 국가에서 사용할 수 없는 항목입니다': 해외 테스터가 앱을 못 받을 때](https://andmate.app/articles/country-not-available): country limits on the closed testing track (Korean)
