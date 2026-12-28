@@ -37,7 +37,7 @@
 <p class="langs" translate="no"><a href="?lang=ko" hreflang="ko" lang="ko">한국어</a><span aria-hidden="true"> · </span><a href="privacy.en" hreflang="en" lang="en">English</a><span aria-hidden="true"> · </span><a href="privacy.ja" hreflang="ja" lang="ja">日本語</a></p>
 <div data-lang="ko">
 <h1><span class="mark"></span>개인정보처리방침</h1>
-<p class="sub">안드메이트 · 시행일 2026년 12월 1일 · 고친 날 2026년 12월 27일</p>
+<p class="sub">안드메이트 · 시행일 2026년 12월 1일 · 고친 날 2026년 12월 28일</p>
 
 <p>안드메이트(AndMate, 이하 '서비스')를 운영하는 MOONGRAE(이하 '운영자')는 개인정보 보호법에 따라 이용자의 개인정보를 보호하고, 관련 고충을 빠르게 처리하기 위해 이 처리방침을 둡니다. 서비스는 웹(내 앱 일)과 안드로이드 폰 앱(테스트해 주는 일)으로 이루어집니다.</p>
 
@@ -111,7 +111,7 @@
 <h2>5. 파기 절차와 방법</h2>
 <ul>
 <li>보유 기간이 지나거나 계정을 지우면 지체 없이 파기합니다. 기록은 데이터베이스에서, 화면 사진은 저장소에서 지웁니다. 지운 데이터는 복구할 수 없습니다.</li>
-<li>따로 백업을 두지 않습니다.</li>
+<li>다만 서버를 맡은 Supabase가 고장에 대비해 데이터베이스 사본을 하루 한 번 만들고 7일 뒤 지웁니다. 그래서 지운 데이터도 이 사본에는 7일까지 남습니다. 사본은 서버를 되살려야 할 때만 쓰고, 화면 사진은 사본에 들어가지 않습니다.</li>
 <li>구글 계정과의 연결은 구글 계정 설정의 '연결된 앱'에서 직접 끊을 수 있습니다.</li>
 </ul>
 
@@ -131,7 +131,7 @@
 <ul>
 <li>시기와 방법: 서비스를 쓰는 동안 네트워크로 암호화해 전송합니다.</li>
 <li>목적: 서비스 운영(Supabase), 로그인과 알림(Google), 이메일 알림(Resend), 방문 통계(Google 애널리틱스), 웹과 글꼴 표시(GitHub, jsDelivr)</li>
-<li>보유 기간: Supabase는 위 4.의 기간, 나머지는 각 회사의 정책에 따릅니다.</li>
+<li>보유 기간: Supabase는 위 4.와 5.의 기간, 나머지는 각 회사의 정책에 따릅니다.</li>
 <li>알림을 받지 않으려면 폰 설정에서 안드메이트 알림을 끄면 됩니다. 이메일 알림은 웹 오른쪽 위 이름 단추의 '이메일 알림'이나 메일 맨 아래 '이메일 알림 끄기'로 끕니다. 다른 기능은 그대로 쓸 수 있습니다.</li>
 </ul>
 
@@ -210,6 +210,7 @@
 <p>바뀐 내용: 2026년 12월 27일, 마지막으로 웹이나 폰 앱을 연 때에 더해, 웹과 폰 앱을 각각 마지막으로 연 날을 적습니다. 운영자가 하루에 웹과 폰 앱으로 몇 명이 들어왔는지 수로만 보고, 다른 회원에게는 보이지 않습니다.</p>
 <p>바로잡은 내용: 2026년 12월 13일, 설치 확인 때 폰의 표시를 보낸다는 것을 바로잡았습니다. 폰 앱은 12월 9일부터 이 값을 보내고 있었는데, 이 페이지에는 '기기 번호는 보내지 않습니다'로 잘못 적혀 있었습니다. 같은 날부터 에뮬레이터(가상 폰) 설치는 테스터로 세지 않고, 에뮬레이터로 확인된 폰의 표시를 남겨 둡니다.</p>
 <p>바로잡은 내용: 2026년 12월 23일, 이 페이지가 실제와 다르게 적혀 있던 곳을 바로잡았습니다. 정보를 받거나 쓰는 방식이 이날 바뀐 것은 아닙니다. 폰 정보는 '설치가 안 돼요'를 눌렀을 때만 쓴다고 적혀 있었지만 '써 보니 어땠나요'에서 문제를 골랐을 때도 요청자에게 보이고, 시간대는 알림과 메일에만 쓴다고 적혀 있었지만 한국 밖에 있는 회원인지 알아보는 데도 쓰며, 문의에는 이메일로 답한다고 적혀 있었지만 안드메이트 알림으로 답합니다. 빠져 있던 것도 넣었습니다: 약속 기록의 설치해 준 수와 갚을 기한을 넘긴 수, 모집이 멈춘 까닭, 의견에 단 답장, 요청자에게 보이는 깔린 버전과 에뮬레이터 여부, 화면 언어와 알림 설정.</p>
+<p>바로잡은 내용: 2026년 12월 28일, 데이터베이스 사본에 대해 바로잡았습니다. 서버를 맡은 Supabase가 고장에 대비해 사본을 하루 한 번 만들고 7일 뒤 지우는데, 이 페이지와 계정 삭제 안내에는 '따로 백업을 두지 않습니다'로 잘못 적혀 있었습니다. 지운 데이터도 이 사본에는 7일까지 남습니다.</p>
 
 <nav><a href="./">안드메이트</a><a href="terms">이용 약관</a><a href="delete-account">계정 삭제 안내</a></nav>
 <footer>운영 MOONGRAE · 문의 <a href="mailto:sky7700sky@naver.com">sky7700sky@naver.com</a></footer>
@@ -218,7 +219,7 @@
 <div data-lang="en" lang="en">
 <p class="note">This English version is a translation for convenience. If it differs from the Korean version, the Korean version applies.</p>
 <h1><span class="mark"></span>Privacy policy</h1>
-<p class="sub">AndMate · Effective December 1, 2026 · Last updated December 27, 2026</p>
+<p class="sub">AndMate · Effective December 1, 2026 · Last updated December 28, 2026</p>
 
 <p>MOONGRAE (the "operator"), who runs AndMate (the "service"), has this privacy policy to protect users' personal information under the Personal Information Protection Act of Korea and to handle related complaints quickly. The service consists of the web (work on your own apps) and an Android phone app (testing other people's apps).</p>
 
@@ -292,7 +293,7 @@
 <h2>5. Destruction procedure and method</h2>
 <ul>
 <li>When the retention period ends or the account is deleted, we destroy the information without delay. Records are deleted from the database and screenshots from storage. Deleted data cannot be recovered.</li>
-<li>We do not keep separate backups.</li>
+<li>However, Supabase, which runs our servers, makes a copy (backup) of the database once a day in case of failure and deletes it after 7 days. This means deleted data can stay in these copies for up to 7 days. We only use the copies when the server has to be restored, and they do not include screenshots.</li>
 <li>You can disconnect the service from your Google account yourself under "Connected apps" in your Google Account settings.</li>
 </ul>
 
@@ -312,7 +313,7 @@
 <ul>
 <li>When and how: transmitted over the network with encryption while you use the service.</li>
 <li>Purpose: running the service (Supabase), sign-in and notifications (Google), email notifications (Resend), visit statistics (Google Analytics), displaying the web and fonts (GitHub, jsDelivr)</li>
-<li>Retention period: for Supabase, the periods in section 4 above; for the others, according to each company's policy.</li>
+<li>Retention period: for Supabase, the periods in sections 4 and 5 above; for the others, according to each company's policy.</li>
 <li>If you do not want notifications, turn off AndMate notifications in your phone settings. To stop email notifications, uncheck "Email alerts" under your name button at the top right of the web, or use "Turn off email alerts" at the bottom of the email. You can still use the other features.</li>
 </ul>
 
@@ -392,6 +393,7 @@
 <p>Correction: On December 13, 2026, we corrected this page to say that a phone mark is sent with the install check. The phone app has sent this value since December 9, but this page wrongly said "We do not send … any device ID." From the same day, installs on an emulator (virtual phone) are not counted as testers, and marks for phones found to be emulators are kept.</p>
 <p>Correction (English version): On December 23, 2026, we added the parts about "How was it?" answers to this English version (sections 2, 3, 4, 9, 11 and 15). The Korean version has had them since December 15, but they were missing here.</p>
 <p>Correction: On December 23, 2026, we corrected parts of this page that did not match what we actually do. How we collect and use information did not change on that day. This page said phone information is used only when you press "Can't install", but it is also shown to the requester when you pick a problem in "How was it?". It said the time zone is used only for notifications and emails, but it is also used to tell whether a member is outside Korea. It said we reply to inquiries by email, but we reply with an AndMate notification. We also added what was missing: the number of apps installed and of missed deadlines in the track record, the reason recruiting paused, replies to feedback, the installed version and whether it is an emulator as shown to the requester, and display language and notification settings.</p>
+<p>Correction: On December 28, 2026, we corrected what this page says about copies of the database. Supabase, which runs our servers, makes a copy (backup) once a day in case of failure and deletes it after 7 days, but this page and the account deletion page wrongly said "We do not keep separate backups." Deleted data can stay in these copies for up to 7 days.</p>
 
 <nav><a href="en">AndMate</a><a href="terms.en">Terms of service</a><a href="delete-account.en">Account deletion</a></nav>
 <footer>Operated by MOONGRAE · Contact <a href="mailto:sky7700sky@naver.com">sky7700sky@naver.com</a></footer>
@@ -400,7 +402,7 @@
 <div data-lang="ja" lang="ja">
 <p class="note">この日本語版は、参考のための翻訳です。韓国語版と内容が異なる場合は、韓国語版が優先されます。</p>
 <h1><span class="mark"></span>プライバシーポリシー</h1>
-<p class="sub">AndMate · 施行日 2026年12月1日 · 改定日 2026年12月27日</p>
+<p class="sub">AndMate · 施行日 2026年12月1日 · 改定日 2026年12月28日</p>
 
 <p>AndMate（以下「本サービス」）を運営するMOONGRAE（以下「運営者」）は、韓国の個人情報保護法に基づき、利用者の個人情報を保護し、関連する苦情に速やかに対応するため、このプライバシーポリシーを定めます。本サービスは、ウェブ（自分のアプリに関する作業）とAndroidのスマホアプリ（ほかの人のアプリをテストする作業）で構成されています。</p>
 
@@ -474,7 +476,7 @@
 <h2>5. 削除の手続きと方法</h2>
 <ul>
 <li>保存期間が過ぎた場合や、アカウントを削除した場合は、遅滞なく削除します。記録はデータベースから、スクリーンショットはストレージから削除します。削除したデータは復元できません。</li>
-<li>別途バックアップは保管していません。</li>
+<li>ただし、サーバーの運用を委託しているSupabaseが、障害に備えてデータベースのコピー（バックアップ）を1日1回作成し、7日後に削除します。そのため、削除したデータもこのコピーには最大7日間残ります。コピーはサーバーを復旧する必要があるときにのみ使用し、スクリーンショットは含まれません。</li>
 <li>Googleアカウントとの連携は、Googleアカウントの設定の「リンク済みアプリ」でご自身で解除できます。</li>
 </ul>
 
@@ -494,7 +496,7 @@
 <ul>
 <li>時期と方法：本サービスを利用している間、ネットワークを通じて暗号化して送信します。</li>
 <li>目的：サービスの運営（Supabase）、ログインと通知（Google）、メール通知（Resend）、アクセス統計（Googleアナリティクス）、ウェブとフォントの表示（GitHub、jsDelivr）</li>
-<li>保存期間：Supabaseは上記4.の期間、そのほかは各社のポリシーに従います。</li>
+<li>保存期間：Supabaseは上記4.と5.の期間、そのほかは各社のポリシーに従います。</li>
 <li>通知を受け取りたくない場合は、スマホの設定でAndMateの通知をオフにしてください。メール通知は、ウェブ右上の名前ボタンにある「メール通知」か、メールの一番下の「メール通知をオフにする」で止められます。ほかの機能はそのまま利用できます。</li>
 </ul>
 
@@ -573,6 +575,7 @@
 <p>変更内容：2026年12月27日、最後にウェブまたはスマホアプリを開いた日時に加えて、ウェブとスマホアプリのそれぞれを最後に開いた日を記録します。運営者が1日にウェブとスマホアプリから何人が利用したかを人数だけで見るもので、ほかのメンバーには表示しません。</p>
 <p>訂正内容：2026年12月13日、インストール確認のときにスマホの識別値を送信していることについて、記載を訂正しました。スマホアプリは12月9日からこの値を送信していましたが、このページには「端末番号は送信しません」と誤って記載されていました。同じ日から、エミュレーター（仮想のスマホ）へのインストールはテスターとして数えず、エミュレーターと確認されたスマホの識別値を残します。</p>
 <p>訂正内容：2026年12月23日、このページの記載のうち、実際と異なっていた部分を訂正しました。情報の受け取り方や使い方がこの日に変わったわけではありません。スマホの情報は「インストールできない」を押したときだけ使うと記載していましたが、「使ってみてどうでしたか？」で問題を選んだときにも依頼者に表示されます。タイムゾーンは通知とメールにだけ使うと記載していましたが、韓国の外にいるメンバーかどうかを見分けることにも使います。お問い合わせにはメールで返信すると記載していましたが、AndMateの通知で返信します。抜けていた項目も追加しました：約束の記録のインストールした数とお返しの期限を過ぎた数、募集が止まった理由、コメントへの返信、依頼者に表示されるインストール済みのバージョンとエミュレーターかどうか、表示言語と通知の設定。</p>
+<p>訂正内容：2026年12月28日、データベースのコピー（バックアップ）について、記載を訂正しました。サーバーの運用を委託しているSupabaseが、障害に備えてコピーを1日1回作成し、7日後に削除しますが、このページとアカウント削除のご案内には「別途バックアップは保管していません」と誤って記載されていました。削除したデータも、このコピーには最大7日間残ります。</p>
 
 <nav><a href="./">AndMate</a><a href="terms">利用規約</a><a href="delete-account">アカウント削除のご案内</a></nav>
 <footer>運営 MOONGRAE · お問い合わせ <a href="mailto:sky7700sky@naver.com">sky7700sky@naver.com</a></footer>
