@@ -11,9 +11,9 @@
 <meta name="robots" content="noindex">
 <link rel="preload" href="assets/fonts/am-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/am-ko1.woff2" as="font" type="font/woff2" crossorigin>
-<script src="assets/i18n.d04ec35a.js"></script>
+<script src="assets/i18n.46ef5948.js"></script>
 <link rel="stylesheet" href="assets/fonts/rare.aa0ae1e5.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="assets/andmate.4c0f3b95.css">
+<link rel="stylesheet" href="assets/andmate.b8b0d12a.css">
 <script src="assets/ga.612f7373.js"></script>
 </head>
 <body data-page="register">
@@ -39,7 +39,7 @@
 <input type="file" id="ico-file" accept="image/png,image/jpeg,image/webp" hidden>
 <button type="button" class="rg-icodel" id="ico-del" hidden>아이콘 제거</button>
 <label style="display:block;margin-top:18px"><span class="flabel">패키지명</span><input class="field mono" id="app-pkg" autocomplete="off" spellcheck="false" maxlength="400" placeholder="예: kr.sample.app" style="font-size:var(--f15)"><span class="hint" id="pkg-hint" style="display:block"></span></label>
-<div class="rg-region"><span class="flabel">배포 국가 <span class="dim">(선택)</span></span><div class="seg" id="region" role="group" aria-label="배포 국가"><button type="button" data-v="world" aria-pressed="false">전 세계</button><button type="button" data-v="kr" aria-pressed="false">한국만</button></div><span class="hint" id="region-hint" style="display:block"></span></div>
+<div class="rg-region"><span class="flabel">배포 국가 <span class="dim">(선택)</span></span><div class="seg" id="region" role="group" aria-label="배포 국가"><button type="button" data-v="world" aria-pressed="false">모든 국가<small>추천</small></button><button type="button" data-v="kr" aria-pressed="false">한국만</button><button type="button" data-v="some" aria-pressed="false">일부 국가<small>한국 포함</small></button></div><span class="hint" id="region-hint" style="display:block"></span></div>
 <details class="rg-more" id="intro-box"><summary><span aria-hidden="true">+</span>앱 소개 <span class="dim">(선택)</span></summary>
 <textarea class="area" id="app-intro" maxlength="300" aria-label="앱 소개" placeholder="어떤 앱인지 한두 줄로 소개해 주세요" style="margin-top:10px"></textarea>
 <div style="margin-top:6px;text-align:right;font-size:var(--f13);line-height:20px;color:var(--dim)"><span class="mono" id="intro-count">0/300</span></div>
@@ -59,6 +59,8 @@
 <!-- 휴대폰 폭에서만(2026-12-28): 콘솔은 PC라 여기서 많이 멈췄다. 저장됐으니 PC에서 이어서 해도 된다는 것과 그 사이 폰에서 할 일. 글은 andmate.js가 넣는다 -->
 <div class="rg-pc only-ph" id="pc-note" hidden></div>
 <ol class="rg-ol">
+<!-- 한국 밖에서 쓰는 사람에게만(2026-12-30, andmate.js outKr): 테스터 열에 아홉이 한국에 있어서 한국이 빠지면 아무도 설치하지 못한다. 보이면 아래 번호와 그림 번호가 하나씩 밀린다 -->
+<li id="ctry-li" hidden><span class="mk mono">1</span><div class="grow"><div class="t">‘국가/지역’ 탭 › 모든 국가 선택</div><div class="s">적어도 한국은 추가하세요. 정식 출시 국가와는 따로 정할 수 있습니다.</div><a class="tlink" id="ctry-how" target="_blank" rel="noopener">여는 법<span aria-hidden="true"> ↗</span></a></div></li>
 <li><span class="mk mono">1</span><div class="grow"><div class="t">‘테스터’ 탭 › Google 그룹스</div><div class="s">내부 테스트가 아니라 비공개 테스트 안에 있습니다</div></div></li>
 <li><span class="mk mono">2</span><div class="grow"><div class="t">이 주소 붙여넣기</div><div class="s">안드메이트 테스터들이 모인 그룹입니다. 한 번만 입력하면 됩니다.</div>
 <div class="rg-addr"><div class="field mono" id="group-email" translate="no"></div><button type="button" class="btn2" id="copy-group" aria-label="복사" title="복사"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 2H2v9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>복사</span></button></div></div></li>
@@ -162,6 +164,6 @@
 <script src="vendor/supabase.d6a5c441.js"></script>
 <script src="assets/config.d48f86e8.js"></script>
 <script src="assets/data.f33c751b.js"></script>
-<script src="assets/andmate.cbd77be1.js"></script>
+<script src="assets/andmate.73f8e947.js"></script>
 </body>
 </html>
