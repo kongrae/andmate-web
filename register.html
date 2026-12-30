@@ -11,9 +11,9 @@
 <meta name="robots" content="noindex">
 <link rel="preload" href="assets/fonts/am-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/am-ko1.woff2" as="font" type="font/woff2" crossorigin>
-<script src="assets/i18n.fff92641.js"></script>
+<script src="assets/i18n.3911b6fa.js"></script>
 <link rel="stylesheet" href="assets/fonts/rare.aa0ae1e5.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="assets/andmate.4cd11b64.css">
+<link rel="stylesheet" href="assets/andmate.0e6a67d7.css">
 <script src="assets/ga.612f7373.js"></script>
 </head>
 <body data-page="register">
@@ -27,7 +27,7 @@
 <!-- 쓰던 등록이 있을 때만(2026-12-24, 앱마다 하나씩은 2026-12-27): 이어서 등록하는 중이면 다른 앱 등록 · 지우고 새로 쓰기, 새 앱이면 쓰던 앱으로 가는 링크 -->
 <p class="rg-back rise" id="rg-back" hidden></p>
 <!-- 모집 시작 조건 미리 보기(2026-12-17 등록 절차 점검 뒤 사용자 '2번도 만들어': 조건 셋이 맨 끝 04에서야 보였다) -->
-<p class="rg-cond rise" id="rg-cond" hidden><b>등록은 바로 돼요 · 모집은 셋 다 되면 시작돼요</b><span class="rgc" id="rgc-page"></span><span class="rgc" id="rgc-phone"></span><span class="rgc" id="rgc-gate"></span></p>
+<p class="rg-cond rise" id="rg-cond" hidden><b>등록은 바로 되고, 모집은 다음 세 가지를 마치면 시작됩니다</b><span class="rgc" id="rgc-page"></span><span class="rgc" id="rgc-phone"></span><span class="rgc" id="rgc-gate"></span></p>
 <div class="rg-grid rg-pair">
 <div class="rg-rail">
 <!-- 읽는 동안에도 첫 단계만 펼쳐져 있게 처음부터 now · 나머지는 hidden(2026-12-28, 전에는 네 단계가 한꺼번에 보였다) -->
@@ -37,20 +37,20 @@
 <div class="rg-namerow"><div><span class="flabel">아이콘</span><button type="button" class="tile rg-ico" id="ico-pick" aria-label="아이콘 올리기 (선택)" title="아이콘 올리기 (선택)"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button></div>
 <label class="grow"><span class="flabel">앱 이름</span><input class="field" id="app-name" autocomplete="off" maxlength="40"></label></div>
 <input type="file" id="ico-file" accept="image/png,image/jpeg,image/webp" hidden>
-<button type="button" class="rg-icodel" id="ico-del" hidden>아이콘 빼기</button>
+<button type="button" class="rg-icodel" id="ico-del" hidden>아이콘 제거</button>
 <label style="display:block;margin-top:18px"><span class="flabel">패키지명</span><input class="field mono" id="app-pkg" autocomplete="off" spellcheck="false" maxlength="400" placeholder="예: kr.sample.app" style="font-size:var(--f15)"><span class="hint" id="pkg-hint" style="display:block"></span></label>
-<div class="rg-region"><span class="flabel">받을 수 있는 나라 <span class="dim">(선택)</span></span><div class="seg" id="region" role="group" aria-label="받을 수 있는 나라"><button type="button" data-v="world" aria-pressed="false">전 세계</button><button type="button" data-v="kr" aria-pressed="false">한국만</button></div><span class="hint" id="region-hint" style="display:block"></span></div>
+<div class="rg-region"><span class="flabel">배포 국가 <span class="dim">(선택)</span></span><div class="seg" id="region" role="group" aria-label="배포 국가"><button type="button" data-v="world" aria-pressed="false">전 세계</button><button type="button" data-v="kr" aria-pressed="false">한국만</button></div><span class="hint" id="region-hint" style="display:block"></span></div>
 <details class="rg-more" id="intro-box"><summary><span aria-hidden="true">+</span>앱 소개 <span class="dim">(선택)</span></summary>
-<textarea class="area" id="app-intro" maxlength="300" aria-label="앱 소개" placeholder="어떤 앱인지 한두 줄로 써 주세요" style="margin-top:10px"></textarea>
+<textarea class="area" id="app-intro" maxlength="300" aria-label="앱 소개" placeholder="어떤 앱인지 한두 줄로 소개해 주세요" style="margin-top:10px"></textarea>
 <div style="margin-top:6px;text-align:right;font-size:var(--f13);line-height:20px;color:var(--dim)"><span class="mono" id="intro-count">0/300</span></div>
 </details>
 <div class="rg-dup" id="reg-dup1" role="alert" hidden></div>
 <!-- 여기서 계정에 저장한다(2026-12-28): 02부터는 플레이 콘솔이라 휴대폰에서 시작한 사람은 PC에서 이어서 한다 -->
 <a href="#" class="btn rg-next" id="next1">저장하고 다음<span aria-hidden="true">→</span></a>
-<p class="hint" id="save-hint">내 계정에 저장돼요 · 다른 기기에서도 이어서 할 수 있어요</p>
+<p class="hint" id="save-hint">내 계정에 저장되어 다른 기기에서도 이어서 할 수 있습니다</p>
 <div id="del-row" hidden style="margin-top:24px;padding-top:20px;border-top:1px solid var(--line-soft);display:flex;align-items:center;justify-content:space-between;gap:16px">
-<div><b style="font-size:var(--f15)">앱 지우기</b><p class="dim" style="margin-top:4px;font-size:var(--f13)">요청과 신청서 초안도 함께 지워져요</p></div>
-<button type="button" class="btn2" id="del-open" style="height:44px;font-size:var(--f15);color:var(--muted)">앱 지우기</button></div>
+<div><b style="font-size:var(--f15)">앱 삭제</b><p class="dim" style="margin-top:4px;font-size:var(--f13)">요청과 신청서 초안도 함께 삭제됩니다</p></div>
+<button type="button" class="btn2" id="del-open" style="height:44px;font-size:var(--f15);color:var(--muted)">앱 삭제</button></div>
 </div>
 </section>
 <section class="panel rg-step rise" id="s2" aria-label="그룹 주소 넣기" style="animation-delay:.05s">
@@ -59,14 +59,14 @@
 <!-- 휴대폰 폭에서만(2026-12-28): 콘솔은 PC라 여기서 많이 멈췄다. 저장됐으니 PC에서 이어서 해도 된다는 것과 그 사이 폰에서 할 일. 글은 andmate.js가 넣는다 -->
 <div class="rg-pc only-ph" id="pc-note" hidden></div>
 <ol class="rg-ol">
-<li><span class="mk mono">1</span><div class="grow"><div class="t">‘테스터’ 탭 › Google 그룹스</div><div class="s">내부 테스트 말고 비공개 테스트 안에 있어요</div></div></li>
-<li><span class="mk mono">2</span><div class="grow"><div class="t">이 주소 붙여 넣기</div><div class="s">안드메이트 테스터들이 모인 그룹이에요 · 한 번만 넣으면 돼요</div>
+<li><span class="mk mono">1</span><div class="grow"><div class="t">‘테스터’ 탭 › Google 그룹스</div><div class="s">내부 테스트가 아니라 비공개 테스트 안에 있습니다</div></div></li>
+<li><span class="mk mono">2</span><div class="grow"><div class="t">이 주소 붙여넣기</div><div class="s">안드메이트 테스터들이 모인 그룹입니다. 한 번만 입력하면 됩니다.</div>
 <div class="rg-addr"><div class="field mono" id="group-email" translate="no"></div><button type="button" class="btn2" id="copy-group" aria-label="복사" title="복사"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 2H2v9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>복사</span></button></div></div></li>
 <li><span class="mk mono">3</span><div class="grow"><div class="t">저장 → ‘검토를 위해 변경사항 전송’</div><div class="s">검토 보통 하루 · 길면 7일</div></div></li>
 </ol>
-<details class="warn1"><summary>이미 이메일 목록으로 테스트 중이면 먼저 확인하세요<b>자세히 ›</b></summary><p>플레이 콘솔은 이메일 목록과 구글 그룹 중 하나만 고를 수 있어요. 그룹으로 바꾸는 순간 지금 테스터가 빠지고, 채우던 14일이 끊길 수 있어요.</p></details>
-<details class="warn1" id="ctry-tip"><summary>해외 테스터도 받으려면 국가를 모두 열어요<b>자세히 ›</b></summary><p>비공개 테스트 ‘국가/지역’에서 모두 골라요. 안 연 나라의 테스터는 설치 버튼이 안 떠요. 칸이 회색이면 프로덕션과 동기화를 먼저 풀어요.</p></details>
-<label class="check rg-check"><input type="checkbox" id="saved">셋 다 했어요</label>
+<details class="warn1"><summary>이미 이메일 목록으로 테스트 중이라면 먼저 확인하세요<b>자세히 ›</b></summary><p>플레이 콘솔은 이메일 목록과 구글 그룹 중 하나만 선택할 수 있습니다. 그룹으로 바꾸면 기존 테스터가 빠지고, 진행 중이던 14일이 끊길 수 있습니다.</p></details>
+<details class="warn1" id="ctry-tip"><summary>해외 테스터도 받으려면 모든 국가를 추가하세요<b>자세히 ›</b></summary><p>비공개 테스트 ‘국가/지역’에서 모든 국가를 선택하세요. 추가하지 않은 국가의 테스터에게는 설치 버튼이 표시되지 않습니다. 항목이 회색이면 프로덕션과의 동기화를 먼저 해제하세요.</p></details>
+<label class="check rg-check"><input type="checkbox" id="saved">셋 다 완료했습니다</label>
 <a href="#" class="btn rg-next" id="next2">다음<span aria-hidden="true">→</span></a>
 </div>
 </section>
@@ -74,10 +74,10 @@
 <button type="button" class="rg-row" data-go="3"><span class="stepmk ahead" id="no3" aria-hidden="true"></span><b class="rg-t">내 테스트 페이지 확인</b><span class="rg-sum" id="sum3"></span></button>
 <div class="rg-body" hidden>
 <ol class="steps4" id="verify"></ol>
-<details class="warn1" id="verify-hint"><summary>'테스터 되기'가 안 보이면<b>자세히 ›</b></summary><p>플레이 검토 중이면 보통 하루, 길면 7일 걸려요 · 나중에 확인해도 돼요. 오래 안 보이면 플레이 콘솔 비공개 테스트 ‘테스터’에 안드메이트 그룹이 있는지, 그룹에 가입한 계정으로 열었는지 봐요.</p></details>
+<details class="warn1" id="verify-hint"><summary>‘테스터 되기’가 보이지 않나요?<b>자세히 ›</b></summary><p>플레이 검토 중이면 보통 하루, 길면 7일 정도 걸립니다. 나중에 확인해도 됩니다. 오래 보이지 않으면 플레이 콘솔 비공개 테스트 ‘테스터’에 안드메이트 그룹이 있는지, 그룹에 가입한 계정으로 열었는지 확인하세요.</p></details>
 <a href="#" class="btn rg-next" id="next3">다음<span aria-hidden="true">→</span></a>
 <!-- 2026-12-14 등록 절차 점검 뒤 사용자 '네, 고쳐': 확인 전에는 큰 단추 대신 작은 링크로 넘긴다(큰 '나중에 할게요'가 그냥 넘어가는 길처럼 보였다) -->
-<p class="rg-later" id="later3" hidden><span>확인해야 모집이 시작돼요</span><a href="#" class="tlink" id="skip3">나중에 할게요</a></p>
+<p class="rg-later" id="later3" hidden><span>확인해야 모집이 시작됩니다</span><a href="#" class="tlink" id="skip3">나중에 하기</a></p>
 </div>
 </section>
 <section class="panel rg-step rise" id="s4" aria-label="모집 시작" style="animation-delay:.15s">
@@ -85,19 +85,19 @@
 <div class="rg-body" hidden>
 <!-- 2026-12-04 사용자 '04에 넣어': 모집 인원·할 말·갚을 품앗이까지 여기서 정하고, 한 번에 등록하고 요청을 올린다 -->
 <div class="rg-sub"><span class="flabel">모집 인원</span><button type="button" class="qi" aria-expanded="false" aria-controls="seat-help" aria-label="모집 인원 자세히">?</button></div>
-<p class="qpop" id="seat-help" hidden>다 차면 품앗이 모집에서 빠지고, 누가 그만두면 자리가 다시 열려요. 내 앱을 설치한 사람마다 갚을 차례가 하나씩 생겨요(갚으러 온 사람은 빼고).</p>
+<p class="qpop" id="seat-help" hidden>자리가 모두 차면 품앗이 모집에서 빠지고, 누군가 그만두면 다시 열립니다. 내 앱을 설치한 사람마다 갚을 차례가 하나씩 생깁니다(갚으러 온 사람은 제외).</p>
 <div class="rg-seats"><div style="display:flex;align-items:center"><button type="button" class="stp" id="dec" aria-label="한 명 줄이기">−</button><input class="count" id="count" type="number" inputmode="numeric" min="12" max="50" step="1" aria-label="모집 인원(12~50명)"><button type="button" class="stp" id="inc" aria-label="한 명 늘리기">+</button></div><span class="mono dim" style="font-size:var(--f13)" aria-hidden="true">12–50</span></div>
-<div class="seg2" id="picks" role="group" aria-label="모집 인원 빠르게 고르기" style="margin-top:14px"><button type="button" data-n="15">15명</button><button type="button" data-n="20">20명 · 추천</button><button type="button" data-n="25">25명</button><button type="button" data-n="30">30명</button></div>
+<div class="seg2" id="picks" role="group" aria-label="모집 인원 빠르게 선택하기" style="margin-top:14px"><button type="button" data-n="15">15명</button><button type="button" data-n="20">20명 · 추천</button><button type="button" data-n="25">25명</button><button type="button" data-n="30">30명</button></div>
 <!-- 2026-12-14 사용자 '한 번에 출시하려면 모집 인원을 넉넉하게' -->
-<p class="seat-tip"><b>넉넉하게 잡아요</b><span>12명에 딱 맞추면 한 명만 빠져도 출시 신청이 밀려요</span></p>
+<p class="seat-tip"><b>넉넉하게 설정하세요</b><span>12명에 딱 맞추면 한 명만 빠져도 출시 신청이 늦어집니다</span></p>
 <details class="rg-more" id="note-box" style="margin-top:20px"><summary><span aria-hidden="true">+</span>테스터에게 할 말 <span class="dim">(선택)</span></summary>
-<textarea class="area" id="note" maxlength="200" aria-label="테스터에게 할 말" placeholder="참여한 사람에게 부탁하고 싶은 것을 한두 줄로 써 주세요" style="margin-top:10px"></textarea>
-<div class="rg-cnt"><span>로그인하지 않은 사람에게도 보여요 · 비밀번호는 적지 마세요</span><span class="mono" id="note-count"></span></div>
+<textarea class="area" id="note" maxlength="200" aria-label="테스터에게 할 말" placeholder="참여자에게 부탁하고 싶은 내용을 한두 줄로 적어 주세요" style="margin-top:10px"></textarea>
+<div class="rg-cnt"><span>로그인하지 않은 사람에게도 공개됩니다. 비밀번호는 적지 마세요.</span><span class="mono" id="note-count"></span></div>
 <div class="exchips" id="examples" role="group" aria-label="예시" style="margin-top:12px"></div>
 </details>
 <details class="rg-more" id="ask-box" style="margin-top:12px"><summary><span aria-hidden="true">+</span>테스터에게 물을 것 <span class="dim">(선택)</span></summary>
-<input class="field" id="ask" maxlength="120" aria-label="테스터에게 물을 것" placeholder="써 본 뒤 답해 줬으면 하는 질문 하나" style="margin-top:10px">
-<div class="rg-cnt"><span>설치 3일째부터 테스터에게 물어요 · 비우면 &#39;써 보니 어땠나요?&#39;</span><span class="mono" id="ask-count"></span></div>
+<input class="field" id="ask" maxlength="120" aria-label="테스터에게 물을 것" placeholder="사용 후 답변받을 질문 하나" style="margin-top:10px">
+<div class="rg-cnt"><span>설치 3일째부터 테스터에게 묻습니다. 비워 두면 ‘써 보니 어떠셨나요?’</span><span class="mono" id="ask-count"></span></div>
 <div class="exchips" id="ask-ex" role="group" aria-label="질문 예시" style="margin-top:12px"></div>
 </details>
 <div class="rg-owe" id="owe" hidden>
@@ -106,7 +106,7 @@
 <div class="rg-owe-bar"><span id="owe-bar"></span><a href="#" target="_blank" rel="noopener" class="lime" id="owe-go">갚으러 가기<span aria-hidden="true"> ↗</span></a></div>
 </div>
 <!-- 바로 시작하지 않으면 단추 바로 위에 한 줄(2026-12-14 등록 절차 점검: 시작 전인 줄 모르고 등록한 주인이 있었다) -->
-<div class="rg-held" id="held-t" hidden><b>등록해도 모집은 아직 시작 전이에요</b><span id="held-left"></span><button type="button" class="tlink" id="held-go" hidden>테스트 페이지 확인하기</button></div>
+<div class="rg-held" id="held-t" hidden><b>등록해도 모집이 바로 시작되지는 않습니다</b><span id="held-left"></span><button type="button" class="tlink" id="held-go" hidden>테스트 페이지 확인하기</button></div>
 <!-- 폰 앱 로그인 전이면 그 자리에 폰 앱 받기(2026-12-17 등록 절차 점검 뒤 사용자 '1·3번 만들어': 시작 못 한 주인 5명 모두 폰 앱이 없었고, 받는 길은 등록 뒤 '오늘'에만 있었다) -->
 <div class="rg-phone" id="held-phone" hidden></div>
 <div class="rg-dup" id="reg-dup" role="alert" hidden></div>
@@ -114,23 +114,23 @@
 <!-- 갚을 시계(2026-12-10)와 안 갚은 사람 3명(2026-12-12): 갚을 차례가 있어 왼쪽 판이 길 때는 오른쪽 그림 판 '갚기 규칙'(#pic-rules)으로 옮기고
      여기 두 줄은 숨긴다(2026-12-18 사용자 '앱 등록할 때 오른쪽이 휑하다'). 갚을 차례가 없으면 전처럼 여기 -->
 <div id="swap-rules-l">
-<p class="hint" id="swap-rule">참여한 사람이 내 앱을 설치하면 2일 안에 그 사람 앱을 설치해 갚아요</p>
-<p class="hint" data-i18n>안 갚은 사람이 3명이면 2일 전이라도 모집이 멈춰요 · <a href="help#faq-4" class="tlink">갚기 규칙 →</a></p>
+<p class="hint" id="swap-rule">참여자가 내 앱을 설치하면 2일 안에 그 사람의 앱을 설치해 갚습니다</p>
+<p class="hint" data-i18n>갚지 않은 사람이 3명이 되면 2일이 지나지 않아도 모집이 멈춥니다 · <a href="help#faq-4" class="tlink">갚기 규칙 →</a></p>
 </div>
 </div>
 </section>
 <a href="my-apps" class="rg-cancel">취소</a>
 </div>
 <section class="panel rg-pic rise" aria-label="단계 그림" style="animation-delay:.1s">
-<div class="rg-pic-h"><span class="label" id="pic-title">테스터에게 이렇게 보여요</span><a href="https://play.google.com/console" target="_blank" rel="noopener" class="lime" id="pic-link" hidden>플레이 콘솔 열기<span aria-hidden="true"> ↗</span></a></div>
+<div class="rg-pic-h"><span class="label" id="pic-title">테스터에게 보이는 화면</span><a href="https://play.google.com/console" target="_blank" rel="noopener" class="lime" id="pic-link" hidden>플레이 콘솔 열기<span aria-hidden="true"> ↗</span></a></div>
 <!-- 01·04: 테스터에게 보일 카드(04에서는 고른 모집 인원으로) -->
 <div class="rg-pv" id="pic1"></div>
 <!-- 카드에 나온 내 이름이 누구에게 보이는지(2026-12-25 전체 점검 10번). 글과 '바꾸기'는 andmate.js가 넣는다 -->
 <p class="hint pv-who" id="pv-who"></p>
 <!-- 01: 패키지명 찾는 곳(2026-12-18 사용자 '앱 등록할 때 오른쪽이 휑하다'): 콘솔 대시보드 실제 캡처에 적은 앱 이름 · 패키지명을 얹는다 -->
 <div class="rg-pkgpic" id="pic1b" hidden>
-<div class="rg-pic-h"><span class="label">패키지명은 콘솔 대시보드에 있어요</span><a href="https://play.google.com/console" target="_blank" rel="noopener" class="lime">플레이 콘솔 열기<span aria-hidden="true"> ↗</span></a></div>
-<div class="pc pc-win pc-real" aria-hidden="true"><div class="pc-url mono" translate="no">play.google.com/console</div><div id="pc-dshot"></div><p class="pc-cap">실제 화면이에요</p></div>
+<div class="rg-pic-h"><span class="label">패키지명은 콘솔 대시보드에 있습니다</span><a href="https://play.google.com/console" target="_blank" rel="noopener" class="lime">플레이 콘솔 열기<span aria-hidden="true"> ↗</span></a></div>
+<div class="pc pc-win pc-real" aria-hidden="true"><div class="pc-url mono" translate="no">play.google.com/console</div><div id="pc-dshot"></div><p class="pc-cap">실제 화면</p></div>
 </div>
 <!-- 04: 언제 시작되는지(갚을 품앗이 → 내 테스트 페이지 확인 → 오늘 바로) -->
 <div class="sum-when rg-when" id="pic-when" hidden>
@@ -143,17 +143,17 @@
 <div class="rg-rules" id="pic-rules" hidden>
 <div class="rg-pic-h"><span class="label">갚기 규칙</span><a href="help#faq-4" class="tlink">자세히 →</a></div>
 <div class="rgr-list">
-<div class="rgr"><b><span class="mono">2</span><span data-lang="ko">일</span><span data-lang="en">days</span><span data-lang="ja">日</span></b><span>참여한 사람이 내 앱을 설치하면 2일 안에 그 사람 앱을 설치해 갚아요</span></div>
-<div class="rgr"><b><span class="mono">3</span><span data-lang="ko">명</span><span data-lang="en">people</span><span data-lang="ja">人</span></b><span>안 갚은 사람이 3명이면 2일 전이라도 모집이 멈춰요</span></div>
+<div class="rgr"><b><span class="mono">2</span><span data-lang="ko">일</span><span data-lang="en">days</span><span data-lang="ja">日</span></b><span>참여자가 내 앱을 설치하면 2일 안에 그 사람의 앱을 설치해 갚습니다</span></div>
+<div class="rgr"><b><span class="mono">3</span><span data-lang="ko">명</span><span data-lang="en">people</span><span data-lang="ja">人</span></b><span>갚지 않은 사람이 3명이 되면 2일이 지나지 않아도 모집이 멈춥니다</span></div>
 </div>
 </div>
 <!-- 02: 플레이 콘솔 그림(실제 화면을 줄인 그림, 누르는 곳에 왼쪽과 같은 번호) -->
 <!-- 02: 플레이 콘솔 비공개 테스트 '테스터' 탭(실제 캡처, 2026-12-13. 다른 그룹과 의견 메일 칸은 뺐다) -->
-<div class="pc pc-win pc-real" id="pic2" hidden aria-hidden="true"><div class="pc-url mono" translate="no">play.google.com/console</div><div id="pc-cshot"></div><p class="pc-cap">실제 화면이에요</p></div>
+<div class="pc pc-win pc-real" id="pic2" hidden aria-hidden="true"><div class="pc-url mono" translate="no">play.google.com/console</div><div id="pc-cshot"></div><p class="pc-cap">실제 화면</p></div>
 <!-- 03: 그룹 페이지와 내 테스트 페이지(실제 캡처, 2026-12-13) -->
 <div class="pc-two" id="pic3" hidden aria-hidden="true">
 <div class="pc pc-win pc-real"><div class="pc-url mono" id="pc-gurl" translate="no"></div><div id="pc-gshot"></div></div>
-<div class="pc pc-win pc-real"><div class="pc-url mono" id="pc-turl" translate="no"></div><div id="pc-tshot"></div><p class="pc-cap">실제 화면이에요 · 테스트 페이지는 구글 계정 언어로 보여요</p></div>
+<div class="pc pc-win pc-real"><div class="pc-url mono" id="pc-turl" translate="no"></div><div id="pc-tshot"></div><p class="pc-cap">실제 화면 · 테스트 페이지는 구글 계정 언어로 표시됩니다</p></div>
 </div>
 </section>
 </div>
@@ -161,7 +161,7 @@
 <footer class="wrap foot" id="foot"></footer>
 <script src="vendor/supabase.d6a5c441.js"></script>
 <script src="assets/config.d48f86e8.js"></script>
-<script src="assets/data.e61838fe.js"></script>
-<script src="assets/andmate.1aadb6e5.js"></script>
+<script src="assets/data.87228e30.js"></script>
+<script src="assets/andmate.7280fd25.js"></script>
 </body>
 </html>

@@ -11,9 +11,9 @@
 <meta name="robots" content="noindex">
 <link rel="preload" href="assets/fonts/am-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/am-ko1.woff2" as="font" type="font/woff2" crossorigin>
-<script src="assets/i18n.fff92641.js"></script>
+<script src="assets/i18n.3911b6fa.js"></script>
 <link rel="stylesheet" href="assets/fonts/rare.aa0ae1e5.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="assets/andmate.4cd11b64.css">
+<link rel="stylesheet" href="assets/andmate.0e6a67d7.css">
 <script src="assets/ga.612f7373.js"></script>
 </head>
 <body data-page="apply">
@@ -23,7 +23,7 @@
 <!-- 출시 신청(2026-12-04 사용자 '출시 신청부터'): 앱 등록처럼 왼쪽은 지금 단계만 펼치고, 오른쪽은 그 단계의 플레이 콘솔 신청서 그림(같은 번호).
      01~03은 콘솔 신청서 세 쪽(테스트 정보 · 앱 정보 · 출시할 준비)과 같은 순서, 04는 '신청했어요'와 심사 결과 -->
 <div class="rg-head rise" style="margin-top:14px">
-<div><div class="today"><span class="sq blink" aria-hidden="true"></span><span><span id="apply-app" translate="no"></span> · <span id="apply-state">오늘 신청 가능</span></span></div><h1 class="ttl" id="apply-title" style="margin-top:10px">신청서 답 초안이 준비됐어요</h1><p class="amber ap-low" id="ap-low" hidden></p></div>
+<div><div class="today"><span class="sq blink" aria-hidden="true"></span><span><span id="apply-app" translate="no"></span> · <span id="apply-state">오늘 신청 가능</span></span></div><h1 class="ttl" id="apply-title" style="margin-top:10px">신청서 답 초안이 준비되었습니다</h1><p class="amber ap-low" id="ap-low" hidden></p></div>
 <div class="ap-head"><div class="seg" id="lang" role="group" aria-label="답 언어"><button type="button" data-alang="ko" aria-pressed="true" lang="ko" translate="no">한국어</button><button type="button" data-alang="en" aria-pressed="false" lang="en" translate="no">English</button><button type="button" data-alang="ja" aria-pressed="false" lang="ja" translate="no" hidden>日本語</button></div>
 <div class="rg-prog" id="rg-prog" aria-label="신청 진행"><span class="mono rg-no" id="rg-no">1</span><span class="mono dim rg-of">/4</span><div class="rg-segs" aria-hidden="true"><i id="seg1"></i><i id="seg2"></i><i id="seg3"></i><i id="seg4"></i></div></div></div>
 </div>
@@ -31,7 +31,7 @@
 <div class="rg-rail">
 <section class="panel rg-step rise" id="s1" aria-label="테스트 정보" style="animation-delay:0.00s">
 <button type="button" class="rg-row" data-go="1"><span class="stepmk ahead" id="no1" aria-hidden="true"></span><b class="rg-t">테스트 정보</b><span class="rg-sum" id="sum1"></span></button>
-<div class="rg-body"><p class="hint" style="margin:0 0 14px">대시보드 › 프로덕션 액세스 신청 · ‘신청’ 전에 나가면 콘솔 답이 지워져요</p><p class="hint" id="ap-early" style="margin:-8px 0 14px" hidden>안드메이트 밖 테스터와 합쳐 먼저 신청한다면 지금 숫자로 복사해도 돼요</p><ol class="rg-ol ap-qs" id="qs1"></ol><a href="#" class="btn rg-next" data-next="2">다음<span aria-hidden="true">→</span></a></div>
+<div class="rg-body"><p class="hint" style="margin:0 0 14px">대시보드 › 프로덕션 액세스 신청 · ‘신청’ 전에 나가면 콘솔에 입력한 답이 사라집니다</p><p class="hint" id="ap-early" style="margin:-8px 0 14px" hidden>외부 테스터와 합쳐 먼저 신청한다면 지금 숫자로 복사해도 됩니다</p><ol class="rg-ol ap-qs" id="qs1"></ol><a href="#" class="btn rg-next" data-next="2">다음<span aria-hidden="true">→</span></a></div>
 </section>
 <section class="panel rg-step rise" id="s2" aria-label="앱 정보" style="animation-delay:0.05s">
 <button type="button" class="rg-row" data-go="2"><span class="stepmk ahead" id="no2" aria-hidden="true"></span><b class="rg-t">앱 정보</b><span class="rg-sum" id="sum2"></span></button>
@@ -45,14 +45,14 @@
 <button type="button" class="rg-row" data-go="4"><span class="stepmk ahead" id="no4" aria-hidden="true"></span><b class="rg-t">신청 · 심사 결과</b><span class="rg-sum" id="sum4"></span></button>
 <div class="rg-body">
 <p class="ap-say" id="say4"></p>
-<button type="button" class="btn rg-next" id="applied">신청했어요<span aria-hidden="true">→</span></button>
-<p class="hint" id="applied-desc">누르면 테스터에게 알림이 가요</p>
-<div class="ap-result" id="result" hidden><button type="button" class="btn2" data-result="pass">통과했어요</button><button type="button" class="btn2" data-result="fail">추가 테스트가 필요해요</button></div>
+<button type="button" class="btn rg-next" id="applied">신청 완료<span aria-hidden="true">→</span></button>
+<p class="hint" id="applied-desc">누르면 테스터에게 알림이 갑니다</p>
+<div class="ap-result" id="result" hidden><button type="button" class="btn2" data-result="pass">심사 통과</button><button type="button" class="btn2" data-result="fail">추가 테스트 필요</button></div>
 <a href="progress" class="btn rg-next" id="next10" hidden>다음: 10 정식 출시<span aria-hidden="true">→</span></a>
 <div id="unapply-box"></div>
 </div>
 </section>
-<a href="my-apps" class="rg-cancel">오늘로</a>
+<a href="my-apps" class="rg-cancel">오늘로 이동</a>
 </div>
 <section class="panel rg-pic rise" aria-label="단계 그림" style="animation-delay:.1s">
 <!-- 두 보기(2026-12-23 사용자 '네, 넣어 줘'): 콘솔 신청서 그림 / 실제로 통과한 신청서 답(assets/passed.js). 04에서는 제목만 -->
@@ -66,7 +66,7 @@
 <div class="pc-tabs" id="pc-tabs"><span data-p="1">1 테스트 정보</span><span data-p="2">2 앱 정보</span><span data-p="3">3 출시할 준비</span></div>
 <div class="ap-fields" id="pc-fields"></div>
 <div class="pc-foot"><span class="pc-btn hl" id="pc-btn">다음</span></div>
-<div class="pc-next" id="pc-warn" hidden>‘신청’을 누르기 전에 나가면 답이 지워져요</div>
+<div class="pc-next" id="pc-warn" hidden>‘신청’을 누르기 전에 나가면 입력한 답이 사라집니다</div>
 </div>
 </div>
 </div>
@@ -74,9 +74,9 @@
 <div class="ap-pass" id="pic-pass" hidden></div>
 <!-- 04: 신청 뒤에 일어나는 일 -->
 <ol class="rg-ol ap-after" id="pic-after" hidden>
-<li><span class="mk mono">1</span><div class="grow"><div class="t">콘솔에서 ‘신청’ → 여기서 ‘신청했어요’</div><div class="s">테스터에게 알림이 가요</div></div></li>
-<li><span class="mk mono">2</span><div class="grow"><div class="t">심사</div><div class="s">보통 7일 안 · 결과는 메일로 와요</div></div></li>
-<li><span class="mk mono">3</span><div class="grow"><div class="t">결과 고르기</div><div class="s">통과하면 테스터에게 ‘지워도 돼요’ · 떨어지면 14일 더 테스트하고 다시 신청</div></div></li>
+<li><span class="mk mono">1</span><div class="grow"><div class="t">콘솔에서 ‘신청’ → 여기에서 ‘신청 완료’</div><div class="s">테스터에게 알림이 갑니다</div></div></li>
+<li><span class="mk mono">2</span><div class="grow"><div class="t">심사</div><div class="s">보통 7일 이내 · 결과는 메일로 옵니다</div></div></li>
+<li><span class="mk mono">3</span><div class="grow"><div class="t">결과 선택하기</div><div class="s">통과하면 테스터에게 삭제 가능 알림 발송 · 떨어지면 14일 더 테스트한 뒤 재신청</div></div></li>
 </ol>
 <div class="ap-stats" id="stats"></div>
 </section>
@@ -85,8 +85,8 @@
 <footer class="wrap foot" id="foot"></footer>
 <script src="vendor/supabase.d6a5c441.js"></script>
 <script src="assets/config.d48f86e8.js"></script>
-<script src="assets/data.e61838fe.js"></script>
+<script src="assets/data.87228e30.js"></script>
 <script src="assets/passed.54ba8a18.js"></script>
-<script src="assets/andmate.1aadb6e5.js"></script>
+<script src="assets/andmate.7280fd25.js"></script>
 </body>
 </html>

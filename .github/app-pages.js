@@ -9,7 +9,7 @@
 // - sitemap.xml의 apps/ 줄을 맞춘다. 날짜는 이름·소개·아이콘이 바뀐 날(틀만 바뀐 날은 그대로).
 // - 지운 앱(목록에서 빠진 앱)의 쪽은 지운다.
 // - 품앗이 모집(browse.html과 정적 영어판 · 일본어판)의 <!--apps:s--> ~ <!--apps:e--> 사이에 앱 이름 링크를 채운다(2026-12-24, 아래 writeNames).
-// - 첫 화면(index.html · en.html · ja.html)의 굵은 줄 '첫 앱을 올린 n명 중 m명이 2일 안에 12명을 모았어요'를 서버 public_first12()로 새로 적는다(2026-12-27, 아래 writeFirst12).
+// - 첫 화면(index.html · en.html · ja.html)의 굵은 줄 '첫 앱을 올린 n명 중 m명이 2일 안에 12명을 모았습니다'를 서버 public_first12()로 새로 적는다(2026-12-27, 아래 writeFirst12).
 //   그 아래 '자주 묻는 것'의 #hq12(같은 셈) · #hqapps(지금까지 모집한 앱 수)도 날짜와 함께 적는다(2026-12-29, 아래 writeHome).
 // 목록은 서버 public_app_pages()(모집을 시작했고 지우지 않은 앱)이고, 서버 주소와 publishable 키는 <사이트 폴더>/assets/config.js에서 읽는다.
 // 서버를 못 읽으면 쪽은 그대로 두고 사이트맵만 지난 목록(apps/index.json)으로 맞춘다.
@@ -93,8 +93,8 @@ function buildPage(tpl, x, iconBase) {
   const title = `${name} 테스터 모집 · 구글 플레이 비공개 테스트 · 안드메이트`;
   const desc = intro
     ? `${cut(intro, 110)} · 구글 플레이 비공개 테스트 테스터 모집`
-    : `${name} 개발자가 구글 플레이 비공개 테스트 테스터를 모으고 있어요. 설치하고 출시 심사가 끝날 때까지 두면 돼요.`;
-  const ogDesc = intro ? cut(intro, 100) : '설치하고 출시 심사가 끝날 때까지 두면 돼요. 먼저 테스트해 주면, 그 개발자가 내 앱을 설치해 갚아요.';
+    : `${name} 개발자가 구글 플레이 비공개 테스트 테스터를 모집하고 있습니다. 설치한 뒤 출시 심사가 끝날 때까지 유지하면 됩니다.`;
+  const ogDesc = intro ? cut(intro, 100) : '설치한 뒤 출시 심사가 끝날 때까지 유지하면 됩니다. 먼저 테스트하면 그 개발자가 내 앱을 설치해 갚습니다.';
   const tile = icon ? `<img src="${esc(icon)}" alt="" width="64" height="64">` : esc(Array.from(name)[0] || '?');
 
   // 앱 이름·소개가 든 머리 글은 사람이 쓴 글이라 translate="no"(영어 화면 번역기 i18n.js가 건드리지 않게)
@@ -122,7 +122,7 @@ function buildPage(tpl, x, iconBase) {
     + '</section>');
   h = swap(h, /<div class="stack" id="main"><\/div>/, '<div class="stack" id="main">'
     + '<section class="panel" aria-label="앱 소개" style="padding:26px 30px 28px" data-static><div class="intro-top"><div class="label">앱 소개</div></div>'
-    + (intro ? `<p class="intro" translate="no">${esc(intro)}</p>` : '<p class="intro empty">아직 앱 소개가 없어요.</p>')
+    + (intro ? `<p class="intro" translate="no">${esc(intro)}</p>` : '<p class="intro empty">아직 앱 소개가 없습니다.</p>')
     + '</section></div>');
   return h;
 }
@@ -191,7 +191,7 @@ function nameInPage(pkg) {
 const HERO_SPOT = /<b id="h12"[^>]*>[\s\S]*?<\/b>/;
 const HERO_FILES = { 'index.html': 'ko', 'en.html': 'en', 'ja.html': 'ja' };
 const FIRST12 = {
-  ko: (n, ok) => `첫 앱을 올린 ${n}명 중 ${ok}명이 2일 안에 12명을 모았어요.`,
+  ko: (n, ok) => `첫 앱을 올린 ${n}명 중 ${ok}명이 2일 안에 12명을 모았습니다.`,
   en: (n, ok) => `${ok} of ${n} first apps got 12 testers within 2 days.`,
   ja: (n, ok) => `初アプリ${n}個中${ok}個が、2日以内に12人を集めました。`,
 };
@@ -233,12 +233,12 @@ function longRange(from, to, lang) {
 }
 const HOME_SAY = {
   hq12: {
-    ko: (x) => `첫 앱을 올린 ${x.n}명 중 ${x.ok}명이 2일 안에 12명을 모았어요(${longRange(x.from, x.to, 'ko')}).`,
+    ko: (x) => `첫 앱을 올린 ${x.n}명 중 ${x.ok}명이 2일 안에 12명을 모았습니다(${longRange(x.from, x.to, 'ko')}).`,
     en: (x) => `${x.ok} of ${x.n} first apps got 12 testers within 2 days (${longRange(x.from, x.to, 'en')}).`,
     ja: (x) => `初アプリ${x.n}個中${x.ok}個が、2日以内に12人を集めました（${longRange(x.from, x.to, 'ja')}）。`,
   },
   hqapps: {
-    ko: (x) => `${longDay(x.day, 'ko')}까지 앱 ${x.n}개가 여기서 테스터를 모집했어요.`,
+    ko: (x) => `${longDay(x.day, 'ko')}까지 앱 ${x.n}개가 여기서 테스터를 모집했습니다.`,
     en: (x) => `As of ${longDay(x.day, 'en')}, ${x.n} apps have recruited testers here.`,
     ja: (x) => `${longDay(x.day, 'ja')}までに、${x.n}個のアプリがここでテスターを募集しました。`,
   },

@@ -11,9 +11,9 @@
 <meta name="robots" content="noindex">
 <link rel="preload" href="assets/fonts/am-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/am-ko1.woff2" as="font" type="font/woff2" crossorigin>
-<script src="assets/i18n.fff92641.js"></script>
+<script src="assets/i18n.3911b6fa.js"></script>
 <link rel="stylesheet" href="assets/fonts/rare.aa0ae1e5.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="assets/andmate.4cd11b64.css">
+<link rel="stylesheet" href="assets/andmate.0e6a67d7.css">
 <script src="assets/ga.612f7373.js"></script>
 </head>
 <body data-page="recruit">
@@ -25,31 +25,31 @@
 <div class="stack">
 <section class="panel rise" aria-label="모집 인원" style="padding:26px 32px 28px">
 <div class="phead"><h2 class="ptitle">모집 인원</h2><button type="button" class="qi" aria-expanded="false" aria-controls="seat-help" aria-label="모집 인원 자세히">?</button></div>
-<p class="qpop" id="seat-help" hidden>다 차면 품앗이 모집에서 빠지고, 누가 그만두면 자리가 다시 열려요. 내 앱을 설치한 사람마다 갚을 차례가 하나씩 생겨요(갚으러 온 사람은 빼고).</p>
+<p class="qpop" id="seat-help" hidden>자리가 모두 차면 품앗이 모집에서 빠지고, 누군가 그만두면 다시 열립니다. 내 앱을 설치한 사람마다 갚을 차례가 하나씩 생깁니다(갚으러 온 사람은 제외).</p>
 <div style="margin-top:20px;display:flex;align-items:center;gap:16px 24px;flex-wrap:wrap">
 <div style="display:flex;align-items:center"><button type="button" class="stp" id="dec" aria-label="한 명 줄이기">−</button><input class="count" id="count" type="number" inputmode="numeric" min="12" max="50" step="1" aria-label="모집 인원(12~50명)"><button type="button" class="stp" id="inc" aria-label="한 명 늘리기">+</button></div>
-<div class="seg2" id="picks" role="group" aria-label="모집 인원 빠르게 고르기"><button type="button" data-n="15">15명</button><button type="button" data-n="20">20명 · 추천</button><button type="button" data-n="25">25명</button><button type="button" data-n="30">30명</button></div><span class="mono dim" style="font-size:var(--f13)" aria-hidden="true">12–50</span>
+<div class="seg2" id="picks" role="group" aria-label="모집 인원 빠르게 선택하기"><button type="button" data-n="15">15명</button><button type="button" data-n="20">20명 · 추천</button><button type="button" data-n="25">25명</button><button type="button" data-n="30">30명</button></div><span class="mono dim" style="font-size:var(--f13)" aria-hidden="true">12–50</span>
 </div>
 <!-- 2026-12-14 사용자 '한 번에 출시하려면 모집 인원을 넉넉하게' -->
-<p class="seat-tip"><b>넉넉하게 잡아요</b><span>12명에 딱 맞추면 한 명만 빠져도 출시 신청이 밀려요</span></p>
+<p class="seat-tip"><b>넉넉하게 설정하세요</b><span>12명에 딱 맞추면 한 명만 빠져도 출시 신청이 늦어집니다</span></p>
 <div id="gauge" style="margin-top:28px"></div>
 <div id="fill" style="margin-top:14px;display:flex;justify-content:space-between;gap:12px;font-size:var(--f15);line-height:22px" hidden></div>
 </section>
 <section class="panel rise" aria-label="테스터에게 할 말" style="animation-delay:.08s;padding:26px 32px 24px">
 <div class="phead"><h2 class="ptitle">테스터에게 할 말 <span style="font-size:var(--f15);font-weight:500;color:var(--dim)">(선택)</span></h2></div>
-<textarea class="area" id="note" maxlength="200" aria-label="테스터에게 할 말" placeholder="참여한 사람에게 부탁하고 싶은 것을 한두 줄로 써 주세요" style="margin-top:18px"></textarea>
-<div style="margin-top:10px;display:flex;justify-content:space-between;gap:16px;font-size:var(--f13);line-height:20px;color:var(--dim)"><span>로그인하지 않은 사람에게도 보여요 · 비밀번호는 적지 마세요</span><span class="mono" id="note-count"></span></div>
+<textarea class="area" id="note" maxlength="200" aria-label="테스터에게 할 말" placeholder="참여자에게 부탁하고 싶은 내용을 한두 줄로 적어 주세요" style="margin-top:18px"></textarea>
+<div style="margin-top:10px;display:flex;justify-content:space-between;gap:16px;font-size:var(--f13);line-height:20px;color:var(--dim)"><span>로그인하지 않은 사람에게도 공개됩니다. 비밀번호는 적지 마세요.</span><span class="mono" id="note-count"></span></div>
 <div style="margin-top:14px;display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap"><span class="label" id="ex-label">예시</span><div class="exchips" id="examples" role="group" aria-labelledby="ex-label"></div></div>
 </section>
 <section class="panel rise" aria-label="테스터에게 물을 것" style="animation-delay:.09s;padding:26px 32px 24px">
 <div class="phead"><h2 class="ptitle">테스터에게 물을 것 <span style="font-size:var(--f15);font-weight:500;color:var(--dim)">(선택)</span></h2></div>
-<input class="field" id="ask" maxlength="120" aria-label="테스터에게 물을 것" placeholder="써 본 뒤 답해 줬으면 하는 질문 하나" style="margin-top:18px">
-<div style="margin-top:10px;display:flex;justify-content:space-between;gap:16px;font-size:var(--f13);line-height:20px;color:var(--dim)"><span>설치 3일째부터 테스터에게 물어요 · 비우면 &#39;써 보니 어땠나요?&#39;</span><span class="mono" id="ask-count"></span></div>
+<input class="field" id="ask" maxlength="120" aria-label="테스터에게 물을 것" placeholder="사용 후 답변받을 질문 하나" style="margin-top:18px">
+<div style="margin-top:10px;display:flex;justify-content:space-between;gap:16px;font-size:var(--f13);line-height:20px;color:var(--dim)"><span>설치 3일째부터 테스터에게 묻습니다. 비워 두면 ‘써 보니 어떠셨나요?’</span><span class="mono" id="ask-count"></span></div>
 <div style="margin-top:14px;display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap"><span class="label" id="ask-ex-label">예시</span><div class="exchips" id="ask-ex" role="group" aria-labelledby="ask-ex-label"></div></div>
 </section>
 </div>
 <aside class="panel rise sum-side" aria-label="테스터에게 보이는 카드" style="animation-delay:.1s;padding:26px 28px 24px">
-<div class="label">테스터에게 이렇게 보여요</div>
+<div class="label">테스터에게 보이는 화면</div>
 <div class="rc-card" id="rc-card"></div>
 <div class="sum-when">
 <div class="dim" id="start-label" style="font-size:var(--f13);line-height:18px">시작 예상</div>
@@ -71,13 +71,13 @@
 <a href="https://play.google.com/store/apps/details?id=kr.hongrae.andmate" target="_blank" rel="noopener" class="btn2" id="phone">폰 앱에서 참여하기<span aria-hidden="true">↗</span></a>
 </div>
 </section>
-<div class="rise" style="animation-delay:.24s;margin-top:8px;display:flex;flex-wrap:wrap;gap:12px"><a href="#" class="btn" id="post">요청 올려 두기<span aria-hidden="true">→</span></a><a href="my-apps" class="btn2">취소</a></div>
+<div class="rise" style="animation-delay:.24s;margin-top:8px;display:flex;flex-wrap:wrap;gap:12px"><a href="#" class="btn" id="post">요청 올리기<span aria-hidden="true">→</span></a><a href="my-apps" class="btn2">취소</a></div>
 </div>
 </main>
 <footer class="wrap foot" id="foot"></footer>
 <script src="vendor/supabase.d6a5c441.js"></script>
 <script src="assets/config.d48f86e8.js"></script>
-<script src="assets/data.e61838fe.js"></script>
-<script src="assets/andmate.1aadb6e5.js"></script>
+<script src="assets/data.87228e30.js"></script>
+<script src="assets/andmate.7280fd25.js"></script>
 </body>
 </html>
